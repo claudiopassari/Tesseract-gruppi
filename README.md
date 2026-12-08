@@ -1,0 +1,77 @@
+# Tesseract
+
+Applicazione web per la gestione dei gruppi e del calendario di una comunità. Singolo file `index.html`, nessuna installazione, nessun server.
+
+**Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. Senza accesso Google l'app parte in modalità demo con dati interamente fittizi.
+
+Versione del software: **v0.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+
+## Funzioni
+
+- **Elenco**: tabella modificabile direttamente, una riga per famiglia (le coppie condividono casa, auto, indirizzo, figli, frequenza). Filtri per colonna, ordinamento, colonne spostabili e visibili a scelta, filtri per ruolo e frequenza, selettore singoli/tutti/coppie, scheda laterale comprimibile, annulla e ripeti, registro di sistema. Importazione ed esportazione CSV dall'icona del file. L'interruttore **Dettaglio / Modifica** sceglie se il tocco su una riga apre la scheda (predefinito su telefono) o se i campi si modificano nella tabella (predefinito su PC); su telefono i filtri si aprono dal pulsante «Filtri».
+- **Frequenza**: Assiduo, Saltuario, Occasionale, Lontano (i Lontani sono sempre inseriti nei gruppi; l'opzione li sposta a riempimento per una struttura più solida).
+- **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
+- **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Cantore, Didascalo, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
+- **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema.
+- **Sorteggio**: «Gruppo singolo» (sabato) e «Distribuzione» (martedì), con modifica manuale. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri del sabato.
+- **Calendario**: vista mese e agenda sul calendario predefinito dell'account Google.
+- **File**: Salva, Salva con nome, Nuova revisione, Apri da Drive o dal dispositivo, copia scaricabile. **Nessun salvataggio automatico**: l'indicatore in alto è verde se non c'è alcuna differenza dal file salvato, rosso altrimenti. Backup mensile al primo accesso del mese, solo se l'elenco dei nomi è cambiato.
+- **Impostazioni**: account Google, nome della comunità, cartelle Drive (dati, backup, esportazioni), esportazione e importazione del calendario (.ics e .json), tema (Chiaro, Scuro, Pergamena, Scriptorium), carattere, mappa, orari.
+
+Il file dati si chiama `TesserACT_NOME-COMUNITA_Rev.N del GG-MM-AA.json`. Nome e revisione sono nel nome del file; all'avvio si apre la revisione più alta nella cartella dei dati.
+
+**Cartelle su Drive.** Con l'ambito `drive.file` l'app vede solo i file e le cartelle che ha creato o che l'utente le ha indicato con il selettore. Due modi: (1) «Percorso…» (testo `Cartella/Sottocartella`): le cartelle mancanti sono create dall'app; una cartella già esistente creata a mano non è visibile e ne verrebbe creata una omonima; (2) «Scegli…» con il selettore di Google (richiede una chiave API e il numero del progetto, facoltativi, da inserire in Impostazioni → Account Google → Selettore).
+
+## Come funziona il sorteggio
+
+**Sabato.** Candidati = tutti, meno i bloccati, gli esclusi e i forzati (questi entrano sempre). Probabilità di estrazione proporzionale a `(1 + max − contatore)^(2·equità)` per il contatore del periodo scelto, moltiplicata, se attiva l'opzione, per un fattore della frequenza (1; 0,55; 0,2; 0,04) elevato all'intensità. I Lontani entrano solo a riempimento (se l'opzione è attiva); i fratelli con carisma sono esclusi salvo l'opzione di inclusione; persi e saliti al Padre non sono mai considerati, se serve per raggiungere la dimensione. Con «Coppie unite» una coppia conta come un'unità; se uno dei due è escluso, lo è l'unità intera.
+L'**indice di casualità** va da 0 (gruppo scelto interamente per priorità) a 100 (equivalente a un'estrazione senza priorità); 0 e 100 sono i due estremi calcolati sullo stesso insieme di candidati.
+
+**Martedì (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un cantore, un responsabile in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
+
+## Accesso Google: come si configura
+
+Da v0.4 l'ID cliente della distribuzione ufficiale è già incluso in `index.html` (`CLIENT_ID_FISSO`): chi usa il link pubblicato deve soltanto toccare «Accedi con Google». Finché l'app è in stato «Test», possono accedere solo gli utenti di prova elencati dal titolare del progetto Google Cloud. La procedura seguente serve a chi pubblica una propria copia.
+
+1. Pubblicare l'app su GitHub Pages (vedi sotto): serve l'indirizzo `https://NOME.github.io`.
+2. Nella [Google Cloud Console](https://console.cloud.google.com/) creare un progetto e abilitare **Google Calendar API** e **Google Drive API**.
+3. In «Google Auth Platform»: «Branding» (nome e email di assistenza); «Destinatari» → Esterno, stato Test, aggiungere come utente di prova l'account che userà l'app; «Accesso ai dati» → ambiti `drive.file` e `calendar.events.owned`.
+4. «Client» → Crea client → Applicazione web → «Origini JavaScript autorizzate»: solo l'origine (`https://NOME.github.io`), senza percorso.
+5. Copiare l'ID cliente in Impostazioni → Account e dati, oppure nella costante `CLIENT_ID_FISSO` in `index.html` (l'ID cliente non è un segreto).
+6. «Accedi con Google». Alla prima connessione compare «app non verificata»: Avanzate → Continua (solo per gli utenti di prova).
+
+Guida ufficiale: [Get your Google API client ID](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid).
+
+Note:
+- L'accesso non funziona dall'anteprima integrata né da un file locale: usare la pagina pubblicata in un browser.
+- Il token dura circa un'ora e non si rinnova da solo: alla scadenza compare un avviso con «Riconnetti»; le modifiche restano nella pagina e vengono salvate dopo la riconnessione.
+- In stato «Test» il consenso scade dopo 7 giorni.
+- Il file dati è creato dall'app (ambito `drive.file`) e il salvataggio avviene solo su richiesta, con controllo dei conflitti. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
+- Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## CSV
+
+Colonne: `nome;cognome;sesso;telefono;indirizzo;coppia;casa;auto;escludi;forza;frequenza;ruoli;nota_carisma;figli;precedenti;stato` (il modello CSV ne mostra un esempio; la colonna `coppia` è facoltativa). Una riga con due nomi uniti da «e» (nome «Claudio e Daniela», cognome «Passari») è importata come coppia: dati comuni condivisi, ruoli applicati a entrambi. `frequenza`: 1–4 oppure assiduo, saltuario, occasionale, lontano. `stato`: attivo, perso, salito al Padre. `ruoli`: separati da `+`. `figli`: nomi separati da virgola. Da Excel: «Salva come → CSV».
+
+## Comandi
+
+| Tasto | Azione |
+|---|---|
+| F2 · F3 · F4 · F6 · F8 | Elenco · Mappa · Sorteggio · Calendario · Impostazioni |
+| Ctrl+S · Ctrl+Maiusc+S | Salva · Salva con nome |
+| F9 | Sorteggia |
+| F7 | Sostituisci il fratello selezionato |
+| Ctrl+Z · Ctrl+Y | Annulla · Ripeti (nel Sorteggio e nell'Elenco) |
+| Ctrl + rotella | Zoom |
+
+Barra di scorrimento: corpo per scorrere, estremità rosse per ingrandire o ridurre. Menu «Vista»: zoom, tema, carattere, densità, scheda laterale, barra laterale. Su telefono, scorrimento orizzontale sulla barra delle schede per cambiare scheda.
+
+## Pubblicazione su GitHub Pages
+
+1. Creare il repository pubblico `tesseract-gruppi` e caricare i file di questa cartella.
+2. Settings → Pages → Deploy from a branch → `main` / root.
+3. L'indirizzo sarà `https://NOME-UTENTE.github.io/tesseract-gruppi/`.
+
+## Privacy
+
+`.gitignore` esclude `dati/`, `*.tesseract`, `*.xlsx`, `*.csv`. Le chiavi API delle mappe si inseriscono in Impostazioni e restano sul dispositivo. Alla geocodifica si invia solo la stringa dell'indirizzo, mai i nomi. I dati dei fratelli nel file Drive non sono cifrati dall'app: sono protetti dall'account Google.

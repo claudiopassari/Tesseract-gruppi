@@ -1,0 +1,12 @@
+# Dati reali dei fratelli: non devono mai essere pubblicati
+dati/
+*.tesseract
+*.tesseract.json
+*.xlsx
+*.xls
+*.csv
+!template/*.xlsx
+
+# File di sistema
+.DS_Store
+Thumbs.db
