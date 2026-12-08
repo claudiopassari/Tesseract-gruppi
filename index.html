@@ -592,8 +592,6 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
         <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
         <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
         <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button">Casa</button><button class="chip" data-mf="auto" type="button">Auto</button><button class="chip" data-mf="cant" type="button">Cantori</button><button class="chip" data-mf="cat" type="button">Catechisti</button></div>
-        <div class="lbl" style="margin:.7rem 0 .3rem">Colore dei segnaposto</div>
-        <div class="seg" id="m-col"><button data-c="neutro" class="on" type="button">Neutro</button><button data-c="gruppo" type="button">Per gruppo</button></div>
       </div>
       <div class="card"><h2 style="font-size:.95rem;margin-bottom:.5rem">Luoghi di celebrazione</h2><div id="m-luoghi"></div><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button></div>
       <div class="card det" id="m-det" hidden></div>
@@ -794,7 +792,7 @@ const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},me
 const clampMesi=n=>Math.max(3,Math.min(1200,Math.round(+n)||12));
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
-  cal:{mese:new Date(),vista:'mese',caricati:new Set()},mapSel:null,mapCol:'neutro',mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
+  cal:{mese:new Date(),vista:'mese',caricati:new Set()},mapSel:null,mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
 (()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
   if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;S.impost=o})();
 const P=id=>S.byId.get(id);
@@ -845,7 +843,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.5.1',SW_DATA='09/12/2026';
+const SW_VER='0.5.2',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   S.persone=(j.persone||[]).map(normP);
@@ -1245,7 +1243,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
     if(m.fornitore==='maptiler'&&m.chiave)return `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(m.chiave)}`;
     return {version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:this.attr+' contributors'}},layers:[{id:'sfondo',type:'background',paint:{'background-color':'#e9e5d8'}},{id:'osm',type:'raster',source:'osm'}]}},
   reset(){try{if(this.map)this.map.remove()}catch(e){}this.map=null;this.eng=null;this.els.clear();this.mk.clear();this.pronto=false;const b=$('#mapa');b.innerHTML='';b.className=''},
-  colore(f){if(S.mapCol==='gruppo'&&S.board.mar){const b=S.board.mar,n=b.cont.length-1;for(let i=0;i<n;i++)if(b.cont[i].unita.some(u=>u.some(id=>f.ps.some(p=>p.id===id))))return `var(--g${i%6})`;return 'var(--g4)'}return 'var(--acc)'},
+  colore(f){return 'var(--acc)'},
   visibile(f){const q=S.mapQ.trim().toLowerCase();if(q&&!(f.ps.map(nomeC).join(' ')+' '+f.ind).toLowerCase().includes(q))return false;
     for(const k of S.mapF){if(k==='casa'&&!f.ps.some(p=>p.casa))return false;if(k==='auto'&&!f.ps.some(p=>p.auto))return false;if(k==='cant'&&!f.ps.some(p=>p.ruoli.cant))return false;if(k==='cat'&&!f.ps.some(p=>p.ruoli.cat))return false}return true},
   async avvia(){
@@ -1301,7 +1299,6 @@ $('#m-det').addEventListener('click',e=>{const b=e.target.closest('[data-sch]');
 $('#m-q').addEventListener('input',e=>{S.mapQ=e.target.value;Mappa.aggiorna()});
 $('#m-flags').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;const k=b.dataset.mf;S.mapF.has(k)?S.mapF.delete(k):S.mapF.add(k);b.classList.toggle('on');Mappa.aggiorna()});
 $('#m-vis').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;S.mapVis[k]=!S.mapVis[k];b.classList.toggle('on',S.mapVis[k]);Mappa.aggiorna()});
-$('#m-col').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='gruppo'&&!S.board.mar)toast('Eseguire prima un sorteggio nella modalità Distribuzione.');S.mapCol=b.dataset.c;$$('#m-col button').forEach(x=>x.classList.toggle('on',x===b));Mappa.aggiorna()});
 /* ---- Luoghi di celebrazione ---- */
 function rendiLuoghi(){const b=$('#m-luoghi');if(!b)return;
   b.innerHTML=S.luoghi.map(l=>`<div class="lu${S.mapSel==='L'+l.id?' sel':''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat==null?' disabled':''}>${ic('map','s')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x','s')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat==null?(l.ind?'senza posizione: usare «Geocodifica indirizzi»':'indirizzo mancante'):'posizionato sulla mappa'}</small></div>`).join('')||'<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">Nessun luogo inserito.</div>'}
