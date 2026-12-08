@@ -401,7 +401,6 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 #app{height:100vh;height:100dvh}
 .rd{display:block;padding:.3rem .4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft tbody tr{cursor:pointer}
-span.tgl{pointer-events:none}
 @media (max-width:1000px){.tw{max-height:calc(100vh - 19rem);max-height:calc(100dvh - 19rem)}}
 
 #f-filtri{display:none}
@@ -411,6 +410,40 @@ span.tgl{pointer-events:none}
   .frm.fcoll .frq,.frm.fcoll #f-ruoli,.frm.fcoll #f-flags .chip{display:none}
   .tw{max-height:calc(100vh - 14rem);max-height:calc(100dvh - 14rem)}
   .frm:not(.fcoll) .tw{max-height:calc(100vh - 19rem);max-height:calc(100dvh - 19rem)}
+}
+
+/* v0.5 */
+.spl{display:flex}
+.spl .btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0}
+.spl #btn-file{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px;padding-inline:.55rem}
+.vlist{display:flex;flex-wrap:wrap;gap:.45rem}
+#f-filtri{display:inline-flex!important}
+.frm.fcoll .frq,.frm.fcoll #f-ruoli,.frm.fcoll #f-flags{display:none}
+.tools.vrow{margin-bottom:.6rem}
+.tools.r2{margin-bottom:.6rem}
+#f-conta{white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center;margin-top:.6rem;font-size:.78rem;color:var(--mut)}
+.leg span{display:inline-flex;align-items:center;gap:.3rem}
+.leg .bd{margin-right:0}
+.ft tr.cpr td:first-child{box-shadow:inset 4px 0 0 var(--cpc,var(--bd))}
+.ft tr.cpr.c0{--cpc:var(--g0)}.ft tr.cpr.c1{--cpc:var(--g1)}.ft tr.cpr.c2{--cpc:var(--g2)}.ft tr.cpr.c3{--cpc:var(--g3)}.ft tr.cpr.c4{--cpc:var(--g4)}.ft tr.cpr.c5{--cpc:var(--g5)}
+.sw{display:inline-flex;align-items:center;gap:.45rem;border:0;background:none;padding:.2rem .3rem;border-radius:999px;font-size:.82rem;color:var(--mut);white-space:nowrap}
+.sw i{position:relative;width:2rem;height:1.1rem;border-radius:999px;background:var(--bd);flex:none;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:.12rem;top:.12rem;width:.86rem;height:.86rem;border-radius:50%;background:#fff;transition:transform .15s}
+.sw.on i{background:var(--ok)}.sw.on i::after{transform:translateX(.9rem)}
+.sw.mx i{background:var(--oro)}.sw.on,.sw.mx{color:var(--ink)}
+.sw:hover{background:var(--surf2)}
+.dback{display:none}
+@media (max-width:1000px){
+  #detail{width:100vw!important;max-width:none;border-radius:0;padding:.8rem 1rem}
+  #det-scrim{display:none!important}
+  .dback{display:inline-grid;font-size:1.3rem}
+  #d-coll{display:none}
+  .tools.r2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .tools.r2>*{flex:none}
+  .tools.vrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .tools.vrow>*{flex:none}
+  .tools.vrow .bl{display:none}
 }
 </style>
 </head>
@@ -470,30 +503,18 @@ span.tgl{pointer-events:none}
     <div class="hdr">
       <button class="ib" id="btn-info" type="button" title="Informazioni su Tesseract" aria-label="Informazioni"><svg class="i"><use href="#i-info"/></svg></button>
       <button class="ind ok" id="ind" type="button"><span class="dot sg-ok"></span><span class="it">Salvato</span></button>
-      <div class="vm">
-        <button class="btn" id="btn-file" type="button" aria-haspopup="true"><svg class="i s"><use href="#i-save"/></svg><span class="bl">File</span></button>
+      <div class="vm spl">
+        <button class="btn pri" id="btn-salva" type="button" title="Salva (Ctrl + S)"><svg class="i s"><use href="#i-save"/></svg><span class="bl">Salva</span></button><button class="btn" id="btn-file" type="button" aria-haspopup="true" aria-label="Altre azioni sul file" title="Altre azioni sul file"><span aria-hidden="true">&#9662;</span></button>
         <div class="menu" id="menu-file" hidden>
-          <button data-fc="sov" type="button">Salva <kbd>Ctrl + S</kbd></button>
-          <button data-fc="nome" type="button">Salva con nome… <kbd>Ctrl + Maiusc + S</kbd></button>
           <button data-fc="rev" type="button">Nuova revisione</button>
+          <button data-fc="nome" type="button">Salva con nome… <kbd>Ctrl + Maiusc + S</kbd></button>
+          <button data-fc="sov" type="button">Sovrascrivi <kbd>Ctrl + S</kbd></button>
           <hr>
           <button data-fc="drive" type="button">Apri da Drive…</button>
           <button data-fc="loc" type="button">Apri dal dispositivo…</button>
           <button data-fc="copia" type="button">Scarica una copia</button>
-        </div>
-      </div>
-      <div class="vm">
-        <button class="btn" id="btn-vista" type="button" aria-haspopup="true"><svg class="i s"><use href="#i-eye"/></svg><span class="bl">Vista</span></button>
-        <div class="menu" id="menu-vista" hidden>
-          <button data-cmd="zoom+" type="button">Ingrandisci <kbd>Ctrl + rotella</kbd></button>
-          <button data-cmd="zoom-" type="button">Riduci <kbd>Ctrl + rotella</kbd></button>
-          <button data-cmd="zoom0" type="button">Zoom 100%</button>
           <hr>
-          <button data-cmd="tema" type="button">Tema <kbd id="v-tema">chiaro</kbd></button>
-          <button data-cmd="font" type="button">Carattere <kbd id="v-font">Sistema</kbd></button>
-          <button data-cmd="densita" type="button">Elenco <kbd id="v-dens">comodo</kbd></button>
-          <button data-cmd="dettaglio" type="button">Scheda laterale <kbd id="v-det">espansa</kbd></button>
-          <button data-cmd="barra" type="button">Barra laterale <kbd id="v-barra">estesa</kbd></button>
+          <button data-fc="log" type="button">Registro modifiche</button>
         </div>
       </div>
     </div>
@@ -507,32 +528,36 @@ span.tgl{pointer-events:none}
 <section class="pane" id="p-fratelli">
   <div class="split fr" id="split-fr">
     <aside class="card dt" id="detail">
-      <div class="dth"><b class="dtt">Scheda</b><span class="dtv">Scheda</span><button class="ib on" id="d-coll" type="button" title="Comprimi la scheda" aria-label="Comprimi o espandi la scheda"><svg class="i"><use href="#i-panel"/></svg></button></div>
+      <div class="dth"><button class="ib dback" id="d-back" type="button" aria-label="Chiudi la scheda"><span aria-hidden="true">&larr;</span></button><b class="dtt">Scheda</b><span class="dtv">Scheda</span><button class="ib on" id="d-coll" type="button" title="Comprimi la scheda" aria-label="Comprimi o espandi la scheda"><svg class="i"><use href="#i-panel"/></svg></button></div>
       <div id="detail-body"></div>
     </aside>
     <div class="frm" style="min-width:0">
-      <div class="tools">
-        <div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div>
+      <div class="tools vrow" id="f-vrow">
+        <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
+        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco" title="Per famiglia: le coppie sono in una sola riga. Per persona: una riga per ogni fratello."><button data-v="fam" type="button">Per famiglia</button><button data-v="per" type="button">Per persona</button></div>
+        <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine" aria-label="Colonne"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="f-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
+        <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)" aria-label="Importa ed esporta"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">CSV</span></button>
+        <input type="file" id="f-file" accept=".csv,.txt,text/csv" hidden>
+      </div>
+      <div class="tools"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div></div>
+      <div class="tools r2" id="f-r2">
+        <div class="seg sm" id="f-tipo" role="group" aria-label="Tutti, singoli o coppie"><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="singoli" type="button">Solo singoli</button><button data-v="coppie" type="button">Solo coppie</button></div>
         <button class="btn sm" id="f-filtri" type="button" aria-expanded="false"><svg class="i s"><use href="#i-filter"/></svg>Filtri</button>
-        <div class="seg sm" id="f-tipo" role="group" aria-label="Singoli o coppie"><button data-v="singoli" type="button">Singoli</button><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="coppie" type="button">Coppie</button></div>
+        <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
+        <button class="btn sm" id="f-undo" type="button" title="Annulla" aria-label="Annulla" disabled><svg class="i s"><use href="#i-undo"/></svg></button>
+        <button class="btn sm" id="f-redo" type="button" title="Ripeti" aria-label="Ripeti" disabled><svg class="i s"><use href="#i-redo"/></svg></button>
+        <span class="mut" id="f-conta" style="font-size:.8rem"></span>
+        <button class="btn sm gh" id="f-reset" type="button" hidden>Azzera i filtri</button>
       </div>
       <div class="tools frq"><span class="lbl">Frequenza</span><div class="rg" id="f-rng"></div></div>
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: O = almeno uno, E = tutti"><button data-v="O" class="on" type="button">O</button><button data-v="E" type="button">E</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
         <button class="chip" data-fl="casa" type="button">Casa</button><button class="chip" data-fl="auto" type="button">Auto</button><button class="chip" data-fl="escludi" type="button">Escludi</button><button class="chip" data-fl="forza" type="button">Forza</button><button class="chip" data-fl="inatt" type="button" title="Mostra anche chi è perso o salito al Padre">Persi e saliti al Padre</button>
-        <span style="flex:1"></span>
-        <span class="mut" id="f-conta" style="font-size:.8rem"></span>
-        <button class="btn sm gh" id="f-reset" type="button" hidden>Azzera i filtri</button>
-        <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
-        <button class="btn sm" id="f-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo</button>
-        <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine" aria-label="Colonne"><svg class="i s"><use href="#i-cols"/></svg></button>
-        <button class="btn sm" id="f-undo" type="button" title="Annulla" aria-label="Annulla" disabled><svg class="i s"><use href="#i-undo"/></svg></button>
-        <button class="btn sm" id="f-redo" type="button" title="Ripeti" aria-label="Ripeti" disabled><svg class="i s"><use href="#i-redo"/></svg></button>
-        <button class="btn sm" id="f-log" type="button" title="Registro di sistema" aria-label="Registro di sistema"><svg class="i s"><use href="#i-log"/></svg></button>
-        <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta" aria-label="Importa ed esporta"><svg class="i s"><use href="#i-doc"/></svg></button>
-        <input type="file" id="f-file" accept=".csv,.txt,text/csv" hidden>
       </div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
+      <div class="leg" id="f-leg"></div>
     </div>
   </div>
 </section>
@@ -626,8 +651,8 @@ span.tgl{pointer-events:none}
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
     <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
   </div>
-  <div class="note" id="c-nota" style="margin-bottom:.8rem"></div>
   <div id="c-corpo"></div>
+  <div class="note cn" id="c-nota" style="margin-top:.8rem"></div>
 </section>
 
 <!-- IMPOSTAZIONI -->
@@ -645,6 +670,14 @@ span.tgl{pointer-events:none}
     <div class="card"><h2>Aspetto</h2>
       <div class="fld"><label for="i-tema">Tema</label><select id="i-tema"></select></div>
       <div class="fld"><label for="i-font">Carattere</label><select id="i-font"></select></div>
+      <div class="fld"><label>Dimensione e disposizione</label>
+        <div class="vlist" id="menu-vista">
+          <button class="btn sm" data-cmd="zoom-" type="button" title="Riduci (Ctrl + rotella)">Riduci</button><button class="btn sm" data-cmd="zoom0" type="button">Zoom 100%</button><button class="btn sm" data-cmd="zoom+" type="button" title="Ingrandisci (Ctrl + rotella)">Ingrandisci</button>
+          <button class="btn sm" data-cmd="densita" type="button">Righe dell'elenco: <b id="v-dens">comode</b></button>
+          <button class="btn sm" data-cmd="dettaglio" type="button">Scheda laterale: <b id="v-det">espansa</b></button>
+          <button class="btn sm" data-cmd="barra" type="button">Barra laterale: <b id="v-barra">estesa</b></button>
+        </div>
+      </div>
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
     </div>
     <div class="card"><h2>Mappa</h2>
@@ -753,7 +786,8 @@ const iniz=p=>((p.nome[0]||'')+(p.cognome[0]||'')).toUpperCase()||'?';
 const nomeC=p=>(`${p.nome} ${p.cognome}`).trim()||'Senza nome';
 const upers=u=>u.map(P).filter(Boolean);
 function unitLabel(u){const ps=upers(u);if(!ps.length)return'';return ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].nome} e ${ps[1].nome} ${ps[0].cognome}`:ps.map(nomeC).join(' e ')}
-const RUOLI=[['resp','R','Responsabile'],['vice','V','Vice responsabile'],['corr','Co','Corresponsabile'],['cat','Ca','Catechista'],['cant','Cn','Cantore'],['did','Di','Didascalo'],['pres','Pr','Presbitero'],['carisma','Cx','Carisma']];
+const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['cant','Cant','Cantore'],['did','Did','Didascalo'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
+const RUOLI_COPPIA=['did','cat'];
 const nomeRuolo=k=>(RUOLI.find(r=>r[0]===k)||[0,0,k])[2];
 const ruoliVuoti=()=>Object.fromEntries(RUOLI.map(r=>[r[0],false]));
 const badgeR=p=>RUOLI.filter(([k])=>p.ruoli[k]).map(([k,s,t])=>`<i class="bd ${k}" title="${t}${k==='carisma'&&p.carismaNota?': '+esc(p.carismaNota):''}">${s}</i>`).join('');
@@ -787,11 +821,12 @@ const COMUNI=['indirizzo','lat','lng','figli','cognome'];
 function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)return;const a=f.ps[0];
   const si=f.ps.find(p=>p.indirizzo);if(si&&!a.indirizzo){a.indirizzo=si.indirizzo;a.lat=si.lat;a.lng=si.lng}
   const sf=f.ps.find(p=>p.figli);if(sf&&!a.figli)a.figli=sf.figli;
-  const c={casa:f.ps.some(p=>p.casa),auto:f.ps.some(p=>p.auto),escludi:f.ps.some(p=>p.escludi),forza:f.ps.some(p=>p.forza),livello:Math.max(...f.ps.map(p=>p.livello)),prec:Math.max(...f.ps.map(p=>p.prec))};
-  f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)})});return n}
+  const c={casa:f.ps.some(p=>p.casa),auto:f.ps.some(p=>p.auto),escludi:f.ps.some(p=>p.escludi),forza:f.ps.some(p=>p.forza)};
+  f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)});
+  RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.4',SW_DATA='08/12/2026';
+const SW_VER='0.5',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   S.persone=(j.persone||[]).map(normP);
@@ -833,11 +868,11 @@ const famiglieAttive=()=>famiglie().filter(f=>f.ps.some(attiva));
 const FLAGS=[['casa','Casa'],['auto','Auto'],['escludi','Escludi'],['forza','Forza']];
 const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','9rem','freq'],['stato','Stato','9.5rem','stt'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
-const COLV0=['cognome','nome','indirizzo','ruoli','livello','casa','auto','nfigli','cont'];
-const vista=Object.assign({ord:COLS.map(c=>c[0]),vis:COLV0.slice(),sort:{k:'cognome',d:1}},LS.g('colonne',{}));
+const COLV0=['cognome','nome','indirizzo','ruoli','livello','stato','casa','auto','escludi','forza','nfigli','cont'];
+const vista=Object.assign({ord:COLS.map(c=>c[0]),vis:COLV0.slice(),sort:{k:'cognome',d:1}},LS.g('colonne2',{}));
 vista.ord=vista.ord.filter(k=>COLM[k]);COLS.forEach(c=>{if(!vista.ord.includes(c[0]))vista.ord.push(c[0])});
 vista.vis=vista.vis.filter(k=>COLM[k]);if(!vista.vis.length)vista.vis=COLV0.slice();if(!vista.sort||!COLM[vista.sort.k])vista.sort={k:'cognome',d:1};
-const salvaVista=()=>LS.s('colonne',vista);
+const salvaVista=()=>LS.s('colonne2',vista);
 const colVis=()=>vista.ord.filter(k=>vista.vis.includes(k));
 const numerica=k=>COLM[k][3]==='num'||k==='cont'||k==='nfigli';
 const filt={q:'',ruoli:new Set(),rmode:'O',tipo:'tutti',fmin:1,fmax:4,fl:new Set(),col:{}};
@@ -845,7 +880,7 @@ const partner=p=>p.coppiaId==null?null:S.persone.find(q=>q.coppiaId===p.coppiaId
 const unitLabelF=f=>unitLabel(f.ps.map(p=>p.id));
 function valCol(f,k){const ps=f.ps;switch(k){
   case 'cognome':return ps[0].cognome;case 'nome':return ps.map(p=>p.nome).join(' e ');case 'sesso':return ps.map(p=>p.sesso).join('');case 'tel':return ps.map(p=>p.tel).join(' ');
-  case 'indirizzo':return ps[0].indirizzo;case 'tipo':return ps.length>1?'Coppia':'Singolo';
+  case 'indirizzo':return ps[0].indirizzo;case 'tipo':return (f.fam||f).ps.length>1?'Coppia':'Singolo';
   case 'ruoli':return RUOLI.filter(r=>ps.some(p=>p.ruoli[r[0]])).map(r=>r[2]).join(' ');
   case 'carismaNota':return ps.map(p=>p.ruoli.carisma?p.carismaNota:'').join(' ').trim();
   case 'livello':return Math.max(...ps.map(p=>p.livello));case 'stato':return ps.map(p=>p.stato).join(' ');
@@ -859,30 +894,32 @@ function passaCol(f,k,c){const t=COLM[k][3],v=valCol(f,k);
   if(t==='ses'||t==='stt')return !c.v||String(v).includes(c.v);
   return !c.t||norm(v).includes(norm(c.t))}
 function listaF(){const q=norm(filt.q);
-  const l=famiglie().filter(f=>{const ps=f.ps;
+  const base=vistaEl==='per'?famiglie().flatMap(f=>f.ps.map(p=>({key:f.key,ps:[p],fam:f}))):famiglie();
+  const l=base.filter(f=>{const ps=f.ps;
     if(q&&!norm(ps.map(p=>`${p.nome} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
     if(filt.ruoli.size){const ks=[...filt.ruoli],h=k=>ps.some(p=>p.ruoli[k]);if(!(filt.rmode==='E'?ks.every(h):ks.some(h)))return false}
     const lv=Math.max(...ps.map(p=>p.livello));if(lv<filt.fmin||lv>filt.fmax)return false;
-    if(filt.tipo==='coppie'&&ps.length<2)return false;if(filt.tipo==='singoli'&&ps.length>1)return false;
+    const nfam=(f.fam||f).ps.length;if(filt.tipo==='coppie'&&nfam<2)return false;if(filt.tipo==='singoli'&&nfam>1)return false;
     if(!filt.fl.has('inatt')&&!ps.some(attiva))return false;
     for(const k of filt.fl){if(k==='inatt')continue;if(!ps.some(p=>p[k]))return false}
     for(const [k,c] of Object.entries(filt.col))if(!passaCol(f,k,c))return false;return true});
   const {k,d}=vista.sort;
   l.sort((a,b)=>{const x=valCol(a,k),y=valCol(b,k);let r=(typeof x==='number'||typeof x==='boolean')?(+x-+y):String(x).localeCompare(String(y),'it');
-    if(!r)r=a.ps[0].cognome.localeCompare(b.ps[0].cognome,'it')||a.ps[0].nome.localeCompare(b.ps[0].nome,'it');return r*d});
+    if(!r)r=a.ps[0].cognome.localeCompare(b.ps[0].cognome,'it')||String(a.key).localeCompare(String(b.key))||(a.ps[0].sesso===b.ps[0].sesso?0:a.ps[0].sesso==='M'?-1:1)||a.ps[0].nome.localeCompare(b.ps[0].nome,'it');return r*d});
   return l}
 function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello')return filt.fmin>1||filt.fmax<4;return !!filt.col[k]}
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin>1||filt.fmax<4?1:0)+filt.fl.size+Object.keys(filt.col).length;
+let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
 function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
     case 'txt':return `<span class="rd">${esc(a[k])}</span>`;
     case 'nm':return `<span class="rd">${ps.map(p=>esc(p.nome)).join(' <span class="mut">e</span> ')}</span>`;
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
-    case 'stt':return `<span class="rd">${ps.map(p=>(STATI.find(s=>s[0]===p.stato)||[0,''])[1]).join(' · ')}</span>`;
+    case 'stt':{const att=ps.filter(p=>p.stato!=='padre');if(!att.length)return `<span class="rd">${ps.map(p=>(STATI.find(s=>s[0]===p.stato)||[0,''])[1]).join(' · ')}</span>`;const on=att.every(p=>p.stato==='attivo'),mx=!on&&att.some(attiva);return `<button type="button" class="sw${on?' on':''}${mx?' mx':''}" data-st="1" role="switch" aria-checked="${on}" title="Attivo / non attivo"><i></i><span>${on?'Attivo':mx?'Misto':'Non attivo'}</span></button>`}
     case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
     case 'freq':return `<span class="rd">${(LIV.find(l=>l[0]===v)||[0,''])[1]}</span>`;
-    case 'bool':return `<span class="tgl ${k}${v?' on':''}" title="${COLM[k][1]}: ${v?'sì':'no'}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</span>`;
+    case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLM[k][1]}: ${v?'sì':'no'}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</button>`;
     case 'num':return `<span class="rd">${v}</span>`;
     case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<span class="rcb">${any?ps.map(p=>(ps.length>1?`<b class="ri">${esc((p.nome[0]||'?').toUpperCase())}</b>`:'')+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</span>`}
     default:return `<span class="${k==='tipo'||k==='carismaNota'?'mut':''}" data-v="${k}">${esc(v)}</span>`}}
@@ -901,11 +938,12 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(COLM[k][2]),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}">${ic('filter','s')}</button></th>`}).join('');
-  const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
+  const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop;
   box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${COLM[k][2]}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
   box.scrollLeft=sx;box.scrollTop=sy;
-  const nu=(filt.fl.has('inatt')?famiglie():famiglieAttive()).length;$('#f-conta').textContent=`${l.length} di ${nu} righe · ${S.persone.filter(attiva).length} persone attive`;
+  const nu=vistaEl==='per'?S.persone.filter(p=>filt.fl.has('inatt')||attiva(p)).length:(filt.fl.has('inatt')?famiglie():famiglieAttive()).length;$('#f-conta').textContent=`${l.length} di ${nu} righe · ${S.persone.filter(attiva).length} persone attive`;
+  $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo), stato (attivo / non attivo).</span>';
   rendiToolbar();requestAnimationFrame(updSB)}
 /* ---- Intestazione e filtri ---- */
 function rendiToolbar(){
@@ -913,6 +951,7 @@ function rendiToolbar(){
   $$('#f-ruoli .chip[data-rk]').forEach(b=>b.classList.toggle('on',filt.ruoli.has(b.dataset.rk)));
   $$('#f-rmode button').forEach(b=>b.classList.toggle('on',b.dataset.v===filt.rmode));
   $$('#f-tipo button').forEach(b=>b.classList.toggle('on',b.dataset.v===filt.tipo));
+  $$('#f-vis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vistaEl));
   $$('#f-flags .chip[data-fl]').forEach(b=>b.classList.toggle('on',filt.fl.has(b.dataset.fl)));
   if(rngF)rngF.set(filt.fmin,filt.fmax);
   const n=nFiltri(),r=$('#f-reset');r.hidden=!n;r.textContent=`Azzera i filtri (${n})`}
@@ -970,7 +1009,8 @@ function conferma(tit,html,ok){return new Promise(r=>{modale(`<h2>${tit}</h2><p 
 async function impostaRuolo(p,k,val){
   if(val&&(k==='resp'||k==='vice')){const altro=S.persone.find(q=>q.id!==p.id&&q.ruoli[k]);
     if(altro){const ok=await conferma(nomeRuolo(k),`Il ruolo è già assegnato a <b>${esc(nomeC(altro))}</b>. Può esserci una sola persona: trasferirlo a <b>${esc(nomeC(p))}</b>?`,'Trasferisci');if(!ok)return false;altro.ruoli[k]=false}}
-  p.ruoli[k]=val;modificato(`${val?'Assegnato':'Rimosso'} il ruolo «${nomeRuolo(k)}»: ${nomeC(p)}`);return true}
+  p.ruoli[k]=val;const cq=RUOLI_COPPIA.includes(k)?partner(p):null;if(cq)cq.ruoli[k]=val;
+  modificato(`${val?'Assegnato':'Rimosso'} il ruolo «${nomeRuolo(k)}»: ${nomeC(p)}${cq?' e '+nomeC(cq):''}`);return true}
 function apriPopRuoli(f,anchor){
   const draw=()=>`<div class="t">Ruoli</div><div class="pf">${f.ps.map(p=>`<div class="pers" data-pid="${p.id}"><div class="lbl">${esc(nomeC(p))}</div>${ruoliEd(p)}</div>`).join('')}</div>`;
   const pop=nuovoPop(draw(),anchor);
@@ -983,25 +1023,30 @@ function rendiDettaglio(){
   if(!p0){box.innerHTML=`<div class="vuoto">${ic('users')}Seleziona una riga dell'elenco.</div>`;return}
   const f=famDi(p0),ps=f.ps,a=ps[0],cp=ps.length>1,singoli=S.persone.filter(q=>q.coppiaId==null&&!ps.includes(q));
   const mesiTxt=S.impost.mesi<24?S.impost.mesi+' mesi':(S.impost.mesi/12)+' anni';
+  const stU=ps.every(p=>p.stato===ps[0].stato)?ps[0].stato:'',lvU=ps.every(p=>p.livello===ps[0].livello)?ps[0].livello:0;
+  const optSt=(v,mix)=>(mix&&!v?'<option value="" selected>Misto</option>':'')+STATI.map(([x,n])=>`<option value="${x}"${v===x?' selected':''}>${n}</option>`).join('');
+  const optLv=(v,mix)=>(mix&&!v?'<option value="" selected>Diversa</option>':'')+LIV.map(([n,t,d])=>`<option value="${n}"${v===n?' selected':''}>${t} · ${d}</option>`).join('');
+  const sesso=cp?ps.find(p=>p.sesso==='M')||a:a;
   box.innerHTML=`<div class="row" style="margin-bottom:.9rem"><span class="av c${colH(f.key)}" style="width:3rem;height:3rem;font-size:.95rem">${esc(iniz(a))}</span><div><h2>${esc(unitLabelF(f))}</h2><div class="mut" style="font-size:.84rem">${cp?'Coppia':'Singolo'}</div></div></div>
-    <h3>Dati ${cp?'della coppia':'del fratello'}</h3>
-    <div class="inl"><div class="fld"><label>Cognome${cp?' (del marito)':''}</label><input type="text" data-k="cognome" value="${esc(a.cognome)}"></div><div class="fld"><label>Frequenza</label><select data-k="livello">${LIV.map(([n,t,d])=>`<option value="${n}"${valCol(f,'livello')===n?' selected':''}>${t} · ${d}</option>`).join('')}</select></div></div>
+    <h3>${cp?'Coppia':'Dati del fratello'}</h3>
+    <div class="inl"><div class="fld"><label>Cognome${cp?' (del marito)':''}</label><input type="text" data-k="cognome" value="${esc(a.cognome)}"></div><div class="fld"><label>Stato${cp?' della coppia':''}</label><select data-dst="1">${optSt(stU,true)}</select></div></div>
+    ${ps.some(attiva)?`<div class="fld"><label>Frequenza${cp?' (per entrambi)':''}</label><select data-k="livello">${optLv(lvU,true)}</select></div>`:''}
     <div class="fld"><label>Indirizzo</label><input type="text" data-k="indirizzo" value="${esc(a.indirizzo)}" placeholder="Via, numero, CAP Milano"></div>
     <div class="row" style="margin-bottom:.5rem">${a.indirizzo?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.indirizzo)}">${ic('ext','s')}Apri su Google Maps</a>`:''}<button class="btn sm" data-act="mappa" type="button">${ic('map','s')}Mostra sulla mappa</button></div>
     ${FLAGS.map(([k,t])=>`<label class="tg"><input type="checkbox" data-f="${k}" ${valCol(f,k)?'checked':''}><span>${t}${cp&&(k==='casa'||k==='auto')?'<small>Una sola per la coppia.</small>':''}</span></label>`).join('')}
     <div class="fld" style="margin-top:.6rem"><label>Figli (nomi separati da virgola)</label><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Es. Marco, Giulia"><div class="mut" style="font-size:.8rem;margin-top:.2rem">Numero di figli: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></div></div>
-    <h3>${cp?'Persone':'Persona'}</h3>
+    <h3>${cp?'Componenti della famiglia':'Persona'}</h3>
     ${ps.map(p=>`<div class="pers" data-pid="${p.id}"><div class="inl"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld" style="max-width:6rem"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
       <div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div>
-      <div class="fld"><label>Stato</label><select data-k="stato" data-pid="${p.id}">${STATI.map(([v,n])=>`<option value="${v}"${p.stato===v?' selected':''}>${n}</option>`).join('')}</select></div>
-      <div class="lbl" style="margin-bottom:.3rem">Ruoli</div>${ruoliEd(p)}
+      ${cp?`<div class="inl"><div class="fld"><label>Stato</label><select data-k="stato" data-pid="${p.id}">${optSt(p.stato,false)}</select></div>${attiva(p)?`<div class="fld"><label>Frequenza</label><select data-k="livello" data-pid="${p.id}">${optLv(p.livello,false)}</select></div>`:''}</div>`:''}
+      <div class="lbl" style="margin-bottom:.3rem">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
+      <div class="fld" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" data-pid="${p.id}" value="${p.prec||0}"></div>
+      <div class="mut" style="font-size:.84rem;margin-top:.3rem">Contatore: <b style="color:var(--ink)">${cont(p)}</b> (ultimi ${mesiTxt}, più le preparazioni precedenti)</div>
       <div class="row" style="margin-top:.5rem"><button class="btn sm dg" data-act="elimina" data-pid="${p.id}" type="button">${ic('trash','s')}Elimina ${esc(p.nome||'fratello')}</button></div></div>`).join('')}
-    <h3>Coppia</h3>${cp?`<div class="row"><span class="mut" style="font-size:.86rem">Casa, auto, indirizzo, figli e frequenza sono condivisi.</span><button class="btn sm" data-act="sep" type="button">Separa</button></div>`:`<div class="row"><select id="d-part" style="flex:1">${singoli.length?singoli.map(q=>`<option value="${q.id}">${esc(nomeC(q))}</option>`).join(''):'<option value="">Nessun singolo disponibile</option>'}</select><button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'}>Unisci in coppia</button></div><div class="row" style="margin-top:.5rem"><button class="btn sm" data-act="coniuge" type="button">${ic('plus','s')}Aggiungi il coniuge</button></div><div class="mut" style="font-size:.76rem;margin-top:.3rem">Nella coppia i dati comuni sono quelli del marito.</div>`}
-    <h3>Contatore</h3><div class="mut" style="font-size:.86rem">${ps.map(p=>`${esc(p.nome||'?')}: <b style="color:var(--ink)">${cont(p)}</b>`).join(' · ')} (ultimi ${mesiTxt}, più le preparazioni precedenti)</div>
-    <div class="fld" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" value="${valCol(f,'prec')}"></div>`;
+    <h3>Coppia</h3>${cp?`<div class="row"><span class="mut" style="font-size:.86rem">Indirizzo, casa, auto, figli, Escludi e Forza sono condivisi; stato e frequenza si possono impostare anche per ciascuno.</span><button class="btn sm" data-act="sep" type="button">Separa</button></div>`:`<div class="row"><select id="d-part" style="flex:1">${singoli.length?singoli.map(q=>`<option value="${q.id}">${esc(nomeC(q))}</option>`).join(''):'<option value="">Nessun singolo disponibile</option>'}</select><button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'}>Forma coppia</button><button class="btn sm" data-act="coniuge" type="button">Aggiungi coniuge</button></div>`}`;
 }
 function campoInput(t,p0){const k=t.dataset.k,f=famDi(p0);
-  if(t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(!p)return;p[k]=t.value}
+  if(t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(!p)return;p[k]=k==='prec'?Math.max(0,Math.round(+t.value||0)):t.value}
   else if(t.type==='number')setU(f,k,Math.max(0,Math.round(+t.value||0)));
   else{setU(f,k,t.value);if(k==='indirizzo')f.ps.forEach(p=>{p.lat=p.lng=null})}
   if(k==='figli'){$$('[data-v=nfigli]').forEach(()=>{});const c=$(`#f-tab tr[data-id="${f.ps[0].id}"] [data-v=nfigli]`);if(c)c.textContent=nFigli(t.value);const d=$('#d-nf');if(d)d.textContent=nFigli(t.value)}
@@ -1018,6 +1063,7 @@ tab.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;vista.sort=vista.sort.k===k?{k,d:-vista.sort.d}:{k,d:1};salvaVista();rendiFratelli();return}
   const fb=e.target.closest('[data-filt]');if(fb){e.stopPropagation();apriFiltroCol(fb.dataset.filt,fb);return}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const p=S.byId.get(+tr.dataset.id);if(!p)return;const f=famDi(p);
+  const sb=e.target.closest('[data-st]');if(sb){const rp=vistaEl==='per'?[p]:f.ps,att=rp.filter(q=>q.stato!=='padre'),on=att.every(q=>q.stato==='attivo');att.forEach(q=>{q.stato=on?'perso':'attivo'});modificato(`Stato ${on?'non attivo':'attivo'}: ${att.map(nomeC).join(' e ')}`);seleziona(p.id,false);rendiFratelli();rendiDettaglio();return}
   const tg=e.target.closest('[data-b]');if(tg){const k=tg.dataset.b,v=!valCol(f,k);setU(f,k,v);modificato(`${COLM[k][1]} ${v?'attivato':'disattivato'}: ${unitLabelF(f)}`);seleziona(p.id,false);rendiFratelli();return}
   const rb=e.target.closest('[data-ruoli]');if(rb){seleziona(p.id,false);apriPopRuoli(f,rb);return}
   seleziona(p.id,!e.target.closest('input,select'));if(!modTab&&innerWidth>1000&&$('#split-fr').classList.contains('coll'))comprimi()});
@@ -1033,9 +1079,10 @@ tab.addEventListener('dragstart',e=>{const th=e.target.closest('th[data-k]');if(
 tab.addEventListener('dragover',e=>{if(dragCol&&e.target.closest('th[data-k]'))e.preventDefault()});
 tab.addEventListener('drop',e=>{const th=e.target.closest('th[data-k]');if(!th||!dragCol)return;e.preventDefault();const dst=th.dataset.k;if(dst!==dragCol){vista.ord.splice(vista.ord.indexOf(dragCol),1);vista.ord.splice(vista.ord.indexOf(dst),0,dragCol);salvaVista();rendiFratelli()}dragCol=null});
 $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.selId);if(!p0)return;
+  if(t.dataset.dst){const f=famDi(p0),v=t.value;if(v){f.ps.forEach(p=>{p.stato=v});modificato(`Stato: ${unitLabelF(f)}`);rendiFratelli();rendiDettaglio()}return}
   if(t.dataset.cnota){const p=S.byId.get(+t.closest('.pers').dataset.pid);if(p){p.carismaNota=t.value;modificato('Nota del carisma: '+nomeC(p),'cn'+p.id);rendiFratelli()}return}
   if(t.dataset.f){const f=famDi(p0);setU(f,t.dataset.f,t.checked);modificato(`${t.dataset.f} ${t.checked?'attivato':'disattivato'}: ${unitLabelF(f)}`);rendiFratelli();return}
-  if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.k==='stato'){const p=S.byId.get(+t.dataset.pid);if(p)p[t.dataset.k]=t.value}else setU(f,'livello',+t.value);modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();return}
+  if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.k==='stato'||t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(p)p[t.dataset.k]=t.dataset.k==='livello'?+t.value:t.value}else{if(t.value==='')return;setU(f,'livello',+t.value)}modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();if(t.dataset.k==='stato')rendiDettaglio();return}
   if(!t.dataset.k)return;const f=campoInput(t,p0);const h=$('#detail-body h2');if(h)h.textContent=unitLabelF(f);const av=$('#detail-body .av');if(av)av.textContent=iniz(f.ps[0]);rendiFratelli()});
 $('#detail-body').addEventListener('change',e=>{if(e.target.dataset.k==='nome'||e.target.dataset.k==='cognome'){ordina();rendiFratelli()}});
 $('#detail-body').addEventListener('click',async e=>{
@@ -1052,13 +1099,15 @@ $('#detail-body').addEventListener('click',async e=>{
 $('#f-ruoli-chips').innerHTML=RUOLI.map(([k,s,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');
 $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(b){const k=b.dataset.rk;filt.ruoli.has(k)?filt.ruoli.delete(k):filt.ruoli.add(k);rendiFratelli();return}const m=e.target.closest('#f-rmode button');if(m){filt.rmode=m.dataset.v;rendiFratelli()}});
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});
+$('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'?'per':'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
+$('#f-pan').addEventListener('click',()=>{if(innerWidth<=1000)pannelloOv(!$('#detail').classList.contains('ov'));else comprimi()});
+$('#d-back').addEventListener('click',()=>pannelloOv(false));
 $('#f-flags').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;const k=b.dataset.fl;filt.fl.has(k)?filt.fl.delete(k):filt.fl.add(k);rendiFratelli()});
 $('#f-q').addEventListener('input',e=>{filt.q=e.target.value;rendiFratelli()});
 $('#f-reset').addEventListener('click',azzeraFiltri);
 rngF=creaRange($('#f-rng'),(a,b)=>{filt.fmin=a;filt.fmax=b;rendiFratelli()});
 $('#f-col').addEventListener('click',e=>{e.stopPropagation();apriColonne(e.currentTarget)});
 $('#f-undo').addEventListener('click',annullaDati);$('#f-redo').addEventListener('click',ripetiDati);
-$('#f-log').addEventListener('click',apriRegistro);
 $('#f-nuovo').addEventListener('click',()=>{
   azzeraFiltri();const p=normP({id:nuovoId(),nome:'',cognome:'',casa:true,auto:true});S.persone.push(p);riindicizza();ordina();modificato('Nuovo fratello inserito');S.selId=p.id;rendiFratelli();rendiDettaglio();
   const r=$(`#f-tab tr[data-id="${p.id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false);const i=$('#detail-body [data-k=cognome]');if(i)i.focus()});
@@ -1137,8 +1186,8 @@ $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 
 $('#f-mod').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;modTab=b.dataset.v==='mod';LS.s('modTab',modTab);rendiFratelli()});
 
-(()=>{const fr=$('#f-tab').closest('.frm');const sv=LS.g('filtriAperti',false);fr.classList.toggle('fcoll',!sv);$('#f-filtri').setAttribute('aria-expanded',String(sv));
-  $('#f-filtri').addEventListener('click',()=>{const c=fr.classList.toggle('fcoll');$('#f-filtri').setAttribute('aria-expanded',String(!c));LS.s('filtriAperti',!c)})})();
+(()=>{const fr=$('#f-tab').closest('.frm');const sv=LS.g('filtriAperti2',innerWidth>760);fr.classList.toggle('fcoll',!sv);$('#f-filtri').setAttribute('aria-expanded',String(sv));
+  $('#f-filtri').addEventListener('click',()=>{const c=fr.classList.toggle('fcoll');$('#f-filtri').setAttribute('aria-expanded',String(!c));LS.s('filtriAperti2',!c)})})();
 
 /* ================= Mappa ================= */
 const RIS={gl:{js:'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js',jsI:'sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL',css:'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css',cssI:'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK'},
@@ -1199,7 +1248,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
 function rendiMapLista(){
   const fam=Mappa.pronto&&Mappa.fam.length?Mappa.fam:famiglieAttive();
   const l=S.mapVis.fr?fam.filter(f=>Mappa.visibile(f)):[];
-  $('#m-lista').innerHTML=l.map(f=>`<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><span class="av c${colH(f.key)}">${f.ps.length}</span><div><b>${esc(f.ps.map(p=>p.nome).join(' e '))} ${esc(f.ps[0].cognome)}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`).join('')||`<div class="vuoto">${S.mapVis.fr?'Nessun risultato.':'Fratelli nascosti dalla mappa.'}</div>`;
+  $('#m-lista').innerHTML=l.map(f=>`<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><span class="av c${colH(f.key)}">${f.ps.length}</span><div><b>${esc(f.ps.map(p=>p.nome).join(' e '))} ${esc(f.ps[0].cognome)}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`).join('')||`<div class="vuoto">${S.mapVis.fr?'Nessun risultato.':'Fratelli nascosti dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
   const senza=fam.filter(f=>f.lat==null&&f.ind.trim()).length+S.luoghi.filter(x=>x.lat==null&&x.ind.trim()).length,g=$('#m-geo');g.hidden=!senza;if(!g.disabled)g.textContent=`Geocodifica indirizzi (${senza})`;
   const d=$('#m-det');
   if(S.mapSel&&S.mapSel[0]==='L'){const lu=S.luoghi.find(x=>'L'+x.id===S.mapSel);
@@ -1209,7 +1258,7 @@ function rendiMapLista(){
   d.hidden=false;d.innerHTML=`<h2>${esc(f.ps.map(p=>p.nome).join(' e '))} ${esc(f.ps[0].cognome)}</h2><div class="ad">${f.ind?esc(f.ind):'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p=>`<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button></div>`;
 }
 function selFam(k,vola){S.mapSel=k;Mappa.aggiorna();rendiLuoghi();if(vola!==false)Mappa.vai(k,true)}
-$('#m-lista').addEventListener('click',e=>{const it=e.target.closest('.mapitem');if(it)selFam(it.dataset.k,true)});
+$('#m-lista').addEventListener('click',e=>{const mo=e.target.closest('[data-mostra]');if(mo){S.mapVis.fr=true;$$('#m-vis [data-vis=fr]').forEach(b=>b.classList.add('on'));Mappa.aggiorna();return}const it=e.target.closest('.mapitem');if(it)selFam(it.dataset.k,true)});
 $('#m-det').addEventListener('click',e=>{const b=e.target.closest('[data-sch]');if(b){S.selId=+b.dataset.sch;rendiFratelli();rendiDettaglio();mostra('fratelli')}});
 $('#m-q').addEventListener('input',e=>{S.mapQ=e.target.value;Mappa.aggiorna()});
 $('#m-flags').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;const k=b.dataset.mf;S.mapF.has(k)?S.mapF.delete(k):S.mapF.add(k);b.classList.toggle('on');Mappa.aggiorna()});
@@ -1843,8 +1892,7 @@ function mostra(t){
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
 let zoom=1;
 function setZoom(z){zoom=Math.min(1.8,Math.max(.6,z));document.documentElement.style.setProperty('--zoom',zoom);requestAnimationFrame(()=>{updSB();Mappa.ridim()})}
-$('#btn-vista').addEventListener('click',e=>{e.stopPropagation();$('#menu-file').hidden=true;const m=$('#menu-vista');m.hidden=!m.hidden});
-document.addEventListener('click',e=>{if(!e.target.closest('.vm')){$('#menu-vista').hidden=true;$('#menu-file').hidden=true}});
+document.addEventListener('click',e=>{if(!e.target.closest('.vm')){$('#menu-file').hidden=true}});
 $('#menu-vista').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(!b)return;
   switch(b.dataset.cmd){
     case 'zoom+':setZoom(zoom*1.1);break;case 'zoom-':setZoom(zoom/1.1);break;case 'zoom0':setZoom(1);break;
@@ -1860,7 +1908,7 @@ document.addEventListener('keydown',e=>{
   if(m[e.key]){e.preventDefault();chiudiHost();mostra(m[e.key]);return}
   if(e.key==='F9'){e.preventDefault();if(S.tab==='sorteggio')sorteggia();return}
   if(e.key==='F7'){e.preventDefault();if(S.tab==='sorteggio')apriSostituisci();return}
-  if(e.key==='Escape'){chiudiPop();chiudiHost();$('#menu-vista').hidden=true;$('#menu-file').hidden=true;pannelloOv(false);return}
+  if(e.key==='Escape'){chiudiPop();chiudiHost();$('#menu-file').hidden=true;pannelloOv(false);return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();salva(e.shiftKey?'nome':'sov');return}
   if(S.tab!=='sorteggio'&&(e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();annullaDati();return}if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();ripetiDati();return}}
   if(S.tab==='sorteggio'&&(e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){
@@ -1868,12 +1916,14 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---- Menu File, indicatore, scorrimento orizzontale tra le schede ---- */
-$('#btn-file').addEventListener('click',e=>{e.stopPropagation();$('#menu-vista').hidden=true;const m=$('#menu-file');m.hidden=!m.hidden});
+$('#btn-file').addEventListener('click',e=>{e.stopPropagation();const m=$('#menu-file');m.hidden=!m.hidden});
+$('#btn-salva').addEventListener('click',()=>salva('sov'));
 $('#menu-file').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;$('#menu-file').hidden=true;const c=b.dataset.fc;
   if(c==='sov'||c==='nome'||c==='rev')salva(c);
   else if(c==='drive'){if(G.stato!=='google')toast('Accedere con Google per aprire i file da Drive.');else apriDaDrive()}
   else if(c==='loc')$('#file-in').click();
-  else if(c==='copia')scaricaCopia()});
+  else if(c==='copia')scaricaCopia()
+  else if(c==='log')apriRegistro()});
 $('#file-in').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)apriLocale(f)});
 $('#ind').addEventListener('click',()=>salva('sov'));
 (()=>{let x0=0,y0=0,att=false,sw=false;
@@ -1884,9 +1934,9 @@ $('#ind').addEventListener('click',()=>salva('sov'));
   document.addEventListener('click',e=>{if(sw){e.stopPropagation();e.preventDefault();sw=false}},true)})();
 /* ---- Informazioni: revisione del software ---- */
 $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Versione ${SW_VER} · ${SW_DATA}</div></div></div>
-  <p style="margin:.3rem 0 .7rem;line-height:1.5">Gruppi e calendario della comunità: elenco dei fratelli, mappa, sorteggi, pubblicazione sul calendario.</p>
+  <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione dei fratelli della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>
   <p style="margin:.3rem 0 .7rem;line-height:1.5"><b>Autore:</b> Claudio Passari</p>
-  <p class="mut" style="margin:.3rem 0 1rem;font-size:.84rem;line-height:1.5">Nessun account da creare, nessuna raccolta di dati, nessuna pubblicità. I dati dei fratelli restano nel Drive dell'utente che accede; il codice dell'applicazione non li contiene. La versione del software (v) è distinta dalla revisione del file dati (Rev. N nel nome).</p>
+  <p class="mut" style="margin:.3rem 0 1rem;font-size:.8rem;line-height:1.5"><b>Riservatezza e diritti.</b> © 2026 Claudio Passari. Tutti i diritti riservati. Il codice è visibile perché pubblicato, ma non è concesso in licenza: copia, modifica e ridistribuzione sono vietate senza autorizzazione dell'autore. L'uso è gratuito e revocabile. I dati restano nel Drive di chi accede: l'autore non li raccoglie e non vi ha accesso; chi usa il programma è responsabile dei dati che vi inserisce. Il programma è fornito «così com'è».</p>
   <div class="row" style="justify-content:flex-end"><button class="btn pri" id="inf-ok" type="button">Chiudi</button></div>`,h=>{$('#inf-ok',h).addEventListener('click',chiudiHost)}));
 /* ---- Barra di scorrimento con maniglie (scorrimento + zoom) ---- */
 const content=$('#content'),sb=$('#sb'),thumb=$('#thumb');
