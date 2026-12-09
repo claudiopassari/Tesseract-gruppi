@@ -391,9 +391,10 @@ html[data-tema="scuro"] .card,html[data-tema="scuro"] .col{border:1px solid #3d4
 .fsl-s.on.lo i{background:var(--mut);box-shadow:0 0 0 2px var(--mut)}
 .fsl-d{font-size:.84rem;display:flex;align-items:center;gap:.45rem;margin:.05rem 0 .4rem;flex-wrap:wrap}
 .adr{display:flex;gap:.35rem;align-items:center}.adr input{flex:1;min-width:0}
-.r3,.r2{display:grid;gap:.5rem}.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 5.7rem}.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3 .fld,.r2 .fld{margin-bottom:.45rem;min-width:0}.r3 input,.r2 input,.r3 select{width:100%;min-width:0}
+.dr3,.dr2{display:grid;gap:.5rem}.dr3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 5.7rem}.dr2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dr3 .fld,.dr2 .fld{margin-bottom:.45rem;min-width:0}.dr3 input,.dr2 input,.dr3 select{width:100%;min-width:0}
 #detail-body .pers{padding:.55rem .65rem}#detail-body .pers .lbl{margin:.2rem 0 .3rem}#detail-body .rled{gap:.2rem}#detail-body .rled .chip{padding:.1rem .38rem;font-size:.7rem}
 .mn2{margin-top:.6rem;border-top:1px solid var(--bd);padding-top:.5rem}.mn2 summary{cursor:pointer;color:var(--mut);font-size:.84rem;display:flex;align-items:center;gap:.4rem;list-style:none}.mn2 summary::-webkit-details-marker{display:none}.mn2-b{display:grid;gap:.4rem;margin-top:.5rem}.mn2-b .row{margin:0}
+#f-undo,#f-redo{flex:none;width:2rem;height:2rem;padding:0;display:inline-grid;place-items:center}#f-undo .i,#f-redo .i{width:1rem;height:1rem}
 
 .rcb{border:0;background:none;padding:.2rem .3rem;border-radius:8px;display:flex;align-items:center;gap:.05rem;min-height:1.8rem;text-align:left;width:100%;flex-wrap:wrap}
 .rcb:hover{background:var(--surf2)}
@@ -1401,7 +1402,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.26',SW_DATA='09/12/2026';
+const SW_VER='0.27',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1674,8 +1675,8 @@ function rendiDettaglio(){
     <div class="fld"><label>Indirizzo</label><div class="adr"><input type="text" data-k="indirizzo" value="${esc(addr)}" placeholder="Via, numero, CAP Milano"><a class="ib2" id="d-maps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" title="Apri su Google Maps" aria-label="Apri su Google Maps"${addr.trim()?'':' hidden'}>${ic('ext')}</a><button class="ib2" data-act="mappa" type="button" title="Mostra sulla mappa" aria-label="Mostra sulla mappa">${ic('map')}</button></div></div>
     <div class="fld"><label>Figli <span class="mut" style="font-weight:400">· numero: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></span></label><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Nomi separati da virgola"></div>
     ${ps.map(p=>`<div class="pers" data-pid="${p.id}">
-      <div class="r3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
-      <div class="r2"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita</label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM/AAAA"></div></div>
+      <div class="dr3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
+      <div class="dr2"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita</label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM/AAAA"></div></div>
       ${cp?`<div class="lbl">Opzioni di ${esc(p.nome||'questa persona')}</div>${tgGrp(PF.map(k=>tgD(k,p[k],p.id)).join(''),'Opzioni di '+(p.nome||'questa persona'))}<div class="lbl">Frequenza di ${esc(p.nome||'questa persona')}</div>${fslHtml(p.livello,`data-fs="p" data-pid="${p.id}"`,false)}`:''}
       <div class="lbl">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
       <div class="fld adv" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" data-pid="${p.id}" value="${p.prec||0}"></div>
