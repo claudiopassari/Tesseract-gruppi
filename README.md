@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. Senza accesso Google l'app parte in modalità demo con dati interamente fittizi.
 
-Versione del software: **v0.8** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.9** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 

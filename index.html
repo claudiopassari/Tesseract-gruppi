@@ -94,6 +94,7 @@ textarea{resize:vertical;min-height:7rem;font-family:ui-monospace,Menlo,Consolas
 input[type=range]{width:100%;accent-color:var(--acc)}
 .chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--bd);background:var(--surf);border-radius:99px;padding:.25rem .7rem;font-size:.82rem;font-weight:550;color:var(--mut)}
 button.chip:hover{border-color:var(--mut)}
+.serie{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}.serie .chip{cursor:pointer}.srow{display:grid;grid-template-columns:1.4rem minmax(0,9rem) 1fr;gap:.5rem;align-items:center;margin:.35rem 0}.srow input{padding:.35rem .5rem}.imp-r{border:1px solid var(--bd);border-radius:.6rem;padding:.5rem .6rem;margin:.4rem 0;display:grid;grid-template-columns:auto 1fr;gap:.2rem .6rem;align-items:start}.imp-r select{max-width:9rem}.imp-r .mut{grid-column:2;font-size:.78rem;line-height:1.4}.imp-l{max-height:48vh;overflow:auto}
 .chip.on{background:var(--on);color:var(--onink);border-color:var(--on)}
 .seg{display:inline-flex;background:var(--surf2);border:1px solid var(--bd);border-radius:12px;padding:.22rem;gap:.2rem}
 .seg button{border:0;background:none;padding:.45rem .95rem;border-radius:9px;font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
@@ -788,6 +789,7 @@ html[data-tema="scriptorium"] .col.c3{--cc:#5b7fd1}
       <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo</span></label>
       <h3>Preparazione e celebrazione</h3>
       <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia in più o in meno rispetto al numero indicato.</small></div>
+      <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sabati consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie. I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; i Lontani sono usati solo a riempimento.</small></span></label>
       <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
       <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni del sabato in questo periodo, più quelle precedenti inserite a mano.</small></div>
@@ -855,7 +857,7 @@ html[data-tema="scriptorium"] .col.c3{--cc:#5b7fd1}
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
-      <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button></div>
+      <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
       <input type="file" id="x-file" accept=".ics,.json,text/calendar,application/json" hidden>
     </div>
     <div class="card"><h2>Aspetto</h2>
@@ -968,7 +970,7 @@ const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',
 const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'chiaro',font:'sistema'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
-  board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
+  board:{sab:null,mar:null},serie:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
   cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
 (()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
   if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;S.impost=o})();
@@ -1020,7 +1022,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.8',SW_DATA='09/12/2026';
+const SW_VER='0.9',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -1050,7 +1052,7 @@ function modificato(desc,chiave){Mappa.sporca=true;const n=statoDati();
   aggiornaIndicatore();aggiornaUndo()}
 function applicaStato(s){const o=JSON.parse(s),ids=new Set(S.persone.map(p=>p.id));
   S.persone=o.p;S.luoghi=o.l;riindicizza();
-  if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
+  if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
   if(!S.byId.has(S.selId))S.selId=null;Mappa.sporca=true;
   rendiFratelli();rendiDettaglio();rendiLuoghi();rendiMapLista();rendiBoard('sab');rendiBoard('mar')}
 function annullaDati(){if(!DH.u.length)return;const e=DH.u.pop();DH.r.push({s:DH.cur,d:e.d});DH.cur=e.s;DH.ch=null;applicaStato(e.s);registra('dati','Annullato: '+e.d);aggiornaIndicatore();aggiornaUndo();toast('Annullato: '+e.d)}
@@ -1314,7 +1316,7 @@ $('#detail-body').addEventListener('click',async e=>{
   else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
   else if(a==='coniuge'){const q=normP({id:nuovoId(),nome:'',cognome:p0.cognome,sesso:p0.sesso==='M'?'F':'M',indirizzo:p0.indirizzo,lat:p0.lat,lng:p0.lng,casa:p0.casa,auto:p0.auto,figli:p0.figli,livello:p0.livello});S.persone.push(q);riindicizza();const nc=nuovaCoppia();p0.coppiaId=nc;q.coppiaId=nc;sincronizzaCoppie();ordina();modificato('Aggiunto il coniuge di '+nomeC(p0));rendiFratelli();rendiDettaglio();const i=$(`#detail-body [data-k=nome][data-pid="${q.id}"]`);if(i)i.focus()}
   else if(a==='elimina'){const p=S.byId.get(+b.dataset.pid);if(!p)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.lastChild.textContent='Confermare l\'eliminazione';return}
-    const c=partner(p);if(c)c.coppiaId=null;S.persone=S.persone.filter(x=>x.id!==p.id);riindicizza();S.board={sab:null,mar:null};S.lock.clear();
+    const c=partner(p);if(c)c.coppiaId=null;S.persone=S.persone.filter(x=>x.id!==p.id);riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.lock.clear();
     if(S.selId===p.id)S.selId=c?c.id:null;modificato('Eliminato: '+nomeC(p));rendiFratelli();rendiDettaglio();toast('Fratello eliminato.')}});
 /* ---- Barra degli strumenti dell'elenco ---- */
 $('#f-ruoli-chips').innerHTML=RUOLI.map(([k,s,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');
@@ -1412,7 +1414,7 @@ function applicaImport(nuovi,modo){
     if(sal)toast(`${sal} fratelli già presenti sono stati saltati.`)}
   S.persone.forEach(p=>{if(p.coppiaId!=null&&S.persone.filter(q=>q.coppiaId===p.coppiaId).length!==2)p.coppiaId=null});
   const du=unicitaRuoli();sincronizzaCoppie();
-  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.lock.clear();modificato(`Importazione da CSV (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
+  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.lock.clear();modificato(`Importazione da CSV (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
   if(du)toast('Responsabile e vice duplicati nel file: mantenuto il primo di ciascuno.')}
 function scarica(nome,testo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function csvEsporta(){const rows=[CSV_COLS.join(';')];S.persone.forEach(p=>{const r=Object.keys(p.ruoli).filter(k=>p.ruoli[k]).join('+');rows.push([p.nome,p.cognome,p.sesso,p.tel,p.indirizzo,p.coppiaId!=null?'C'+p.coppiaId:'',p.casa?'sì':'',p.auto?'sì':'',p.escludi?'sì':'',p.forza?'sì':'',p.livello,r,p.carismaNota,p.figli,p.prec||'',p.nasc||''].map(csvCella).join(';'))});scarica('tesseract-elenco.csv','﻿'+rows.join('\r\n'))}
@@ -1580,10 +1582,10 @@ function costruisciUnita(unite,flag){const m=new Map();S.persone.filter(attiva).
 const TOL_SAB=2;
 const parSab=()=>({dim:+$('#s-dim').value||7,tol:TOL_SAB,casa:$('#s-casa').checked,cant:$('#s-cant').checked,unite:$('#s-unite').checked,eq:AVANZ?+$('#s-eq').value/100:0,liv:AVANZ&&$('#s-liv').checked,livf:AVANZ?+$('#s-livf').value/100:0,rari:AVANZ&&$('#s-rari').checked,car:!$('#s-car').checked,flag:$('#s-flag').checked});
 const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,cant:$('#m-cant').checked,casa:$('#m-casa').checked,liv:AVANZ&&$('#m-liv').checked,rari:AVANZ&&$('#m-rari').checked,car:!$('#m-car').checked,flag:$('#m-flag').checked});
-const ordinaPes=(a,w)=>a.map(u=>({u,k:Math.pow(Math.random(),1/Math.max(w(u),1e-9))})).sort((x,y)=>y.k-x.k).map(x=>x.u);
+const ordinaPes=(a,w)=>a.map(u=>({u,k:Math.log(1-Math.random())/Math.max(w(u),1e-9)})).sort((x,y)=>y.k-x.k).map(x=>x.u);
 const sincResp=b=>{b.cont.slice(0,-1).forEach(c=>{c.resp=c.unita.length?uk(c.unita[0]):null})};
 const ordCogn=us=>us.slice().sort((a,b)=>{const x=upers(a)[0],y=upers(b)[0];return (x?x.cognome:'').localeCompare(y?y.cognome:'','it')});
-function sorteggiaSabato(){
+function sorteggiaSabato(usati){
   const o=parSab(),tutte=costruisciUnita(o.unite,o.flag),prev=S.board.sab;
   const I=new Map(tutte.map(u=>[uk(u),info(u)])),ii=u=>I.get(uk(u));
   const prevKeys=new Set(prev?prev.cont[0].unita.map(uk):[]);
@@ -1593,7 +1595,8 @@ function sorteggiaSabato(){
   const forzati=o.flag?cand.filter(u=>ii(u).forza):[];
   const resto=cand.filter(u=>!forzati.includes(u));
   const cmax=Math.max(0,...resto.map(u=>ii(u).cnt));
-  const w=u=>{const i=ii(u);let x=Math.pow(1+cmax-i.cnt,2*o.eq);if(o.liv)x*=Math.pow(FATT[i.liv],o.livf*1.5);return x};
+  if(usati&&resto.length&&resto.every(u=>u.some(id=>usati.has(id))))usati.clear();
+  const w=u=>{const i=ii(u);let x=Math.pow(1+cmax-i.cnt,2*o.eq);if(o.liv)x*=Math.pow(FATT[i.liv],o.livf*1.5);if(usati&&u.some(id=>usati.has(id)))x*=.001;return x};
   const riemp=u=>{const i=ii(u);return (o.rari&&i.raro)||(o.liv&&i.liv<=1)};
   const norm_=resto.filter(u=>!riemp(u)),fill=resto.filter(riemp);
   const gr=[...bloccate,...forzati];let tot=gr.reduce((s,u)=>s+u.length,0);
@@ -1674,12 +1677,14 @@ function rendiBoard(m){
   const b=S.board[m],el=bEl(m);if(b&&m==='mar')sincResp(b);
   if(!b){el.innerHTML=`<div class="card vuoto">${ic('shuffle')}Nessun sorteggio effettuato.<br><span style="font-size:.85rem">Imposta i parametri e premi «Sorteggia» (F9).</span></div>`;stato();return}
   if(m==='sab'){const tot=b.cont[0].unita.flat().length,o=b.par,fuori=o&&(tot<o.dim-o.tol||tot>o.dim+o.tol),ix=indiceCas(b);
-    el.innerHTML=`<div class="sabgrid">${colHTML(m,b,0)}${colHTML(m,b,1)}</div><div class="mut" style="font-size:.8rem;margin-top:.6rem">Persone nel gruppo: <b style="color:${fuori?'var(--acc)':'var(--ink)'}">${tot}</b>${o?` (obiettivo ${o.dim} ± ${o.tol})`:''}${fuori?' · fuori tolleranza':''}${AVANZ?` · Indice di casualità: <b style="color:var(--ink)" title="0 = gruppo scelto interamente per priorità; 100 = equivalente a un'estrazione senza priorità">${ix==null?'—':ix}</b>`:''}</div>`}
+    const se=S.serie;if(se.b[se.i]){se.b[se.i].board=b;se.b[se.i].hist=S.hist.sab}
+    const str=se.b.length>1?`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((e,i)=>`<button class="chip${i===se.i?' on':''}" data-si="${i}" type="button" role="tab" aria-selected="${i===se.i}">${i+1} · ${dCorta(e.data)}${e.board&&e.board.eventoId&&S.eventi.some(x=>x.id===e.board.eventoId)?' ✓':''}</button>`).join('')}</div>`:'';
+    el.innerHTML=str+`<div class="sabgrid">${colHTML(m,b,0)}${colHTML(m,b,1)}</div><div class="mut" style="font-size:.8rem;margin-top:.6rem">Persone nel gruppo: <b style="color:${fuori?'var(--acc)':'var(--ink)'}">${tot}</b>${o?` (obiettivo ${o.dim} ± ${o.tol})`:''}${fuori?' · fuori tolleranza':''}${AVANZ?` · Indice di casualità: <b style="color:var(--ink)" title="0 = gruppo scelto interamente per priorità; 100 = equivalente a un'estrazione senza priorità">${ix==null?'—':ix}</b>`:''}</div>`}
   else{const n=b.cont.length-1,sz=b.cont.slice(0,-1).map(c=>c.unita.flat().length),reg=b.cont.slice(0,-1).filter(c=>!avvisi(c).length).length;
     el.innerHTML=`<div class="mut" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Persone assegnate: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b></div><div class="margrid">${b.cont.map((_,i)=>colHTML(m,b,i)).join('')}</div>`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal').lastChild.textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
+function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal').lastChild.textContent=m==='sab'&&S.serie.b.length>1?`Inserisci i ${S.serie.b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length)return;h.r.push(JSON.stringify(S.board[m]));S.board[m]=JSON.parse(h.u.pop());rendiBoard(m)}
@@ -1763,11 +1768,42 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
   $('#'+b).addEventListener('change',e=>{$('#'+a).checked=e.target.checked})});
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
 function impostaModo(m){S.mode=m;MULTI.clear();chiudiPop();$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#par-sab').hidden=m!=='sab';$('#par-mar').hidden=m!=='mar';$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';rendiBoard(m);aggIxD();requestAnimationFrame(updSB)}
-function sorteggia(){if(S.mode==='sab')sorteggiaSabato();else{if($('#m-cant').checked&&(+$('#m-n').value||1)>S.persone.filter(p=>p.ruoli.cant).length&&$('#m-modo .on').dataset.v==='n')toast('Troppi gruppi per avere un cantore in ciascuno: opzione ignorata.');sorteggiaMartedi()}S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`:`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}rendiBoard(S.mode);toast(S.mode==='sab'?'Gruppo estratto.':'Gruppi creati.')}
+const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
+function sabatiSerie(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));const o=[];for(let k=0;k<n;k++){o.push(ymd(d));d.setDate(d.getDate()+7)}return o}
+function sorteggiaSerie(n){const usati=new Set(),date=sabatiSerie(n),b=[];
+  for(let k=0;k<n;k++){S.board.sab=null;sorteggiaSabato(usati);const bd=S.board.sab;bd.cont[0].unita.flat().forEach(id=>usati.add(id));b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
+  S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}
+function serieVai(i){const s=S.serie;if(!s.b[i])return;if(s.b[s.i]){s.b[s.i].board=S.board.sab;s.b[s.i].hist=S.hist.sab}s.i=i;S.board.sab=s.b[i].board;S.hist.sab=s.b[i].hist;S.sel=null;MULTI.clear();rendiBoard('sab')}
+function sorteggia(){if(S.mode==='sab'){const n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;if(n>1)sorteggiaSerie(n);else{S.serie={b:[],i:0};sorteggiaSabato()}}else{if($('#m-cant').checked&&(+$('#m-n').value||1)>S.persone.filter(p=>p.ruoli.cant).length&&$('#m-modo .on').dataset.v==='n')toast('Troppi gruppi per avere un cantore in ciascuno: opzione ignorata.');sorteggiaMartedi()}S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`):`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}rendiBoard(S.mode);toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):'Gruppi creati.')}
 $('#b-go').addEventListener('click',sorteggia);
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
-$('#b-cal').addEventListener('click',()=>pubblicaDaBoard(S.mode));
+$('#b-sab').addEventListener('click',e=>{const x=e.target.closest('[data-si]');if(x)serieVai(+x.dataset.si)});
+$('#b-cal').addEventListener('click',()=>{if(S.mode==='sab'&&S.serie.b.length>1)pubblicaSerie();else pubblicaDaBoard(S.mode)});
+function pubblicaSerie(){const se=S.serie;if(se.b[se.i]){se.b[se.i].board=S.board.sab;se.b[se.i].hist=S.hist.sab}
+  const ora=S.impost.orari.sab||'21:00',[h,mi]=ora.split(':').map(Number),fin=`${z2((h+2)%24)}:${z2(mi)}`,l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
+  modale(`<h2>Inserisci la serie nel calendario</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi del sabato. Titolo, orario e luogo valgono per tutti; la data è modificabile per ciascuno. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
+    <div class="fld"><label for="sr-tit">Titolo</label><input type="text" id="sr-tit" value="Preparazione della celebrazione"></div>
+    <div class="inl"><div class="fld"><label for="sr-ini">Inizio</label><input type="time" id="sr-ini" value="${ora}"></div><div class="fld"><label for="sr-fin">Fine</label><input type="time" id="sr-fin" value="${fin}"></div></div>
+    <div class="fld"><label for="sr-luogo">Luogo</label><select id="sr-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
+    <div class="fld" id="sr-alt-w" hidden><input type="text" id="sr-alt" placeholder="Nome e indirizzo"></div>
+    <div id="sr-righe">${se.b.map((e,i)=>`<div class="srow"><b>${i+1}</b><input type="date" data-sd="${i}" value="${e.data}" aria-label="Data del sorteggio ${i+1}"><small class="mut" data-sw="${i}"></small></div>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sr-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,h=>{
+    const aggW=()=>{const ds=$$('[data-sd]',h).map(x=>x.value);$$('[data-sd]',h).forEach((x,i)=>{const e=se.b[i],ex=e.board&&e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;
+      const dup=ds.filter(d=>d===x.value).length>1,gia=S.eventi.some(v=>v.tipo==='sabato'&&v.inizio.slice(0,10)===x.value&&(!ex||v.id!==ex.id));
+      $('[data-sw="'+i+'"]',h).textContent=!x.value?'indicare la data':dup?'data ripetuta nella serie':gia?'esiste già un evento del sabato in questa data':ex?'sarà aggiornato':''})};
+    aggW();h.addEventListener('input',aggW);
+    $('#sr-luogo',h).addEventListener('change',ev=>{$('#sr-alt-w',h).hidden=ev.target.value!=='__alt'});
+    $('#sr-ok',h).addEventListener('click',async()=>{const b=$('#sr-ok',h),ds=$$('[data-sd]',h).map(x=>x.value);
+      if(ds.some(d=>!d)){toast('Indicare tutte le date.');return}
+      if(new Set(ds).size<ds.length){toast('Due sorteggi hanno la stessa data.');return}
+      const luogo=$('#sr-luogo',h).value==='__alt'?$('#sr-alt',h).value.trim():$('#sr-luogo',h).value;b.disabled=true;let n=0;
+      try{for(let i=0;i<se.b.length;i++){b.textContent=`Pubblicazione ${i+1}/${se.b.length}…`;const e=se.b[i],st={unita:e.board.cont[0].unita.map(u=>u.slice())};e.data=ds[i];
+        const o={tipo:'sabato',titolo:$('#sr-tit',h).value.trim()||'Preparazione della celebrazione',inizio:ds[i]+'T'+($('#sr-ini',h).value||'21:00'),fine:ds[i]+'T'+($('#sr-fin',h).value||'23:00'),luogo,descrizione:testoStruttura({tipo:'sabato',unita:st.unita}),unita:st.unita,membri:st.unita.flat()};
+        const ex=e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;const r=await salvaEvento(o,ex||null);e.board.eventoId=r.id;n++}
+        chiudiHost();rendiCal();rinfresca();stato();toast(`Inseriti ${n} eventi nel calendario.`)}
+      catch(er){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;rendiBoard('sab');if(n)toast(`Inseriti ${n} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(er)}})})}
+
 
 /* ================= Google: accesso, file su Drive, Calendar ================= */
 const SCOPE='openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events.owned';
@@ -1868,7 +1904,7 @@ function conflitto(){modale(`<h2>File modificato altrove</h2><p style="margin:.4
   $('#cf-r',h).addEventListener('click',async()=>{chiudiHost();try{await caricaDaDrive({id:G.fileId,name:G.fileName});toast('Dati ricaricati dal Drive.')}catch(e){errore(e)}});
   $('#cf-s',h).addEventListener('click',async()=>{chiudiHost();G.fileMod=null;await salva('sov')});
   $('#cf-n',h).addEventListener('click',chiudiHost)},true)}
-function azzeraSessione(){S.board={sab:null,mar:null};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
+function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
 function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.rev=revDa(f.name)||+j.rev||1;G.fileId=f.id;G.fileName=f.name;G.origine='drive';azzeraSessione();resetDH();segnaSalvato();renderTutto()}
 async function apriDaDrive(){
@@ -2083,7 +2119,7 @@ function apriEvento(id,def,agg){
 }
 function caricaEvento(e){
   const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);
-  if(m==='sab'){const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  if(m==='sab'){S.serie={b:[],i:0};const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
   else{const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
   S.hist[m]={u:[],r:[]};chiudiHost();impostaModo(m);mostra('sorteggio');toast('Gruppi caricati nel sorteggio: modifica e poi «Aggiorna evento».');
 }
@@ -2199,6 +2235,47 @@ async function importaCal(file){
       chiudiHost();registra('calendario',`Importati ${n} eventi da ${file.name}${ko?` (${ko} non riusciti)`:''}`);aggiornaIndicatore();rendiCal();toast(`Importati ${n} eventi${ko?`, ${ko} non riusciti`:''}.`)})})}
 $('#x-ics').addEventListener('click',()=>esportaCal('ics'));$('#x-json').addEventListener('click',()=>esportaCal('json'));
 $('#x-imp').addEventListener('click',()=>$('#x-file').click());
+const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function riconosciRiga(riga,IX){const t=new Set(nrm(riga).split(' ').filter(Boolean)),m=new Map();
+  for(const x of IX){if(!x.c.length||!x.n.length||!x.c.every(w=>t.has(w))||!t.has(x.n[0]))continue;const sc=x.n.every(w=>t.has(w))?2:1,k=x.c.join(' ')+'|'+x.n[0];if(!m.has(k)||m.get(k).sc<sc)m.set(k,{id:x.id,sc})}
+  return [...m.values()].map(a=>a.id)}
+function unitaDa(ids){const s=new Set(ids),vis=new Set(),out=[];ids.forEach(id=>{if(vis.has(id))return;vis.add(id);const p=S.byId.get(id),c=p&&partner(p);if(c&&s.has(c.id)&&!vis.has(c.id)){vis.add(c.id);out.push([id,c.id].sort((a,b)=>a-b))}else out.push([id])});return out}
+function analizzaTesto(testo){const IX=S.persone.map(p=>({id:p.id,c:nrm(p.cognome).split(' ').filter(Boolean),n:nrm(p.nome).split(' ').filter(Boolean)})),gruppi=[];let cur=null,nonric=[],resp=null;
+  const chiudi=()=>{if(cur&&cur.ids.length)gruppi.push(cur);cur=null};
+  String(testo||'').split(/\n/).forEach(r0=>{const r=r0.replace(/^[\s\-•*·–]+|^\d+[.)]\s+/g,'').trim();if(!r)return;
+    if(/^gruppo\b/i.test(r)){chiudi();cur={ids:[],resp:null};return}
+    const ids=riconosciRiga(r,IX);if(!cur)cur={ids:[],resp:null};
+    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\(resp/i.test(r)||/\bresp\./i.test(r))cur.resp=Math.min(...ids)}
+    else if(r.length>2&&!/^(\d{1,2}[\/.]\d{1,2}|ore\b|luogo|via\b|presso)/i.test(r)&&r.length<70)nonric.push(r)});
+  chiudi();const tipo=gruppi.length>1?'martedi':'sabato';
+  const gs=gruppi.map(g=>{const us=unitaDa(g.ids);const rk=g.resp!=null?us.findIndex(u=>u.includes(g.resp)):-1;if(rk>0)us.unshift(us.splice(rk,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}});
+  return {tipo,gruppi:gs,unita:gs.length===1||tipo==='sabato'?gs.flatMap(g=>g.unita):null,nonric,n:gs.reduce((s,g)=>s+g.unita.flat().length,0)}}
+async function importaPassati(){
+  if(G.stato!=='google'&&!S.eventi.some(e=>e.tipo==='altro')){toast('Occorre l\'accesso Google per leggere il calendario.');return}
+  modale(`<h2>Preparazioni passate</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Legge gli eventi già presenti nel calendario, riconosce i nomi dei fratelli nella descrizione e, per gli eventi scelti, registra l'elenco nell'evento stesso (testo e orario restano invariati). In questo modo le preparazioni contano nei contatori. Solo gli eventi creati dall'account collegato sono modificabili.</div>
+    <div class="fld"><label for="ip-per">Periodo</label><select id="ip-per"><option value="1">ultimo anno</option><option value="2">ultimi 2 anni</option><option value="3" selected>ultimi 3 anni</option><option value="5">ultimi 5 anni</option></select></div>
+    <div id="ip-ris"></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="ip-cerca" type="button">Cerca eventi</button><button class="btn pri" id="ip-ok" type="button" hidden>Importa</button></div>`,h=>{
+    let cand=[];
+    const conta=()=>{const n=$$('.imp-r',h).filter(r=>$('input[type=checkbox]',r).checked&&$('select',r).value!=='-').length;const b=$('#ip-ok',h);b.textContent=`Importa ${n} eventi`;b.disabled=!n};
+    $('#ip-cerca',h).addEventListener('click',async()=>{const b=$('#ip-cerca',h);b.disabled=true;b.textContent='Ricerca…';
+      try{const a=new Date();a.setFullYear(a.getFullYear()-(+$('#ip-per',h).value));const now=new Date();
+        const l=G.stato==='google'?await calLista(a,now,false):S.eventi.filter(e=>new Date(e.inizio)>=a&&new Date(e.inizio)<=now);
+        cand=l.filter(e=>e.tipo==='altro'&&e.descrizione).map(e=>({e,r:analizzaTesto(e.descrizione)})).filter(x=>x.r.n>=2).sort((x,y)=>y.e.inizio.localeCompare(x.e.inizio));
+        const pre=/prepar|celebr|eucar|sabato|marted|gruppi|case|parola/i;
+        $('#ip-ris',h).innerHTML=cand.length?`<div class="imp-l">${cand.map((x,i)=>`<div class="imp-r"><input type="checkbox" data-i="${i}"${pre.test(x.e.titolo)?' checked':''} aria-label="Importa"><div><b>${x.e.inizio.slice(8,10)}/${x.e.inizio.slice(5,7)}/${x.e.inizio.slice(0,4)}</b> · ${esc(x.e.titolo)}<div style="margin-top:.25rem"><select data-t="${i}" aria-label="Tipo"><option value="sabato"${x.r.tipo==='sabato'?' selected':''}>Sabato</option><option value="martedi"${x.r.tipo==='martedi'?' selected':''}>Martedì</option><option value="-">Ignora</option></select></div></div><div class="mut">${x.r.n} persone riconosciute${x.r.nonric.length?` · non riconosciute: ${esc(x.r.nonric.slice(0,4).join(', '))}${x.r.nonric.length>4?'…':''}`:''}</div></div>`).join('')}</div>`:'<div class="note"><svg class="i s"><use href="#i-info"/></svg><span>Nessun evento con almeno due nomi riconosciuti in questo periodo.</span></div>';
+        $('#ip-ok',h).hidden=!cand.length;b.hidden=false;conta()}
+      catch(er){errore(er)}finally{b.disabled=false;b.textContent='Cerca di nuovo'}});
+    h.addEventListener('change',conta);
+    $('#ip-ok',h).addEventListener('click',async()=>{const b=$('#ip-ok',h);b.disabled=true;let n=0,ko=0,nr=0;
+      const sel=$$('.imp-r',h).map((r,i)=>({i,on:$('input[type=checkbox]',r).checked,t:$('select',r).value})).filter(x=>x.on&&x.t!=='-');
+      for(const x of sel){b.textContent=`Importazione ${n+ko+1}/${sel.length}…`;const {e,r}=cand[x.i];let o=Object.assign({},e,{tipo:x.t});
+        if(x.t==='sabato'){const us=r.gruppi.flatMap(g=>g.unita);o.unita=us;o.gruppi=null;o.membri=us.flat()}else{o.gruppi=r.gruppi.map(g=>({unita:g.unita,resp:g.resp}));o.unita=null;o.membri=o.gruppi.flatMap(g=>g.unita).flat()}
+        nr+=r.nonric.length;
+        try{if(G.stato==='google'){const pr=perG(o,true).extendedProperties.private;const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({extendedProperties:{private:pr}})});unisciEv([daG(j)])}
+          else{const ex=S.eventi.find(v=>v.id===e.id);if(ex)Object.assign(ex,o)}n++}catch(er){ko++;if(er.sess){errore(er);break}}}
+      chiudiHost();registra('calendario',`Preparazioni passate: ${n} eventi riconosciuti e registrati${ko?`, ${ko} non modificabili`:''}${nr?`; ${nr} righe di testo non riconosciute`:''}`);aggiornaIndicatore();rendiCal();rinfresca();
+      toast(`Registrati ${n} eventi${ko?`; ${ko} non modificabili da questo account`:''}.`)})})}
+$('#x-pass').addEventListener('click',importaPassati);
 $('#x-file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importaCal(f)});
 /* ---- Aspetto: temi e font ---- */
 const TEMI=[['chiaro','Chiaro'],['scuro','Scuro'],['pergamena','Pergamena'],['scriptorium','Scriptorium']];
