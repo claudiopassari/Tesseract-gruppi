@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.42** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.43** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.43
+
+- **Date**: ogni campo in cui si inserisce una data (nascita, scadenza della raccolta, data dei figli, eventi e sorteggi) ha il pulsante del calendario, con scelta di mese e anno e, per la nascita, «anno non noto». La data si può anche scrivere a mano in molte forme (`5/3/75`, `5 marzo 1975`, `050375`, `nato il 5 mar 1975`, `1975-03-05`, `5/3` se manca l'anno): è normalizzata al termine della digitazione e le date impossibili sono segnalate. Nel campo «Figli» il pulsante inserisce la data nel figlio su cui si trova il cursore.
+- **Righe senza nome**: «Nuovo» e «Aggiungi il coniuge» aprono un dialogo con nome e cognome obbligatori e avviso in caso di omonimo; svuotare nome o cognome di una scheda ripristina il valore precedente; le importazioni richiedono entrambi; all'accesso, se nell'elenco esistono righe prive di nome e cognome, è proposta l'eliminazione.
+- **Modulo v5 (iPhone)**: su iPhone e iPad la condivisione avviene come messaggio di testo; il pulsante «Invia con WhatsApp» è in primo piano, con riserva SMS, email e copia; l'invio diretto ha un secondo tentativo e mostra il dettaglio tecnico dell'errore. Il riconoscimento delle date è più tollerante.
+- **Google Calendar**: la descrizione degli eventi è inviata in testo semplice (senza tag): l'app Calendario di Apple non interpreta l'HTML e mostrava i tag. Gli eventi già pubblicati si correggono quando vengono ripubblicati o modificati.
 
 ## Novità della v0.42
 
