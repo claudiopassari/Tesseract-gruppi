@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.31** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.32** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e il salvataggio avviene solo su richiesta, con controllo dei conflitti. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.32
+
+- **Sorteggio**: pannello Parametri più largo (fino a 40 rem) e di larghezza identica in Singolo e Distribuzione.
+- **Distribuzione in serie**: da 2 a 10 distribuzioni consecutive, una per settimana. Ognuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti; per ogni distribuzione sono provate più soluzioni e conservata la migliore. Le schede della serie e la pubblicazione nel calendario funzionano come per il Singolo.
+- **Descrizione degli eventi**: formato Esteso (una riga per persona) o Compatto («Gruppo 1: NOME COGNOME, Nome Cognome, …», referente in maiuscolo, una riga per gruppo). Il formato predefinito si sceglie in Impostazioni → Calendario Google e si cambia anche per il singolo evento. Entrambi i formati sono riconosciuti nella lettura delle preparazioni passate.
+- **Richiesta dati**: il messaggio comprende Casa, Auto e i figli con la data di nascita (per le coppie come dati di famiglia); «Incolla una risposta» li riconosce.
+- **Impostazioni**: pannelli comprimibili per titolo (su telefono compressi, tranne l'account) e disposti su due colonne su PC.
+- Il titolo della vista Agenda del calendario è «Agenda».
 
 ## Excel e CSV
 

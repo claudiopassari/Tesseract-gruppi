@@ -174,8 +174,8 @@ body.compatta .rw .av{width:1.6rem;height:1.6rem;font-size:.62rem}
 .det .ad{color:var(--mut);font-size:.86rem;margin-bottom:.6rem}
 
 /* Sorteggio */
-.srt{display:grid;grid-template-columns:20rem 1fr;gap:1rem;align-items:start}
-.srt .par{position:sticky;top:0}.acct{color:var(--ink)}
+.srt{display:grid;grid-template-columns:clamp(20rem,38vw,40rem) minmax(0,1fr);gap:1rem;align-items:start}
+.srt .par{position:sticky;top:0;scrollbar-gutter:stable}.acct{color:var(--ink)}
 .bar2{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem}
 .bar2 .sp{flex:1}
 .sabgrid{display:grid;grid-template-columns:minmax(17rem,1fr) minmax(17rem,1fr);gap:1rem;align-items:start}
@@ -1044,6 +1044,17 @@ html[data-tema] .tgl.dispS.on,html[data-tema] .tgl.dispM.on,html[data-tema] .tgl
 .mp-sobrio .leaflet-tile-pane{filter:grayscale(.9) contrast(.88) brightness(1.08)}
 .mp-scuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 .leaflet-container.mp-scuro{background:#1b1d21}
+
+/* v0.32: Impostazioni a pannelli comprimibili, su due colonne */
+.impgrid{columns:2 30rem;column-gap:1rem;max-width:96rem}
+.impgrid>.card{break-inside:avoid;margin:0 0 1rem;display:block}
+.impgrid>.card>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.6rem;user-select:none}
+.impgrid>.card>h2::after{content:'';width:.5rem;height:.5rem;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s;flex:none;margin:0 .25rem .2rem 0}
+.impgrid>.card.coll>h2{margin-bottom:0}
+.impgrid>.card.coll>h2::after{transform:rotate(-45deg);margin-bottom:0}
+.impgrid>.card.coll>*:not(h2){display:none!important}
+.impgrid>.card>h2:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+@media (max-width:1000px){.impgrid{columns:1;max-width:none}}
 </style>
 </head>
 <body>
@@ -1271,6 +1282,7 @@ html[data-tema] .tgl.dispS.on,html[data-tema] .tgl.dispM.on,html[data-tema] .tgl
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
+      <div class="fld"><label for="m-nser">Sorteggi in serie</label><input type="number" id="m-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 distribuzioni consecutive, una per settimana: ciascuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti. Le distribuzioni si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
       <div id="m-riep"></div>
     </aside>
@@ -1329,11 +1341,14 @@ html[data-tema] .tgl.dispS.on,html[data-tema] .tgl.dispM.on,html[data-tema] .tgl
     <div class="zbr h" id="ab-sh" hidden><div class="zth"><i class="zh a"></i><i class="zh b"></i></div></div></div>
 </section>
 <section class="pane" id="p-impostazioni" hidden>
-  <div class="split nodet" style="grid-template-columns:repeat(auto-fit,minmax(21rem,1fr))">
+  <div class="impgrid">
     <div class="card" id="i-account"></div>
     <div class="card" id="i-file"></div>
     <div class="card"><h2>Calendario Google</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
+      <div class="lbl" style="margin:.2rem 0 .3rem">Formato del testo nella descrizione degli eventi</div>
+      <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Esteso</button><button data-v="compatto" type="button">Compatto</button></div>
+      <small class="mut" id="i-fmt-d" style="display:block;margin:.4rem 0 .8rem;font-size:.78rem;line-height:1.45"></small>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
       <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
@@ -1459,10 +1474,10 @@ const MIGR={perso:0,padre:0};
 const LIV=[[4,'Assiduo','partecipa sempre'],[3,'Regolare','partecipa con regolarità'],[2,'Saltuario','manca di tanto in tanto'],[1,'Occasionale','partecipa una volta l\'anno, o poco più'],[0,'Salito al Padre','è salito al Padre'],[-1,'Ha lasciato','non partecipa più']];
 const FATT={4:1,3:.55,2:.2,1:.04};
 const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',lat:45.4685,lng:9.1824},{id:2,nome:'Luogo B (esempio)',ind:'Via Esempio 2, 20100 Milano',lat:45.4521,lng:9.2034},{id:3,nome:'Luogo C (esempio)',ind:'Via Esempio 3, 20100 Milano',lat:45.4803,lng:9.1702}];
-const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'scuro',font:'sistema',regCiclo:'chiedi'};
+const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'scuro',font:'sistema',regCiclo:'chiedi',descFmt:'esteso'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
-  board:{sab:null,mar:null},serie:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
+  board:{sab:null,mar:null},serie:{b:[],i:0},serieM:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
   cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapR:new Set(),mapRM:'O',mapVis:{fr:true,lu:true}};
 const MAPH=new Set();let MAPANC=null;
 TEX=LS.g('tex',true);
@@ -1497,9 +1512,11 @@ const famDi=p=>famiglie().find(f=>f.key===hk(p))||{key:hk(p),ps:[p],lat:p.lat,ln
 const nFigli=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).length;
 function cont(p){const lim=S.impost.mesi*30.44,now=Date.now();return (p.prec||0)+S.eventi.filter(e=>e.tipo==='sabato'&&e.membri.includes(p.id)&&(now-new Date(e.inizio).getTime())/864e5<=lim).length}
 function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p=>p.casa),auto:ps.some(p=>p.auto),cant:ps.some(eCant),raro:ps.some(p=>p.livello<=1),carisma:ps.some(p=>p.ruoli.carisma),escl:ps.some(p=>p.escludi),idon:ps.some(p=>p.idoneo),forza:ps.some(p=>p.forza),liv:Math.max(1,...ps.map(p=>p.livello||3)),cnt:Math.max(0,...ps.map(p=>cont(p))),coppia:u.length>1}}
-function testoStruttura(e){
-  if(e.tipo==='sabato'&&e.unita)return 'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
-  if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;return `Gruppo ${i+1}\n`+us.map(u=>'- '+(u===r?unitLabel(u).toUpperCase()+' (ref.)':unitLabel(u))).join('\n')}).join('\n\n');
+function testoStruttura(e,fmt){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';const cmp=fmt==='compatto';
+  if(e.tipo==='sabato'&&e.unita)return cmp?'Gruppo di preparazione: '+e.unita.map(u=>unitLabel(u)).join(', '):'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
+  if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;
+    if(cmp)return `Gruppo ${i+1}: `+us.map(u=>u===r?unitLabel(u).toUpperCase():unitLabel(u)).join(', ');
+    return `Gruppo ${i+1}\n`+us.map(u=>'- '+(u===r?unitLabel(u).toUpperCase()+' (ref.)':unitLabel(u))).join('\n')}).join(cmp?'\n':'\n\n');
   return '';
 }
 const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
@@ -1523,9 +1540,9 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)});
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
-const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.31',SW_DATA='09/12/2026';
-const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc},registro:S.registro.slice(-500)});
+const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
+const SW_VER='0.32',SW_DATA='09/12/2026';
+const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
   const vecchio=(+j.versione||1)<3;let riall=0;
@@ -1536,6 +1553,7 @@ function caricaDati(j){
   if(im.orari)S.impost.orari=Object.assign({},S.impost.orari,im.orari);
   if(im.regCiclo)S.impost.regCiclo=im.regCiclo;
   if(im.inc)S.impost.inc=normInc(im.inc);
+  if(im.descFmt)S.impost.descFmt=im.descFmt==='compatto'?'compatto':'esteso';
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);else if(im.finestra)S.impost.mesi={mese:3,anno:12,sempre:1200}[im.finestra]||12;
   if(j.comunita)S.impost.comunita=String(j.comunita);
   S.registro=Array.isArray(j.registro)?j.registro.filter(x=>x&&x.m).map(x=>({t:x.t,tipo:x.tipo||'sistema',m:String(x.m)})):[];
@@ -1561,7 +1579,7 @@ function modificato(desc,chiave){Mappa.sporca=true;const n=statoDati();
   aggiornaIndicatore();aggiornaUndo()}
 function applicaStato(s){const o=JSON.parse(s),ids=new Set(S.persone.map(p=>p.id));
   S.persone=o.p;S.luoghi=o.l;riindicizza();
-  if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
+  if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
   if(!S.byId.has(S.selId))S.selId=null;Mappa.sporca=true;
   rendiFratelli();rendiDettaglio();rendiLuoghi();rendiMapLista();rendiBoard('sab');rendiBoard('mar')}
 function annullaDati(){if(!DH.u.length)return;const e=DH.u.pop();DH.r.push({s:DH.cur,d:e.d});DH.cur=e.s;DH.ch=null;applicaStato(e.s);registra('dati','Annullato: '+e.d);aggiornaIndicatore();aggiornaUndo();toast('Annullato: '+e.d)}
@@ -1875,7 +1893,7 @@ $('#detail-body').addEventListener('click',async e=>{
   else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;if(c.sesso===p0.sesso){toast('Una coppia è formata da un uomo e da una donna.');return}const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
   else if(a==='coniuge'){const q=normP({id:nuovoId(),nome:'',cognome:p0.cognome,sesso:p0.sesso==='M'?'F':'M',indirizzo:p0.indirizzo,lat:p0.lat,lng:p0.lng,casa:p0.casa,auto:p0.auto,figli:p0.figli,livello:p0.livello});S.persone.push(q);riindicizza();const nc=nuovaCoppia();p0.coppiaId=nc;q.coppiaId=nc;sincronizzaCoppie();ordina();modificato('Aggiunto il coniuge di '+nomeC(p0));rendiFratelli();rendiDettaglio();const i=$(`#detail-body [data-k=nome][data-pid="${q.id}"]`);if(i)i.focus()}
   else if(a==='elimina'){const p=S.byId.get(+b.dataset.pid);if(!p)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.lastChild.textContent='Confermare l\'eliminazione';return}
-    const c=partner(p);if(c)c.coppiaId=null;S.persone=S.persone.filter(x=>x.id!==p.id);riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.lock.clear();
+    const c=partner(p);if(c)c.coppiaId=null;S.persone=S.persone.filter(x=>x.id!==p.id);riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();
     if(S.selId===p.id)S.selId=c?c.id:null;modificato('Eliminato: '+nomeC(p));rendiFratelli();rendiDettaglio();toast('Fratello eliminato.')}});
 /* ---- Barra degli strumenti dell'elenco ---- */
 $('#f-ruoli-chips').innerHTML=RUOLI.map(([k,s,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');
@@ -1924,18 +1942,20 @@ function testoContatto(f){const ps=f.ps.slice().sort((a,b)=>a.sesso===b.sesso?0:
 async function condividi(titolo,testo){
   if(navigator.share){try{await navigator.share({title:titolo,text:testo});return}catch(e){if(e&&e.name==='AbortError')return}}
   modale(`<h2>${esc(titolo)}</h2><div class="fld"><textarea class="rich-t" rows="9" readonly>${esc(testo)}</textarea></div><div class="mut" style="font-size:.8rem;margin-bottom:.8rem">Questo dispositivo non offre la condivisione diretta: apri WhatsApp oppure copia il testo.</div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="sh-c" type="button">Copia testo</button><a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(testo)}">WhatsApp</a></div>`,h=>{$('#sh-c',h).addEventListener('click',()=>copiaTesto(testo))})}
-const CAMPI_RICH=[['nome','Nome'],['cognome','Cognome'],['sesso','Sesso (M o F)'],['tel','Telefono'],['indirizzo','Indirizzo (via, numero, CAP, città)'],['nasc','Data di nascita (gg/mm/aaaa)'],['coniuge','Coniuge (nome e cognome)'],['figli','Figli (nomi separati da virgola)']];
+const CAMPI_RICH=[['nome','Nome'],['cognome','Cognome'],['sesso','Sesso (M o F)'],['tel','Telefono'],['indirizzo','Indirizzo (via, numero, CAP, città)'],['nasc','Data di nascita (gg/mm/aaaa)'],['coniuge','Coniuge (nome e cognome)'],['casa','Casa per i gruppi (sì/no)'],['auto','Auto disponibile (sì/no)'],['figli','Figli (nomi e date di nascita)']];
+const ESEMPIO_FIGLI='Per i figli indicare il nome e, tra parentesi, la data di nascita, ad esempio: Anna (12/03/2015), Luca (01/07/2018).';
 function testoRichiestaFam(p,c){const [a,b]=[p,c].sort((x,y)=>x.sesso===y.sesso?0:x.sesso==='M'?-1:1);
   const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
   const bl=(q,t)=>`${t}\nNome: ${q.nome||''}\nCognome: ${q.cognome||''}\nTelefono: ${q.tel||''}\nData di nascita (gg/mm/aaaa): ${q.nasc||''}`;
-  return `Ciao ${a.nome||''} e ${b.nome||''}, per aggiornare l'anagrafica${com} vi chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti, sia del marito sia della moglie (correggete quelli già indicati se non sono esatti). Grazie!\n\nDati della famiglia\nIndirizzo (via, numero, CAP, città): ${a.indirizzo||b.indirizzo||''}\nFigli (nomi separati da virgola): ${a.figli||b.figli||''}\n\n${bl(a,'Marito')}\n\n${bl(b,'Moglie')}`}
-function testoRichiesta(p){if(p&&partner(p))return testoRichiestaFam(p,partner(p));const c=p?partner(p):null,v=p?{nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,coniuge:c?`${c.nome} ${c.cognome}`.trim():'',figli:p.figli}:{};
+  return `Ciao ${a.nome||''} e ${b.nome||''}, per aggiornare l'anagrafica${com} vi chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti, sia del marito sia della moglie (correggete quelli già indicati se non sono esatti). ${ESEMPIO_FIGLI} Grazie!\n\nDati della famiglia\nIndirizzo (via, numero, CAP, città): ${a.indirizzo||b.indirizzo||''}\nCasa per i gruppi (sì/no): ${a.casa||b.casa?'sì':'no'}\nAuto disponibile (sì/no): ${a.auto||b.auto?'sì':'no'}\nFigli (nomi e date di nascita): ${a.figli||b.figli||''}\n\n${bl(a,'Marito')}\n\n${bl(b,'Moglie')}`}
+function testoRichiesta(p){if(p&&partner(p))return testoRichiestaFam(p,partner(p));const c=p?partner(p):null,v=p?{nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,coniuge:c?`${c.nome} ${c.cognome}`.trim():'',casa:p.casa?'sì':'no',auto:p.auto?'sì':'no',figli:p.figli}:{};
   const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
-  return `Ciao${p&&p.nome?' '+p.nome:''}, per ${p?'aggiornare':'completare'} l'anagrafica${com} ti chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti${p?' (correggi quelli già indicati se non sono esatti)':''}. Grazie!\n\n`+CAMPI_RICH.map(([k,t])=>`${t.replace(/ \(.*\)$/,'')}: ${v[k]||''}`).join('\n')}
+  return `Ciao${p&&p.nome?' '+p.nome:''}, per ${p?'aggiornare':'completare'} l'anagrafica${com} ti chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti${p?' (correggi quelli già indicati se non sono esatti)':''}. ${ESEMPIO_FIGLI} Grazie!\n\n`+CAMPI_RICH.map(([k,t])=>`${t}: ${v[k]||''}`).join('\n')}
 function apriRichiesta(p){const t=testoRichiesta(p||null);
-  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Il messaggio è pronto da inviare su WhatsApp o altrove. Quando il fratello risponde, copia la risposta e usa «Incolla una risposta»: i dati vengono riconosciuti e proposti per la conferma.</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="${p&&partner(p)?20:12}">${esc(t)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
+  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Il messaggio è pronto da inviare su WhatsApp o altrove. Quando il fratello risponde, copia la risposta e usa «Incolla una risposta»: i dati vengono riconosciuti e proposti per la conferma.</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="${p&&partner(p)?24:15}">${esc(t)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
     $('#rq-c',h).addEventListener('click',()=>copiaTesto($('#rq-t',h).value));$('#rq-s',h).addEventListener('click',()=>condividi('Richiesta dati',$('#rq-t',h).value))})}
-const ALIAS={nome:['nome'],cognome:['cognome'],sesso:['sesso'],tel:['telefono','tel','cellulare','cell','numero'],indirizzo:['indirizzo','via','residenza','abitazione','domicilio'],nasc:['data di nascita','nascita','nato','nata','compleanno'],coniuge:['coniuge','moglie','marito','sposo','sposa'],figli:['figli','figlio','figlie']};
+const ALIAS={nome:['nome'],cognome:['cognome'],sesso:['sesso'],tel:['telefono','tel','cellulare','cell','numero'],indirizzo:['indirizzo','via','residenza','abitazione','domicilio'],nasc:['data di nascita','nascita','nato','nata','compleanno'],coniuge:['coniuge','moglie','marito','sposo','sposa'],figli:['figli','figlio','figlie'],casa:['casa'],auto:['auto','automobile','macchina']};
+const optSN=v=>`<option value="">—</option><option value="sì"${v==='sì'?' selected':''}>Sì</option><option value="no"${v==='no'?' selected':''}>No</option>`;
 function estraiRisposta(t){const o={};
   let sz=null;const SK=['nome','cognome','sesso','tel','nasc'];
   String(t||'').split(/\r?\n/).forEach(r=>{const hd=/^[\s\-\u2014\u2013*#]*(marito|moglie|sposo|sposa|dati della famiglia|famiglia)[\s:\-\u2014\u2013]*$/i.exec(r);if(hd){const w=hd[1].toLowerCase();sz=/^(marito|sposo)$/.test(w)?'M':/^(moglie|sposa)$/.test(w)?'F':null;return}
@@ -1944,6 +1964,7 @@ function estraiRisposta(t){const o={};
   if(o.sez)Object.keys(o.sez).forEach(c=>{const d=o.sez[c];if(d.nasc){const x=nascParse(d.nasc);if(x)d.nasc=`${z2(x.g)}/${z2(x.m)}${x.a?'/'+x.a:''}`}});
   if(!Object.keys(o).length){const tel=/(\+?\d[\d\s().-]{7,}\d)/.exec(t),dt=/\b(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})\b/.exec(t);if(tel)o.tel=tel[1].trim();if(dt)o.nasc=dt[1];
     const r1=String(t||'').split(/\r?\n/).map(x=>x.trim()).find(Boolean);if(r1&&!/\d/.test(r1)){const w=r1.split(/\s+/);if(w.length>=2){o.nome=w[0];o.cognome=w.slice(1).join(' ')}}}
+  ['casa','auto'].forEach(k=>{if(o[k]!==undefined){const s=nrm(o[k]);const v=/^(s|si|x|1|yes|vero|true|certo|ok)(\s|$)/.test(s)?'sì':/^(n|no|0|false|falso)(\s|$)/.test(s)?'no':'';if(v)o[k]=v;else delete o[k]}});
   if(o.sesso)o.sesso=/^\s*(f|donna|femmina)/i.test(o.sesso)?'F':/^\s*(m|uomo|maschio)/i.test(o.sesso)?'M':'';
   if(o.nasc){const d=nascParse(o.nasc);if(d)o.nasc=`${z2(d.g)}/${z2(d.m)}${d.a?'/'+d.a:''}`}
   return o}
@@ -1953,7 +1974,8 @@ const SEZ_T={M:'Marito',F:'Moglie'};
 const cercaSez=d=>S.persone.find(q=>nrm(q.nome)===nrm(d.nome||'')&&nrm(q.cognome)===nrm(d.cognome||''))||null;
 function sezHtml(o){const ks=Object.keys(o.sez);
   return `<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Risposta di una famiglia: sono riconosciuti i dati di ${ks.length>1?'entrambi i coniugi':'un coniuge'}. I dati vuoti non cancellano quelli presenti.</span></div>
-  <div class="inl"><div class="fld in-c"><label>Indirizzo (comune alla famiglia)</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}"></div><div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}"></div></div>`+
+  <div class="inl"><div class="fld in-c"><label>Indirizzo (comune alla famiglia)</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}"></div><div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}"></div></div>
+  <div class="inl"><div class="fld in-c"><label>Casa per i gruppi</label><select data-c="casa">${optSN(o.casa)}</select></div><div class="fld in-c"><label>Auto disponibile</label><select data-c="auto">${optSN(o.auto)}</select></div></div>`+
   ks.map(c=>{const d=o.sez[c],ex=cercaSez(d);return `<div class="sez" data-sez="${c}"><h3>${SEZ_T[c]||c} · ${ex?'scheda esistente: '+esc(nomeC(ex)):'nuova scheda'}</h3><div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-s="nome" value="${esc(d.nome||'')}"></div><div class="fld in-c"><label>Cognome</label><input type="text" data-s="cognome" value="${esc(d.cognome||'')}"></div></div><div class="inl"><div class="fld in-c"><label>Telefono</label><input type="text" data-s="tel" value="${esc(d.tel||'')}"></div><div class="fld in-c"><label>Data di nascita</label><input type="text" data-s="nasc" value="${esc(d.nasc||'')}"></div></div></div>`}).join('')}
 function salvaSez(h){const com={};$$('[data-c]',h).forEach(x=>{com[x.dataset.c]=x.value.trim()});const pers=[];
   $$('[data-sez]',h).forEach(b=>{const v={};$$('[data-s]',b).forEach(x=>{v[x.dataset.s]=x.value.trim()});v.sesso=b.dataset.sez;if(!v.nome&&!v.cognome)return;
@@ -1961,7 +1983,7 @@ function salvaSez(h){const com={};$$('[data-c]',h).forEach(x=>{com[x.dataset.c]=
     ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});pers.push(p)});
   if(!pers.length){toast('Indicare almeno un nome.');return}
   if(pers.length===2){const c=pers[0].coppiaId!=null?pers[0].coppiaId:pers[1].coppiaId;const nc=c!=null?c:nuovaCoppia();pers[0].coppiaId=nc;pers[1].coppiaId=nc}
-  {const fam=famDi(pers[0]).ps;if(com.indirizzo&&com.indirizzo!==pers[0].indirizzo)fam.forEach(q=>{q.indirizzo=com.indirizzo;q.lat=null;q.lng=null});if(com.figli)fam.forEach(q=>{q.figli=com.figli})}
+  {const fam=famDi(pers[0]).ps;if(com.indirizzo&&com.indirizzo!==pers[0].indirizzo)fam.forEach(q=>{q.indirizzo=com.indirizzo;q.lat=null;q.lng=null});if(com.figli)fam.forEach(q=>{q.figli=com.figli});['casa','auto'].forEach(k=>{if(com[k])fam.forEach(q=>{q[k]=com[k]==='sì'})})}
   sincronizzaCoppie();ordina();riindicizza();modificato(`Aggiornati i dati della famiglia: ${pers.map(nomeC).join(' e ')}`);S.selId=pers[0].id;rendiFratelli();rendiDettaglio();chiudiHost();
   toast(`Famiglia aggiornata: ${pers.map(nomeC).join(' e ')}.`)}
 function apriIncolla(){
@@ -1976,7 +1998,8 @@ function apriIncolla(){
         <div class="inl"><div class="fld in-c" style="max-width:7rem"><label>Sesso</label><select data-c="sesso"><option value="">—</option><option value="M"${o.sesso==='M'?' selected':''}>Uomo</option><option value="F"${o.sesso==='F'?' selected':''}>Donna</option></select></div><div class="fld in-c"><label>Telefono</label><input type="text" data-c="tel" value="${esc(o.tel||'')}">${att('tel')}</div></div>
         <div class="fld in-c"><label>Indirizzo</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}">${att('indirizzo')}</div>
         <div class="inl"><div class="fld in-c"><label>Data di nascita</label><input type="text" data-c="nasc" value="${esc(o.nasc||'')}">${att('nasc')}</div><div class="fld in-c"><label>Coniuge</label><input type="text" data-c="coniuge" value="${esc(o.coniuge||'')}"></div></div>
-        <div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}">${att('figli')}</div>`;
+        <div class="inl"><div class="fld in-c"><label>Casa per i gruppi</label><select data-c="casa">${optSN(o.casa)}</select></div><div class="fld in-c"><label>Auto disponibile</label><select data-c="auto">${optSN(o.auto)}</select></div></div>
+        <div class="fld in-c"><label>Figli (nome e data di nascita)</label><input type="text" data-c="figli" value="${esc(o.figli||'')}">${att('figli')}</div>`;
       $('#in-ok',h).hidden=false;$('#in-an',h).textContent='Analizza di nuovo'});
     $('#in-ok',h).addEventListener('click',()=>{if(sezMode){salvaSez(h);return}const v={};$$('[data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.trim()});
       if(!v.nome&&!v.cognome){toast('Indicare almeno il nome o il cognome.');return}
@@ -1984,7 +2007,7 @@ function apriIncolla(){
       if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'M',casa:true,auto:true});S.persone.push(p);riindicizza()}
       ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});
       let cn=false;if(v.coniuge&&p.coppiaId==null){const q=cercaPersona(v.coniuge,p);if(q&&q.coppiaId==null){const nc=nuovaCoppia();p.coppiaId=nc;q.coppiaId=nc;cn=true}}
-      {const fam=famDi(p).ps;if(v.indirizzo&&v.indirizzo!==p.indirizzo)fam.forEach(q=>{q.indirizzo=v.indirizzo;q.lat=null;q.lng=null});if(v.figli)fam.forEach(q=>{q.figli=v.figli})}
+      {const fam=famDi(p).ps;if(v.indirizzo&&v.indirizzo!==p.indirizzo)fam.forEach(q=>{q.indirizzo=v.indirizzo;q.lat=null;q.lng=null});if(v.figli)fam.forEach(q=>{q.figli=v.figli});['casa','auto'].forEach(k=>{if(v[k])fam.forEach(q=>{q[k]=v[k]==='sì'})})}
       sincronizzaCoppie();
       ordina();riindicizza();modificato(`${agg?'Aggiornati i dati di':'Nuovo fratello da risposta:'} ${nomeC(p)}`);S.selId=p.id;rendiFratelli();rendiDettaglio();chiudiHost();
       toast(`${agg?'Scheda aggiornata':'Scheda creata'}: ${nomeC(p)}.${v.coniuge&&!cn&&p.coppiaId==null?' Coniuge non trovato: collegalo dalla scheda.':''}`)})})}
@@ -2118,7 +2141,7 @@ function applicaImport(nuovi,modo,cols){
     if(sal)toast(`${sal} fratelli già presenti sono stati saltati.`)}
   S.persone.forEach(p=>{if(p.coppiaId!=null&&S.persone.filter(q=>q.coppiaId===p.coppiaId).length!==2)p.coppiaId=null});
   const du=unicitaRuoli();sincronizzaCoppie();
-  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
+  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
   if(du)toast('Responsabile e vice duplicati nel file: mantenuto il primo di ciascuno.')}
 function scarica(nome,testo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 /* ---- Esportazione: righe, CSV ed Excel (.xlsx) senza librerie ---- */
@@ -2466,14 +2489,14 @@ function genMar(o,opz){opz=opz||{};
   const U=ok.map(u=>({u,i:info(u),g:-1})),M=Array.from({length:G},()=>[]),msg=[];
   if(prev&&opz.locks)prev.cont.slice(0,-1).forEach((c,gi)=>{if(gi>=G)return;c.unita.forEach(pu=>{if(!opz.locks.has(uk(pu)))return;const x=U.find(z=>z.i.key===uk(pu)&&z.i.n===pu.length);if(x&&x.g<0){x.g=gi;M[gi].push(x)}})});
   const libere=()=>U.filter(x=>x.g<0),size=g=>M[g].reduce((s,x)=>s+x.i.n,0),ordine=shuffle([...Array(G).keys()]);
-  const AFF=o.abb?(opz.abb||coprepPesi(o.fonte||'tutti',o.orz||36)):null;
+  const AFF=(o.abb||opz.serie)?(opz.abb||coprepPesi(o.fonte||'tutti',o.orz||36)):null;
   const aff=(x,g)=>{if(!AFF||!M[g].length)return 0;const fg=[...new Set(M[g].flatMap(z=>z.u.map(hkId)).filter(Boolean))],fx=[...new Set(x.u.map(hkId).filter(Boolean))];let t=0,n=0;fx.forEach(a=>fg.forEach(b=>{if(a!==b){t+=AFF.get(a<b?a+'|'+b:b+'|'+a)||0;n++}}));return n?t/n:0};
   const roul=(c,wf)=>{const w=c.map(wf);let r=Math.random()*w.reduce((p,q)=>p+q,0);for(let i=0;i<c.length;i++){r-=w[i];if(r<=0)return c[i]}return c[c.length-1]};
   for(const c of criteri(o)){let manca=0,fb=0;
     for(const g of ordine){let fatto=false;
       for(let k=0;k<c.fs.length&&!fatto;k++){const f=c.fs[k];
         if(M[g].some(x=>f(x.i))){fatto=true;if(k>0)fb++;break}
-        const cand=libere().filter(x=>f(x.i));
+        let cand=libere().filter(x=>f(x.i));if(c.n==='referente'&&opz.refUsati){const cn=cand.filter(x=>!opz.refUsati.has(x.i.key));if(cn.length)cand=cn}
         if(cand.length){const x=(AFF&&cand.length>1&&M[g].length)?roul(cand,y=>1/Math.pow(1+aff(y,g),2)):rnd(cand);x.g=g;M[g].push(x);fatto=true;if(k>0)fb++}}
       if(!fatto)manca++}
     if(fb&&c.n==='referente')msg.push(`Referente: in ${fb} gruppi non c'era una coppia idonea, scelto un idoneo.`);
@@ -2482,7 +2505,7 @@ function genMar(o,opz){opz=opz||{};
   const cgc=criteri(o).find(c=>c.n==='referente');
   const cont_=M.map((m,gi)=>{let pick=null;
     const pr=prev&&opz.locks&&prev.cont[gi]&&prev.cont[gi].resp;if(pr!=null&&opz.locks.has(pr))pick=m.find(z=>z.i.key===pr)||null;
-    if(!pick){let c=[];if(cgc){for(const f of cgc.fs){c=m.filter(x=>f(x.i));if(c.length)break}}if(!c.length)c=m;if(c.length)pick=rnd(c)}
+    if(!pick){let c=[];if(cgc){for(const f of cgc.fs){c=m.filter(x=>f(x.i));if(c.length)break}}if(!c.length)c=m;if(opz.refUsati){const cu=c.filter(x=>!opz.refUsati.has(x.i.key));if(cu.length)c=cu}if(c.length)pick=rnd(c)}
     const us=ordCogn(m.map(x=>x.u));if(pick){const i=us.findIndex(u=>uk(u)===pick.i.key);if(i>0)us.unshift(us.splice(i,1)[0])}
     return {unita:us,resp:us.length?uk(us[0]):null}});
   return {cont:[...cont_,{unita:ordCogn(escl),resp:null}],eventoId:null,par:{G},univ:tutte.map(uk),msg}}
@@ -2522,10 +2545,23 @@ async function sorteggia(){
         if(bd.chiedi){const r=await chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${bd.chiedi}</b> fratelli che non hanno ancora preparato nel ciclo, meno dei <b>${o.dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti, il ciclo si conclude e ne inizia uno nuovo; il gruppo è completato con altri fratelli.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']]);if(r==='annulla')return;bd=gen(r)}
         S.board.sab=bd;S.hist.sab={u:[],r:[]}}
     }catch(e){errore(e);return}}
-  else{try{S.board.mar=conIntegrita(()=>genMar(parMar(),{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}catch(e){errore(e);return}}
-  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`):`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}
+  else{const o=parMar(),n=Math.max(1,Math.min(10,Math.round(+$('#m-nser').value||1)));$('#m-nser').value=n;
+    try{
+      if(n>1){const date=martediSerie(n),b=[],abbS=new Map(o.abb?coprepPesi(o.fonte||'tutti',o.orz||36):[]),serS=new Map(),usati=new Set();
+        const nRip=(m,ids)=>{const ks=[...new Set(ids.map(hkId).filter(Boolean))];let c=0;for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++){if(m.get(ks[x]<ks[y]?ks[x]+'|'+ks[y]:ks[y]+'|'+ks[x]))c++}return c};
+        const valuta=bd=>{let rp=0,rr=0;bd.cont.slice(0,-1).forEach(c=>{rp+=nRip(serS,c.unita.flat());if(c.resp&&usati.has(c.resp))rr++});return {rp,rr,pt:rp+rr*6}};
+        for(let k=0;k<n;k++){let bd=null,v=null;for(let tn=0;tn<(k?15:1);tn++){const x=conIntegrita(()=>genMar(o,{abb:abbS,serie:true,refUsati:usati})),y=valuta(x);if(!v||y.pt<v.pt){bd=x;v=y}if(v.pt===0)break}
+          const rp=v.rp,rr=v.rr;
+          bd.cont.slice(0,-1).forEach(c=>{cpAggiungi(abbS,c.unita.flat());cpAggiungi(serS,c.unita.flat());if(c.resp)usati.add(c.resp)});
+          if(k>0&&rp)bd.msg.push(`${rp} abbinamenti di famiglie già presenti in un sorteggio precedente della serie.`);
+          if(k>0&&rr)bd.msg.push(`${rr} referenti già scelti in un sorteggio precedente della serie: idonei non sufficienti.`);
+          b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
+        S.serieM={b,i:0};S.board.mar=b[0].board;S.hist.mar=b[0].hist}
+      else{S.serieM={b:[],i:0};S.board.mar=conIntegrita(()=>genMar(o,{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}
+    }catch(e){errore(e);return}}
+  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni in gruppi`:`Distribuzione in ${b.cont.length-1} gruppi`));aggiornaIndicatore()}
   if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));rendiBoard(S.mode);
-  toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):'Gruppi creati.')}
+  toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni creata.`:'Gruppi creati.'))}
 /* Riepilogo dei dati */
 function riepilogo(m){
   const o=m==='sab'?parSab():parMar(),us=costruisciUnita(o.unite,o.flag),st=statoCiclo(),attivi=S.persone.filter(attiva),ok=us.filter(u=>!motivoNo(u,o,m));
@@ -2645,11 +2681,13 @@ function rendiBoard(m){
     const se=S.serie;if(se.b[se.i]){se.b[se.i].board=b;se.b[se.i].hist=S.hist.sab}
     const str=se.b.length>1?`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((e,i)=>`<button class="chip${i===se.i?' on':''}" data-si="${i}" type="button" role="tab" aria-selected="${i===se.i}">${i+1} · ${dCorta(e.data)}${e.board&&e.board.eventoId&&S.eventi.some(x=>x.id===e.board.eventoId)?' ✓':''}</button>`).join('')}</div>`:'';
     el.innerHTML=str+`<div class="sabgrid">${colHTML(m,b,0)}${colHTML(m,b,1)}</div><div class="mut bsum" style="font-size:.8rem;margin-top:.6rem">Persone nel gruppo: <b style="color:${fuori?'var(--acc)':'var(--ink)'}">${tot}</b>${o?` (obiettivo ${o.dim} ± ${o.tol})`:''}${fuori?' · fuori tolleranza':''}${msgHtml(b)}${AVANZ?` · Indice di casualità: <b style="color:var(--ink)" title="0 = gruppo scelto interamente per priorità; 100 = equivalente a un'estrazione senza priorità">${ix==null?'—':ix}</b>`:''}</div>`}
-  else{const n=b.cont.length-1,sz=b.cont.slice(0,-1).map(c=>c.unita.flat().length),reg=b.cont.slice(0,-1).filter(c=>!avvisi(c).length).length,esn=b.cont[n].unita.flat().length,nc=colsMar(el,n);
-    el.innerHTML=`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Persone assegnate: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
+  else{const se=S.serieM;if(se.b[se.i]){se.b[se.i].board=b;se.b[se.i].hist=S.hist.mar}
+    const str=se.b.length>1?`<div class="serie" role="tablist" aria-label="Distribuzioni della serie">${se.b.map((e,i)=>`<button class="chip${i===se.i?' on':''}" data-si="${i}" type="button" role="tab" aria-selected="${i===se.i}">${i+1} · ${dCorta(e.data)}${e.board&&e.board.eventoId&&S.eventi.some(x=>x.id===e.board.eventoId)?' ✓':''}</button>`).join('')}</div>`:'';
+    const n=b.cont.length-1,sz=b.cont.slice(0,-1).map(c=>c.unita.flat().length),reg=b.cont.slice(0,-1).filter(c=>!avvisi(c).length).length,esn=b.cont[n].unita.flat().length,nc=colsMar(el,n);
+    el.innerHTML=str+`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Persone assegnate: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];{const r=$('#b-reg');r.hidden=m!=='sab';r.disabled=!b;$('.t',r).textContent=b&&b.reg?'Annulla registrazione':'Registra nel ciclo'}$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal .t').textContent=m==='sab'&&S.serie.b.length>1?`Inserisci i ${S.serie.b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
+function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];{const r=$('#b-reg');r.hidden=m!=='sab';r.disabled=!b;$('.t',r).textContent=b&&b.reg?'Annulla registrazione':'Registra nel ciclo'}$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal .t').textContent=SERX(m).b.length>1?`Inserisci i ${SERX(m).b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length)return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
@@ -2734,17 +2772,20 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
 function impostaModo(m){S.mode=m;MULTI.clear();chiudiPop();$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#par-sab').hidden=m!=='sab';$('#par-mar').hidden=m!=='mar';$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';rendiBoard(m);aggIxD();requestAnimationFrame(updSB)}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const SERX=m=>m==='mar'?S.serieM:S.serie;
+function martediSerie(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((incDow('mar')-d.getDay()+7)%7||7));const o=[];for(let k=0;k<n;k++){o.push(ymd(d));d.setDate(d.getDate()+7)}return o}
 function sabatiSerie(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((incDow('sab')-d.getDay()+7)%7||7));const o=[];for(let k=0;k<n;k++){o.push(ymd(d));d.setDate(d.getDate()+7)}return o}
-function serieVai(i){const s=S.serie;if(!s.b[i])return;if(s.b[s.i]){s.b[s.i].board=S.board.sab;s.b[s.i].hist=S.hist.sab}s.i=i;S.board.sab=s.b[i].board;S.hist.sab=s.b[i].hist;S.sel=null;MULTI.clear();rendiBoard('sab')}
+function serieVai(i,m){m=m||'sab';const s=SERX(m);if(!s.b[i])return;if(s.b[s.i]){s.b[s.i].board=S.board[m];s.b[s.i].hist=S.hist[m]}s.i=i;S.board[m]=s.b[i].board;S.hist[m]=s.b[i].hist;S.sel=null;MULTI.clear();rendiBoard(m)}
 $('#b-go').addEventListener('click',sorteggia);
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
-$('#b-sab').addEventListener('click',e=>{const x=e.target.closest('[data-si]');if(x)serieVai(+x.dataset.si)});
-$('#b-cal').addEventListener('click',()=>{if(S.mode==='sab'&&S.serie.b.length>1)pubblicaSerie();else pubblicaDaBoard(S.mode)});
-function pubblicaSerie(){const se=S.serie;if(se.b[se.i]){se.b[se.i].board=S.board.sab;se.b[se.i].hist=S.hist.sab}
-  const ora=S.impost.orari.sab||'21:00',[h,mi]=ora.split(':').map(Number),fin=`${z2((h+2)%24)}:${z2(mi)}`,l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
-  modale(`<h2>Inserisci la serie nel calendario</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi «${esc(incNome('sab'))}». Titolo, orario e luogo valgono per tutti; la data è modificabile per ciascuno. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
-    <div class="fld"><label for="sr-tit">Titolo</label><input type="text" id="sr-tit" value="Preparazione della celebrazione"></div>
+$('#b-sab').addEventListener('click',e=>{const x=e.target.closest('[data-si]');if(x)serieVai(+x.dataset.si,'sab')});
+$('#b-mar').addEventListener('click',e=>{const x=e.target.closest('[data-si]');if(x)serieVai(+x.dataset.si,'mar')});
+$('#b-cal').addEventListener('click',()=>{if(SERX(S.mode).b.length>1)pubblicaSerie(S.mode);else pubblicaDaBoard(S.mode)});
+function pubblicaSerie(m){m=m||'sab';const se=SERX(m),tp=m==='sab'?'sabato':'martedi',tit0=m==='sab'?'Preparazione della celebrazione':'Gruppi nelle case';if(se.b[se.i]){se.b[se.i].board=S.board[m];se.b[se.i].hist=S.hist[m]}
+  const ora=S.impost.orari[m]||'21:00',[h,mi]=ora.split(':').map(Number),fin=`${z2((h+2)%24)}:${z2(mi)}`,l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
+  modale(`<h2>Inserisci la serie nel calendario</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi «${esc(incNome(m))}». Titolo, orario e luogo valgono per tutti; la data è modificabile per ciascuno. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
+    <div class="fld"><label for="sr-tit">Titolo</label><input type="text" id="sr-tit" value="${tit0}"></div>
     <div class="inl"><div class="fld"><label for="sr-ini">Inizio</label><input type="time" id="sr-ini" value="${ora}"></div><div class="fld"><label for="sr-fin">Fine</label><input type="time" id="sr-fin" value="${fin}"></div></div>
     <div class="fld"><label for="sr-luogo">Luogo</label><select id="sr-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
     <div class="fld" id="sr-alt-w" hidden><input type="text" id="sr-alt" placeholder="Nome e indirizzo"></div>
@@ -2752,19 +2793,19 @@ function pubblicaSerie(){const se=S.serie;if(se.b[se.i]){se.b[se.i].board=S.boar
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sr-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,h=>{
     iniDP(h);
     const aggW=()=>{const ds=$$('[data-sd]',h).map(x=>x.value);$$('[data-sd]',h).forEach((x,i)=>{const e=se.b[i],ex=e.board&&e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;
-      const dup=ds.filter(d=>d===x.value).length>1,gia=S.eventi.some(v=>v.tipo==='sabato'&&v.inizio.slice(0,10)===x.value&&(!ex||v.id!==ex.id));
-      $('[data-sw="'+i+'"]',h).textContent=!x.value?'indicare la data':dup?'data ripetuta nella serie':gia?'esiste già un evento «'+incNome('sab')+'» in questa data':ex?'sarà aggiornato':''})};
+      const dup=ds.filter(d=>d===x.value).length>1,gia=S.eventi.some(v=>v.tipo===tp&&v.inizio.slice(0,10)===x.value&&(!ex||v.id!==ex.id));
+      $('[data-sw="'+i+'"]',h).textContent=!x.value?'indicare la data':dup?'data ripetuta nella serie':gia?'esiste già un evento «'+incNome(m)+'» in questa data':ex?'sarà aggiornato':''})};
     aggW();h.addEventListener('input',aggW);
     $('#sr-luogo',h).addEventListener('change',ev=>{$('#sr-alt-w',h).hidden=ev.target.value!=='__alt'});
     $('#sr-ok',h).addEventListener('click',async()=>{const b=$('#sr-ok',h),ds=$$('[data-sd]',h).map(x=>x.value);
       if(ds.some(d=>!d)){toast('Indicare tutte le date.');return}
       if(new Set(ds).size<ds.length){toast('Due sorteggi hanno la stessa data.');return}
       const luogo=$('#sr-luogo',h).value==='__alt'?$('#sr-alt',h).value.trim():$('#sr-luogo',h).value;b.disabled=true;let n=0;
-      try{for(let i=0;i<se.b.length;i++){b.textContent=`Pubblicazione ${i+1}/${se.b.length}…`;const e=se.b[i],st={unita:e.board.cont[0].unita.map(u=>u.slice())};e.data=ds[i];
-        const o={tipo:'sabato',titolo:$('#sr-tit',h).value.trim()||'Preparazione della celebrazione',inizio:ds[i]+'T'+($('#sr-ini',h).value||'21:00'),fine:ds[i]+'T'+($('#sr-fin',h).value||'23:00'),luogo,descrizione:testoStruttura({tipo:'sabato',unita:st.unita}),unita:st.unita,membri:st.unita.flat()};
+      try{for(let i=0;i<se.b.length;i++){b.textContent=`Pubblicazione ${i+1}/${se.b.length}…`;const e=se.b[i];if(m==='mar')sincResp(e.board);const st=m==='sab'?{unita:e.board.cont[0].unita.map(u=>u.slice())}:{gruppi:e.board.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))};e.data=ds[i];
+        const o={tipo:tp,titolo:$('#sr-tit',h).value.trim()||tit0,inizio:ds[i]+'T'+($('#sr-ini',h).value||'21:00'),fine:ds[i]+'T'+($('#sr-fin',h).value||'23:00'),luogo,descrizione:testoStruttura(Object.assign({tipo:tp},st))};if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}
         const ex=e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;const r=await salvaEvento(o,ex||null);e.board.eventoId=r.id;n++}
-        chiudiHost();rendiCal();rinfresca();stato();toast(`Inseriti ${n} eventi nel calendario.`);dopoPubblica(se.b.map(e=>e.board))}
-      catch(er){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;rendiBoard('sab');if(n)toast(`Inseriti ${n} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(er)}})})}
+        chiudiHost();rendiCal();rinfresca();stato();toast(`Inseriti ${n} eventi nel calendario.`);if(m==='sab')dopoPubblica(se.b.map(e=>e.board))}
+      catch(er){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;rendiBoard(m);if(n)toast(`Inseriti ${n} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(er)}})})}
 
 
 /* ================= Google: accesso, file su Drive, Calendar ================= */
@@ -2866,7 +2907,7 @@ function conflitto(){modale(`<h2>File modificato altrove</h2><p style="margin:.4
   $('#cf-r',h).addEventListener('click',async()=>{chiudiHost();try{await caricaDaDrive({id:G.fileId,name:G.fileName});toast('Dati ricaricati dal Drive.')}catch(e){errore(e)}});
   $('#cf-s',h).addEventListener('click',async()=>{chiudiHost();G.fileMod=null;await salva('sov')});
   $('#cf-n',h).addEventListener('click',chiudiHost)},true)}
-function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
+function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
 function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true;if(S.tab==='abbinamenti'&&window.__abb)window.__abb.rendi()}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.rev=revDa(f.name)||+j.rev||1;G.fileId=f.id;G.fileName=f.name;G.origine='drive';azzeraSessione();resetDH();segnaSalvato();renderTutto()}
 async function apriDaDrive(){
@@ -2966,7 +3007,7 @@ function rendiCal(){
   $$('#c-vista button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('#c-agg').hidden=!gg;
   $('#c-nota').innerHTML=gg?`${ic('info','s')}<span>Calendario predefinito di <b>${esc(G.email)}</b>. Gli eventi creati dall'app contengono i gruppi e alimentano i contatori; quelli creati altrove sono mostrati ma non contati.</span>`:`${ic('info','s')}<span>Senza accesso Google gli eventi restano in memoria e non vengono inviati a Google Calendar.</span>`;
-  $('#c-tit').textContent=v==='mese'?d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'Prossimi eventi';
+  $('#c-tit').textContent=v==='mese'?d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'Agenda';
   const corpo=$('#c-corpo');
   if(v==='mese'){
     const p1=new Date(d.getFullYear(),d.getMonth(),1),off=(p1.getDay()+6)%7,st=new Date(p1);st.setDate(1-off);
@@ -3062,13 +3103,18 @@ function apriEvento(id,def,agg){
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
     <div class="fld" id="ev-alt-w" ${inList?'hidden':''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList?'':esc(val.luogo)}"></div>
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
-    <div class="row">${st?`<button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
+    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Una riga per persona">Esteso</button><button data-v="compatto" type="button" title="Una riga per gruppo, referente in maiuscolo">Compatto</button></span><button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
   const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
-  const rig=$('#ev-rig');if(rig)rig.addEventListener('click',()=>{const gen=testoStruttura(Object.assign({tipo},st)),cur=$('#ev-desc').value;if(cur!==gen&&!rig.dataset.arm){rig.dataset.arm='1';rig.textContent='Confermi? Il testo modificato sarà perso';setTimeout(()=>{if(rig.isConnected){delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi'}},4000);return}delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi';$('#ev-desc').value=gen;toast('Testo ripristinato dai gruppi.')});
+  let cf=S.impost.descFmt||'esteso';const fm=$('#ev-fmt');
+  if(fm){const aggF=()=>$$('#ev-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===cf));aggF();
+    fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.v===cf)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);
+      if(cur!==gen&&!fm.dataset.arm){fm.dataset.arm='1';toast('Il testo è stato modificato a mano: premere di nuovo per sostituirlo.');setTimeout(()=>{delete fm.dataset.arm},4000);return}
+      delete fm.dataset.arm;cf=b.dataset.v;aggF();$('#ev-desc').value=testoStruttura(Object.assign({tipo},st),cf)})}
+  const rig=$('#ev-rig');if(rig)rig.addEventListener('click',()=>{const gen=testoStruttura(Object.assign({tipo},st),cf),cur=$('#ev-desc').value;if(cur!==gen&&!rig.dataset.arm){rig.dataset.arm='1';rig.textContent='Confermi? Il testo modificato sarà perso';setTimeout(()=>{if(rig.isConnected){delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi'}},4000);return}delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi';$('#ev-desc').value=gen;toast('Testo ripristinato dai gruppi.')});
   $('#ev-copia').addEventListener('click',()=>copiaTesto($('#ev-desc').value));
   const mod=$('#ev-mod');if(mod)mod.addEventListener('click',()=>{caricaEvento(e)});
   $('#ev-ok').addEventListener('click',async()=>{
@@ -3088,7 +3134,7 @@ function apriEvento(id,def,agg){
 function caricaEvento(e){
   const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);
   if(m==='sab'){S.serie={b:[],i:0};const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
-  else{const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  else{S.serieM={b:[],i:0};const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
   S.hist[m]={u:[],r:[]};chiudiHost();impostaModo(m);mostra('sorteggio');toast('Gruppi caricati nel sorteggio: modifica e poi «Aggiorna evento».');
 }
 
@@ -3251,7 +3297,9 @@ function unitaDa(ids){const s=new Set(ids),vis=new Set(),out=[];ids.forEach(id=>
 function analizzaTesto(testo){const IX=S.persone.map(p=>({id:p.id,c:nrm(p.cognome).split(' ').filter(Boolean),n:nrm(p.nome).split(' ').filter(Boolean)})),gruppi=[];let cur=null,nonric=[],resp=null;
   const chiudi=()=>{if(cur&&cur.ids.length)gruppi.push(cur);cur=null};
   String(testo||'').split(/\n/).forEach(r0=>{const r=r0.replace(/^[\s\-•*·–]+|^\d+[.)]\s+/g,'').trim();if(!r)return;
-    if(/^gruppo\b/i.test(r)){chiudi();cur={ids:[],resp:null};return}
+    if(/^gruppo\b/i.test(r)){chiudi();cur={ids:[],resp:null};const rest=r.replace(/^gruppo(?:\s+di\s+\w+)?\s*\d*\s*[:\-–]?\s*/i,'').trim();
+      if(rest)rest.split(/\s*[,;]\s*/).filter(Boolean).forEach((pz,k)=>{const ids=riconosciRiga(pz,IX);if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(pz)||(k===0&&/[A-ZÀ-Ý]{2}/.test(pz)&&pz===pz.toUpperCase()))cur.resp=Math.min(...ids)}else if(pz.length>2&&pz.length<70)nonric.push(pz)});
+      return}
     const ids=riconosciRiga(r,IX);if(!cur)cur={ids:[],resp:null};
     if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(r)||/\b(?:resp|ref)\./i.test(r))cur.resp=Math.min(...ids)}
     else if(r.length>2&&!/^(\d{1,2}[\/.]\d{1,2}|ore\b|luogo|via\b|presso)/i.test(r)&&r.length<70)nonric.push(r)});
@@ -3316,7 +3364,16 @@ function aggInc(rendi){
 function leggiInc(){S.impost.inc=normInc({sab:{nome:$('#i-ns').value,dow:$('#i-ds').value},mar:{nome:$('#i-nmar').value,dow:$('#i-dm').value}})}
 ['#i-ds','#i-dm'].forEach(s=>{$(s).innerHTML=GIORNI.map((g,i)=>`<option value="${i}">${g}</option>`).join('')});
 ['#i-ns','#i-ds','#i-nmar','#i-dm'].forEach(s=>$(s).addEventListener('change',()=>{leggiInc();salvaImp();rendiImp();aggInc(true)}));
-function rendiImp(){$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();aggReg()}
+const FMTD={esteso:'Una riga per persona, con il referente in maiuscolo e «(ref.)»: «Gruppo 1», poi «- NOME COGNOME (ref.)», «- Nome Cognome»…',compatto:'Una riga per gruppo, utile con molti gruppi e molte persone: «Gruppo 1: NOME COGNOME, Nome Cognome, …». Il primo nome, in maiuscolo, è il referente. Il formato si può cambiare anche per il singolo evento.'};
+function impColl(){const P=$('#p-impostazioni'),cs=$$('.impgrid>.card',P);let st=LS.g('impColl',null);
+  if(!Array.isArray(st))st=innerWidth<=760?cs.map((_,i)=>i).slice(1):[];
+  cs.forEach((c,i)=>{c.classList.toggle('coll',st.includes(i));const h=c.querySelector(':scope>h2');if(h){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!c.classList.contains('coll')))}})}
+function impTogli(h){const c=h.parentElement,cs=$$('.impgrid>.card'),i=cs.indexOf(c);c.classList.toggle('coll');h.setAttribute('aria-expanded',String(!c.classList.contains('coll')));LS.s('impColl',cs.map((x,j)=>x.classList.contains('coll')?j:-1).filter(j=>j>=0))}
+$('#p-impostazioni').addEventListener('click',e=>{const h=e.target.closest('.impgrid>.card>h2');if(h)impTogli(h)});
+$('#p-impostazioni').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.impgrid>.card>h2')){e.preventDefault();impTogli(e.target)}});
+function aggFmt(){const v=S.impost.descFmt==='compatto'?'compatto':'esteso';$$('#i-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#i-fmt-d').textContent=FMTD[v]}
+$('#i-fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.descFmt=b.dataset.v;salvaImp();aggFmt()});
+function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();aggReg()}
 $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salvaImp()});
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 
@@ -3623,7 +3680,7 @@ window.__abb={AB,calcola,voci,rendi,pv,controllo,abSetK,abFit,abAuto,abBars};
   const sync=da=>{const b=da==='s'?'m':'s';el(b,'abb').checked=el(da,'abb').checked;el(b,'orz').value=el(da,'orz').value;el(b,'fonte').value=el(da,'fonte').value;['s','m'].forEach(p=>{$('#'+p+'-abb-opz').hidden=!el(p,'abb').checked});aggIxD();aggMar()};
   ['s','m'].forEach(p=>['abb','orz','fonte'].forEach(k=>el(p,k).addEventListener('change',()=>sync(p))))})();
 aggInc();
-window.__tesseract={caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV};
+window.__tesseract={testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV};
 })();
 </script>
 </body>
