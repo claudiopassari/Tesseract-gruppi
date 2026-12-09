@@ -168,7 +168,7 @@ body.compatta .rw .av{width:1.6rem;height:1.6rem;font-size:.62rem}
 .schema{position:absolute;inset:0;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:3.5rem 3.5rem;background-color:var(--surf2)}
 .pw{position:absolute;transform:translate(-50%,-100%)}
 .pin{position:relative;display:grid;place-items:center;width:1.7rem;height:1.7rem;margin-bottom:.4rem;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c,var(--acc));border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);padding:0;cursor:pointer}
-.pin span{transform:rotate(45deg);color:#fff;font-size:.68rem;font-weight:700}
+.pin span{transform:rotate(45deg);color:var(--pt,#fff);font-size:.68rem;font-weight:700}
 .pin.sel{width:2.2rem;height:2.2rem;margin-bottom:.6rem;outline:3px solid var(--oro)}
 .det h2{margin-bottom:.2rem}
 .det .ad{color:var(--mut);font-size:.86rem;margin-bottom:.6rem}
@@ -801,7 +801,7 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 @media (min-width:2200px){:root{--rowp:.36rem}.infobar{font-size:.88rem;min-height:2.3rem}.uchip .un b{font-size:.92rem}}
 
 /* ===== v0.15b colori dei ruoli, filtri come linguette, icone ===== */
-:root{--rk-resp:#7a1020;--rt-resp:#fff;--rk-vice:#c4262e;--rt-vice:#fff;--rk-corr:#e0675e;--rt-corr:#2a0707;--rk-cat:#2f7d47;--rt-cat:#fff;--rk-capoc:#1d3a78;--rt-capoc:#fff;--rk-cant:#47a5e6;--rt-cant:#04223d;--rk-ost:#b98a0c;--rt-ost:#1b1500;--rk-lett:#7b3fa3;--rt-lett:#fff;--rk-pres:#ee8a2b;--rt-pres:#2a1604;--rk-did:var(--g5);--rt-did:#fff;--rk-carisma:var(--oro);--rt-carisma:#1b1a14}
+:root{--rk-resp:#7a1020;--rt-resp:#fff;--rk-vice:#c4262e;--rt-vice:#fff;--rk-corr:#e0675e;--rt-corr:#2a0707;--rk-cat:#2f7d47;--rt-cat:#fff;--rk-capoc:#1d3a78;--rt-capoc:#fff;--rk-cant:#47a5e6;--rt-cant:#04223d;--rk-ost:#b98a0c;--rt-ost:#1b1500;--rk-lett:#7b3fa3;--rt-lett:#fff;--rk-pres:#ee8a2b;--rt-pres:#2a1604;--rk-did:#f4a7c6;--rt-did:#3a0f22;--rk-carisma:#f5c400;--rt-carisma:#1b1500}
 .bd.resp{background:var(--rk-resp);color:var(--rt-resp)}
 .chip[data-rk="resp"]{--rc:var(--rk-resp);--rt:var(--rt-resp)}
 .bd.vice{background:var(--rk-vice);color:var(--rt-vice)}
@@ -841,6 +841,26 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 .tgl.dispS.on,.tgl.dispM.on,.tgl.idoneo.on,.tgl.ciclo.on{color:var(--acc)}
 .infobar{flex-wrap:wrap;white-space:normal;row-gap:0}
 @media (min-width:1001px) and (max-width:1599px){#b-caus .bl{display:none}}
+
+/* ===== v0.17 ===== */
+.sez h3{font-size:.8rem;margin:.8rem 0 .3rem}
+.mck{display:inline-flex;flex:none;cursor:pointer}
+.mck input{position:absolute;opacity:0;width:0;height:0}
+.mck span{width:1.1rem;height:1.1rem;border:2px solid var(--mut);border-radius:5px;display:inline-grid;place-items:center;background:var(--surf)}
+.mck input:checked+span{background:var(--acc);border-color:var(--acc)}
+.mck input:checked+span::after{content:"";width:.28rem;height:.55rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.mck input:focus-visible+span{outline:2px solid var(--oro);outline-offset:2px}
+.mselbar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--surf);padding:.2rem 0 .5rem}
+.mselbar small{margin-left:auto}
+#m-ruoli{gap:.25rem}
+#m-ruoli .chip,#m-flags .chip{font-size:.74rem;padding:.14rem .55rem}
+.mapside .card{padding:.7rem .8rem}
+.bd.did,.bd.carisma,.chip[data-rk="did"],.chip[data-rk="carisma"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.fqr{display:inline-flex;align-items:center;gap:.45rem}
+.fqr .fq,.rd .fq{margin-left:0}
+.fq.lvx i{width:.8rem;height:2px;background:currentColor;border-radius:2px}
+.fq.lvx i:nth-child(1){height:2px}
+.fq.lvx.lvd{border:0;padding:0;height:1rem;align-items:center}
 </style>
 </head>
 <body>
@@ -989,14 +1009,16 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 <section class="pane" id="p-mappa" hidden>
   <div class="mapgrid">
     <div class="mapside">
+      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi della celebrazione</button>
       <div class="card">
         <div class="tools" style="margin-bottom:.5rem"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="m-q" placeholder="Cerca famiglia o via"></div></div>
         <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Geocodifica indirizzi</button>
         <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
         <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
-        <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-mf="cant" type="button">Cantori</button><button class="chip" data-mf="cat" type="button">Catechisti</button></div>
+        <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
+        <div class="lbl" style="margin:.6rem 0 .3rem">Ruoli <span class="seg sm" id="m-rmode" style="margin-left:.4rem" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></span></div>
+        <div class="row" id="m-ruoli"></div>
       </div>
-      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi della celebrazione</button>
       <div class="card det" id="m-det" hidden></div>
       <div class="card maplist" id="m-lista"></div>
     </div>
@@ -1179,15 +1201,16 @@ function genera(){
   const via=()=>`${P(VIE)} ${1+Math.floor(f()*180)}, ${P(CAP)} Milano`;
   const pos=()=>({lat:45.425+f()*.085,lng:9.13+f()*.115});
   const tel=()=>`+39 000 0000 ${100+Math.floor(f()*900)}`;
-  const flag=()=>({casa:f()<.9,auto:f()<.85,escludi:f()<.03,forza:f()<.03});
+  const flag=()=>({escludi:f()<.03,forza:f()<.03});
+  for(let i=0;i<11;i++){
+    const cg=S_[si++],cm=S_[si++],ind=via(),fl=flag(),po=pos(),coppia=cid++;
+    [['M',mN[i],cg],['F',fN[i],cm]].forEach(([s,n,c])=>out.push({id:id++,nome:n,cognome:c,sesso:s,coppiaId:coppia,tel:tel(),indirizzo:ind,lat:po.lat,lng:po.lng,casa:true,auto:true,...fl,ruoli:{}}));
+  }
+  {const sing=[];
   for(let i=0;i<22;i++){
-    const cogn=S_[si++],ind=via(),fl=flag(),po=pos(),coppia=cid++;
-    [['M',mN[i]],['F',fN[i]]].forEach(([s,n])=>out.push({id:id++,nome:n,cognome:cogn,sesso:s,coppiaId:coppia,tel:tel(),indirizzo:ind,lat:po.lat,lng:po.lng,...fl,ruoli:{}}));
-  }
-  for(let i=0;i<16;i++){
-    const s=f()<.5?'M':'F',po=pos();
-    out.push({id:id++,nome:P(s==='M'?NM:NF),cognome:S_[si++],sesso:s,coppiaId:null,tel:tel(),indirizzo:via(),lat:po.lat,lng:po.lng,...flag(),ruoli:{}});
-  }
+    const s=f()<.5?'M':'F',po=pos(),p={id:id++,nome:P(s==='M'?NM:NF),cognome:S_[si++],sesso:s,coppiaId:null,tel:tel(),indirizzo:via(),lat:po.lat,lng:po.lng,casa:false,auto:false,...flag(),ruoli:{}};
+    sing.push(p);out.push(p)}
+  const q=sh(sing);q[0].casa=q[0].auto=true;q.slice(1,7).forEach(p=>{p.casa=true});q.slice(7,10).forEach(p=>{p.auto=true})}
   const ids=out.map(p=>p.id),r6=sh(ids);
   const resp=r6[0],vice=r6[1],cat=new Set(r6.slice(0,10)),corr=new Set(sh(ids).slice(0,4)),cant=new Set(sh(ids).slice(0,10)),did=new Set(sh(ids).slice(0,6));
   out.forEach(p=>{p.ruoli={resp:p.id===resp,vice:p.id===vice,cat:cat.has(p.id),corr:corr.has(p.id),cant:cant.has(p.id),did:did.has(p.id),pres:false,carisma:false};if(p.ruoli.resp||p.ruoli.vice){p.escludi=false}});
@@ -1195,6 +1218,9 @@ function genera(){
   sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach(p=>{p.ruoli.pres=true});
   sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach((p,i)=>{p._f=i?0:-1});
   {const lib=out.filter(p=>!p.ruoli.cant&&!p.ruoli.resp&&!p.ruoli.vice&&!p.ruoli.carisma);if(lib[0])lib[0].ruoli.capoc=true;lib.slice(1,4).forEach(p=>{p.ruoli.ost=true});lib.slice(4,8).forEach(p=>{p.ruoli.lett=true})}
+  sh(out.filter(p=>p.coppiaId!=null&&p.sesso==='M'&&!p.ruoli.carisma)).slice(0,4).forEach(p=>{p.idoneo=true});
+  sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.pres)).slice(0,2).forEach(p=>{p.idoneo=true});
+  {const sg=sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.escludi));if(sg[0])sg[0].dispS=false;if(sg[1])sg[1].dispM=false}
   out.forEach(p=>{if(p.coppiaId!=null&&f()<.5)p.figli=sh(NM.concat(NF)).slice(0,1+Math.floor(f()*3)).join(', ')});
   out.forEach(p=>{const r=f();p.livello=r<.35?4:r<.65?3:r<.88?2:1;if(p._f!=null){p.livello=p._f;delete p._f}});
   out.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||(a.sesso<b.sesso?1:-1));
@@ -1226,7 +1252,8 @@ const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},me
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},serie:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
-  cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
+  cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapR:new Set(),mapRM:'O',mapVis:{fr:true,lu:true}};
+const MAPH=new Set();let MAPANC=null;
 TEX=LS.g('tex',true);
 (()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
   if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;S.impost=o})();
@@ -1279,7 +1306,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.16',SW_DATA='09/12/2026';
+const SW_VER='0.17',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -1328,7 +1355,7 @@ const PF=['escludi','forza','idoneo','dispS','dispM','ciclo'];
 const ICB={casa:'home',auto:'car',escludi:'x',forza:'star',idoneo:'idon',dispS:'dS',dispM:'dM',ciclo:'ck'};
 const COLT={dispS:'Disponibile il sabato',dispM:'Disponibile il martedì',idoneo:'Idoneo capogruppo',ciclo:'Preparato nel ciclo'};
 const AVANZ=false;
-const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','7.5rem','nasc'],['eta','Età','4.8rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','9rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
+const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','7.5rem','nasc'],['eta','Età','4.8rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
 const PR_BASE=['cognome','nome','livello','ruoli','casa','auto','forza','escludi'],PR_EST=['cognome','nome','eta','livello','ruoli','indirizzo','casa','auto','forza','escludi','idoneo','dispS','dispM','ciclo','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
@@ -1384,7 +1411,7 @@ let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
 const symS=p=>`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
 function etaP(p){const d=nascParse(p.nasc);if(!d||!d.a)return null;const n=new Date();let e=n.getFullYear()-d.a;if(n.getMonth()+1<d.m||(n.getMonth()+1===d.m&&n.getDate()<d.g))e--;return e>=0&&e<130?e:null}
-const fqHtml=(v,t)=>v>=1?`<span class="fq" role="img" title="Frequenza: ${t}" aria-label="Frequenza: ${t}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span>`:`<span class="fq lvx" role="img" title="${t}" aria-label="${t}">${v===0?'†':'Lasciato'}</span>`;
+const fqHtml=(v,t)=>v>=1?`<span class="fq" role="img" title="Frequenza: ${t}" aria-label="Frequenza: ${t}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span>`:`<span class="fq lvx${v===0?'':' lvd'}" role="img" title="${t}" aria-label="${t}">${v===0?'†':'<i></i>'}</span>`;
 function setLiv(ps,v){const vivi=ps.filter(p=>p.livello>=1);(vivi.length&&ps.length>1?vivi:ps).forEach(p=>{p.livello=v})}
 function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
@@ -1394,7 +1421,7 @@ function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
     case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
-    case 'freq':return `<span class="rd">${(LIV.find(l=>l[0]===v)||[0,''])[1]}</span>`;
+    case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="rd fqr">${fqHtml(v,tl)}${tl}</span>`}
     case 'bool':return `<span class="tgl ${k}${v?' on':''}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}">${ic(ICB[k])}</span>`;
     case 'num':return `<span class="rd">${v}</span>`;
     case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<span class="rcb">${(any||vistaEl==='per')?ps.map(p=>symS(p)+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</span>`}
@@ -1407,7 +1434,7 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
     case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
-    case 'freq':return `<select data-k="livello">${LIV.map(([n,tt])=>`<option value="${n}"${v===n?' selected':''}>${tt}</option>`).join('')}</select>`;
+    case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="fqr">${fqHtml(v,tl)}<select data-k="livello">${LIV.map(([n,tt])=>`<option value="${n}"${v===n?' selected':''}>${tt}</option>`).join('')}</select></span>`}
     case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}${ps.length>1?' (vale per la coppia)':''}">${ic(ICB[k])}</button>`;
     case 'num':return `<input type="number" min="0" data-k="${k}" value="${v}">`;
     case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<button type="button" class="rcb" data-ruoli="1" title="Modifica i ruoli">${(any||vistaEl==='per')?ps.map(p=>symS(p)+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</button>`}
@@ -1640,16 +1667,23 @@ async function condividi(titolo,testo){
   if(navigator.share){try{await navigator.share({title:titolo,text:testo});return}catch(e){if(e&&e.name==='AbortError')return}}
   modale(`<h2>${esc(titolo)}</h2><div class="fld"><textarea class="rich-t" rows="9" readonly>${esc(testo)}</textarea></div><div class="mut" style="font-size:.8rem;margin-bottom:.8rem">Questo dispositivo non offre la condivisione diretta: apri WhatsApp oppure copia il testo.</div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="sh-c" type="button">Copia testo</button><a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(testo)}">WhatsApp</a></div>`,h=>{$('#sh-c',h).addEventListener('click',()=>copiaTesto(testo))})}
 const CAMPI_RICH=[['nome','Nome'],['cognome','Cognome'],['sesso','Sesso (M o F)'],['tel','Telefono'],['indirizzo','Indirizzo (via, numero, CAP, città)'],['nasc','Data di nascita (gg/mm/aaaa)'],['coniuge','Coniuge (nome e cognome)'],['figli','Figli (nomi separati da virgola)']];
-function testoRichiesta(p){const c=p?partner(p):null,v=p?{nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,coniuge:c?`${c.nome} ${c.cognome}`.trim():'',figli:p.figli}:{};
+function testoRichiestaFam(p,c){const [a,b]=[p,c].sort((x,y)=>x.sesso===y.sesso?0:x.sesso==='M'?-1:1);
+  const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
+  const bl=(q,t)=>`${t}\nNome: ${q.nome||''}\nCognome: ${q.cognome||''}\nTelefono: ${q.tel||''}\nData di nascita (gg/mm/aaaa): ${q.nasc||''}`;
+  return `Ciao ${a.nome||''} e ${b.nome||''}, per aggiornare l'anagrafica${com} vi chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti, sia del marito sia della moglie (correggete quelli già indicati se non sono esatti). Grazie!\n\nDati della famiglia\nIndirizzo (via, numero, CAP, città): ${a.indirizzo||b.indirizzo||''}\nFigli (nomi separati da virgola): ${a.figli||b.figli||''}\n\n${bl(a,'Marito')}\n\n${bl(b,'Moglie')}`}
+function testoRichiesta(p){if(p&&partner(p))return testoRichiestaFam(p,partner(p));const c=p?partner(p):null,v=p?{nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,coniuge:c?`${c.nome} ${c.cognome}`.trim():'',figli:p.figli}:{};
   const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
   return `Ciao${p&&p.nome?' '+p.nome:''}, per ${p?'aggiornare':'completare'} l'anagrafica${com} ti chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti${p?' (correggi quelli già indicati se non sono esatti)':''}. Grazie!\n\n`+CAMPI_RICH.map(([k,t])=>`${t.replace(/ \(.*\)$/,'')}: ${v[k]||''}`).join('\n')}
 function apriRichiesta(p){const t=testoRichiesta(p||null);
-  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Il messaggio è pronto da inviare su WhatsApp o altrove. Quando il fratello risponde, copia la risposta e usa «Incolla una risposta»: i dati vengono riconosciuti e proposti per la conferma.</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="12">${esc(t)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
+  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Il messaggio è pronto da inviare su WhatsApp o altrove. Quando il fratello risponde, copia la risposta e usa «Incolla una risposta»: i dati vengono riconosciuti e proposti per la conferma.</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="${p&&partner(p)?20:12}">${esc(t)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
     $('#rq-c',h).addEventListener('click',()=>copiaTesto($('#rq-t',h).value));$('#rq-s',h).addEventListener('click',()=>condividi('Richiesta dati',$('#rq-t',h).value))})}
 const ALIAS={nome:['nome'],cognome:['cognome'],sesso:['sesso'],tel:['telefono','tel','cellulare','cell','numero'],indirizzo:['indirizzo','via','residenza','abitazione','domicilio'],nasc:['data di nascita','nascita','nato','nata','compleanno'],coniuge:['coniuge','moglie','marito','sposo','sposa'],figli:['figli','figlio','figlie']};
 function estraiRisposta(t){const o={};
-  String(t||'').split(/\r?\n/).forEach(r=>{const m=/^\s*([^:=]{2,40}?)\s*[:=]\s*(.*)$/.exec(r);if(!m)return;const k0=nrm(m[1]),v=m[2].trim();if(!v)return;
-    for(const k of Object.keys(ALIAS)){if(!o[k]&&ALIAS[k].some(a=>k0===a||k0.startsWith(a+' '))){o[k]=v;break}}});
+  let sz=null;const SK=['nome','cognome','sesso','tel','nasc'];
+  String(t||'').split(/\r?\n/).forEach(r=>{const hd=/^[\s\-\u2014\u2013*#]*(marito|moglie|sposo|sposa|dati della famiglia|famiglia)[\s:\-\u2014\u2013]*$/i.exec(r);if(hd){const w=hd[1].toLowerCase();sz=/^(marito|sposo)$/.test(w)?'M':/^(moglie|sposa)$/.test(w)?'F':null;return}
+    const m=/^\s*([^:=]{2,40}?)\s*[:=]\s*(.*)$/.exec(r);if(!m)return;const k0=nrm(m[1]),v=m[2].trim();if(!v)return;
+    for(const k of Object.keys(ALIAS)){const T=sz&&SK.includes(k)?((o.sez=o.sez||{})[sz]=o.sez[sz]||{}):o;if(!T[k]&&ALIAS[k].some(a=>k0===a||k0.startsWith(a+' '))){T[k]=v;break}}});
+  if(o.sez)Object.keys(o.sez).forEach(c=>{const d=o.sez[c];if(d.nasc){const x=nascParse(d.nasc);if(x)d.nasc=`${z2(x.g)}/${z2(x.m)}${x.a?'/'+x.a:''}`}});
   if(!Object.keys(o).length){const tel=/(\+?\d[\d\s().-]{7,}\d)/.exec(t),dt=/\b(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})\b/.exec(t);if(tel)o.tel=tel[1].trim();if(dt)o.nasc=dt[1];
     const r1=String(t||'').split(/\r?\n/).map(x=>x.trim()).find(Boolean);if(r1&&!/\d/.test(r1)){const w=r1.split(/\s+/);if(w.length>=2){o.nome=w[0];o.cognome=w.slice(1).join(' ')}}}
   if(o.sesso)o.sesso=/^\s*(f|donna|femmina)/i.test(o.sesso)?'F':/^\s*(m|uomo|maschio)/i.test(o.sesso)?'M':'';
@@ -1657,11 +1691,27 @@ function estraiRisposta(t){const o={};
   return o}
 function cercaPersona(txt,escl){const t=new Set(nrm(txt).split(' ').filter(Boolean));if(!t.size)return null;
   return S.persone.find(q=>q!==escl&&nrm(q.nome).split(' ')[0]&&t.has(nrm(q.nome).split(' ')[0])&&(nrm(q.cognome).split(' ').every(w=>t.has(w))||(t.size===1&&escl&&q.cognome===escl.cognome)))||null}
+const SEZ_T={M:'Marito',F:'Moglie'};
+const cercaSez=d=>S.persone.find(q=>nrm(q.nome)===nrm(d.nome||'')&&nrm(q.cognome)===nrm(d.cognome||''))||null;
+function sezHtml(o){const ks=Object.keys(o.sez);
+  return `<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Risposta di una famiglia: sono riconosciuti i dati di ${ks.length>1?'entrambi i coniugi':'un coniuge'}. I dati vuoti non cancellano quelli presenti.</span></div>
+  <div class="inl"><div class="fld in-c"><label>Indirizzo (comune alla famiglia)</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}"></div><div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}"></div></div>`+
+  ks.map(c=>{const d=o.sez[c],ex=cercaSez(d);return `<div class="sez" data-sez="${c}"><h3>${SEZ_T[c]||c} · ${ex?'scheda esistente: '+esc(nomeC(ex)):'nuova scheda'}</h3><div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-s="nome" value="${esc(d.nome||'')}"></div><div class="fld in-c"><label>Cognome</label><input type="text" data-s="cognome" value="${esc(d.cognome||'')}"></div></div><div class="inl"><div class="fld in-c"><label>Telefono</label><input type="text" data-s="tel" value="${esc(d.tel||'')}"></div><div class="fld in-c"><label>Data di nascita</label><input type="text" data-s="nasc" value="${esc(d.nasc||'')}"></div></div></div>`}).join('')}
+function salvaSez(h){const com={};$$('[data-c]',h).forEach(x=>{com[x.dataset.c]=x.value.trim()});const pers=[];
+  $$('[data-sez]',h).forEach(b=>{const v={};$$('[data-s]',b).forEach(x=>{v[x.dataset.s]=x.value.trim()});v.sesso=b.dataset.sez;if(!v.nome&&!v.cognome)return;
+    let p=cercaSez(v);if(!p){p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso,casa:true,auto:true});S.persone.push(p);riindicizza()}
+    ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});pers.push(p)});
+  if(!pers.length){toast('Indicare almeno un nome.');return}
+  if(pers.length===2){const c=pers[0].coppiaId!=null?pers[0].coppiaId:pers[1].coppiaId;const nc=c!=null?c:nuovaCoppia();pers[0].coppiaId=nc;pers[1].coppiaId=nc}
+  {const fam=famDi(pers[0]).ps;if(com.indirizzo&&com.indirizzo!==pers[0].indirizzo)fam.forEach(q=>{q.indirizzo=com.indirizzo;q.lat=null;q.lng=null});if(com.figli)fam.forEach(q=>{q.figli=com.figli})}
+  sincronizzaCoppie();ordina();riindicizza();modificato(`Aggiornati i dati della famiglia: ${pers.map(nomeC).join(' e ')}`);S.selId=pers[0].id;rendiFratelli();rendiDettaglio();chiudiHost();
+  toast(`Famiglia aggiornata: ${pers.map(nomeC).join(' e ')}.`)}
 function apriIncolla(){
   modale(`<h2>Incolla una risposta</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Incolla il messaggio ricevuto (WhatsApp, SMS, email). Sono riconosciuti i campi «Nome: …», «Telefono: …» e simili; prima di salvare puoi correggere ogni dato.</div><div class="fld"><textarea class="rich-t" id="in-t" rows="8" placeholder="Nome: Mario&#10;Cognome: Rossi&#10;Telefono: 333 1234567"></textarea></div><div id="in-ris"></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="in-an" type="button">Analizza</button><button class="btn pri" id="in-ok" type="button" hidden>Salva nell'elenco</button></div>`,h=>{
-    let ex=null;
+    let ex=null,sezMode=false;
     $('#in-an',h).addEventListener('click',()=>{const o=estraiRisposta($('#in-t',h).value);if(!Object.keys(o).length){$('#in-ris',h).innerHTML='<div class="note"><svg class="i s"><use href="#i-info"/></svg><span>Nessun dato riconosciuto. Il testo deve contenere righe del tipo «Nome: Mario».</span></div>';return}
-      ex=S.persone.find(q=>nrm(q.nome)===nrm(o.nome)&&nrm(q.cognome)===nrm(o.cognome))||null;
+      if(o.sez){sezMode=true;$('#in-ris',h).innerHTML=sezHtml(o);$('#in-ok',h).hidden=false;$('#in-an',h).textContent='Analizza di nuovo';return}
+      sezMode=false;ex=S.persone.find(q=>nrm(q.nome)===nrm(o.nome)&&nrm(q.cognome)===nrm(o.cognome))||null;
       const att=k=>{if(!ex)return '';const c=ex.coniuge;const m={nome:ex.nome,cognome:ex.cognome,sesso:ex.sesso,tel:ex.tel,indirizzo:ex.indirizzo,nasc:ex.nasc,figli:ex.figli}[k];return m&&m!==o[k]&&o[k]?`<small>Attuale: ${esc(m)}</small>`:''};
       $('#in-ris',h).innerHTML=(ex?`<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Nell'elenco esiste già <b>${esc(nomeC(ex))}</b>: i dati vuoti non cancellano quelli presenti.</span></div><div class="fld"><label for="in-m">Azione</label><select id="in-m"><option value="agg">Aggiorna la scheda esistente</option><option value="nuovo">Crea una nuova scheda</option></select></div>`:'<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Nessuna scheda corrispondente: sarà creata una nuova scheda.</span></div>')+
         `<div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-c="nome" value="${esc(o.nome||'')}">${att('nome')}</div><div class="fld in-c"><label>Cognome</label><input type="text" data-c="cognome" value="${esc(o.cognome||'')}">${att('cognome')}</div></div>
@@ -1670,7 +1720,7 @@ function apriIncolla(){
         <div class="inl"><div class="fld in-c"><label>Data di nascita</label><input type="text" data-c="nasc" value="${esc(o.nasc||'')}">${att('nasc')}</div><div class="fld in-c"><label>Coniuge</label><input type="text" data-c="coniuge" value="${esc(o.coniuge||'')}"></div></div>
         <div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}">${att('figli')}</div>`;
       $('#in-ok',h).hidden=false;$('#in-an',h).textContent='Analizza di nuovo'});
-    $('#in-ok',h).addEventListener('click',()=>{const v={};$$('[data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.trim()});
+    $('#in-ok',h).addEventListener('click',()=>{if(sezMode){salvaSez(h);return}const v={};$$('[data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.trim()});
       if(!v.nome&&!v.cognome){toast('Indicare almeno il nome o il cognome.');return}
       const m=$('#in-m',h),agg=ex&&(!m||m.value==='agg');let p;
       if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'M',casa:true,auto:true});S.persone.push(p);riindicizza()}
@@ -1805,9 +1855,12 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
     if(m.fornitore==='maptiler'&&m.chiave)return `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(m.chiave)}`;
     return {version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:this.attr+' contributors'}},layers:[{id:'sfondo',type:'background',paint:{'background-color':'#e9e5d8'}},{id:'osm',type:'raster',source:'osm'}]}},
   reset(){try{if(this.map)this.map.remove()}catch(e){}this.map=null;this.eng=null;this.els.clear();this.mk.clear();this.pronto=false;const b=$('#mapa');b.innerHTML='';b.className=''},
-  colore(f){return 'var(--acc)'},
-  visibile(f){const q=S.mapQ.trim().toLowerCase();if(q&&!(f.ps.map(nomeC).join(' ')+' '+f.ind).toLowerCase().includes(q))return false;
-    for(const k of S.mapF){if(k==='casa'&&!f.ps.some(p=>p.casa))return false;if(k==='auto'&&!f.ps.some(p=>p.auto))return false;if(k==='cant'&&!f.ps.some(eCant))return false;if(k==='cat'&&!f.ps.some(p=>p.ruoli.cat))return false}return true},
+  colore(f){const k=RUOLI.map(r=>r[0]).find(k=>f.ps.some(p=>p.ruoli[k]));return k?[`var(--rk-${k})`,`var(--rt-${k})`]:['#8b8b86','#fff']},
+  filtrata(f){const q=S.mapQ.trim().toLowerCase();if(q&&!(f.ps.map(nomeC).join(' ')+' '+f.ind).toLowerCase().includes(q))return false;
+    for(const k of S.mapF){if(k==='casa'&&!f.ps.some(p=>p.casa))return false;if(k==='auto'&&!f.ps.some(p=>p.auto))return false}
+    if(S.mapR.size){const t=k=>k==='cant'?f.ps.some(eCant):f.ps.some(p=>p.ruoli[k]);const ks=[...S.mapR];if(S.mapRM==='E'?!ks.every(t):!ks.some(t))return false}
+    return true},
+  visibile(f){return this.filtrata(f)&&!MAPH.has(f.key)},
   async avvia(){
     if(this.pronto)return;this.pronto=true;this.sporca=false;this.fam=famiglieAttive();this.lug=S.luoghi.slice();
     const box=$('#mapa'),msg=$('#mapmsg');msg.textContent='Caricamento della mappa…';
@@ -1837,7 +1890,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
   vai(key,anim){const f=this.fam.find(x=>x.key===key)||this.lug.find(l=>'L'+l.id===key);if(!f||f.lat==null||!this.map)return;
     if(this.eng==='gl')this.map.flyTo({center:[f.lng,f.lat],zoom:14,duration:anim===false?0:600});
     else if(this.eng==='lf')this.map.setView([f.lat,f.lng],15,{animate:anim!==false})},
-  aggiorna(){this.fam.forEach(f=>{const w=this.els.get(f.key);if(!w)return;const el=w.firstChild,sel=S.mapSel===f.key;el.style.setProperty('--c',this.colore(f));w.style.display=S.mapVis.fr&&this.visibile(f)?'':'none';el.classList.toggle('sel',sel);w.classList.toggle('lbl',sel);
+  aggiorna(){this.fam.forEach(f=>{const w=this.els.get(f.key);if(!w)return;const el=w.firstChild,sel=S.mapSel===f.key;{const [c,t]=this.colore(f);el.style.setProperty('--c',c);el.style.setProperty('--pt',t)}w.style.display=S.mapVis.fr&&this.visibile(f)?'':'none';el.classList.toggle('sel',sel);w.classList.toggle('lbl',sel);
       if(this.eng==='lf'){const m=this.mk.get(f.key);if(m)m.setZIndexOffset(sel?1000:0)}else w.style.zIndex=sel?'5':''});
     this.lug.forEach(l=>{const k='L'+l.id,w=this.els.get(k);if(!w)return;const sel=S.mapSel===k;w.style.display=S.mapVis.lu?'':'none';w.firstChild.classList.toggle('sel',sel);w.classList.toggle('lbl',sel);
       if(this.eng==='lf'){const m=this.mk.get(k);if(m)m.setZIndexOffset(sel?1000:500)}else w.style.zIndex=sel?'6':'4'});
@@ -1845,18 +1898,18 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
 };
 function rendiMapLista(){
   const fam=Mappa.pronto&&Mappa.fam.length?Mappa.fam:famiglieAttive();
-  const l=S.mapVis.fr?fam.filter(f=>Mappa.visibile(f)):[];
-  $('#m-lista').innerHTML=l.map(f=>`<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><span class="av c${colH(f.key)}">${f.ps.length}</span><div><b>${esc(f.ps.map(p=>p.nome).join(' e '))} ${esc(f.ps[0].cognome)}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`).join('')||`<div class="vuoto">${S.mapVis.fr?'Nessun risultato.':'Fratelli nascosti dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
+  const l=S.mapVis.fr?fam.filter(f=>Mappa.filtrata(f)):[];const nvis=l.filter(f=>!MAPH.has(f.key)).length;
+  $('#m-lista').innerHTML=(l.length?`<div class="mselbar"><button class="btn sm" data-mall="1" type="button">Seleziona tutto</button><button class="btn sm" data-mnone="1" type="button">Deseleziona tutto</button><small class="mut" title="Spunta per mostrare un nome sulla mappa. Maiusc + clic: intervallo. Ctrl + clic: selezione multipla (se tutti sono visibili, mostra solo quello scelto).">${nvis} di ${l.length} sulla mappa</small></div>`:'')+l.map(f=>{const [c,t]=Mappa.colore(f);return `<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><label class="mck" title="Mostra sulla mappa (Maiusc: intervallo; Ctrl: selezione multipla)"><input type="checkbox" data-vk="${f.key}"${MAPH.has(f.key)?'':' checked'}><span></span></label><span class="av" style="background:${c};color:${t}">${f.ps.length}</span><div><b>${esc(unitLabelF(f))}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`}).join('')||`<div class="vuoto">${S.mapVis.fr?'Nessun risultato.':'Fratelli nascosti dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
   const senza=fam.filter(f=>f.lat==null&&f.ind.trim()).length+S.luoghi.filter(x=>x.lat==null&&x.ind.trim()).length,g=$('#m-geo');g.hidden=!senza;if(!g.disabled)g.textContent=`Geocodifica indirizzi (${senza})`;
   const d=$('#m-det');
   if(S.mapSel&&S.mapSel[0]==='L'){const lu=S.luoghi.find(x=>'L'+x.id===S.mapSel);
     if(lu){d.hidden=false;d.innerHTML=`<h2>${esc(lu.nome||'Luogo di celebrazione')}</h2><div class="ad">${lu.ind?esc(lu.ind):'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}</div>`;return}}
   const f=fam.find(x=>x.key===S.mapSel);
   if(!f){d.hidden=true;return}
-  d.hidden=false;d.innerHTML=`<h2>${esc(f.ps.map(p=>p.nome).join(' e '))} ${esc(f.ps[0].cognome)}</h2><div class="ad">${f.ind?esc(f.ind):'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p=>`<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button></div>`;
+  d.hidden=false;d.innerHTML=`<h2>${esc(unitLabelF(f))}</h2><div class="ad">${f.ind?esc(f.ind):'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p=>`<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button></div>`;
 }
 function selFam(k,vola){S.mapSel=k;Mappa.aggiorna();rendiLuoghi();if(vola!==false)Mappa.vai(k,true)}
-$('#m-lista').addEventListener('click',e=>{const mo=e.target.closest('[data-mostra]');if(mo){S.mapVis.fr=true;$$('#m-vis [data-vis=fr]').forEach(b=>b.classList.add('on'));Mappa.aggiorna();return}const it=e.target.closest('.mapitem');if(it)selFam(it.dataset.k,true)});
+$('#m-lista').addEventListener('click',e=>{if(e.target.closest('.mck,.mselbar'))return;const mo=e.target.closest('[data-mostra]');if(mo){S.mapVis.fr=true;$$('#m-vis [data-vis=fr]').forEach(b=>b.classList.add('on'));Mappa.aggiorna();return}const it=e.target.closest('.mapitem');if(it)selFam(it.dataset.k,true)});
 $('#m-det').addEventListener('click',e=>{const b=e.target.closest('[data-sch]');if(b){S.selId=+b.dataset.sch;rendiFratelli();rendiDettaglio();mostra('fratelli')}});
 $('#m-q').addEventListener('input',e=>{S.mapQ=e.target.value;Mappa.aggiorna()});
 $('#m-flags').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;const k=b.dataset.mf;S.mapF.has(k)?S.mapF.delete(k):S.mapF.add(k);b.classList.toggle('on');Mappa.aggiorna()});
@@ -2950,6 +3003,21 @@ $('#f-azzciclo').addEventListener('click',async()=>{$('#f-amenu').hidden=true;$(
   const n=S.persone.filter(p=>p.ciclo).length;
   const r=await chiediScelta('Azzerare il ciclo?',`Il ciclo riparte da zero: oggi ${n} fratelli risultano già preparati.`,[['si','Azzera','pri'],['annulla','Annulla']]);if(r!=='si')return;
   S.persone.forEach(p=>{p.ciclo=0});modificato('Ciclo di preparazione azzerato','ciclo');rendiFratelli();rendiDettaglio();aggIxD()});
+/* ---- v0.17: Mappa, filtri e visibilita' per nome ---- */
+$('#m-ruoli').innerHTML=RUOLI.map(([k,sg,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');
+$('#m-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk;S.mapR.has(k)?S.mapR.delete(k):S.mapR.add(k);b.classList.toggle('on',S.mapR.has(k));b.setAttribute('aria-pressed',S.mapR.has(k));Mappa.aggiorna()});
+$('#m-rmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mapRM=b.dataset.v;$$('#m-rmode button').forEach(x=>x.classList.toggle('on',x===b));Mappa.aggiorna()});
+const elencoMappa=()=>(Mappa.pronto&&Mappa.fam.length?Mappa.fam:famiglieAttive()).filter(f=>Mappa.filtrata(f));
+$('#m-lista').addEventListener('click',e=>{
+  if(e.target.closest('[data-mall]')){elencoMappa().forEach(f=>MAPH.delete(f.key));Mappa.aggiorna();return}
+  if(e.target.closest('[data-mnone]')){elencoMappa().forEach(f=>MAPH.add(f.key));Mappa.aggiorna();return}
+  const lb=e.target.closest('.mck');if(!lb)return;e.preventDefault();const c=lb.querySelector('input[data-vk]');if(!c)return;
+  const key=c.dataset.vk,ord=elencoMappa().map(f=>f.key),i=ord.indexOf(key),nuovo=MAPH.has(key);
+  if(e.shiftKey&&MAPANC!=null&&ord.includes(MAPANC)){const a=ord.indexOf(MAPANC),x=Math.min(a,i),y=Math.max(a,i);for(let n=x;n<=y;n++)nuovo?MAPH.delete(ord[n]):MAPH.add(ord[n])}
+  else if(e.ctrlKey||e.metaKey){const tutti=ord.every(k=>!MAPH.has(k));if(tutti){ord.forEach(k=>MAPH.add(k));MAPH.delete(key)}else nuovo?MAPH.delete(key):MAPH.add(key);MAPANC=key}
+  else{nuovo?MAPH.delete(key):MAPH.add(key)}
+  if(!e.shiftKey)MAPANC=key;
+  Mappa.aggiorna()});
 /* ================= Avvio ================= */
 (()=>{const t0=LS.g('tema',null);if(t0&&S.impost.tema==='chiaro'&&TEMI.some(x=>x[0]===t0))S.impost.tema=t0})();
 init();costruisciAspetto();applicaAspetto();
