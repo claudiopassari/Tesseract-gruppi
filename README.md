@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.40** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.41** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.41
+
+- **Raccolta online**: un piccolo programma (script Google, file `Ricevitore_Tesseract.gs`) installato una sola volta nell'account della comunità riceve i moduli compilati e li conserva in `Tesseract / Raccolta anagrafiche` sul Drive. Il fratello tocca il link, compila e preme «Invia»: nessun file, nessuna condivisione, funziona anche da iPhone. Il link contiene l'indirizzo del ricevitore e un codice nella parte finale (dopo il simbolo #), che non viene inviata al sito; il repository non contiene alcun dato né indirizzo.
+- **Controllo manuale**: Tesseract non controlla mai da solo. «Controlla le risposte online» (menu «Altri comandi» dell'Elenco) mostra le risposte con telefono, nascita, indirizzo e figli, il confronto con la scheda esistente e due azioni: «Accetta» (inserisce in anagrafica e sposta la risposta in `Elaborate`) o «Scarta» (con conferma; la risposta va nel cestino di Drive, recuperabile per 30 giorni). Le risposte non spuntate restano in attesa.
+- **Interruttore e scadenza**: «Raccolta online…» apre o chiude la raccolta, imposta o toglie la data di scadenza (compresa) e genera un nuovo codice che annulla i link già inviati. Dopo la scadenza, o a raccolta chiusa, il modulo mostra «raccolta chiusa/scaduta» e il ricevitore rifiuta l'invio. Massimo 300 risposte in attesa.
+- **Modulo precompilato dalla scheda**: «Altre azioni» → «Modulo precompilato…» crea il messaggio con il link che contiene i dati già registrati (per conferma o correzione) e lo invia su WhatsApp al numero della scheda, oppure lo condivide o lo copia.
+- **Modulo v4**: pulsante «Invia» (con «Altre opzioni» di riserva: condividi o salva il file, copia il testo) quando il link contiene il ricevitore; il modulo scaricato come file e il link senza ricevitore funzionano come nella v3. Corretto un ascoltatore residuo nella finestra di importazione.
+- **Installazione del ricevitore**: istruzioni nell'applicazione («Raccolta online…»). L'indirizzo del ricevitore e la chiave amministratore restano solo nel browser, non nel file dati né nel repository. La chiave si sceglie e si scrive nello script, non è la password di Google.
 
 ## Novità della v0.40
 
@@ -145,5 +154,7 @@ Barra di scorrimento: corpo per scorrere, estremità rosse per ingrandire o ridu
 3. L'indirizzo sarà `https://NOME-UTENTE.github.io/tesseract-gruppi/`.
 
 ## Privacy
+
+Il ricevitore della raccolta online gira nell'account Google della comunità: i moduli compilati restano nel suo Drive. Lo script `Ricevitore_Tesseract.gs` pubblicato qui contiene solo codice e un segnaposto per la chiave; la chiave vera, l'indirizzo del ricevitore e il codice del link non vanno mai inseriti nel repository.
 
 `.gitignore` esclude `dati/`, `*.tesseract`, `*.xlsx`, `*.csv`. Le chiavi API delle mappe si inseriscono in Impostazioni e restano sul dispositivo. Alla geocodifica si invia solo la stringa dell'indirizzo, mai i nomi. I dati dei fratelli nel file Drive non sono cifrati dall'app: sono protetti dall'account Google.
