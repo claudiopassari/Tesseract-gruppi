@@ -879,6 +879,40 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 .pop.pr .rled .chip{display:inline-flex;width:auto;padding:.1rem .55rem;font-size:.72rem;border-radius:99px;text-align:center}
 .pop.pr .fld{margin-top:.45rem}
 </style>
+<style id="st-v21">
+#p-abbinamenti .abh{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.7rem}
+#p-abbinamenti .abh select{width:auto}
+#ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
+.abc{flex:1 1 0;min-height:0;overflow:auto;contain:inline-size;border:1px solid var(--bd);border-radius:var(--r);background:var(--surf)}
+.abt{border-collapse:separate;border-spacing:0;font-size:.76rem}
+.abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
+.abt thead th{position:sticky;top:0;background:var(--surf2);z-index:2}
+.abt .ab-c0{left:0;z-index:4;position:sticky}
+.ab-h{height:7.4rem;width:1.7rem;min-width:1.7rem;vertical-align:bottom}
+.ab-h span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:.3rem 0;display:inline-block;font-weight:600}
+.ab-r{position:sticky;left:0;background:var(--surf2);z-index:1;text-align:left!important;padding:0 .6rem!important;white-space:nowrap;font-weight:600;cursor:pointer;min-width:13rem;max-width:13rem;overflow:hidden;text-overflow:ellipsis}
+.ab-r:hover{color:var(--acc)}
+.ab-n{width:2.5rem;min-width:2.5rem;color:var(--mut);font-size:.72rem;font-weight:600}
+.abt thead .ab-n{vertical-align:bottom;padding-bottom:.3rem}
+.ab-n.z{color:var(--acc);font-weight:800}
+.ab-v,.ab-0,.ab-d{width:1.7rem;min-width:1.7rem;height:1.55rem}
+.ab-v{background:color-mix(in srgb,var(--acc) var(--p),var(--surf));color:var(--ink);font-weight:700}
+.ab-v.hi{color:#fff}
+.ab-0{background:color-mix(in srgb,var(--oro) 16%,var(--surf))}
+.ab-d{background:repeating-linear-gradient(45deg,transparent 0 3px,var(--bd) 3px 4px)}
+.abv{padding:1.4rem;color:var(--mut);line-height:1.55}
+.abf{padding:1rem 1.2rem;max-width:44rem}
+.abf-t{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.8rem}
+.abf-t select{width:auto;max-width:100%}
+.abr{display:grid;grid-template-columns:minmax(0,1fr) 7rem 3rem;gap:.6rem;align-items:center;padding:.32rem 0;border-bottom:1px solid var(--bd)}
+.abr .abn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abb{height:.5rem;background:var(--surf2);border-radius:4px;overflow:hidden}
+.abb i{display:block;height:100%;background:var(--acc)}
+.abr b{text-align:right;font-size:.85rem}
+.abr.z b{color:var(--acc)}
+#p-abbinamenti{min-width:0}#p-abbinamenti .abh>*{min-width:0}
+@media (max-width:760px){#p-abbinamenti .abh .seg{flex:1 1 100%}#p-abbinamenti .abh .seg button{flex:1;text-align:center;padding:.4rem .4rem}#p-abbinamenti .abh select{flex:1 1 40%}.ab-r{min-width:8.5rem;max-width:8.5rem;padding:0 .4rem!important}.abr{grid-template-columns:minmax(0,1fr) 4rem 2.6rem}}
+</style>
 </head>
 <body>
 <body>
@@ -920,6 +954,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 <symbol id="i-cols" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M9.200 4.500v15M14.800 4.500v15"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4M12.500 11.500v6M10 15l2.500 2.500L15 15"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.500h11l3 3V19.500H5z"/><path d="M8 4.500v5h7v-5M8 19.500v-6h8v6"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/></symbol>
 </defs></svg>
 
 <div id="app">
@@ -932,6 +967,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
   <button class="nv" data-tab="mappa" type="button"><svg class="i"><use href="#i-map"/></svg><span>Mappa</span><kbd>F3</kbd></button>
   <button class="nv" data-tab="sorteggio" type="button"><svg class="i"><use href="#i-shuffle"/></svg><span>Sorteggio</span><kbd>F4</kbd></button>
   <button class="nv" data-tab="calendario" type="button"><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span><kbd>F6</kbd></button>
+  <button class="nv" data-tab="abbinamenti" type="button"><svg class="i"><use href="#i-grid"/></svg><span>Abbinamenti</span><kbd>F10</kbd></button>
   <button class="nv" data-tab="impostazioni" type="button"><svg class="i"><use href="#i-set"/></svg><span>Impostazioni</span><kbd>F8</kbd></button>
   <div class="sp"></div>
   <div class="acct" id="acct"></div>
@@ -1137,6 +1173,17 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 </section>
 
 <!-- IMPOSTAZIONI -->
+<section class="pane" id="p-abbinamenti" hidden>
+  <div class="abh">
+    <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button">Sabato</button><button data-v="martedi" type="button">Martedì</button><button data-v="tutti" type="button">Entrambi</button></div>
+    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Persone</button></div>
+    <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per fratello</button></div>
+    <select id="ab-per" aria-label="Periodo"><option value="0">Tutto il periodo caricato</option><option value="6">Ultimi 6 mesi</option><option value="12">Ultimi 12 mesi</option><option value="24">Ultimi 24 mesi</option></select>
+    <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
+    <div class="mut" id="ab-info"></div>
+  </div>
+  <div class="abc" id="ab-corpo"></div>
+</section>
 <section class="pane" id="p-impostazioni" hidden>
   <div class="split nodet" style="grid-template-columns:repeat(auto-fit,minmax(21rem,1fr))">
     <div class="card" id="i-account"></div>
@@ -1321,7 +1368,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.20',SW_DATA='09/12/2026';
+const SW_VER='0.21',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -2460,7 +2507,7 @@ function conflitto(){modale(`<h2>File modificato altrove</h2><p style="margin:.4
   $('#cf-s',h).addEventListener('click',async()=>{chiudiHost();G.fileMod=null;await salva('sov')});
   $('#cf-n',h).addEventListener('click',chiudiHost)},true)}
 function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
-function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true}
+function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true;if(S.tab==='abbinamenti'&&window.__abb)window.__abb.rendi()}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.rev=revDa(f.name)||+j.rev||1;G.fileId=f.id;G.fileName=f.name;G.origine='drive';azzeraSessione();resetDH();segnaSalvato();renderTutto()}
 async function apriDaDrive(){
   let l;try{l=await revisioni();if(!l.length)l=await revisioniOvunque()}catch(e){errore(e);return}
@@ -2895,8 +2942,8 @@ $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salva
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 
 /* ================= Navigazione, vista, tastiera ================= */
-const TAB=['fratelli','mappa','sorteggio','calendario','impostazioni'];
-const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
+const TAB=['fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
+const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
 function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
 document.body.classList.toggle('avanz',false);
 let ixT=0;
@@ -2910,6 +2957,7 @@ function mostra(t){
   if(t==='sorteggio'){rendiBoard(S.mode);aggIxD()}
   if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
+  if(t==='abbinamenti')window.__abb.rendi();
   $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
@@ -2927,7 +2975,7 @@ $('#menu-vista').addEventListener('click',e=>{const b=e.target.closest('[data-cm
   }});
 $('#viewport').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:1/1.08))}},{passive:false});
 document.addEventListener('keydown',e=>{
-  const m={F2:'fratelli',F3:'mappa',F4:'sorteggio',F6:'calendario',F8:'impostazioni'};
+  const m={F2:'fratelli',F3:'mappa',F4:'sorteggio',F6:'calendario',F10:'abbinamenti',F8:'impostazioni'};
   if(m[e.key]){e.preventDefault();chiudiHost();mostra(m[e.key]);return}
   if(e.key==='F9'){e.preventDefault();if(S.tab==='sorteggio')sorteggia();return}
   if(e.key==='F7'){e.preventDefault();if(S.tab==='sorteggio')apriSostituisci();return}
@@ -2985,6 +3033,7 @@ function aggInfo(){const ib=$('#infobar');if(!ib||innerWidth<=1000)return;const 
     case 'fratelli':h=$('#f-conta').innerHTML+(modTab?sep+'<span class="w">Modifica attiva: i tocchi sulla tabella cambiano i dati.</span>':'');break;
     case 'sorteggio':{const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span title="Trascina i nomi tra i gruppi o su un altro nome per scambiarli; con Ctrl o Maiusc piu clic selezioni piu nomi.">'+riepCompatto(S.mode)+'</span>';break}
     case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>'+sep:'')+$('#c-nota').innerHTML;break;
+    case 'abbinamenti':h=$('#ab-info').innerHTML;break;
     case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa dei fratelli e dei luoghi della celebrazione.')+'</span>';break;
     default:h='<span>Tesseract '+SW_VER+'</span>'}
   if(ib._h!==h){ib._h=h;ib.innerHTML=h}}
@@ -3067,6 +3116,62 @@ renderTutto();mostra('fratelli');
 (async()=>{
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init();azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
   if(!LS.g('demoOk',false)||LS.g('googleUsato',false))modaleAccesso();
+})();
+/* ---- v0.21: abbinamenti (co-preparazione) ---- */
+(function(){
+const AB={tipo:'sabato',modo:'fam',vista:'matrice',mesi:0,ord:'alf',sel:null};
+const fmtD=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+const ini=p=>((p.nome||'?')[0]||'?').toUpperCase()+'.';
+function voci(){
+  const base=S.persone.filter(attiva).slice().sort((a,b)=>((a.cognome||'')+' '+(a.nome||'')).localeCompare((b.cognome||'')+' '+(b.nome||''),'it'));
+  if(AB.modo==='per')return base.map(p=>({k:'p'+p.id,l:nomeC(p),c:`${p.cognome} ${ini(p)}`}));
+  const m=new Map();base.forEach(p=>{const k=hk(p);if(!m.has(k))m.set(k,[]);m.get(k).push(p)});
+  return [...m.entries()].map(([k,ps])=>({k,l:unitLabel(ps.map(p=>p.id)),c:ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].cognome} ${ps.map(ini).join('')}`:ps.map(p=>`${p.cognome} ${ini(p)}`).join(' / ')}))}
+function calcola(){
+  const fine=new Date();fine.setHours(23,59,59,999);const da=AB.mesi?new Date(Date.now()-AB.mesi*30.44*864e5):null;
+  const evs=S.eventi.filter(e=>{if(e.tipo!=='sabato'&&e.tipo!=='martedi')return false;if(AB.tipo!=='tutti'&&e.tipo!==AB.tipo)return false;const t=new Date(e.inizio);return t<=fine&&(!da||t>=da)});
+  const key=id=>{const p=S.byId.get(id);return p?(AB.modo==='fam'?hk(p):'p'+id):null};
+  const cnt=new Map(),par=new Map(),add=(m,k)=>m.set(k,(m.get(k)||0)+1);let n=0,esc=0,gr=0,d0=null,d1=null;
+  evs.forEach(e=>{
+    const g=e.tipo==='sabato'?[e.membri&&e.membri.length?e.membri:(e.unita?e.unita.flat():[])]:(e.gruppi&&e.gruppi.length?e.gruppi.map(x=>x.unita.flat()):[]);
+    if(!g.some(x=>x.length)){esc++;return}
+    n++;const d=e.inizio.slice(0,10);if(!d0||d<d0)d0=d;if(!d1||d>d1)d1=d;
+    g.forEach(x=>{const ks=[...new Set(x.map(key).filter(Boolean))];if(!ks.length)return;gr++;ks.forEach(k=>add(cnt,k));
+      for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++)add(par,ks[a]<ks[b]?ks[a]+'|'+ks[b]:ks[b]+'|'+ks[a])})});
+  return {n,esc,gr,cnt,par,d0,d1}}
+const pv=(D,a,b)=>D.par.get(a<b?a+'|'+b:b+'|'+a)||0;
+function matrice(c,D,V){
+  const mai=new Map(V.map(v=>[v.k,V.filter(w=>w.k!==v.k&&!pv(D,v.k,w.k)).length])),ord=V.slice();
+  if(AB.ord==='mai')ord.sort((a,b)=>mai.get(b.k)-mai.get(a.k)||a.l.localeCompare(b.l,'it'));
+  let mx=1;D.par.forEach(v=>{if(v>mx)mx=v});
+  let h=`<table class="abt"><thead><tr><th class="ab-c0 ab-r"></th><th class="ab-n" title="Gruppi in cui è presente">Gr.</th><th class="ab-n" title="Fratelli con cui non ha mai preparato">Mai</th>${ord.map(v=>`<th class="ab-h" title="${esc(v.l)}"><span>${esc(v.c)}</span></th>`).join('')}</tr></thead><tbody>`;
+  ord.forEach(r=>{const z=mai.get(r.k);h+=`<tr><th class="ab-r" data-k="${esc(r.k)}" title="Dettaglio di ${esc(r.l)}">${esc(r.l)}</th><td class="ab-n">${D.cnt.get(r.k)||0}</td><td class="ab-n${z?' z':''}">${z}</td>`;
+    ord.forEach(cl=>{if(cl.k===r.k){h+='<td class="ab-d"></td>';return}
+      const n=pv(D,r.k,cl.k);
+      h+=n?`<td class="ab-v${n/mx>.55?' hi':''}" style="--p:${Math.round(18+72*n/mx)}%" title="${esc(r.l)} e ${esc(cl.l)}: ${n} ${n===1?'volta':'volte'}">${n}</td>`:`<td class="ab-0" title="${esc(r.l)} e ${esc(cl.l)}: mai insieme"></td>`});
+    h+='</tr>'});
+  c.innerHTML=h+'</tbody></table>'}
+function fratello(c,D,V){
+  const sel=V.find(v=>v.k===AB.sel)||V[0];if(!sel){c.innerHTML='<div class="abv">Nessun fratello attivo.</div>';return}AB.sel=sel.k;
+  const li=V.filter(v=>v.k!==sel.k).map(v=>({v,n:pv(D,sel.k,v.k)})).sort((a,b)=>a.n-b.n||a.v.l.localeCompare(b.v.l,'it')),z=li.filter(x=>!x.n).length;let mx=1;li.forEach(x=>{if(x.n>mx)mx=x.n});
+  c.innerHTML=`<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo==='fam'?'Famiglia':'Fratello'}</label><select id="ab-sel">${V.map(v=>`<option value="${esc(v.k)}"${v.k===sel.k?' selected':''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k)||0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x=>`<div class="abr${x.n?'':' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round(100*x.n/mx)}%"></i></span><b>${x.n||'mai'}</b></div>`).join('')}</div>`}
+function rendi(){
+  const c=$('#ab-corpo');if(!c)return;const D=calcola(),V=voci();
+  [['ab-tipo','tipo'],['ab-modo','modo'],['ab-vista','vista']].forEach(([id,k])=>$$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===AB[k])));
+  $('#ab-per').value=String(AB.mesi);$('#ab-ord').value=AB.ord;$('#ab-ord').hidden=AB.vista!=='matrice';
+  const tot=V.length*(V.length-1)/2,set=new Set(V.map(v=>v.k));let pres=0;D.par.forEach((n,k)=>{const [a,b]=k.split('|');if(set.has(a)&&set.has(b))pres++});
+  const nm={sabato:'sabati',martedi:'martedì',tutti:'sabati e martedì'}[AB.tipo];
+  $('#ab-info').innerHTML=D.n?`${D.n} eventi (${nm}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo==='fam'?'di famiglie':'di fratelli'} mai abbinate: <b>${tot-pres}</b> su ${tot}${tot?' ('+Math.round(100*(tot-pres)/tot)+'%)':''}${D.esc?` · ${D.esc} eventi senza composizione dei gruppi, esclusi`:''}`:'';
+  if(!D.n){c.innerHTML=`<div class="abv">Nessun evento con la composizione dei gruppi nel periodo scelto${D.esc?` (${D.esc} eventi senza composizione, esclusi)`:''}. Gli abbinamenti sono ricavati dagli eventi del calendario: occorre aver pubblicato i sorteggi o aver caricato il calendario; la finestra di lettura si imposta in Impostazioni.</div>`;return}
+  if(AB.vista==='matrice')matrice(c,D,V);else fratello(c,D,V)}
+const P=$('#p-abbinamenti');
+P.addEventListener('click',e=>{
+  const b=e.target.closest('.seg button');
+  if(b){const id=b.parentElement.id;AB[{'ab-tipo':'tipo','ab-modo':'modo','ab-vista':'vista'}[id]]=b.dataset.v;rendi();return}
+  const r=e.target.closest('.ab-r[data-k]');if(r){AB.sel=r.dataset.k;AB.vista='fratello';rendi()}});
+P.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='ab-per'){AB.mesi=+t.value;rendi()}else if(t.id==='ab-ord'){AB.ord=t.value;rendi()}else if(t.id==='ab-sel'){AB.sel=t.value;rendi()}});
+window.__abb={AB,calcola,voci,rendi,pv};
 })();
 window.__tesseract={caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS};
 })();
