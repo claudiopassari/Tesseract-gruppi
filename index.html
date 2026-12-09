@@ -861,6 +861,23 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 .fq.lvx i{width:.8rem;height:2px;background:currentColor;border-radius:2px}
 .fq.lvx i:nth-child(1){height:2px}
 .fq.lvx.lvd{border:0;padding:0;height:1rem;align-items:center}
+
+/* ===== v0.19 ===== */
+.ft th{overflow:visible}
+.ft th .rz{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:col-resize;z-index:6;touch-action:none}
+.ft th .rz::after{content:"";position:absolute;right:3px;top:24%;bottom:24%;width:2px;border-radius:2px;background:currentColor;opacity:0;transition:opacity .15s}
+.ft th:hover .rz::after{opacity:.3}
+.ft th .rz:hover::after,.ft th .rz.on::after{opacity:.85}
+body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
+.pop.pr{width:21rem;max-width:calc(100vw - 1.5rem);padding:.6rem .75rem .7rem;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.24)}
+.pop.pr .t{padding:0 0 .4rem;font-size:.66rem}
+.pop.pr .pf{padding:0;min-width:0}
+.pop.pr .pers{border:0;background:none;padding:.1rem 0 .4rem;margin:0}
+.pop.pr .pers+.pers{border-top:1px solid var(--bd);padding-top:.55rem}
+.pop.pr .pers .lbl{font-size:.76rem;font-weight:600;color:var(--ink);margin:0 0 .35rem}
+.pop.pr .rled{gap:.25rem}
+.pop.pr .rled .chip{display:inline-flex;width:auto;padding:.1rem .55rem;font-size:.72rem;border-radius:99px;text-align:center}
+.pop.pr .fld{margin-top:.45rem}
 </style>
 </head>
 <body>
@@ -1304,7 +1321,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.18',SW_DATA='09/12/2026';
+const SW_VER='0.19',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -1359,8 +1376,10 @@ const PR_BASE=['cognome','nome','livello','ruoli','casa','auto','forza','escludi
 const COLV0=PR_EST.slice();
 const vista=Object.assign({ord:COLS.map(c=>c[0]),vis:COLV0.slice(),sort:{k:'cognome',d:1}},LS.g('colonne5',{}));
 vista.ord=vista.ord.filter(k=>COLM[k]);COLS.forEach(c=>{if(!vista.ord.includes(c[0]))vista.ord.push(c[0])});
+if(!vista.w||typeof vista.w!=='object')vista.w={};
 vista.vis=vista.vis.filter(k=>COLM[k]);if(!vista.vis.length)vista.vis=COLV0.slice();if(!vista.sort||!COLM[vista.sort.k])vista.sort={k:'cognome',d:1};
 const salvaVista=()=>LS.s('colonne5',vista);
+const larg=k=>vista.w[k]?vista.w[k]+'rem':COLM[k][2];
 const _eqS=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 const presetCorr=()=>_eqS(vista.vis,PR_BASE)?'base':_eqS(vista.vis,PR_EST)?'estesa':'pers';
 const ordPreset=l=>l.concat(COLS.map(c=>c[0]).filter(k=>!l.includes(k)));
@@ -1445,12 +1464,12 @@ function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.
     return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqHtml(v,tl)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto','forza','escludi'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span></div></td></tr>`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
-  const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(COLM[k][2]),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
-  const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}">${ic('filter','s')}</button></th>`}).join('');
+  const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
+  const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
   const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop;
   if(modoCard())box.innerHTML=cardHtml(l);else
-  box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${COLM[k][2]}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
+  box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${larg(k)}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
   box.scrollLeft=sx;box.scrollTop=sy;
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo). La frequenza sotto «Lontano» (Ha lasciato, Salito al Padre) esclude dal sorteggio.</span>';
@@ -1494,7 +1513,7 @@ function creaRange(el,cb){
 let rngF=null;
 function posiziona(p,anchor){const r=anchor.getBoundingClientRect();let top=r.bottom+4,left=r.left;
   if(top+p.offsetHeight>innerHeight-8)top=Math.max(8,r.top-p.offsetHeight-4);if(left+p.offsetWidth>innerWidth-8)left=innerWidth-p.offsetWidth-8;p.style.top=top+'px';p.style.left=Math.max(8,left)+'px'}
-function nuovoPop(html,anchor){chiudiPop();const p=document.createElement('div');p.className='pop';p.id='pop';p.innerHTML=html;document.body.appendChild(p);posiziona(p,anchor);return p}
+function nuovoPop(html,anchor,cls){chiudiPop();const p=document.createElement('div');p.className='pop'+(cls?' '+cls:'');p.id='pop';p.innerHTML=html;document.body.appendChild(p);posiziona(p,anchor);return p}
 function apriFiltroCol(k,anchor){
   const t=COLM[k][3],c=filt.col[k]||{};let h=`<div class="t">Filtro: ${COLM[k][1]}</div><div class="pf">`;
   if(k==='ruoli')h+=`<div class="rled">${RUOLI.map(([r,s,n])=>`<button type="button" class="chip${filt.ruoli.has(r)?' on':''}" data-fr="${r}">${n}</button>`).join('')}</div><div class="seg sm" data-fm>${['O','E'].map(v=>`<button type="button" data-v="${v}" class="${filt.rmode===v?'on':''}">${v==='O'?'Almeno uno':'Tutti'}</button>`).join('')}</div>`;
@@ -1523,7 +1542,7 @@ function apriColonne(anchor){
   pop.addEventListener('change',e=>{const k=e.target.dataset.cv;if(!k)return;if(e.target.checked){if(!vista.vis.includes(k))vista.vis.push(k)}else if(vista.vis.length>1)vista.vis=vista.vis.filter(x=>x!==k);else e.target.checked=true;salvaVista();rendiFratelli()});
   pop.addEventListener('click',e=>{const m=e.target.closest('[data-cm]');
     if(m){const k=m.dataset.cm,i=vista.ord.indexOf(k),j=i+ +m.dataset.d;if(j<0||j>=vista.ord.length)return;vista.ord.splice(i,1);vista.ord.splice(j,0,k);salvaVista();pop.innerHTML=draw();rendiFratelli();return}
-    if(e.target.closest('[data-cr]')){vista.ord=COLS.map(c=>c[0]);vista.vis=COLV0.slice();salvaVista();pop.innerHTML=draw();rendiFratelli()}})}
+    if(e.target.closest('[data-cr]')){vista.ord=COLS.map(c=>c[0]);vista.vis=COLV0.slice();vista.w={};salvaVista();pop.innerHTML=draw();rendiFratelli()}})}
 /* ---- Ruoli ---- */
 const ruoliEd=p=>`<div class="rled">${RUOLI.map(([k,s,t])=>`<button type="button" class="chip${p.ruoli[k]?' on':''}" data-rk="${k}" aria-pressed="${!!p.ruoli[k]}">${t}</button>`).join('')}</div>${p.ruoli.carisma?`<div class="fld" style="margin-top:.5rem"><label>Carisma (nota)</label><input type="text" data-cnota="1" value="${esc(p.carismaNota)}" placeholder="Es. Monastero, Missione in Asia"></div>`:''}`;
 function conferma(tit,html,ok){return new Promise(r=>{modale(`<h2>${tit}</h2><p style="margin:.4rem 0 1rem;line-height:1.5">${html}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="cf-n" type="button">Annulla</button><button class="btn pri" id="cf-y" type="button">${ok||'Conferma'}</button></div>`,h=>{$('#cf-n',h).addEventListener('click',()=>{chiudiHost();r(false)});$('#cf-y',h).addEventListener('click',()=>{chiudiHost();r(true)})},true)})}
@@ -1534,7 +1553,7 @@ async function impostaRuolo(p,k,val){
   modificato(`${val?'Assegnato':'Rimosso'} il ruolo «${nomeRuolo(k)}»: ${nomeC(p)}${cq?' e '+nomeC(cq):''}`);return true}
 function apriPopRuoli(f,anchor){
   const draw=()=>`<div class="t">Ruoli</div><div class="pf">${f.ps.map(p=>`<div class="pers" data-pid="${p.id}"><div class="lbl">${esc(nomeC(p))}</div>${ruoliEd(p)}</div>`).join('')}</div>`;
-  const pop=nuovoPop(draw(),anchor);
+  const pop=nuovoPop(draw(),anchor,'pr');
   pop.addEventListener('click',async e=>{const b=e.target.closest('[data-rk]');if(!b)return;const p=S.byId.get(+b.closest('.pers').dataset.pid);if(!p)return;
     await impostaRuolo(p,b.dataset.rk,!p.ruoli[b.dataset.rk]);rendiFratelli();rendiDettaglio();if($('#pop')===pop){pop.innerHTML=draw()}});
   pop.addEventListener('input',e=>{if(!e.target.dataset.cnota)return;const p=S.byId.get(+e.target.closest('.pers').dataset.pid);if(p){p.carismaNota=e.target.value;modificato('Nota del carisma: '+nomeC(p),'cn'+p.id)}})}
@@ -2997,6 +3016,28 @@ $('#m-lista').addEventListener('click',e=>{
   else{nuovo?MAPH.delete(key):MAPH.add(key)}
   if(!e.shiftKey)MAPANC=key;
   Mappa.aggiorna()});
+/* ---- v0.19: ridimensionamento delle colonne ---- */
+(function(){const tab=$('#f-tab');let R=null;
+  const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+  const applica=(t,i,k,nw)=>{vista.w[k]=Math.round(nw*100)/100;const c=t.querySelectorAll('col')[i];if(c)c.style.width=vista.w[k]+'rem';t.style.width=colVis().reduce((s,x)=>s+parseFloat(larg(x)),0)+'rem'};
+  const fine=()=>{if(!R)return;R.z.classList.remove('on');R.th.draggable=true;document.body.classList.remove('rzing');salvaVista();R=null};
+  tab.addEventListener('pointerdown',e=>{const z=e.target.closest('.rz');if(!z||e.button>0)return;e.preventDefault();e.stopPropagation();
+    const th=z.closest('th'),t=th.closest('table'),k=z.dataset.rz;R={k,i:colVis().indexOf(k),x:e.clientX,w:th.getBoundingClientRect().width/rem(),t,z,th};th.draggable=false;z.classList.add('on');document.body.classList.add('rzing');try{z.setPointerCapture(e.pointerId)}catch(x){}},true);
+  tab.addEventListener('pointermove',e=>{if(!R)return;applica(R.t,R.i,R.k,Math.max(3,Math.min(60,R.w+(e.clientX-R.x)/rem())))},true);
+  tab.addEventListener('pointerup',fine,true);tab.addEventListener('pointercancel',fine,true);
+  tab.addEventListener('dragstart',e=>{if(R||e.target.closest&&e.target.closest('.rz'))e.preventDefault()},true);
+  tab.addEventListener('click',e=>{if(e.target.closest('.rz')){e.stopPropagation();e.preventDefault()}},true);
+  function adatta(t,k){const i=colVis().indexOf(k);if(i<0)return;
+    const tmp=document.createElement('table');tmp.className='ft';tmp.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;table-layout:auto;width:auto;min-width:0';
+    const mk=src=>{const c=src.cloneNode(true);c.style.cssText='position:static;white-space:nowrap;width:auto;max-width:none;min-width:0';c.classList.remove('stk');c.querySelectorAll('.rz').forEach(x=>x.remove());
+      c.querySelectorAll('input').forEach(x=>{const sp=document.createElement('span');sp.textContent=x.value;sp.style.cssText='display:inline-block;padding:0 .55rem';x.replaceWith(sp)});
+      c.querySelectorAll('select').forEach(x=>{const sp=document.createElement('span');sp.textContent=(x.options[x.selectedIndex]||{}).text||'';sp.style.cssText='display:inline-block;padding:0 1.9rem 0 .55rem';x.replaceWith(sp)});return c};
+    const h=document.createElement('thead'),b=document.createElement('tbody'),hr=document.createElement('tr');hr.appendChild(mk(t.querySelectorAll('thead th')[i]));h.appendChild(hr);
+    t.querySelectorAll('tbody tr').forEach(r=>{const td=r.children[i];if(!td||td.colSpan>1)return;const tr=document.createElement('tr');tr.appendChild(mk(td));b.appendChild(tr)});
+    tmp.append(h,b);tab.appendChild(tmp);const w=tmp.getBoundingClientRect().width;tmp.remove();
+    applica(t,i,k,Math.max(3,Math.min(40,Math.ceil((w+8)/rem()*10)/10)));salvaVista()}
+  tab.addEventListener('dblclick',e=>{const z=e.target.closest('.rz');if(!z)return;e.preventDefault();e.stopPropagation();adatta(z.closest('table'),z.dataset.rz)},true);
+})();
 /* ================= Avvio ================= */
 (()=>{const t0=LS.g('tema',null);if(t0&&S.impost.tema==='chiaro'&&TEMI.some(x=>x[0]===t0))S.impost.tema=t0})();
 init();costruisciAspetto();applicaAspetto();
