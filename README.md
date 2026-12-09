@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.25** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.26** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 
@@ -27,7 +27,7 @@ Il file dati si chiama `TesserACT_NOME-COMUNITA_Rev.N del GG-MM-AA.json`. Nome e
 **Sabato.** Candidati = tutti, meno i bloccati, gli esclusi e i forzati (questi entrano sempre). Probabilità di estrazione proporzionale a `(1 + max − contatore)^(2·equità)` per il contatore del periodo scelto, moltiplicata, se attiva l'opzione, per un fattore della frequenza (1; 0,55; 0,2; 0,04) elevato all'intensità. I Lontani entrano solo a riempimento (se l'opzione è attiva); i fratelli con carisma sono esclusi salvo l'opzione di inclusione; persi e saliti al Padre non sono mai considerati, se serve per raggiungere la dimensione. Con «Coppie unite» una coppia conta come un'unità; se uno dei due è escluso, lo è l'unità intera.
 L'**indice di casualità** va da 0 (gruppo scelto interamente per priorità) a 100 (equivalente a un'estrazione senza priorità); 0 e 100 sono i due estremi calcolati sullo stesso insieme di candidati.
 
-**Martedì (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un cantore, un responsabile in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
+**Martedì (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un cantore, un referente in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
 
 ## Accesso Google: come si configura
 

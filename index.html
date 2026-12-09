@@ -1129,8 +1129,8 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo<small id="s-casa-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo<small id="s-cant-n"></small></span></label>
-      <label class="tg"><input type="checkbox" id="s-rc"><span>Responsabile del gruppo: una coppia</span></label>
-      <label class="tg"><input type="checkbox" id="s-idon"><span>Responsabile scelto fra gli idonei<small id="s-idon-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="s-rc"><span>Referente del gruppo: una coppia</span></label>
+      <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
@@ -1159,9 +1159,9 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
-      <label class="tg"><input type="checkbox" id="m-rc"><span>Responsabile del gruppo: una coppia</span></label>
-      <label class="tg"><input type="checkbox" id="m-idon"><span>Responsabile scelto fra gli idonei<small id="m-idon-n"></small></span></label>
-      <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il responsabile è scelto preferibilmente tra i più presenti.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
+      <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
+      <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
       <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>I fratelli sono assegnati ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
       <div id="m-abb-opz" hidden><div class="fld"><label for="m-orz">Orizzonte</label><select id="m-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected>Sabati e martedì</option><option value="sabato">Solo sabati</option><option value="martedi">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
       <div id="m-riep"></div>
@@ -1378,7 +1378,7 @@ function cont(p){const lim=S.impost.mesi*30.44,now=Date.now();return (p.prec||0)
 function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p=>p.casa),auto:ps.some(p=>p.auto),cant:ps.some(eCant),raro:ps.some(p=>p.livello<=1),carisma:ps.some(p=>p.ruoli.carisma),escl:ps.some(p=>p.escludi),idon:ps.some(p=>p.idoneo),forza:ps.some(p=>p.forza),liv:Math.max(1,...ps.map(p=>p.livello||3)),cnt:Math.max(0,...ps.map(p=>cont(p))),coppia:u.length>1}}
 function testoStruttura(e){
   if(e.tipo==='sabato'&&e.unita)return 'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
-  if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;return `Gruppo ${i+1}\n`+us.map(u=>'- '+(u===r?unitLabel(u).toUpperCase()+' (resp.)':unitLabel(u))).join('\n')}).join('\n\n');
+  if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;return `Gruppo ${i+1}\n`+us.map(u=>'- '+(u===r?unitLabel(u).toUpperCase()+' (ref.)':unitLabel(u))).join('\n')}).join('\n\n');
   return '';
 }
 const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
@@ -1401,7 +1401,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.25',SW_DATA='09/12/2026';
+const SW_VER='0.26',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2140,7 +2140,7 @@ function applicaReg(st,b){const ids=b.cont[0].unita.flat(),rem=new Set(b.remIds|
 /* Vincoli in ordine di priorità: responsabile, casa, macchina, cantore. Ogni vincolo ha una catena di criteri (il primo è il preferito). */
 function criteri(o){const c=[],cg=[];
   if(o.idon&&o.rc)cg.push(i=>i.idon&&i.coppia,i=>i.idon);else if(o.idon)cg.push(i=>i.idon);else if(o.rc)cg.push(i=>i.coppia);
-  if(cg.length)c.push({n:'responsabile',fs:cg});
+  if(cg.length)c.push({n:'referente',fs:cg});
   if(o.casa)c.push({n:'casa',fs:[i=>i.casa]},{n:'macchina',fs:[i=>i.auto]});
   if(o.cant)c.push({n:'cantore',fs:[i=>i.cant]});
   return c}
@@ -2196,11 +2196,11 @@ function genSab(o,st,opz){opz=opz||{};
       if(!cand.length&&cOn){cand=lib.filter(u=>!dentro(u)&&f(ii(u))&&lim(u));fb=cand.length>0}
       if(cand.length){const u=pk(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da un fratello ${o.ciclo?'che ha già preparato nel ciclo':'già estratto nella serie'}.`)}}
     if(!fatto)msg.push(`Vincolo «${c.n}» non soddisfatto: nessun candidato.`);
-    else if(uso>0&&c.n==='responsabile')msg.push('Nessuna coppia idonea disponibile: la precedenza va all\'idoneità.')}
+    else if(uso>0&&c.n==='referente')msg.push('Nessuna coppia idonea disponibile: la precedenza va all\'idoneità.')}
   if(AFF){while(tot<dim){const r=pool.filter(u=>!dentro(u));if(!r.length)break;const u=pk(r);gr.push(u);tot+=u.length}}
   else for(const u of shuffle(pool.filter(u=>!dentro(u)))){if(tot>=dim)break;gr.push(u);tot+=u.length}
   if(tot<dim)msg.push(`Gruppo di ${tot} persone: candidati insufficienti per arrivare a ${dim}.`);
-  const cgc=criteri(o).find(c=>c.n==='responsabile');let resp=null;
+  const cgc=criteri(o).find(c=>c.n==='referente');let resp=null;
   if(cgc){for(const f of cgc.fs){const c=gr.filter(u=>f(ii(u)));if(c.length){resp=rnd(c);break}}}
   const inG=new Set(gr.map(uk));let us=ordCogn(gr);
   if(resp){const i=us.findIndex(u=>uk(u)===uk(resp));if(i>0)us.unshift(us.splice(i,1)[0])}
@@ -2223,10 +2223,10 @@ function genMar(o,opz){opz=opz||{};
         const cand=libere().filter(x=>f(x.i));
         if(cand.length){const x=(AFF&&cand.length>1&&M[g].length)?roul(cand,y=>1/Math.pow(1+aff(y,g),2)):rnd(cand);x.g=g;M[g].push(x);fatto=true;if(k>0)fb++}}
       if(!fatto)manca++}
-    if(fb&&c.n==='responsabile')msg.push(`Responsabile: in ${fb} gruppi non c'era una coppia idonea, scelto un idoneo.`);
+    if(fb&&c.n==='referente')msg.push(`Referente: in ${fb} gruppi non c'era una coppia idonea, scelto un idoneo.`);
     if(manca)msg.push(`Vincolo «${c.n}» non soddisfatto in ${manca} gruppi: candidati insufficienti.`)}
   shuffle(libere()).forEach(x=>{const sz=M.map((_,g)=>size(g)),mn=Math.min(...sz),cg=sz.map((s,i)=>s===mn?i:-1).filter(i=>i>=0),g=(AFF&&cg.length>1)?roul(cg,h=>1/Math.pow(1+aff(x,h),2)):rnd(cg);x.g=g;M[g].push(x)});
-  const cgc=criteri(o).find(c=>c.n==='responsabile');
+  const cgc=criteri(o).find(c=>c.n==='referente');
   const cont_=M.map((m,gi)=>{let pick=null;
     const pr=prev&&opz.locks&&prev.cont[gi]&&prev.cont[gi].resp;if(pr!=null&&opz.locks.has(pr))pick=m.find(z=>z.i.key===pr)||null;
     if(!pick){let c=[];if(cgc){for(const f of cgc.fs){c=m.filter(x=>f(x.i));if(c.length)break}}if(!c.length)c=m;if(c.length)pick=rnd(c)}
@@ -2328,10 +2328,10 @@ function apriCasualita(){const m=S.mode,N=m==='sab'?600:300,r=simula(m,N);
     <div id="cs-out"></div>
     <div class="row" style="justify-content:space-between;margin-top:1rem"><button class="btn" id="cs-ver" type="button">Verifica (2000 sorteggi)</button><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`,h=>{
     $('#cs-ver',h).addEventListener('click',()=>{const b=$('#cs-ver',h);b.disabled=true;b.textContent='Verifica in corso…';setTimeout(()=>{const v=verifica(m,2000),pc=n=>Math.round(100*n/Math.max(1,v.gruppi))+'%',o=v.o;
-      $('#cs-out',h).innerHTML=`<h3>Esito della verifica</h3><div class="riep"><span>Sorteggi eseguiti</span><b>${v.N}</b><span>Fratelli omessi</span><b style="color:${v.omessi?'var(--acc)':'inherit'}">${v.omessi}</b><span>Duplicati</span><b style="color:${v.dup?'var(--acc)':'inherit'}">${v.dup}</b><span>Dimensione dei gruppi</span><b>${v.mn}–${v.mx} (media ${v.media.toFixed(1)})</b>${o.casa?`<span>Gruppi con una casa</span><b>${pc(v.v.casa)}</b><span>Gruppi con un'auto</span><b>${pc(v.v.auto)}</b>`:''}${o.cant?`<span>Gruppi con un cantore</span><b>${pc(v.v.cant)}</b>`:''}${o.rc||o.idon?`<span>Responsabile conforme</span><b>${pc(v.v.cg)}</b>`:''}<span>Tempo</span><b>${v.ms} ms</b></div>${v.omessi||v.dup?'<div class="rw">Controllo di integrità non superato: segnalare il problema.</div>':'<div class="mut" style="font-size:.8rem;margin-top:.4rem">Controllo di integrità superato: nessun fratello omesso o duplicato.</div>'}`;b.disabled=false;b.textContent='Verifica (2000 sorteggi)'},30)})})}
+      $('#cs-out',h).innerHTML=`<h3>Esito della verifica</h3><div class="riep"><span>Sorteggi eseguiti</span><b>${v.N}</b><span>Fratelli omessi</span><b style="color:${v.omessi?'var(--acc)':'inherit'}">${v.omessi}</b><span>Duplicati</span><b style="color:${v.dup?'var(--acc)':'inherit'}">${v.dup}</b><span>Dimensione dei gruppi</span><b>${v.mn}–${v.mx} (media ${v.media.toFixed(1)})</b>${o.casa?`<span>Gruppi con una casa</span><b>${pc(v.v.casa)}</b><span>Gruppi con un'auto</span><b>${pc(v.v.auto)}</b>`:''}${o.cant?`<span>Gruppi con un cantore</span><b>${pc(v.v.cant)}</b>`:''}${o.rc||o.idon?`<span>Referente conforme</span><b>${pc(v.v.cg)}</b>`:''}<span>Tempo</span><b>${v.ms} ms</b></div>${v.omessi||v.dup?'<div class="rw">Controllo di integrità non superato: segnalare il problema.</div>':'<div class="mut" style="font-size:.8rem;margin-top:.4rem">Controllo di integrità superato: nessun fratello omesso o duplicato.</div>'}`;b.disabled=false;b.textContent='Verifica (2000 sorteggi)'},30)})})}
 function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   const cgTxt=o.idon&&o.rc?'una coppia idonea (se non c\'è, un idoneo)':o.idon?'un fratello idoneo':o.rc?'una coppia':null;
-  const vinc=[];if(cgTxt)vinc.push(`responsabile: ${cgTxt}`);if(o.casa)vinc.push('una casa','una macchina');if(o.cant)vinc.push('un cantore');
+  const vinc=[];if(cgTxt)vinc.push(`referente: ${cgTxt}`);if(o.casa)vinc.push('una casa','una macchina');if(o.cant)vinc.push('un cantore');
   const nomi=[];if(o.flag)nomi.push('chi ha il flag «Escluso»');if(o.car)nomi.push('i fratelli con carisma');nomi.push(m==='sab'?'chi non è disponibile il sabato':'chi non è disponibile il martedì');
   if(m==='sab'){
     L.push(['Come si forma il gruppo',`Ogni fratello o coppia ha un solo biglietto; la coppia vale due persone ma estrae un solo biglietto. I biglietti sono estratti a sorte finché si raggiungono ${o.dim} persone: se l'ultima estrazione è una coppia, il gruppo può superare di una persona.${o.unite?' Le coppie restano unite.':' Le coppie possono essere divise.'}`]);
@@ -2343,7 +2343,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   else{
     L.push(['Come si formano i gruppi',`Prima i vincoli sono assegnati a tutti i gruppi, nell'ordine ${vinc.length?vinc.join(', '):'(nessun vincolo attivo)'}, in ordine casuale. Poi i fratelli rimasti, sempre uno alla volta e a sorte, sono inseriti nel gruppo che ha meno persone. Una coppia vale due persone, quindi i gruppi differiscono al più di una coppia.`]);
     L.push(['Vincoli',vinc.length?'Chi soddisfa più requisiti li copre tutti insieme. Se non ci sono abbastanza fratelli per tutti i gruppi, i gruppi scoperti sono segnalati.':'Nessun vincolo attivo.']);
-    L.push(['Responsabile',cgTxt?`Il responsabile è scelto fra i membri del gruppo che sono ${cgTxt}.`:'Il primo nome del gruppo (in grassetto) è un membro scelto a caso.'])}
+    L.push(['Referente',cgTxt?`Il referente è scelto fra i membri del gruppo che sono ${cgTxt}.`:'Il primo nome del gruppo (in grassetto) è un membro scelto a caso.'])}
   L.push(['Chi non partecipa',`Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. I fratelli con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratti.`]);
   L.push(['Casualità','Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.']);
   L.push(['Controlli','Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni fratello compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.']);
@@ -2357,15 +2357,15 @@ const nomeCont=(m,b,ci)=>ci===b.cont.length-1?(m==='sab'?'Disponibili':'Esclusi 
 function avvisi(c){const o=parMar(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info).filter(x=>!(o.rari&&x.raro));
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
   if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');
-  if(c.resp==null)w.push('nessun responsabile');else{const u=c.unita.find(x=>uk(x)===c.resp);if(u){if(o.rc&&u.length<2)w.push('responsabile non in coppia');if(o.idon&&!info(u).idon)w.push('responsabile non idoneo')}}
+  if(c.resp==null)w.push('nessun referente');else{const u=c.unita.find(x=>uk(x)===c.resp);if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}
   return w}
 function avvisiSab(c){const o=parSab(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info);
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
-  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('responsabile non in coppia');if(o.idon&&!info(u).idon)w.push('responsabile non idoneo')}}return w}
+  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}return w}
 const MULTI=new Set();
 function chipHTML(m,ci,ui,u,c,pool){
   const ps=upers(u),key=uk(u),lock=S.lock.has(key),isR=c.resp===key,n=m==='sab'&&mostraCont&&AVANZ?cont(ps[0]):null;
-  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}${isR&&!pool?' isr':''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><b>${esc(unitLabel(u))}${isR&&!pool?'<span class="rtag">resp.</span>':''}${n!=null?`<span class="cn" title="Preparazioni del sabato nel periodo">· ${n}</span>`:''}</b><small>${pool&&motivoPool(u,m)?`<span class="why">${esc(motivoPool(u,m))}</span>`:''}${badgeU(u)}</small></span><span class="acts" style="display:flex">${!pool&&(m==='mar'||c.resp!=null)?`<button class="ib${isR?' on':''}" data-act="resp" title="Responsabile del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
+  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}${isR&&!pool?' isr':''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><b>${esc(unitLabel(u))}${isR&&!pool?'<span class="rtag">ref.</span>':''}${n!=null?`<span class="cn" title="Preparazioni del sabato nel periodo">· ${n}</span>`:''}</b><small>${pool&&motivoPool(u,m)?`<span class="why">${esc(motivoPool(u,m))}</span>`:''}${badgeU(u)}</small></span><span class="acts" style="display:flex">${!pool&&(m==='mar'||c.resp!=null)?`<button class="ib${isR?' on':''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
 function colHTML(m,b,ci){
   const c=b.cont[ci],pool=ci===b.cont.length-1,ps=c.unita.flat().map(P);
   let meta='';
@@ -2424,7 +2424,7 @@ function apriMenu(chip,m,key){
   const b=S.board[m],pos=trova(m,key);if(!pos)return;const [ci,ui]=pos,pool=ci===b.cont.length-1,last=b.cont.length-1;
   const it=(t,a,ic_)=>`<button data-a="${a}">${ic_?ic(ic_,'s'):''}${t}</button>`;
   let h=`<div class="t">${esc(unitLabel(b.cont[ci].unita[ui]))}</div>`;
-  if(m==='mar'&&!pool&&b.cont[ci].resp!==key)h+=it('Imposta come responsabile','resp','star');
+  if(m==='mar'&&!pool&&b.cont[ci].resp!==key)h+=it('Imposta come referente','resp','star');
   h+=it('Sostituisci con… <kbd class="k">F7</kbd>','sost','swap');
   if(!pool)h+=it(S.lock.has(key)?'Sblocca':'Blocca nel gruppo','lock','lock');
   h+=it(MULTI.has(key)?'Togli dalla selezione':'Aggiungi alla selezione','msel','users');if(MULTI.size)h+=it('Azzera la selezione ('+MULTI.size+')','mclr');
@@ -2651,7 +2651,7 @@ window.addEventListener('beforeunload',e=>{if(!G.fitt&&(contenuto()!==G.snap||G.
 /* ---- Calendar (calendario predefinito dell'account) ---- */
 const CAL='https://www.googleapis.com/calendar/v3/calendars/primary/events';
 const dtLocale=s=>{const d=new Date(s);return `${ymd(d)}T${z2(d.getHours())}:${z2(d.getMinutes())}`};
-const aHtml=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^- (.+ \(resp\.\))$/gm,'- <b>$1</b>').replace(/\r?\n/g,'<br>');
+const aHtml=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^- (.+ \((?:resp|ref)\.\))$/gm,'- <b>$1</b>').replace(/\r?\n/g,'<br>');
 const daHtml=t=>String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|ul|ol)>/gi,'\n').replace(/<li>/gi,'- ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
 async function copiaTesto(t){try{await navigator.clipboard.writeText(t);toast('Testo copiato negli appunti.');return}catch(e){}
   const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Testo copiato negli appunti.':'Copia non riuscita: seleziona il testo e copialo a mano.')}
@@ -2987,7 +2987,7 @@ function analizzaTesto(testo){const IX=S.persone.map(p=>({id:p.id,c:nrm(p.cognom
   String(testo||'').split(/\n/).forEach(r0=>{const r=r0.replace(/^[\s\-•*·–]+|^\d+[.)]\s+/g,'').trim();if(!r)return;
     if(/^gruppo\b/i.test(r)){chiudi();cur={ids:[],resp:null};return}
     const ids=riconosciRiga(r,IX);if(!cur)cur={ids:[],resp:null};
-    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\(resp/i.test(r)||/\bresp\./i.test(r))cur.resp=Math.min(...ids)}
+    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(r)||/\b(?:resp|ref)\./i.test(r))cur.resp=Math.min(...ids)}
     else if(r.length>2&&!/^(\d{1,2}[\/.]\d{1,2}|ore\b|luogo|via\b|presso)/i.test(r)&&r.length<70)nonric.push(r)});
   chiudi();const tipo=gruppi.length>1?'martedi':'sabato';
   const gs=gruppi.map(g=>{const us=unitaDa(g.ids);const rk=g.resp!=null?us.findIndex(u=>u.includes(g.resp)):-1;if(rk>0)us.unshift(us.splice(rk,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}});
