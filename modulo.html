@@ -49,6 +49,7 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px
 #pan .pc{background:var(--surf);border-radius:14px 14px 0 0;padding:.9rem;width:100%;max-width:640px;max-height:90vh;overflow:auto}
 #pan h2{margin:0 0 .4rem}#pan p{margin:.2rem 0 .6rem;font-size:.86rem;color:var(--mut)}
 #pan textarea{width:100%;height:11rem;font:.8rem/1.4 ui-monospace,Menlo,monospace;padding:.5rem;border:1px solid var(--bd);border-radius:9px;background:var(--surf2);color:var(--ink)}
+#pan .rw .btn,#pan a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;flex:1 1 40%}
 #pan .rw{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:5.6rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem .9rem;border-radius:10px;font-size:.88rem;max-width:90%;text-align:center;display:none}
 .hid{display:none!important}
@@ -56,9 +57,9 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px
 </head>
 <body>
 <div class="wrap">
-<h1>Modulo dati della comunità <span class="rv">v2</span></h1>
+<h1>Modulo dati della comunità <span class="rv">v3</span></h1>
 <p class="inf">I dati servono soltanto all'organizzazione dei gruppi e restano nel file che invii al responsabile. Compila i campi, poi tocca «Condividi» e invia il file su WhatsApp.</p>
-<p class="inf" id="avv" hidden style="color:var(--acc);font-weight:600">Per condividere il file apri questa pagina in Safari (o nel browser del telefono), non nel browser interno di un'altra app.</p>
+<p class="inf" id="avv" hidden style="color:var(--acc);font-weight:600">Per condividere il file apri questa pagina in Safari (o nel browser del telefono), non nel browser interno di un'altra app: <a id="avl" href="https://claudiopassari.github.io/Tesseract-gruppi/modulo.html" target="_blank" rel="noopener">apri la pagina online</a>. In alternativa, a fine compilazione potrai inviare i dati con WhatsApp.</p>
 <div id="app"></div>
 </div>
 <div class="bar"><div id="bar"></div></div>
@@ -144,13 +145,14 @@ function corpoTesto(d){var v=function(x){return x||''};var fg=function(f){return
   var p=d.persona,c=d.casa;
   return 'DATI DELLA CASA\nIndirizzo (via, numero, CAP, città): '+v(c.indirizzo)+'\nCasa per i gruppi (sì/no): '+sn(v(c.casa))+'\nAuto disponibile (sì/no): '+sn(v(c.auto))+'\nFigli (es. Anna (12/03/2015), Luca (01/07/2018)): '+fg(c.figli)+'\n\nDATI PERSONALI\nNome: '+v(p.nome)+'\nCognome: '+v(p.cognome)+'\nSesso (M/F): '+v(p.sesso)+'\nTelefono: '+v(p.tel)+'\nData di nascita (gg/mm/aaaa): '+v(p.nasc)}
 /* file compilato = questo stesso modulo con i dati incorporati */
-function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: v2\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
+function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: v3\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
 function nomeFile(d){var s=d.tipo==='famiglia'?(d.famiglia.cognome+'_'+d.marito.nome+'_e_'+d.moglie.nome):(d.persona.cognome+'_'+d.persona.nome);
   s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');return 'Modulo_Tesseract_'+(s||'compilato')+'.txt'}
+var LINK='https://claudiopassari.github.io/Tesseract-gruppi/modulo.html';
 var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function scarica(nome,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500)}
 function salva(){if(!valida())return;var d=leggi(),nome=nomeFile(d);scarica(nome,testo(d));toast('File salvato: '+nome+(IOS?' (app File).':' (cartella Download).'))}
-function mostraTesto(tx,motivo){var h='<h2>Invio dei dati</h2><p>'+(motivo?(/\s/.test(motivo)?'La '+esc(motivo)+'. ':'La condivisione del file non è riuscita ('+esc(motivo)+'). '):'')+'Invia i dati come messaggio: tocca «Invia come messaggio» (si apre WhatsApp o un\'altra app) oppure «Copia» e incolla il testo in una chat.</p><textarea readonly id="pt">'+esc(tx)+'</textarea><div class="rw">'+(navigator.share?'<button class="btn pri" id="p-s" type="button">Invia come messaggio</button>':'')+'<button class="btn" id="p-c" type="button">Copia</button><button class="btn" id="p-x" type="button">Chiudi</button></div>';
+function mostraTesto(tx,motivo){var h='<h2>Invio dei dati</h2><p>'+(motivo?(/\s/.test(motivo)?'La condivisione non è disponibile in questo browser. ':'La condivisione del file non è riuscita ('+esc(motivo)+'). '):'')+'Per inviare i dati: tocca «Invia con WhatsApp» (si apre WhatsApp: scegli il destinatario) oppure «Copia» e incolla il testo in una chat. Per condividere il file, apri la pagina online in Safari.</p><textarea readonly id="pt">'+esc(tx)+'</textarea><div class="rw"><a class="btn pri" id="p-w" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(tx)+'">Invia con WhatsApp</a>'+(navigator.share?'<button class="btn" id="p-s" type="button">Altre app…</button>':'')+'<button class="btn" id="p-c" type="button">Copia</button><a class="btn" id="p-l" target="_blank" rel="noopener" href="'+LINK+'">Apri la pagina online</a><button class="btn" id="p-x" type="button">Chiudi</button></div>';
   $('#pc').innerHTML=h;$('#pan').classList.add('on');
   var s=$('#p-s');if(s)s.onclick=function(){navigator.share({title:'Dati anagrafici',text:tx}).then(function(){toast('Condiviso come messaggio.');$('#pan').classList.remove('on')}).catch(function(e){if(!e||e.name!=='AbortError')toast('Condivisione non riuscita'+(e&&e.name?' ('+e.name+')':'')+': usa «Copia».')})};
   $('#p-c').onclick=function(){var a=$('#pt');a.select();a.setSelectionRange(0,99999);var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(tx).then(function(){toast('Testo copiato: incollalo in una chat.')},function(){toast(ok?'Testo copiato: incollalo in una chat.':'Seleziona il testo e copialo a mano.')})}else toast(ok?'Testo copiato: incollalo in una chat.':'Seleziona il testo e copialo a mano.')};
