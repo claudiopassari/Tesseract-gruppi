@@ -941,6 +941,60 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 .ixb:hover{border-color:var(--acc)}
 .ixb b{color:var(--ink);font-size:.84rem;margin-left:.15rem}
 .ixb[data-f=a] b{color:var(--ok)}.ixb[data-f=m] b{color:color-mix(in srgb,var(--oro) 65%,#000)}.ixb[data-f=b] b{color:var(--acc)}
+
+/* ===== v0.28: telefono, occupazione dello spazio ===== */
+@media (max-width:760px){
+  .sb{display:none!important}
+  .bar{padding:.3rem .7rem .15rem;gap:.5rem}
+  .bar .sub{display:none}
+  .bar h1{font-size:1.1rem;line-height:1.2}
+  .hdr{gap:.3rem}
+  .hdr .btn,.ind{padding:.3rem .55rem;font-size:.82rem}
+  .banner{padding:.25rem .7rem;font-size:.74rem;gap:.5rem}
+  .banner .btn.sm{padding:.2rem .5rem;font-size:.74rem;flex:none}
+  .content{padding:.3rem .45rem .6rem}
+  /* Elenco: il filtro di frequenza resta dietro «Filtri», la tabella occupa il resto */
+  .frm.fcoll #f-panel{display:none}
+  .seg.sm button{padding:.22rem .4rem;font-size:.74rem}
+  .ftb{gap:.35rem;margin-bottom:.35rem}
+  #content.pfill{overflow:hidden;display:flex;flex-direction:column;padding-bottom:.3rem}
+  #content.pfill #inner{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #content.pfill .pane:not([hidden]){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #p-fratelli .split.fr{flex:1 1 0;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  .frm{flex:1 1 0;display:flex;flex-direction:column;min-height:0;position:relative}
+  .frm .card.lst{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0}
+  .frm .tw,.frm:not(.fcoll) .tw{max-height:none;min-height:0;flex:1 1 0}
+  .frm .leg{display:none}
+  /* Calendario: comandi su due righe sottili, griglia a tutta altezza */
+  #p-calendario .calhead{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin-bottom:.35rem}
+  #p-calendario .calhead>*{order:3}
+  #p-calendario .calhead #c-prev,#p-calendario .calhead #c-oggi,#p-calendario .calhead #c-next,#p-calendario .calhead #c-tit{order:1}
+  #p-calendario .calhead>span[style]{order:2;flex:1 1 100%;height:0}
+  #p-calendario .calhead #c-tit{flex:1 1 auto;margin:0 0 0 .2rem;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #p-calendario .calhead .btn{padding:.25rem .55rem;font-size:.8rem}
+  #p-calendario .calhead #c-sel{margin-left:auto}
+  #p-calendario .calhead .seg button{padding:.25rem .6rem;font-size:.8rem}
+  #p-calendario #c-corpo{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column}
+  #p-calendario .cal{flex:1 1 auto;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+  #p-calendario .cal .dw{padding:.3rem .2rem;font-size:.62rem;text-align:center}
+  #p-calendario .cal .dd{min-height:0;overflow:hidden auto;padding:.15rem .1rem}
+  #p-calendario .cal .dd .n{width:1.4rem;height:1.4rem;font-size:.74rem}
+  #p-calendario .evc{font-size:.6rem;padding:.05rem .15rem;margin-top:.1rem;border-radius:4px}
+  #p-calendario>#c-nota{display:none}
+  /* Mappa: la mappa occupa lo schermo, i pannelli seguono sotto */
+  .mapbox{height:calc(100dvh - 9.5rem);min-height:20rem}
+  /* Abbinamenti: comandi compatti */
+  #p-abbinamenti .abh{gap:.35rem;margin-bottom:.4rem}
+  #p-abbinamenti .abh .seg{flex:1 1 auto}
+  #p-abbinamenti .abh .seg button{padding:.25rem .5rem;font-size:.78rem}
+  #p-abbinamenti .abh select{flex:1 1 30%;padding:.3rem .4rem;font-size:.8rem}
+  #p-abbinamenti .abh .btn{padding:.3rem .6rem;font-size:.8rem}
+  /* Sorteggio e Impostazioni */
+  .bar2{gap:.3rem}
+  #p-sorteggio .srt>div:last-child>.note{display:none}
+  #f-conta{font-size:.72rem;line-height:1.3}
+  .card{padding:.7rem .75rem}
+}
 </style>
 </head>
 <body>
@@ -1402,7 +1456,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.27',SW_DATA='09/12/2026';
+const SW_VER='0.28',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1772,6 +1826,7 @@ $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]')
   document.addEventListener('click',e=>{if(bloc){e.preventDefault();e.stopPropagation();bloc=false}},true);
   document.addEventListener('contextmenu',e=>{if(e.target.closest(SEL)&&matchMedia('(pointer:coarse)').matches)e.preventDefault()})})();
 $$('.par>h2').forEach(h=>h.addEventListener('click',()=>{if(innerWidth<=760)h.parentElement.classList.toggle('coll')}));
+if(innerWidth<=760)$$('.par').forEach(p=>p.classList.add('coll'));
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});
 $('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'?'per':'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
 $('#f-prs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==='pers')return;applicaPreset(b.dataset.v)});
@@ -3062,7 +3117,7 @@ function mostra(t){
   if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   if(t==='abbinamenti')window.__abb.rendi();
-  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
+  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
 let zoom=1;
