@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.38** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.39** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.39
+
+- **Modulo v2**: la condivisione da iPhone e iPad è stata resa più robusta. Se il file di testo non si può condividere, il modulo propone l'invio come messaggio (si apre WhatsApp o un'altra app) e, in mancanza anche di questo, mostra il testo con «Copia»; indica il codice dell'errore e invita ad aprire la pagina in Safari quando il browser non consente la condivisione. Su iPhone e iPad non si salva più automaticamente un file. La pagina `modulo.html` è aggiornata; il file scaricabile è `Tesseract_raccolta_anagrafica_v2.html`. I moduli precedenti (Rev. 1) sono ancora importabili.
+- **Più moduli in un solo file**: «Importa moduli compilati…» legge anche un file con più messaggi, per esempio l'esportazione di una chat di WhatsApp («Esporta chat», senza media): una riga di controllo per ogni modulo, anche quando il file contiene altri messaggi.
+- **Riconoscimento delle schede esistenti**: se in elenco ci sono soltanto i nomi, un modulo con il cognome aggiorna la scheda corretta senza crearne un duplicato; con più omonimi (per esempio più «Francesco» o più «Irene») la scheda è individuata dal nome del coniuge indicato nel modulo; nel dubbio viene proposta una nuova scheda. Corretto un errore per cui due mogli con lo stesso nome e senza cognome potevano essere unite.
 
 ## Novità della v0.38
 
