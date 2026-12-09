@@ -1146,9 +1146,7 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
     </div>
     <div class="card"><h2>Mappa</h2>
-      <div class="fld"><label for="i-forn">Fornitore</label><select id="i-forn"><option value="osm">OpenStreetMap (senza chiave)</option><option value="geoapify">Geoapify (chiave gratuita)</option><option value="maptiler">MapTiler (chiave gratuita)</option></select></div>
-      <div class="fld" id="i-chiave-w"><label for="i-chiave">Chiave API</label><input type="password" id="i-chiave" autocomplete="off" placeholder="Incolla la chiave"></div>
-      <div class="mut" style="font-size:.82rem">La chiave resta su questo dispositivo e non viene mai inserita nel repository. I luoghi di celebrazione si impostano nella scheda Mappa.</div>
+      <div class="mut" style="font-size:.84rem;line-height:1.5">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. I luoghi di celebrazione si impostano nella scheda Mappa.</div>
     </div>
     <div class="card"><h2>Ciclo di preparazione</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Quando il gruppo del sabato è considerato «preparato» e il contatore del ciclo aumenta.</div>
@@ -1194,7 +1192,7 @@ const CAP=['20124','20125','20126','20127','20128','20129','20131','20132','2013
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function genera(){
-  const f=rng(20261208),P=a=>a[Math.floor(f()*a.length)];
+  const f=rng(20261208),g2=rng(777),P=a=>a[Math.floor(f()*a.length)];
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const S_=sh(CG),mN=sh(NM),fN=sh(NF),out=[];
   let id=1,cid=1,si=0;
@@ -1221,7 +1219,7 @@ function genera(){
   sh(out.filter(p=>p.coppiaId!=null&&p.sesso==='M'&&!p.ruoli.carisma)).slice(0,4).forEach(p=>{p.idoneo=true});
   sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.pres)).slice(0,2).forEach(p=>{p.idoneo=true});
   {const sg=sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.escludi));if(sg[0])sg[0].dispS=false;if(sg[1])sg[1].dispM=false}
-  out.forEach(p=>{if(p.coppiaId!=null&&f()<.5)p.figli=sh(NM.concat(NF)).slice(0,1+Math.floor(f()*3)).join(', ')});
+  out.forEach(p=>{if(p.coppiaId!=null&&f()<.5)p.figli=sh(NM.concat(NF)).slice(0,1+Math.floor(f()*3)).map(n=>g2()<.6?`${n} (${z2(1+Math.floor(g2()*28))}/${z2(1+Math.floor(g2()*12))}/${2008+Math.floor(g2()*14)})`:n).join(', ')});
   out.forEach(p=>{const r=f();p.livello=r<.35?4:r<.65?3:r<.88?2:1;if(p._f!=null){p.livello=p._f;delete p._f}});
   out.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||(a.sesso<b.sesso?1:-1));
   /* cronologia di esempio nel calendario */
@@ -1306,7 +1304,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.17',SW_DATA='09/12/2026';
+const SW_VER='0.18',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -1428,7 +1426,7 @@ function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
     default:return `<span class="${k==='tipo'||k==='carismaNota'?'mut':''}" data-v="${k}">${esc(v)}</span>`}}
 function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
-    case 'txt':return `<input type="text" data-k="${k}"${k==='cognome'&&vistaEl==='per'?` data-pid="${a.id}"`:''} value="${esc(a[k])}"${k==='indirizzo'?' placeholder="Via, numero, CAP Milano"':k==='figli'?' placeholder="Nomi separati da virgola"':''}>`;
+    case 'txt':return `<input type="text" data-k="${k}"${k==='cognome'&&vistaEl==='per'?` data-pid="${a.id}"`:''} value="${esc(a[k])}"${k==='indirizzo'?' placeholder="Via, numero, CAP Milano"':k==='figli'?' placeholder="Nomi separati da virgola; data facoltativa: Anna (12/03/2015)"':''}>`;
     case 'nm':return `<div class="mm">${ps.map((p,i)=>`${i?'<span class="mut">e</span>':''}<input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}" placeholder="Nome">`).join('')}</div>`;
     case 'nasc':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM">`).join('')}</div>`;
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
@@ -1739,14 +1737,16 @@ function nascParse(s){s=String(s||'').trim();if(!s)return null;let m=/^(\d{1,2})
   if(me<1||me>12||g<1||g>31||new Date(2024,me-1,g).getMonth()!==me-1)return null;return {g,m:me,a}}
 const MESI_IT=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 let compMese=null,compH=null;
+function parseFigli(t){return String(t||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=/(\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?)/.exec(x),d=m?nascParse(m[1]):null,nome=x.replace(/\(?\s*\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?\s*\)?/,'').replace(/[()\s-]+$/,'').trim();return {nome:nome||x,d}})}
 function apriCompleanni(){const n=new Date();if(compMese==null)compMese=n.getMonth();
   const m=compMese,y=n.getFullYear(),l=[];let senza=0,inv=0;
   S.persone.filter(attiva).forEach(p=>{if(!p.nasc){senza++;return}const d=nascParse(p.nasc);if(!d){inv++;return}if(d.m-1===m)l.push({p,d})});
+  const nf=[];famiglieAttive().forEach(f=>{const genit=f.ps.map(p=>p.nome).join(' e ');parseFigli(f.ps.map(p=>p.figli).find(Boolean)).forEach(c=>{if(c.d&&c.d.m-1===m)nf.push({c,d:c.d,cog:f.ps[0].cognome,genit})})});
   l.sort((a,b)=>a.d.g-b.d.g||a.p.cognome.localeCompare(b.p.cognome,'it')||a.p.nome.localeCompare(b.p.nome,'it'));
   const oggi=n.getMonth()===m?n.getDate():-1;
   modale(`<div class="row" style="justify-content:space-between;margin-bottom:.6rem"><button class="btn sm" data-cm="-1" type="button" aria-label="Mese precedente">${ic('cl','s')}</button><h2 style="margin:0">${MESI_IT[m]}</h2><button class="btn sm" data-cm="1" type="button" aria-label="Mese successivo">${ic('cr','s')}</button></div>
-  <div class="cmp">${l.map(({p,d})=>`<div class="cmp-r${d.g===oggi?' oggi':''}"><b class="cmp-d">${z2(d.g)}</b><span class="cmp-n"><b>${esc(p.cognome)}</b> ${esc(p.nome)}</span>${fqHtml(p.livello,livNome(p.livello))}<span class="cmp-ro">${symS(p)}${badgeR(p)}</span><small>${d.a?`${y-d.a} anni`:''}</small></div>`).join('')||'<div class="vuoto">Nessun compleanno in questo mese.</div>'}</div>
-  <div class="mut" style="font-size:.78rem;margin-top:.8rem">${l.length} compleanni${senza?` · ${senza} persone senza data di nascita`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nel mese. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel CSV.</div>
+  <div class="cmp">${l.map(({p,d})=>`<div class="cmp-r${d.g===oggi?' oggi':''}"><b class="cmp-d">${z2(d.g)}</b><span class="cmp-n"><b>${esc(p.cognome)}</b> ${esc(p.nome)}</span>${fqHtml(p.livello,livNome(p.livello))}<span class="cmp-ro">${symS(p)}${badgeR(p)}</span><small>${d.a?`${y-d.a} anni`:''}</small></div>`).join('')+nf.sort((a,b)=>a.d.g-b.d.g).map(({c,d,cog,genit})=>`<div class="cmp-r${d.g===oggi?' oggi':''}"><b class="cmp-d">${z2(d.g)}</b><span class="cmp-n"><b>${esc(cog)}</b> ${esc(c.nome)}</span><span class="cmp-ro mut">figlio di ${esc(genit)}</span><small>${d.a?`${y-d.a} anni`:''}</small></div>`).join('')||(l.length+nf.length?'':'<div class="vuoto">Nessun compleanno in questo mese.</div>')}</div>
+  <div class="mut" style="font-size:.78rem;margin-top:.8rem">${l.length} compleanni${nf.length?` e ${nf.length} di figli`:''}${senza?` · ${senza} persone senza data di nascita`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nel mese. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel CSV; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
   <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
     if(compH)h.removeEventListener('click',compH);
     compH=ev=>{const b=ev.target.closest('[data-cm]');if(!b||!$('.cmp',h))return;compMese=(compMese+ +b.dataset.cm+12)%12;apriCompleanni()};
@@ -2349,17 +2349,20 @@ class ErrSess extends Error{constructor(){super('Sessione Google scaduta.');this
 function leggiTokSess(){try{const j=JSON.parse(sessionStorage.getItem('tesseract.tok')||'null');if(j&&j.exp>Date.now()+60000){G.tok=j.tok;G.exp=j.exp;G.email=j.email||'';return true}}catch(e){}return false}
 function scriviTokSess(){try{sessionStorage.setItem('tesseract.tok',JSON.stringify({tok:G.tok,exp:G.exp,email:G.email}))}catch(e){}}
 const libG=()=>new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>ko(new Error('Libreria Google non raggiungibile. Verificare la connessione e gli eventuali blocchi del browser.'));document.head.appendChild(s)});
-async function richiediToken(){
+async function richiediToken(silent){
   if(!cid())throw new Error('ID cliente Google mancante: inserirlo in Impostazioni.');
   await libG();
   return new Promise((ok,ko)=>{
     const c=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,
       callback:r=>{if(r.error)return ko(new Error(r.error_description||r.error));
         try{if(!google.accounts.oauth2.hasGrantedAllScopes(r,...SCOPE_NEC))return ko(new Error('Permessi insufficienti: per funzionare servono sia l\'accesso a Drive sia quello a Calendar.'))}catch(e){}
-        G.tok=r.access_token;G.exp=Date.now()+(+r.expires_in-90)*1000;ok()},
+        G.tok=r.access_token;G.exp=Date.now()+(+r.expires_in-90)*1000;programmaRinnovo();ok()},
       error_callback:e=>ko(new Error(e&&e.type==='popup_closed'?'Finestra di accesso chiusa.':e&&e.type==='popup_failed_to_open'?'Il browser ha bloccato la finestra di accesso: consentire i popup per questo sito.':'Accesso non riuscito ('+((e&&e.type)||'errore')+').'))});
-    c.requestAccessToken(G.email?{hint:G.email}:{})})}
-async function api(url,opt){opt=opt||{};if(!G.tok||Date.now()>G.exp)throw new ErrSess();
+    c.requestAccessToken(Object.assign(G.email?{hint:G.email}:{},silent?{prompt:'none'}:{}))})}
+function programmaRinnovo(){clearTimeout(G.tmr);G.tmr=setTimeout(rinnova,Math.max(5000,G.exp-Date.now()-120000))}
+async function rinnova(){if(G.stato!=='google'||G.rinn)return;G.rinn=true;try{await richiediToken(true);scriviTokSess();$('#banner').hidden=true}catch(e){}G.rinn=false}
+document.addEventListener('pointerdown',()=>{if(G.stato==='google'&&G.tok&&G.exp-Date.now()<300000)rinnova()},true);
+async function api(url,opt){opt=opt||{};if(G.stato==='google'&&(!G.tok||Date.now()>G.exp)){try{await richiediToken(true);scriviTokSess()}catch(e){}}if(!G.tok||Date.now()>G.exp)throw new ErrSess();
   let r;try{r=await fetch(url,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+G.tok},opt.headers||{}),body:opt.body})}catch(e){throw new Error('Connessione non riuscita.')}
   if(r.status===401){G.tok=null;throw new ErrSess()}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(`Google ${r.status}${m?': '+m:''}`);er.status=r.status;throw er}
@@ -2383,17 +2386,12 @@ async function cartellaFiglia(padre,nome){const l=await driveLista(`name='${qEsc
   const r=await api(`${DRV}?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nome,mimeType:MIME_F,parents:padre==='root'?undefined:[padre]})});return r.id}
 async function risolviPercorso(txt){let id='root';for(const seg of String(txt).split('/').map(s=>s.trim()).filter(Boolean))id=await cartellaFiglia(id,seg);return id}
 async function cartella(tipo){const d=S.impost.drive;if(tipo==='dati')return d.dati?d.dati.id:'root';if(d[tipo])return d[tipo].id;const base=await cartella('dati');return cartellaFiglia(base,tipo==='backup'?'Backup':'Esportazioni')}
-const libPicker=()=>new Promise((ok,ko)=>{if(window.google&&google.picker)return ok();const s=document.createElement('script');s.src='https://apis.google.com/js/api.js';s.async=true;s.onload=()=>gapi.load('picker',{callback:ok,onerror:()=>ko(new Error('Selettore Google non disponibile.'))});s.onerror=()=>ko(new Error('Selettore Google non raggiungibile.'));document.head.appendChild(s)});
-async function scegliPicker(cartelle){const g=S.impost.google;
-  if(!g.apiKey||!g.appId)throw new Error('Per il selettore servono la chiave API e il numero del progetto (Impostazioni → Account e dati → Selettore).');
-  if(!G.tok||Date.now()>G.exp)throw new ErrSess();await libPicker();
-  return new Promise(ris=>{const v=cartelle?new google.picker.DocsView(google.picker.ViewId.FOLDERS).setSelectFolderEnabled(true).setIncludeFolders(true).setMimeTypes(MIME_F):new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/json').setIncludeFolders(true);
-    new google.picker.PickerBuilder().addView(v).setOAuthToken(G.tok).setDeveloperKey(g.apiKey).setAppId(g.appId).setLocale('it').setCallback(d=>{const A=google.picker.Action;if(d[A.ACTION]===A.PICKED){const x=d[google.picker.Response.DOCUMENTS][0];ris({id:x.id,nome:x.name})}else if(d[A.ACTION]===A.CANCEL)ris(null)}).build().setVisible(true)})}
 const RE_NOME=/^TesserACT_(.+)_Rev\.(\d+)(?: del (\d\d-\d\d-\d\d))?\.json$/;
 const comSan=()=>String(S.impost.comunita||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'-')||'comunita';
 const dataBreve=d=>`${z2(d.getDate())}-${z2(d.getMonth()+1)}-${z2(d.getFullYear()%100)}`;
 const nomeFile=(rev,d)=>`TesserACT_${comSan()}_Rev.${rev} del ${dataBreve(d||new Date())}.json`;
 const revDa=n=>{const m=RE_NOME.exec(n||'');return m?+m[2]:null};
+async function revisioniOvunque(){const l=await driveLista(`trashed=false and mimeType='application/json' and name contains 'TesserACT_'`);return l.map(f=>Object.assign({},f,{rev:revDa(f.name)})).filter(f=>f.rev!=null).sort((a,b)=>b.rev-a.rev||String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
 async function revisioni(){const base=await cartella('dati'),l=await driveLista(`'${base}' in parents and trashed=false and mimeType='application/json'`);
   const pref=S.impost.comunita.trim()?`TesserACT_${comSan()}_Rev.`:'TesserACT_';
   return l.map(f=>Object.assign({},f,{rev:revDa(f.name)})).filter(f=>f.rev!=null&&f.name.startsWith(pref)).sort((a,b)=>b.rev-a.rev||String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
@@ -2442,10 +2440,10 @@ function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.hist=
 function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.rev=revDa(f.name)||+j.rev||1;G.fileId=f.id;G.fileName=f.name;G.origine='drive';azzeraSessione();resetDH();segnaSalvato();renderTutto()}
 async function apriDaDrive(){
-  let l;try{l=await revisioni()}catch(e){errore(e);return}
-  modale(`<h2>Apri da Drive</h2><div class="mut" style="font-size:.84rem;margin-bottom:.6rem">Revisioni nella cartella dei dati${S.impost.drive.dati?' («'+esc(S.impost.drive.dati.nome)+'»)':' (il mio Drive)'}.</div><div class="cands" id="rv">${l.map((f,i)=>`<button class="cand" data-i="${i}" type="button"><span>${esc(f.name)}</span><small>${esc(String(f.modifiedTime||'').slice(0,10))}</small></button>`).join('')||'<div class="vuoto">Nessuna revisione trovata nella cartella.</div>'}</div><div class="row" style="justify-content:space-between;margin-top:.8rem"><button class="btn sm" id="rv-p" type="button">Scegli un altro file…</button><button class="btn" data-x="1" type="button">Annulla</button></div>`,h=>{
+  let l;try{l=await revisioni();if(!l.length)l=await revisioniOvunque()}catch(e){errore(e);return}
+  modale(`<h2>Apri da Drive</h2><div class="mut" style="font-size:.84rem;margin-bottom:.6rem">Revisioni nella cartella dei dati${S.impost.drive.dati?' («'+esc(S.impost.drive.dati.nome)+'»)':' (il mio Drive)'}.</div><div class="cands" id="rv">${l.map((f,i)=>`<button class="cand" data-i="${i}" type="button"><span>${esc(f.name)}</span><small>${esc(String(f.modifiedTime||'').slice(0,10))}</small></button>`).join('')||'<div class="vuoto">Nessuna revisione trovata nella cartella.</div>'}</div><div class="row" style="justify-content:space-between;margin-top:.8rem"><button class="btn" data-x="1" type="button">Annulla</button></div>`,h=>{
     $('#rv',h).addEventListener('click',async e=>{const b=e.target.closest('.cand');if(!b)return;chiudiHost();if(!await confermaScarto())return;try{await caricaDaDrive(l[+b.dataset.i]);registra('file','Aperto '+G.fileName);aggiornaIndicatore();toast('Aperto: '+G.fileName)}catch(er){errore(er)}});
-    $('#rv-p',h).addEventListener('click',async()=>{try{const x=await scegliPicker(false);if(!x)return;chiudiHost();if(!await confermaScarto())return;await caricaDaDrive({id:x.id,name:x.nome});registra('file','Aperto '+G.fileName);aggiornaIndicatore();toast('Aperto: '+G.fileName)}catch(er){errore(er)}})})}
+})}
 async function apriLocale(file){
   let j;try{j=JSON.parse(await file.text())}catch(e){toast('Il file non è un JSON valido.');return}
   if(!j||!Array.isArray(j.persone)){toast('Il file non contiene un elenco di fratelli di Tesseract.');return}
@@ -2731,31 +2729,15 @@ function rendiAccountImp(){
   b.innerHTML=`<h2>Account Google</h2>
     ${gg?`<div class="note" style="margin-bottom:.8rem"><span class="dot sg-ok" style="margin-top:.2rem"></span><span>Collegato come <b style="color:var(--ink)">${esc(G.email)}</b>. Il file dati è nella cartella scelta su Drive (sezione «File e salvataggi»); gli eventi sono nel calendario predefinito dell'account.</span></div><div class="row"><button class="btn dg" id="g-esci" type="button">Esci</button></div>`
     :`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Modalità demo con dati fittizi. L'accesso con l'account Google recupera il file dati da Drive e il calendario predefinito dell'account.</span></div>
-      <div class="fld"><label for="g-cid">ID cliente OAuth di Google</label><input type="text" id="g-cid" autocomplete="off" placeholder="123456789-xxxx.apps.googleusercontent.com" value="${esc(cid())}"></div>
       <button class="btn pri" id="g-accedi" type="button">Accedi con Google</button>`}
-    <details style="margin-top:1rem"><summary style="cursor:pointer;font-weight:600">Selettore di cartelle Google (facoltativo)</summary>
-      <div class="mut" style="font-size:.82rem;line-height:1.5;margin:.5rem 0">Per scegliere una cartella già esistente su Drive occorre il Google Picker. Nella Google Cloud Console abilitare <b>Google Picker API</b>, creare una <b>chiave API</b> limitata all'origine di questo sito e riportare qui anche il <b>numero del progetto</b>. Senza di esso si può indicare un percorso di cartelle (ad esempio «Comunità/Tesseract»), che l'applicazione crea se non esiste. Documentazione: <a href="https://developers.google.com/drive/picker/guides/overview" target="_blank" rel="noopener noreferrer">Google Picker API</a>.</div>
-      <div class="fld"><label for="g-key">Chiave API</label><input type="password" id="g-key" autocomplete="off" value="${esc(g.apiKey||'')}"></div>
-      <div class="fld"><label for="g-app">Numero del progetto</label><input type="text" id="g-app" autocomplete="off" value="${esc(g.appId||'')}"></div></details>
-    <details style="margin-top:.8rem"><summary style="cursor:pointer;font-weight:600">Come ottenere l'ID cliente</summary>
-      <ol class="mut" style="font-size:.84rem;line-height:1.6;padding-left:1.2rem;margin:.6rem 0 0">
-        <li>Nella <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a> creare un progetto (ad esempio «Tesseract»).</li>
-        <li>In «API e servizi → Libreria» abilitare <b>Google Calendar API</b> e <b>Google Drive API</b>.</li>
-        <li>In «Google Auth Platform» compilare «Branding» (nome e email di assistenza) e in «Destinatari» scegliere «Esterno», stato «Test», aggiungendo come utente di prova l'account che userà l'app.</li>
-        <li>In «Accesso ai dati» aggiungere gli ambiti <code>drive.file</code> e <code>calendar.events.owned</code>.</li>
-        <li>In «Client» scegliere «Crea client», tipo «Applicazione web», e in «Origini JavaScript autorizzate» inserire solo l'origine, senza percorso: <b>${esc(og)}</b>.</li>
-        <li>Copiare l'ID cliente generato nel campo qui sopra. Alla prima connessione compare «app non verificata»: scegliere «Avanzate → Continua» (vale solo per gli utenti di prova).</li>
-      </ol>
-      <div class="mut" style="font-size:.78rem;margin-top:.6rem">Guida ufficiale: <a href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid" target="_blank" rel="noopener noreferrer">Get your Google API client ID</a>. In stato «Test» il consenso scade dopo 7 giorni e va concesso di nuovo. L'accesso funziona solo dalla pagina pubblicata (https), non dall'anteprima integrata né da un file locale.</div>
-    </details>`}
+    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:1rem">L'applicazione è in fase di prova: alla prima connessione Google mostra «app non verificata»; scegliere «Avanzate → Continua». L'accesso funziona solo dalla pagina pubblicata (https). Il consenso va concesso di nuovo ogni 7 giorni.</div>`}
 $('#i-account').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='g-accedi'){const v=$('#g-cid').value.trim();S.impost.google.clientId=v;salvaImp(false);b.disabled=true;await accedi();b.disabled=false;rendiAccountImp()}
+  if(b.id==='g-accedi'){b.disabled=true;await accedi();b.disabled=false;rendiAccountImp()}
   else if(b.id==='g-esci')esci()});
-$('#i-account').addEventListener('change',e=>{if(e.target.id==='g-key'){S.impost.google.apiKey=e.target.value.trim();salvaImp(false)}else if(e.target.id==='g-app'){S.impost.google.appId=e.target.value.trim();salvaImp(false)}else if(e.target.id==='g-cid'){S.impost.google.clientId=e.target.value.trim();salvaImp(false)}});
 /* ---- File e salvataggi ---- */
 function rendiFileImp(){
   const b=$('#i-file');if(!b)return;const gg=G.stato==='google',d=S.impost.drive;
-  const riga=(k,t,def)=>`<div class="cartella"><div><b>${t}</b><small class="mut">${d[k]?esc(d[k].nome):def}</small></div><div class="row"><button class="btn sm" data-sc="${k}" type="button"${gg?'':' disabled'}>Scegli…</button><button class="btn sm" data-pc="${k}" type="button"${gg?'':' disabled'}>Percorso…</button>${d[k]?`<button class="btn sm gh" data-pd="${k}" type="button">Predefinita</button>`:''}</div></div>`;
+  const riga=(k,t,def)=>`<div class="cartella"><div><b>${t}</b><small class="mut">${d[k]?esc(d[k].nome):def}</small></div><div class="row"><button class="btn sm" data-pc="${k}" type="button"${gg?'':' disabled'}>Modifica percorso…</button>${d[k]?`<button class="btn sm gh" data-pd="${k}" type="button">Predefinita</button>`:''}</div></div>`;
   b.innerHTML=`<h2>File e salvataggi</h2>
     <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Usato nel nome dei file: <code>${esc(nomeFile(G.rev+1))}</code></div></div>
     <div class="note" style="margin-bottom:.8rem"><span class="dot ${G.sporco?'sg-ko':'sg-ok'}" style="margin-top:.2rem"></span><span>${G.fileName?`File corrente: <b style="color:var(--ink)">${esc(G.fileName)}</b> (revisione ${G.rev}, ${G.origine==='drive'?'su Drive':'dal dispositivo'}).`:'Nessun file associato: il primo salvataggio crea la prima revisione.'} ${G.sporco?'Ci sono modifiche non salvate.':'Nessuna modifica da salvare.'}</span></div>
@@ -2765,11 +2747,10 @@ function rendiFileImp(){
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Il salvataggio automatico non è previsto: l'indicatore in alto è rosso quando ci sono modifiche e verde quando tutto è salvato. «Revisiona» aggiorna il file corrente; «Nuova revisione» crea il file successivo e lascia intatto il precedente. Il backup mensile viene creato al primo accesso del mese, solo se l'elenco dei fratelli è cambiato dall'ultimo backup.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else salva(a);return}
-  const k=b.dataset.sc||b.dataset.pc||b.dataset.pd;if(!k)return;
+  const k=b.dataset.pc||b.dataset.pd;if(!k)return;
   try{
     if(b.dataset.pd){S.impost.drive[k]=null;salvaImp(false);rendiFileImp();return}
-    if(b.dataset.sc){const x=await scegliPicker(true);if(!x)return;S.impost.drive[k]={id:x.id,nome:x.nome}}
-    else{const p=await chiediTesto('Percorso su Drive','Cartelle separate da «/», a partire dal Mio Drive. Quelle mancanti vengono create.',(S.impost.drive[k]&&S.impost.drive[k].nome)||'','Imposta');if(!p)return;const id=await risolviPercorso(p);S.impost.drive[k]={id,nome:p}}
+    {const p=await chiediTesto('Percorso su Drive','Cartelle separate da «/», a partire dal Mio Drive (ad esempio «Comunità/Tesseract»). Quelle mancanti vengono create. Tesseract vede solo ciò che ha creato: se esiste già una cartella con lo stesso nome creata a mano, ne viene creata una nuova.',(S.impost.drive[k]&&S.impost.drive[k].nome)||'','Imposta');if(!p)return;const id=await risolviPercorso(p);S.impost.drive[k]={id,nome:p}}
     salvaImp(false);registra('sistema',`Cartella «${k}» impostata: ${S.impost.drive[k].nome}`);rendiFileImp();toast('Cartella impostata.')
   }catch(er){errore(er)}});
 $('#i-file').addEventListener('change',e=>{if(e.target.id==='i-com'){S.impost.comunita=e.target.value.trim();salvaImp();rendiFileImp()}});
@@ -2886,9 +2867,7 @@ function costruisciAspetto(){$('#i-tema').innerHTML=TEMI.map(t=>`<option value="
 $('#i-tex').addEventListener('change',e=>{TEX=e.target.checked;LS.s('tex',TEX);applicaAspetto()});
 $('#i-tema').addEventListener('change',e=>{S.impost.tema=e.target.value;salvaImp(false);applicaAspetto()});
 $('#i-font').addEventListener('change',e=>{S.impost.font=e.target.value;salvaImp(false);applicaAspetto()});
-function rendiImp(){$('#i-forn').value=S.impost.mappa.fornitore;$('#i-chiave').value=S.impost.mappa.chiave||'';$('#i-chiave-w').hidden=S.impost.mappa.fornitore==='osm';$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();aggReg()}
-$('#i-forn').addEventListener('change',e=>{S.impost.mappa.fornitore=e.target.value;$('#i-chiave-w').hidden=e.target.value==='osm';salvaImp(false);Mappa.sporca=true});
-$('#i-chiave').addEventListener('change',e=>{S.impost.mappa.chiave=e.target.value.trim();salvaImp(false);Mappa.sporca=true});
+function rendiImp(){$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();aggReg()}
 $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salvaImp()});
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 
@@ -3038,6 +3017,7 @@ function modaleAccesso(){
     $('#ma-g',h).addEventListener('click',async()=>{const i=$('#ma-cid',h);if(i){S.impost.google.clientId=i.value.trim();salvaImp(false)}
       const b=$('#ma-g',h);b.disabled=true;await accedi();if(G.stato!=='google'&&$('#ma-g')){$('#ma-g').disabled=false}})});
 }
+S.impost.mappa={fornitore:'osm',chiave:''};
 renderTutto();mostra('fratelli');
 (async()=>{
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init();azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
