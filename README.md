@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.30** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.31** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 
@@ -14,7 +14,7 @@ Versione del software: **v0.30** (visibile nella finestra Informazioni, icona «
 - **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (preparazione e celebrazione, sabato) e «Parola» (distribuzione, martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
 - **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
 - **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Cantore, Didascalo, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
-- **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema.
+- **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema. Stile selezionabile: Standard (OpenStreetMap), Sobrio (pochi dettagli) e Scuro (entrambi OpenFreeMap, gratuito e senza chiave), Auto (segue il tema).
 - **Sorteggio**: due schede, «Singolo» (un solo gruppo, Eucaristia) e «Distribuzione» (gruppi delle case, Parola), con modifica manuale. I parametri comuni (Composizione, Vincoli, Abbinamenti) hanno lo stesso ordine nelle due schede; seguono le sezioni specifiche. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri di «Singolo».
 - **Abbinamenti**: la matrice si adatta alla larghezza disponibile e ha uno zoom proprio (pulsanti, Ctrl + rotella, pizzico su telefono) con barre di scorrimento a maniglie: il corpo scorre, le estremità ingrandiscono o riducono. «Adatta» mostra l'intera matrice, la percentuale ripristina la dimensione automatica.
 - **Calendario**: vista mese e agenda sul calendario predefinito dell'account Google.
@@ -52,9 +52,18 @@ Note:
 - Il file dati è creato dall'app (ambito `drive.file`) e il salvataggio avviene solo su richiesta, con controllo dei conflitti. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
 
-## CSV
+## Excel e CSV
 
-Colonne: `nome;cognome;sesso;telefono;indirizzo;coppia;casa;auto;escludi;forza;frequenza;ruoli;nota_carisma;figli;precedenti;stato` (il modello CSV ne mostra un esempio; la colonna `coppia` è facoltativa). Una riga con due nomi uniti da «e» (nome «Claudio e Daniela», cognome «Passari») è importata come coppia: dati comuni condivisi, ruoli applicati a entrambi. `frequenza`: 1–4 oppure assiduo, saltuario, occasionale, lontano. `stato`: attivo, perso, salito al Padre. `ruoli`: separati da `+`. `figli`: nomi separati da virgola. Da Excel: «Salva come → CSV».
+Il formato consigliato è un file **Excel (.xlsx)**, generato dall'applicazione senza librerie esterne: foglio «Fratelli» con intestazione in grassetto, colonne dimensionate, riga e colonne iniziali bloccate, filtri, elenchi a discesa (sesso, frequenza, sì/no) e suggerimenti per ogni colonna; foglio «Istruzioni» con la spiegazione di ogni campo. «Scarica il modello Excel vuoto» produce lo stesso file senza dati, pronto da inviare a chi deve compilarlo. L'importazione accetta .xlsx (anche salvati da Excel o LibreOffice, con date vere) e CSV.
+
+Colonne: `ID`, `Nome`, `Cognome`, `Sesso`, `Famiglia`, `Telefono`, `Indirizzo`, `Data di nascita`, `Frequenza`, `Ruoli`, `Casa`, `Auto`, `Escludi`, `Forza`, `Idoneo`, `Disponibile Singolo`, `Disponibile Distribuzione`, `Preparato nel ciclo`, `Nota carisma`, `Figli`, `Preparazioni precedenti`. Le intestazioni sono riconosciute anche in forma abbreviata o nel vecchio formato CSV (`coppia`, `frequenza`, `nota_carisma`, ...).
+
+- **Famiglia**: i coniugi hanno due righe con lo stesso testo («Rossi»; con cognomi diversi «Bruno / Pellegrini»). Se lo stesso valore compare su più di due righe, sono abbinate a due a due con un avviso. Una riga con due nomi uniti da «e» («Claudio e Daniela») è ancora importata come coppia.
+- **Frequenza**: Assiduo, Regolare, Saltuario, Occasionale, Salito al Padre, Ha lasciato (anche 4, 3, 2, 1, 0, −1; «Lontano» vale Occasionale).
+- **Ruoli**: separati da `+` (ad esempio «Cantore + Lettore»).
+- **Sì/no**: vuoto vale no, tranne le due disponibilità, dove vuoto vale sì.
+- **ID**: serve a ordinare e, in sostituzione, a conservare l'identità del fratello anche se cambia l'ortografia del nome; per i nuovi fratelli resta vuoto.
+- Se una colonna manca (ad esempio Idoneo), nella sostituzione i valori già presenti non vengono modificati.
 
 ## Comandi
 

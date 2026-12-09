@@ -1032,6 +1032,18 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
 .abz{display:inline-flex;align-items:center;gap:.3rem}.abz[hidden]{display:none}
 #ab-zp{min-width:3.2rem;text-align:center}
 @media (max-width:760px){#ab-zoom{margin-left:auto}#ab-info{font-size:.72rem;line-height:1.3}}
+
+/* v0.31: colori degli interruttori: verde (casa, auto), rosso (escludi), azzurro (forza), verde chiaro (idoneo), giallo (E, P, ciclo) */
+:root{--ic-v:var(--ok);--ic-v2:#1e8a4c;--ic-r:#c4151c;--ic-b:#2a6db0;--ic-g:#9a1224}
+html[data-tema="scuro"],html[data-tema="scriptorium"]{--ic-v:#4fc07c;--ic-v2:#a2e47a;--ic-r:#ff6b5e;--ic-b:#a8ddff;--ic-g:#f5d547}
+html[data-tema] .tgl.casa.on,html[data-tema] .tgl.auto.on{color:var(--ic-v)}
+html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
+html[data-tema] .tgl.forza.on{color:var(--ic-b)}
+html[data-tema] .tgl.idoneo.on{color:var(--ic-v2)}
+html[data-tema] .tgl.dispS.on,html[data-tema] .tgl.dispM.on,html[data-tema] .tgl.ciclo.on{color:var(--ic-g)}
+.mp-sobrio .leaflet-tile-pane{filter:grayscale(.9) contrast(.88) brightness(1.08)}
+.mp-scuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+.leaflet-container.mp-scuro{background:#1b1d21}
 </style>
 </head>
 <body>
@@ -1146,7 +1158,7 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
           <div class="ah">Nuovi fratelli</div>
           <button class="btn sm" id="f-rich" type="button" title="Prepara il messaggio con i campi da compilare"><svg class="i s"><use href="#i-share"/></svg><span class="bl">Richiedi i dati a un fratello</span></button>
           <button class="btn sm" id="f-incolla" type="button" title="Incolla la risposta ricevuta e aggiorna l'anagrafica"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Incolla una risposta</span></button>
-          <input type="file" id="f-file" accept=".csv,.txt,text/csv" hidden>
+          <input type="file" id="f-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </div>
       </div>
       <div class="tools vrow" id="f-vrow">
@@ -1192,6 +1204,8 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
         <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
         <div class="lbl" style="margin:.6rem 0 .3rem">Ruoli <span class="seg sm" id="m-rmode" style="margin-left:.4rem" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></span></div>
         <div class="row" id="m-ruoli"></div>
+        <div class="lbl" style="margin:.6rem 0 .3rem">Stile della mappa</div>
+        <div class="seg sm" id="m-stile" role="group" aria-label="Stile della mappa"><button data-v="standard" type="button">Standard</button><button data-v="sobrio" type="button" title="Pochi dettagli, colori tenui">Sobrio</button><button data-v="scuro" type="button">Scuro</button><button data-v="auto" type="button" title="Segue il tema dell'applicazione">Auto</button></div>
       </div>
       <div class="card det" id="m-det" hidden></div>
       <div class="card maplist" id="m-lista"></div>
@@ -1340,7 +1354,7 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
     </div>
     <div class="card"><h2>Mappa</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. I luoghi di celebrazione si impostano nella scheda Mappa.</div>
+      <div class="mut" style="font-size:.84rem;line-height:1.5">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
     </div>
     <div class="card"><h2>Ciclo di preparazione</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Quando il gruppo di preparazione e celebrazione è considerato «preparato» e il contatore del ciclo aumenta.</div>
@@ -1445,7 +1459,7 @@ const MIGR={perso:0,padre:0};
 const LIV=[[4,'Assiduo','partecipa sempre'],[3,'Regolare','partecipa con regolarità'],[2,'Saltuario','manca di tanto in tanto'],[1,'Occasionale','partecipa una volta l\'anno, o poco più'],[0,'Salito al Padre','è salito al Padre'],[-1,'Ha lasciato','non partecipa più']];
 const FATT={4:1,3:.55,2:.2,1:.04};
 const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',lat:45.4685,lng:9.1824},{id:2,nome:'Luogo B (esempio)',ind:'Via Esempio 2, 20100 Milano',lat:45.4521,lng:9.2034},{id:3,nome:'Luogo C (esempio)',ind:'Via Esempio 3, 20100 Milano',lat:45.4803,lng:9.1702}];
-const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'scuro',font:'sistema',regCiclo:'chiedi'};
+const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'scuro',font:'sistema',regCiclo:'chiedi'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},serie:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
@@ -1510,7 +1524,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.30',SW_DATA='09/12/2026';
+const SW_VER='0.31',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2006,7 +2020,44 @@ function apriRegistro(){
     $('#lg-f',h).addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;fl=b.dataset.t;$$('#lg-f .chip',h).forEach(x=>x.classList.toggle('on',x===b));$('#lg-l',h).innerHTML=lista()});
     $('#lg-x',h).addEventListener('click',()=>scarica('tesseract-registro.txt',S.registro.map(x=>`${fmtT(x.t)}\t${x.tipo}\t${x.m}`).join('\r\n'),'text/plain;charset=utf-8'))})}
 /* ---- CSV ---- */
-const CSV_COLS=['nome','cognome','sesso','telefono','indirizzo','coppia','casa','auto','escludi','forza','frequenza','ruoli','nota_carisma','figli','precedenti','nascita'];
+const XCOLS=[
+ {k:'id',h:'ID',w:7,al:'c',id:1},
+ {k:'nome',h:'Nome',w:17},
+ {k:'cognome',h:'Cognome',w:19},
+ {k:'sesso',h:'Sesso',w:8,al:'c',lista:['M','F']},
+ {k:'coppia',h:'Famiglia',w:24},
+ {k:'telefono',h:'Telefono',w:18},
+ {k:'indirizzo',h:'Indirizzo',w:44},
+ {k:'nasc',h:'Data di nascita',w:15,al:'c'},
+ {k:'livello',h:'Frequenza',w:17,lista:LIV.map(l=>l[1])},
+ {k:'ruoli',h:'Ruoli',w:38},
+ {k:'casa',h:'Casa',w:8,al:'c',sn:1},
+ {k:'auto',h:'Auto',w:8,al:'c',sn:1},
+ {k:'escludi',h:'Escludi',w:9,al:'c',sn:1},
+ {k:'forza',h:'Forza',w:8,al:'c',sn:1},
+ {k:'idoneo',h:'Idoneo',w:9,al:'c',sn:1},
+ {k:'dispS',h:'Disponibile Singolo',w:14,al:'c',sn:1},
+ {k:'dispM',h:'Disponibile Distribuzione',w:16,al:'c',sn:1},
+ {k:'ciclo',h:'Preparato nel ciclo',w:12,al:'c',sn:1},
+ {k:'carismaNota',h:'Nota carisma',w:30},
+ {k:'figli',h:'Figli',w:44},
+ {k:'prec',h:'Preparazioni precedenti',w:14,al:'c'}];
+const hintCol=c=>({
+ id:'Numero progressivo, utile per ordinare l\'elenco. Lasciare vuoto per un nuovo fratello.',
+ nome:'Nome di battesimo. Obbligatorio.',cognome:'Cognome. Obbligatorio.',sesso:'M oppure F.',
+ coppia:'Solo per i coniugi: scrivere lo stesso testo (ad esempio «Rossi») nelle due righe. Vuoto per i singoli.',
+ telefono:'Numero di telefono (facoltativo).',indirizzo:'Via, numero civico, CAP e città: serve per la mappa. Per i coniugi è lo stesso.',
+ nasc:'GG/MM/AAAA, oppure GG/MM se l\'anno non è noto.',
+ livello:'Scegliere dall\'elenco: '+LIV.map(l=>l[1]).join(', ')+'.',
+ ruoli:'Uno o più ruoli separati da «+». Ruoli: '+RUOLI.map(r=>r[2]).join(', ')+'.',
+ casa:'sì se mette a disposizione la casa. Vuoto = no.',auto:'sì se dispone di un\'automobile. Vuoto = no.',
+ escludi:'sì per escludere il fratello dai sorteggi. Vuoto = no.',forza:'sì per includerlo obbligatoriamente nei sorteggi. Vuoto = no.',
+ idoneo:'sì se può essere scelto come capogruppo. Vuoto = no.',
+ dispS:'Disponibile per il sorteggio Singolo ('+incNome('sab')+'): sì o no. Vuoto = sì.',
+ dispM:'Disponibile per il sorteggio Distribuzione ('+incNome('mar')+'): sì o no. Vuoto = sì.',
+ ciclo:'sì se ha già preparato nel ciclo in corso. Per i coniugi lo stesso valore. Vuoto = no.',
+ carismaNota:'Nota libera sul carisma (facoltativa).',figli:'Nomi separati da virgola; per il compleanno: «Anna (12/03/2015)».',
+ prec:'Numero di preparazioni già svolte (facoltativo).'})[c.k]||'';
 function csvParse(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';const d=[';','\t',','].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
   const rows=[];let r=[],c='',q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
@@ -2019,18 +2070,23 @@ function csvParse(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';
   return rows.filter(x=>x.some(v=>v.trim()!==''))}
 const csvCella=v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const sino=v=>/^(s|si|sì|x|1|true|vero|y|yes)$/i.test(String(v||'').trim());
-function ruoliDa(v){const r=ruoliVuoti();norm(v).split(/[+,;/\s]+/).filter(Boolean).forEach(w=>{for(const [k,re] of [['resp',/^resp/],['vice',/^vice/],['corr',/^corr/],['cat',/^cat/],['capoc',/^capo/],['cant',/^cant/],['ost',/^ost/],['did',/^did/],['lett',/^lett/],['pres',/^pres/],['carisma',/^caris/]])if(re.test(w))r[k]=true});return r}
+const RUOLI_RE=[['resp',/^resp/],['vice',/^vice/],['corr',/^corr/],['cat',/^cat/],['capoc',/^capo/],['cant',/^cant/],['ost',/^ost/],['did',/^did/],['lett',/^lett/],['pres',/^pres/],['carisma',/^caris/]];
+function ruoliDa(v){const r=ruoliVuoti();const ap=w=>{let ok=false;RUOLI_RE.forEach(([k,re])=>{if(re.test(w)){r[k]=true;ok=true}});return ok};
+  norm(v).replace(/vice[\s-]+responsabile/g,'vice').replace(/co[\s-]*responsabile/g,'corr').replace(/capo[\s-]+cantore/g,'capo').split(/[+,;/\s]+/).filter(Boolean).forEach(ap);return r}
 const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|cie)/.test(s)?'padre':'attivo'};
-function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(lasc|usc|pers)/.test(s))return -1;if(/^(def|mort|sal|pad|al pad)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^salt/.test(s))return 3;if(/^occ/.test(s))return 2;if(/^(lont|out|mai|non)/.test(s))return 1;return 3}
+function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(ha lasc|lasc|usc|pers)/.test(s))return -1;if(/^(salit|al padre|padre|def|mort)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^reg/.test(s))return 3;if(/^salt/.test(s))return 2;if(/^(occ|lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];
 const sessoDaNome=n=>{const s=norm(n).split(/\s+/)[0];return /a$/.test(s)&&!ECC.includes(s)?'F':'M'};
-const SIN={tel:'telefono',cellulare:'telefono',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
-function csvLeggi(testo){
-  const righe=csvParse(testo);if(righe.length<2)return {errore:'Il file non contiene righe di dati.'};
-  const col=righe[0].map(h=>SIN[norm(h).replace(/\s+/g,'_')]||null);if(!col.includes('nome'))return {errore:'Intestazione non riconosciuta: serve almeno la colonna «nome» (e di norma «cognome»).'};
+const SIN={id:'id',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
+const slug=h=>norm(h).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+function colDa(h){const s=slug(h);if(SIN[s])return SIN[s];if(/^disp/.test(s)){const a=slug(incNome('sab')),b=slug(incNome('mar'));if(/singol|sab|euc/.test(s)||(a.length>2&&s.includes(a)))return 'dispS';if(/distrib|mart|paro/.test(s)||(b.length>2&&s.includes(b)))return 'dispM'}return null}
+const csvLeggi=testo=>csvLeggiRighe(csvParse(testo));
+function csvLeggiRighe(righe){
+  righe=righe.map(r=>r.map(v=>String(v==null?'':v))).filter(x=>x.some(v=>v.trim()!==''));if(righe.length<2)return {errore:'Il file non contiene righe di dati.'};
+  const col=righe[0].map(colDa);if(!col.includes('nome'))return {errore:'Intestazione non riconosciuta: serve almeno la colonna «nome» (e di norma «cognome»).'};
   const avvisi=[],out=[],coppie=new Map();let doppi=0,ncp=0;
   righe.slice(1).forEach((r,i)=>{const o={};col.forEach((c,j)=>{if(c)o[c]=(r[j]||'').trim()});if(!o.nome&&!o.cognome){avvisi.push(`Riga ${i+2}: senza nome, ignorata.`);return}
-    const base={tel:o.telefono||'',indirizzo:o.indirizzo||'',casa:sino(o.casa),auto:sino(o.auto),escludi:sino(o.escludi),forza:sino(o.forza),livello:o.livello?livDa(o.livello):(sino(o.raro)?2:3),ruoli:ruoliDa(o.ruoli),carismaNota:o.carismaNota||'',figli:o.figli||'',prec:o.prec||0,stato:statoDa(o.stato),nasc:o.nasc||''};
+    const base={tel:o.telefono||'',indirizzo:o.indirizzo||'',casa:sino(o.casa),auto:sino(o.auto),escludi:sino(o.escludi),forza:sino(o.forza),idoneo:sino(o.idoneo),dispS:o.dispS==null||o.dispS===''?true:sino(o.dispS),dispM:o.dispM==null||o.dispM===''?true:sino(o.dispM),ciclo:sino(o.ciclo)?1:0,livello:o.livello?livDa(o.livello):(sino(o.raro)?2:3),ruoli:ruoliDa(o.ruoli),carismaNota:o.carismaNota||'',figli:o.figli||'',prec:o.prec||0,stato:statoDa(o.stato),nasc:o.nasc||''};
     if(sino(o.raro)&&!o.livello)base.livello=2;
     const mm=!o.coppia&&/^(.+?)\s+e\s+(.+)$/i.exec(o.nome||'');
     if(mm){let n1=mm[1].trim(),n2=mm[2].trim(),cg=o.cognome||'';
@@ -2039,39 +2095,120 @@ function csvLeggi(testo){
       const k='__riga'+(ncp++);const a=normP(Object.assign({id:0,nome:n1,cognome:cg,sesso:s1},JSON.parse(JSON.stringify(base)))),b=normP(Object.assign({id:0,nome:n2,cognome:cg,sesso:s2},JSON.parse(JSON.stringify(base))));
       a.nasc=b.nasc='';a._c=b._c=k;coppie.set(k,[a,b]);out.push(a,b);return}
     const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^f|donna|moglie/i.test(o.sesso||'')?'F':'M'},base));
-    p._c=(o.coppia||'').trim();if(p._c){if(!coppie.has(p._c))coppie.set(p._c,[]);coppie.get(p._c).push(p)}out.push(p)});
-  let nc=0;coppie.forEach((l,k)=>{if(l.length===2){nc++;l.forEach(p=>{p.coppiaId=nc})}else avvisi.push(`Coppia «${k}»: ${l.length} persona/e invece di 2, trattate come singoli.`)});
-  {const ss=[];coppie.forEach((l,k)=>{if(l.length===2&&l[0].sesso===l[1].sesso)ss.push(k)});if(ss.length)avvisi.push(`${ss.length} coppie con persone dello stesso sesso (${ss.slice(0,3).join('; ')}): verificare il sesso dopo l'importazione.`)}
+    p._c=(o.coppia||'').trim();p._id=/^\d+$/.test(o.id||'')?+o.id:null;if(p._c){if(!coppie.has(p._c))coppie.set(p._c,[]);coppie.get(p._c).push(p)}out.push(p)});
+  let nc=0;const ss=[];coppie.forEach((l,k)=>{
+    if(l.length===1)avvisi.push(`Famiglia «${k}»: una sola riga, trattata come singolo.`);
+    else if(l.length>2)avvisi.push(`Famiglia «${k}»: ${l.length} righe con lo stesso valore, abbinate a due a due nell'ordine del file${l.length%2?' (l\'ultima resta singola)':''}.`);
+    for(let i=0;i+1<l.length;i+=2){nc++;l[i].coppiaId=l[i+1].coppiaId=nc;if(l[i].sesso===l[i+1].sesso)ss.push(k)}});
+  {if(ss.length)avvisi.push(`${ss.length} coppie con persone dello stesso sesso (${ss.slice(0,3).join('; ')}): verificare il sesso dopo l'importazione.`)}
   if(ncp)avvisi.unshift(`${ncp} righe con due nomi separati da «e» sono state trasformate in coppie (ruoli e dati comuni applicati a entrambi).`+(doppi?` In ${doppi} casi il sesso non era deducibile dai nomi: assunti marito e moglie.`:' Il sesso è dedotto dai nomi: da verificare.'));
   out.forEach(p=>{delete p._c});
-  return {persone:out,coppie:nc,avvisi}}
+  return {persone:out,coppie:nc,avvisi,cols:new Set(col.filter(Boolean))}}
 const chiaveP=p=>norm(p.nome)+'|'+norm(p.cognome);
-function applicaImport(nuovi,modo){
+function applicaImport(nuovi,modo,cols){
   if(modo==='sostituisci'){const vecchi=new Map(S.persone.map(p=>[chiaveP(p),p])),usati=new Set();
-    nuovi.forEach(n=>{const v=vecchi.get(chiaveP(n));if(v&&!usati.has(v.id)){n.id=v.id;usati.add(v.id);if(v.indirizzo===n.indirizzo&&v.lat!=null){n.lat=v.lat;n.lng=v.lng}}});
+    const vecId=new Map(S.persone.map(p=>[p.id,p]));
+    nuovi.forEach(n=>{let v=null;if(n._id!=null){const c=vecId.get(n._id);if(c&&!usati.has(c)&&(norm(c.cognome)===norm(n.cognome)||norm(c.nome)===norm(n.nome)))v=c}
+      if(!v){const c=vecchi.get(chiaveP(n));if(c&&!usati.has(c))v=c}
+      if(v){n.id=v.id;usati.add(v);if(v.indirizzo===n.indirizzo&&v.lat!=null){n.lat=v.lat;n.lng=v.lng}if(cols)['idoneo','dispS','dispM','ciclo'].forEach(k=>{if(!cols.has(k))n[k]=v[k]})}});
+    nuovi.forEach(n=>{delete n._id});
     let nx=Math.max(0,...S.persone.map(p=>p.id),...nuovi.map(p=>p.id))+1;nuovi.forEach(n=>{if(!n.id)n.id=nx++});S.persone=nuovi}
-  else{const ex=new Set(S.persone.map(chiaveP));let nx=nuovoId(),off=S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0),sal=0;const mp=new Map();
+  else{nuovi.forEach(n=>{delete n._id});const ex=new Set(S.persone.map(chiaveP));let nx=nuovoId(),off=S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0),sal=0;const mp=new Map();
     nuovi.forEach(n=>{if(ex.has(chiaveP(n))){sal++;return}n.id=nx++;if(n.coppiaId!=null){if(!mp.has(n.coppiaId))mp.set(n.coppiaId,++off);n.coppiaId=mp.get(n.coppiaId)}S.persone.push(n)});
     if(sal)toast(`${sal} fratelli già presenti sono stati saltati.`)}
   S.persone.forEach(p=>{if(p.coppiaId!=null&&S.persone.filter(q=>q.coppiaId===p.coppiaId).length!==2)p.coppiaId=null});
   const du=unicitaRuoli();sincronizzaCoppie();
-  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.lock.clear();modificato(`Importazione da CSV (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
+  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
   if(du)toast('Responsabile e vice duplicati nel file: mantenuto il primo di ciascuno.')}
 function scarica(nome,testo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function csvEsporta(){const rows=[CSV_COLS.join(';')];S.persone.forEach(p=>{const r=Object.keys(p.ruoli).filter(k=>p.ruoli[k]).join('+');rows.push([p.nome,p.cognome,p.sesso,p.tel,p.indirizzo,p.coppiaId!=null?'C'+p.coppiaId:'',p.casa?'sì':'',p.auto?'sì':'',p.escludi?'sì':'',p.forza?'sì':'',livNome(p.livello),r,p.carismaNota,p.figli,p.prec||'',p.nasc||''].map(csvCella).join(';'))});scarica('tesseract-elenco.csv','﻿'+rows.join('\r\n'))}
-function csvModello(){const rows=[CSV_COLS.join(';'),'Mario e Anna;Rossi;;+39 000 0000 111;Via Esempio 1, 20100 Milano;;sì;sì;;;4;cantore;;Marco, Giulia;','Luca;Bianchi;M;;Via Esempio 2, 20100 Milano;;;sì;sì;;2;didascalo;;;','Paolo;Verdi;M;;Via Esempio 3, 20100 Milano;;sì;;;;3;presbitero+carisma;Missione in Asia;;','Giorgio;Neri;M;;Via Esempio 4, 20100 Milano;C1;sì;sì;;;4;;;Elena;','Marta;Neri;F;;Via Esempio 4, 20100 Milano;C1;sì;sì;;;4;;;Elena;'];scarica('tesseract-modello.csv','﻿'+rows.map((r,i)=>i?r+';':r).join('\r\n'))}
-$('#f-csv').addEventListener('click',()=>modale(`<h2>Importa ed esporta</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 1rem">Il formato è un file CSV, che Excel apre e salva («CSV delimitato dal separatore di elenco»). Una riga con due nomi uniti da «e» (ad esempio «Claudio e Daniela», cognome «Passari») è importata come coppia.</p><div class="csvb"><button class="btn" id="csv-i" type="button">Importa da file CSV…</button><button class="btn" id="csv-e" type="button">Esporta l'elenco in CSV</button><button class="btn" id="csv-m" type="button">Scarica il modello per Excel</button></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
-  $('#csv-i',h).addEventListener('click',()=>{$('#f-file').click();chiudiHost()});$('#csv-e',h).addEventListener('click',csvEsporta);$('#csv-m',h).addEventListener('click',csvModello)}));
+/* ---- Esportazione: righe, CSV ed Excel (.xlsx) senza librerie ---- */
+function etichetteFamiglia(){const m=new Map(),usate=new Map(),g=new Map();S.persone.forEach(p=>{if(p.coppiaId!=null){if(!g.has(p.coppiaId))g.set(p.coppiaId,[]);g.get(p.coppiaId).push(p)}});
+  g.forEach((l,id)=>{if(l.length<2)return;const a=l[0].cognome.trim(),b=l[1].cognome.trim();let e=norm(a)===norm(b)||!b?a:(!a?b:a+' / '+b);if(!e)e='Famiglia';const n=(usate.get(e)||0)+1;usate.set(e,n);m.set(id,n>1?e+' '+n:e)});return m}
+function valoriElenco(){const fam=etichetteFamiglia();
+  return S.persone.map(p=>({id:p.id,nome:p.nome,cognome:p.cognome,sesso:p.sesso,coppia:p.coppiaId!=null?(fam.get(p.coppiaId)||''):'',telefono:p.tel,indirizzo:p.indirizzo,nasc:p.nasc||'',livello:livNome(p.livello),ruoli:RUOLI.filter(r=>p.ruoli[r[0]]).map(r=>r[2]).join(' + '),casa:p.casa?'sì':'',auto:p.auto?'sì':'',escludi:p.escludi?'sì':'',forza:p.forza?'sì':'',idoneo:p.idoneo?'sì':'',dispS:p.dispS?'sì':'no',dispM:p.dispM?'sì':'no',ciclo:p.ciclo?'sì':'',carismaNota:p.carismaNota,figli:p.figli,prec:p.prec||''}))}
+function csvEsporta(){const rows=[XCOLS.map(c=>c.h).join(';')];valoriElenco().forEach(o=>rows.push(XCOLS.map(c=>csvCella(o[c.k])).join(';')));scarica('tesseract-elenco.csv','﻿'+rows.join('\r\n'))}
+const CRCT=(()=>{const a=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;a[n]=c>>>0}return a})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipCrea(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.n),d=enc.encode(f.d),crc=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length});
+  const cl=cen.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const XE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const XL=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const XNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',XRN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+function xCella(r,c,v,s){const ref=XL(c)+r;if(v===''||v==null)return `<c r="${ref}" s="${s}"/>`;if(typeof v==='number')return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${XE(v)}</t></is></c>`}
+const XSTILI=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${XNS}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normale" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function xlsxElenco(vuoto){
+  const dati=vuoto?[]:valoriElenco(),ult=Math.max(vuoto?200:dati.length+30,2),n=XCOLS.length,ml=XL(n-1);
+  let sd=`<row r="1" ht="36" customHeight="1">${XCOLS.map((c,j)=>xCella(1,j,c.h,1)).join('')}</row>`;
+  for(let r=2;r<=ult;r++){const o=dati[r-2];sd+=`<row r="${r}">${XCOLS.map((c,j)=>xCella(r,j,o?(c.k==='id'||c.k==='prec'?(o[c.k]===''?'':+o[c.k]):o[c.k]):'',c.id?4:(c.al==='c'?3:2))).join('')}</row>`}
+  const dv=XCOLS.map((c,j)=>{const rng=`${XL(j)}2:${XL(j)}${ult}`,pr=`promptTitle="${XE(c.h.slice(0,32))}" prompt="${XE(hintCol(c).slice(0,255))}" showInputMessage="1" allowBlank="1"`;
+    if(c.sn||c.lista)return `<dataValidation type="list" errorStyle="warning" showErrorMessage="1" errorTitle="Valore non previsto" error="Scegliere un valore dall'elenco." ${pr} sqref="${rng}"><formula1>"${XE((c.sn?['sì','no']:c.lista).join(','))}"</formula1></dataValidation>`;
+    return `<dataValidation ${pr} sqref="${rng}"/>`}).join('');
+  const f1=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${XNS}"><sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/><selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="D2" sqref="D2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${XCOLS.map((c,j)=>`<col min="${j+1}" max="${j+1}" width="${c.w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:${ml}${ult}"/><dataValidations count="${XCOLS.length}">${dv}</dataValidations><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`.replace('<sheetViews>','<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews>');
+  const riga=(a,b,c,s)=>[a,b,c].map((v,j)=>xCella(0,j,v,s)).join('');
+  const IST=[['Come compilare',null,null,8],
+   ['Una riga per ogni fratello nel foglio «Fratelli». L\'intestazione (riga 1) non va modificata, spostata né eliminata; le colonne non necessarie possono restare vuote.',null,null,6],
+   ['Coppie: i coniugi occupano due righe distinte con lo stesso testo nella colonna «Famiglia» (ad esempio «Rossi»). Se i cognomi sono diversi, usare lo stesso testo in entrambe (ad esempio «Bruno / Pellegrini»). I singoli lasciano la cella vuota.',null,null,6],
+   ['Le colonne con elenco a discesa (Sesso, Frequenza e i campi sì/no) mostrano i valori ammessi. Quando si seleziona una cella compare un breve suggerimento. Nei campi sì/no una cella vuota significa «no», salvo per le due disponibilità, dove vuoto significa «sì».',null,null,6],
+   ['Frequenza: '+LIV.map(l=>l[1]+' ('+l[2]+')').join('; ')+'.',null,null,6],
+   ['Ruoli: uno o più, separati da «+» (esempio: «Cantore + Lettore»). Valori: '+RUOLI.map(r=>r[2]).join(', ')+'.',null,null,6],
+   ['Disponibile Singolo riguarda il sorteggio del gruppo unico ('+incNome('sab')+'); Disponibile Distribuzione quello dei gruppi delle case ('+incNome('mar')+').',null,null,6],
+   ['ID: numero progressivo assegnato da Tesseract, utile per ordinare; per i nuovi fratelli resta vuoto. File generato da Tesseract v'+SW_VER+' il '+new Date().toLocaleDateString('it-IT')+'.',null,null,6],
+   ['',null,null,0],
+   ['Colonna','Che cosa inserire','Valori ammessi',1],
+   ...XCOLS.map(c=>[c.h,hintCol(c),c.sn?'sì / no':c.lista?c.lista.join(', '):'testo libero',7])];
+  let rs='';IST.forEach((r,i)=>{const nr=i+1,unica=r[1]===null;rs+=`<row r="${nr}"${unica&&r[3]===6?' ht="'+(15*Math.ceil(r[0].length/105))+'" customHeight="1"':''}>${unica?xCella(nr,0,r[0],r[3]):[0,1,2].map(j=>xCella(nr,j,r[j],r[3])).join('')}</row>`});
+  const merge=IST.map((r,i)=>r[1]===null&&r[3]===6?`<mergeCell ref="A${i+1}:C${i+1}"/>`:'').join('');
+  const f2=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${XNS}"><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="2" width="78" customWidth="1"/><col min="3" max="3" width="56" customWidth="1"/></cols><sheetData>${rs}</sheetData><mergeCells count="${IST.filter(r=>r[1]===null&&r[3]===6).length}">${merge}</mergeCells><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${XNS}" xmlns:r="${XRN}"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Fratelli" sheetId="1" r:id="rId1"/><sheet name="Istruzioni" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Fratelli!$A$1:$${ml}$${ult}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">Fratelli!$1:$1</definedName></definedNames></workbook>`;
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipCrea([
+   {n:'[Content_Types].xml',d:`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+   {n:'_rels/.rels',d:`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${XRN}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {n:'xl/workbook.xml',d:wb},
+   {n:'xl/_rels/workbook.xml.rels',d:`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${XRN}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${XRN}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${XRN}/styles" Target="styles.xml"/></Relationships>`},
+   {n:'xl/styles.xml',d:XSTILI},{n:'xl/worksheets/sheet1.xml',d:f1},{n:'xl/worksheets/sheet2.xml',d:f2}])}
+function xlsxEsporta(vuoto){scarica(vuoto?'tesseract-modello.xlsx':'tesseract-elenco.xlsx',xlsxElenco(vuoto),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+async function zipLeggi(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('il file non è un archivio .xlsx valido');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+  for(let i=0;i<n;i++){const met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cm=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cm;
+    if(!/\.(xml|rels)$/.test(nm))continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);let d=u.subarray(ds,ds+cs);
+    if(met===8){if(typeof DecompressionStream==='undefined')throw new Error('browser non compatibile: salvare il file come CSV');d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else if(met!==0)continue;
+    out[nm]=dec.decode(d)}
+  return out}
+async function xlsxRighe(buf){
+  const F=await zipLeggi(buf),P=s=>new DOMParser().parseFromString(s,'application/xml'),NS=(d,n)=>Array.from(d.getElementsByTagNameNS('*',n)),TT=el=>NS(el,'t').map(x=>x.textContent).join('');
+  if(!F['xl/workbook.xml'])throw new Error('non è un file Excel (.xlsx)');
+  const ss=F['xl/sharedStrings.xml']?NS(P(F['xl/sharedStrings.xml']),'si').map(si=>Array.from(si.children).filter(c=>c.localName==='t'||c.localName==='r').map(c=>c.localName==='t'?c.textContent:TT(c)).join('')):[];
+  const fm={},xfs=[];if(F['xl/styles.xml']){const sd=P(F['xl/styles.xml']);NS(sd,'numFmt').forEach(x=>{fm[x.getAttribute('numFmtId')]=x.getAttribute('formatCode')});const cx=NS(sd,'cellXfs')[0];if(cx)Array.from(cx.children).forEach(x=>xfs.push(+x.getAttribute('numFmtId')||0))}
+  const eData=id=>{if((id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=58))return true;const c=fm[id];return !!c&&/[dmy]/i.test(c.replace(/"[^"]*"|\[[^\]]*\]|\\./g,''))};
+  const rel={};if(F['xl/_rels/workbook.xml.rels'])NS(P(F['xl/_rels/workbook.xml.rels']),'Relationship').forEach(x=>{rel[x.getAttribute('Id')]=x.getAttribute('Target')});
+  const fogli=NS(P(F['xl/workbook.xml']),'sheet').map(s=>{let tg=rel[s.getAttributeNS(XRN,'id')||s.getAttribute('r:id')]||'';tg=tg.replace(/^\//,'');return tg.startsWith('xl/')?tg:'xl/'+tg});
+  const leggi=f=>{const rows=[];if(!F[f])return rows;NS(P(F[f]),'row').forEach(rw=>{const rr=[];let seq=0;Array.from(rw.children).forEach(c=>{if(c.localName!=='c')return;let ci=seq;const ref=c.getAttribute('r'),m=ref&&/^([A-Z]+)/.exec(ref);if(m){ci=0;for(const ch of m[1])ci=ci*26+ch.charCodeAt(0)-64;ci--}seq=ci+1;
+      const tp=c.getAttribute('t'),ve=Array.from(c.children).find(x=>x.localName==='v'),ie=Array.from(c.children).find(x=>x.localName==='is');let v='';
+      if(tp==='inlineStr'&&ie)v=TT(ie);else if(ve){v=ve.textContent;if(tp==='s')v=ss[+v]==null?'':ss[+v];else if(tp==='b')v=v==='1'?'sì':'no';else if(tp!=='str'&&tp!=='e'&&v!==''&&!isNaN(+v)){if(eData(xfs[+c.getAttribute('s')||0])){const d=new Date(Date.UTC(1899,11,30)+Math.round(+v)*864e5);v=String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear()}else v=String(+v)}}
+      while(rr.length<ci)rr.push('');rr[ci]=String(v).trim()});rows.push(rr)});return rows};
+  let primo=null;for(const f of fogli){const r=leggi(f);if(primo===null)primo=r;const k=r.slice(0,6).findIndex(x=>x.some(h=>colDa(h)==='nome'));if(k>=0)return r.slice(k)}
+  return primo||[]}
+$('#f-csv').addEventListener('click',()=>modale(`<h2>Importa ed esporta</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 1rem">Il formato consigliato è un file Excel (.xlsx): ha l'intestazione in grassetto, le colonne dimensionate, gli elenchi a discesa e un foglio di istruzioni, e può essere inviato così com'è a chi deve compilarlo e poi importato di nuovo. Sono accettati anche file CSV. I coniugi occupano due righe con lo stesso testo nella colonna «Famiglia»; una riga con due nomi uniti da «e» (ad esempio «Claudio e Daniela») è importata come coppia.</p><div class="csvb"><button class="btn" id="csv-i" type="button">Importa da file (Excel o CSV)…</button><button class="btn" id="csv-x" type="button">Esporta l'elenco in Excel</button><button class="btn" id="csv-m" type="button">Scarica il modello Excel vuoto</button><button class="btn" id="csv-e" type="button">Esporta l'elenco in CSV</button></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
+  $('#csv-i',h).addEventListener('click',()=>{$('#f-file').click();chiudiHost()});$('#csv-e',h).addEventListener('click',csvEsporta);$('#csv-x',h).addEventListener('click',()=>xlsxEsporta(false));$('#csv-m',h).addEventListener('click',()=>xlsxEsporta(true))}));
 $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  const buf=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(x){t=new TextDecoder('windows-1252').decode(buf)}
-  const r=csvLeggi(t);if(r.errore){toast(r.errore);return}
+  const buf=await f.arrayBuffer();let r;
+  try{if(new Uint8Array(buf.slice(0,2)).join()==='80,75')r=csvLeggiRighe(await xlsxRighe(buf));else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(x){t=new TextDecoder('windows-1252').decode(buf)}r=csvLeggi(t)}}catch(x){toast('File non leggibile: '+(x&&x.message||x));return}
+  if(r.errore){toast(r.errore);return}
   if(G.fitt){init(false);azzeraSessione();renderTutto()}
-  modale(`<h2>Importa da CSV</h2><p style="margin:.3rem 0 .8rem">Letti <b>${r.persone.length}</b> fratelli, di cui <b>${r.coppie}</b> coppie.</p>${r.avvisi.length?`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>${r.avvisi.slice(0,6).map(esc).join('<br>')}${r.avvisi.length>6?`<br>… e altri ${r.avvisi.length-6} avvisi`:''}</span></div>`:''}
+  modale(`<h2>Importa da file</h2><p style="margin:.3rem 0 .8rem">Letti <b>${r.persone.length}</b> fratelli, di cui <b>${r.coppie}</b> coppie.</p>${r.avvisi.length?`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>${r.avvisi.slice(0,6).map(esc).join('<br>')}${r.avvisi.length>6?`<br>… e altri ${r.avvisi.length-6} avvisi`:''}</span></div>`:''}
     <div class="seg" id="im-modo" style="margin-bottom:.6rem"><button data-v="sostituisci" class="on" type="button">Sostituisci l'elenco</button><button data-v="aggiungi" type="button">Aggiungi ai presenti</button></div>
     <div class="mut" style="font-size:.8rem;margin-bottom:1rem">Sostituendo, i fratelli con lo stesso nome e cognome mantengono identità, contatori e posizione sulla mappa; gli altri vengono eliminati. I sorteggi in corso vengono azzerati. L'operazione si può annullare dall'elenco.</div>
     <div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="im-ok" type="button">Importa</button></div>`,h=>{
       let modo='sostituisci';$('#im-modo',h).addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;modo=b.dataset.v;$$('#im-modo button',h).forEach(x=>x.classList.toggle('on',x===b))});
-      $('#im-ok',h).addEventListener('click',()=>{chiudiHost();applicaImport(r.persone,modo);toast('Importazione completata.')})})});
+      $('#im-ok',h).addEventListener('click',()=>{chiudiHost();applicaImport(r.persone,modo,r.cols);toast('Importazione completata.')})})});
 
 $('#f-mod').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;modTab=b.dataset.v==='mod';LS.s('modTab',modTab);rendiFratelli()});
 
@@ -2098,7 +2235,10 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
     if(m.fornitore==='geoapify'&&m.chiave)return {u:`https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${k}`,a:'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · '+this.attr};
     if(m.fornitore==='maptiler'&&m.chiave)return {u:`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${k}`,a:'© <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a> · '+this.attr};
     return {u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',a:this.attr}},
-  stile(){const m=S.impost.mappa;
+  stileId(){const s=(S.impost.mappa||{}).stile||'standard';if(s==='auto'){const th=document.documentElement.dataset.tema;return th==='scuro'||th==='scriptorium'?'scuro':'standard'}return ['sobrio','scuro'].includes(s)?s:'standard'},
+  stile(){const m=S.impost.mappa,sid=this.stileId();
+    if(sid==='sobrio')return 'https://tiles.openfreemap.org/styles/positron';
+    if(sid==='scuro')return 'https://tiles.openfreemap.org/styles/dark';
     if(m.fornitore==='geoapify'&&m.chiave)return `https://maps.geoapify.com/v1/styles/osm-bright/style.json?apiKey=${encodeURIComponent(m.chiave)}`;
     if(m.fornitore==='maptiler'&&m.chiave)return `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(m.chiave)}`;
     return {version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:this.attr+' contributors'}},layers:[{id:'sfondo',type:'background',paint:{'background-color':'#e9e5d8'}},{id:'osm',type:'raster',source:'osm'}]}},
@@ -2110,12 +2250,12 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
     return true},
   visibile(f){return this.filtrata(f)&&!MAPH.has(f.key)},
   async avvia(){
-    if(this.pronto)return;this.pronto=true;this.sporca=false;this.fam=famiglieAttive();this.lug=S.luoghi.slice();
+    if(this.pronto)return;this.pronto=true;this.sporca=false;this.sidUsato=this.stileId();this.fam=famiglieAttive();this.lug=S.luoghi.slice();
     const box=$('#mapa'),msg=$('#mapmsg');msg.textContent='Caricamento della mappa…';
     let eng=null;
     if(this.webgl()){try{await lib('gl');this.map=new maplibregl.Map({container:box,style:this.stile(),center:[9.19,45.465],zoom:11.2,attributionControl:{compact:true}});this.map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
       let segn=false;this.map.on('error',e=>{if(!segn&&e&&e.error&&/40[13]|Failed|fetch/i.test(String(e.error.message||e.error.status||''))){segn=true;$('#mapmsg').textContent='Errore di caricamento della mappa: controllare la chiave API in Impostazioni.'}});eng='gl'}catch(e){try{if(this.map)this.map.remove()}catch(x){}this.map=null}}
-    if(!eng){try{await lib('lf');const t=this.tile();this.map=L.map(box,{zoomControl:true}).setView([45.465,9.19],12);L.tileLayer(t.u,{maxZoom:19,attribution:t.a}).addTo(this.map);eng='lf'}catch(e){try{if(this.map)this.map.remove()}catch(x){}this.map=null}}
+    if(!eng){try{await lib('lf');const t=this.tile();this.map=L.map(box,{zoomControl:true}).setView([45.465,9.19],12);L.tileLayer(t.u,{maxZoom:19,attribution:t.a}).addTo(this.map);box.classList.add('mp-'+this.stileId());eng='lf'}catch(e){try{if(this.map)this.map.remove()}catch(x){}this.map=null}}
     if(!eng){eng='sch';box.innerHTML='<div class="schema" id="schema"></div>'}
     this.eng=eng;
     msg.textContent={gl:'Mappa vettoriale',lf:'Mappa a tessere (WebGL non disponibile)',sch:'Mappa schematica (librerie non raggiungibili)'}[eng]+(G.fitt?' · posizioni dimostrative':'');
@@ -2131,7 +2271,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
     this.aggiorna();
   },
   async mostra(){
-    if(this.pronto&&this.sporca)this.reset();
+    if(this.pronto&&(this.sporca||this.sidUsato!==this.stileId()))this.reset();
     if(!this.pronto)await this.avvia();else this.ridim();
     this.aggiorna();if(S.mapSel)this.vai(S.mapSel,false)},
   ridim(){if(!this.map)return;try{this.eng==='gl'?this.map.resize():this.map.invalidateSize()}catch(e){}},
@@ -3266,6 +3406,9 @@ $$('.h',thumb).forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault(
 sb.addEventListener('pointerdown',e=>{if(e.target!==sb)return;const r=sb.getBoundingClientRect();content.scrollTop=((e.clientY-r.top)/r.height)*(content.scrollHeight-content.clientHeight)});
 
 /* ---- v0.15: finestra dei luoghi, barra informativa, ridimensionamento ---- */
+function aggStileMappa(){const s=(S.impost.mappa&&S.impost.mappa.stile)||'standard';$$('#m-stile button').forEach(b=>b.classList.toggle('on',b.dataset.v===s))}
+$('#m-stile').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.mappa.stile=b.dataset.v;LS.s('impost',S.impost);aggStileMappa();Mappa.mostra()});
+aggStileMappa();
 $('#m-luobtn').addEventListener('click',()=>{$('#m-luomod').hidden=false;rendiLuoghi()});
 $('#m-luomod-ok').addEventListener('click',()=>{$('#m-luomod').hidden=true;Mappa.sporca=true;Mappa.mostra()});
 $('#m-luomod').addEventListener('click',e=>{if(e.target.id==='m-luomod')$('#m-luomod-ok').click()});
@@ -3480,7 +3623,7 @@ window.__abb={AB,calcola,voci,rendi,pv,controllo,abSetK,abFit,abAuto,abBars};
   const sync=da=>{const b=da==='s'?'m':'s';el(b,'abb').checked=el(da,'abb').checked;el(b,'orz').value=el(da,'orz').value;el(b,'fonte').value=el(da,'fonte').value;['s','m'].forEach(p=>{$('#'+p+'-abb-opz').hidden=!el(p,'abb').checked});aggIxD();aggMar()};
   ['s','m'].forEach(p=>['abb','orz','fonte'].forEach(k=>el(p,k).addEventListener('change',()=>sync(p))))})();
 aggInc();
-window.__tesseract={caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV};
+window.__tesseract={caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV};
 })();
 </script>
 </body>
