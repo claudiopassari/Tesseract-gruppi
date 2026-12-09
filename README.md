@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.37** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.38** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.38
+
+- **Modulo Rev. 1 e pagina online**: il modulo di raccolta è ora pubblicato anche come pagina del sito (`modulo.html`): il link si apre in Safari e Chrome su qualsiasi telefono, compresi iPhone e iPad, senza scaricare alcun file. Nel menu dell'Elenco «Copia il link del modulo» copia l'indirizzo; «Scarica il modulo di raccolta (file)» scarica `Tesseract_raccolta_anagrafica_Rev.1.html`. La revisione è visibile nel modulo e nel file di testo restituito («Modulo: Rev.1»); Tesseract rifiuta moduli di una revisione più recente. La pagina non contiene alcun dato.
+- **Cartelle predefinite su Drive**: dati in `Tesseract/SAVE`, backup in `Tesseract/Backup`, esportazioni del calendario in `Tesseract/Esportazioni`, uguali su ogni dispositivo. Al primo accesso, se nelle cartelle predefinite non c'è il file dati, i file `TesserACT_*.json` creati da Tesseract altrove (radice o cartella «Backup») sono spostati nelle nuove cartelle. Le cartelle personalizzate impostate in un browser restano valide. Tesseract vede soltanto ciò che ha creato: una cartella «Tesseract» creata a mano non viene usata, ne viene creata un'altra con lo stesso nome.
+- **Correzione**: con l'elenco vuoto («Continua senza file») su telefono la barra dei comandi risultava nascosta.
 
 ## Novità della v0.37
 

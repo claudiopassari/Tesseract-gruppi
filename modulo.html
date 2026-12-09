@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tesseract – raccolta anagrafica</title>
+<style>
+:root{--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#6c6859;--bd:#d9d4c4;--acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--ok:#3f7a3a;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;--acc:#a03545;--acc2:#b84758;--accs:#3a2226;--ok:#6fae80;--err:#ff8a80}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:.9rem .9rem 6.5rem}
+h1{font-size:1.25rem;margin:.2rem 0 .3rem}
+.rv{font-size:.72rem;font-weight:400;color:var(--mut);margin-left:.4rem;white-space:nowrap}
+h2{font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;color:var(--acc);margin:0 0 .6rem}
+.inf{font-size:.84rem;color:var(--mut);margin:.2rem 0 .9rem}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:.85rem .9rem;margin:0 0 .8rem}
+.fld{margin:0 0 .7rem}.fld:last-child{margin-bottom:0}
+label,.lb{display:block;font-size:.84rem;font-weight:600;margin:0 0 .25rem}
+.op{font-weight:400;color:var(--mut)}
+input[type=text],input[type=tel]{width:100%;font:inherit;padding:.62rem .7rem;border:1px solid var(--bd);border-radius:9px;background:var(--surf2);color:var(--ink);min-height:2.75rem}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:360px){.r2{grid-template-columns:1fr}}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--surf2)}
+.seg button{flex:1;font:inherit;font-weight:600;padding:.7rem .4rem;border:0;background:none;color:var(--mut);cursor:pointer;min-height:2.9rem}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button.on{background:var(--acc);color:#fff}
+.seg.sm button{padding:.5rem .4rem;min-height:2.6rem}
+.fig{display:grid;grid-template-columns:1fr 9.6rem 2.75rem;gap:.45rem;margin:0 0 .45rem;align-items:center}
+.fig button{font:inherit;font-size:1.2rem;line-height:1;border:1px solid var(--bd);background:var(--surf2);color:var(--acc);border-radius:9px;min-height:2.75rem;cursor:pointer}
+.add{font:inherit;font-weight:600;border:1px dashed var(--acc);background:none;color:var(--acc);border-radius:9px;padding:.55rem .8rem;cursor:pointer;min-height:2.6rem}
+.dt{position:relative}.dt input[type=text]{padding-right:3rem}
+.cal{position:absolute;right:0;top:0;bottom:0;width:2.75rem;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.cal svg{width:1.3rem;height:1.3rem;pointer-events:none}
+.cal .pk{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0;background:none}
+.er{display:block;color:var(--err);font-size:.8rem;margin-top:.2rem;min-height:0}
+.bad{border-color:var(--err)!important}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom));display:flex;gap:.5rem;justify-content:center}
+.bar>div{display:flex;gap:.5rem;width:100%;max-width:640px}
+.btn{flex:1;font:inherit;font-weight:700;border:1px solid var(--bd);background:var(--surf2);color:var(--ink);border-radius:10px;padding:.7rem .5rem;min-height:3rem;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:active{background:var(--acc2)}
+.ok{color:var(--ok);font-size:.86rem;margin:.1rem 0 .6rem}
+#toast{position:fixed;left:50%;bottom:5.6rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem .9rem;border-radius:10px;font-size:.88rem;max-width:90%;text-align:center;display:none}
+.hid{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Modulo dati della comunità <span class="rv">Rev. 1</span></h1>
+<p class="inf">I dati servono soltanto all'organizzazione dei gruppi e restano nel file che invii al responsabile. Compila i campi, poi tocca «Condividi» e invia il file su WhatsApp.</p>
+<div id="app"></div>
+</div>
+<div class="bar"><div id="bar"></div></div>
+<div id="toast" role="status"></div>
+<script>
+(function(){'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var VERS=1;
+var app=$('#app'),bar=$('#bar'),tst=$('#toast');
+var st={tipo:'famiglia',casa:'',auto:''};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){tst.textContent=m;tst.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){tst.style.display='none'},3200)}
+var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>';
+function dtw(attr,val,aria){return '<div class="dt"><input type="text" '+attr+' data-d="1" placeholder="gg/mm/aaaa" autocomplete="off"'+(aria?' aria-label="'+aria+'"':'')+(val?' value="'+esc(val)+'"':'')+'><span class="cal">'+ICO+'<input type="date" class="pk" min="1900-01-01" tabindex="-1" aria-label="Apri il calendario"></span></div>'}
+function campo(id,et,o){o=o||{};var inp=o.data?dtw('id="'+id+'" name="'+id+'"'):'<input type="'+(o.tipo||'text')+'" id="'+id+'" name="'+id+'"'+(o.im?' inputmode="'+o.im+'"':'')+(o.ph?' placeholder="'+o.ph+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':' autocomplete="off"')+'>';
+  return '<div class="fld"><label for="'+id+'">'+et+(o.op?' <span class="op">(facoltativo)</span>':'')+'</label>'+inp+'<span class="er" data-e="'+id+'"></span></div>'}
+function sn(nome,et){return '<div class="fld"><span class="lb">'+et+'</span><div class="seg sm" data-sn="'+nome+'" role="group" aria-label="'+et+'"><button type="button" data-v="sì">Sì</button><button type="button" data-v="no">No</button></div></div>'}
+function figliBox(){return '<div class="fld"><span class="lb">Figli <span class="op">(facoltativo)</span></span><div id="figli"></div><button class="add" id="addf" type="button">+ Aggiungi un figlio</button></div>'}
+var D='gg/mm/aaaa';
+function vistaFam(){return '<div class="card"><h2>Dati della famiglia</h2>'+
+ campo('fam_cognome','Cognome della famiglia (quello del marito)',{ac:'family-name'})+
+ campo('indirizzo','Indirizzo (via, numero, CAP, città)',{ac:'street-address'})+
+ '<div class="r2">'+sn('casa','Casa per i gruppi')+sn('auto','Auto disponibile')+'</div>'+figliBox()+'</div>'+
+ '<div class="card"><h2>Marito</h2>'+campo('m_nome','Nome',{ac:'given-name'})+'<div class="r2">'+campo('m_tel','Telefono',{tipo:'tel',im:'tel',ac:'tel'})+campo('m_nasc','Data di nascita',{data:1})+'</div></div>'+
+ '<div class="card"><h2>Moglie</h2><div class="r2">'+campo('f_nome','Nome',{ac:'given-name'})+campo('f_cognome','Cognome',{op:1,ac:'family-name'})+'</div><div class="r2">'+campo('f_tel','Telefono',{tipo:'tel',im:'tel',ac:'tel'})+campo('f_nasc','Data di nascita',{data:1})+'</div></div>'}
+function vistaSing(){return '<div class="card"><h2>Dati personali</h2><div class="r2">'+campo('s_nome','Nome',{ac:'given-name'})+campo('s_cognome','Cognome',{ac:'family-name'})+'</div>'+
+ '<div class="fld"><span class="lb">Sesso</span><div class="seg sm" data-sn="sesso" role="group" aria-label="Sesso"><button type="button" data-v="M">Uomo</button><button type="button" data-v="F">Donna</button></div><span class="er" data-e="sesso"></span></div>'+
+ '<div class="r2">'+campo('s_tel','Telefono',{tipo:'tel',im:'tel',ac:'tel'})+campo('s_nasc','Data di nascita',{data:1})+'</div></div>'+
+ '<div class="card"><h2>Dati della casa</h2>'+campo('indirizzo','Indirizzo (via, numero, CAP, città)',{ac:'street-address'})+'<div class="r2">'+sn('casa','Casa per i gruppi')+sn('auto','Auto disponibile')+'</div>'+figliBox()+'</div>'}
+function disegna(dati){
+  app.innerHTML='<div class="card"><h2>Tipo di modulo</h2><div class="seg" id="tipo" role="group" aria-label="Tipo di modulo"><button type="button" data-t="famiglia">Famiglia (coppia)</button><button type="button" data-t="singolo">Singolo</button></div></div><div id="corpo"></div>';
+  corpo(dati);
+  bar.innerHTML='<button class="btn" id="b-copia" type="button">Copia testo</button><button class="btn" id="b-salva" type="button">Salva file</button><button class="btn pri" id="b-cond" type="button">Condividi</button>'}
+function corpo(dati){
+  $('#corpo').innerHTML=st.tipo==='famiglia'?vistaFam():vistaSing();
+  document.querySelectorAll('#tipo button').forEach(function(b){b.classList.toggle('on',b.dataset.t===st.tipo)});
+  if(dati)riempi(dati);
+  document.querySelectorAll('[data-sn]').forEach(function(g){segna(g)});
+  if(!document.querySelector('#figli .fig'))/* nessun figlio di default */0}
+function segna(g){var v=st[g.dataset.sn]||'';g.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)})}
+function rigaFiglio(n,d){var r=document.createElement('div');r.className='fig';r.innerHTML='<input type="text" placeholder="Nome" aria-label="Nome del figlio" value="'+esc(n)+'" autocomplete="off">'+dtw('',d,'Data di nascita del figlio')+'<button type="button" aria-label="Rimuovi" data-rm="1">×</button>';$('#figli').appendChild(r);return r}
+var MESI={gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};
+function PD(v){v=String(v||'').trim().toLowerCase().replace(/[,;]/g,' ').replace(/\s+/g,' ');if(!v)return null;var g,m,a=null,x,AA=new Date().getFullYear(),YY=AA%100;
+  if((x=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(v))){a=+x[1];m=+x[2];g=+x[3]}
+  else if((x=/^(\d{1,2})\s*(?:°|º)?\s*[\/\-. ]?\s*([a-zà-ù]{3,9})\.?(?:\s*[\/\-. ]?\s*(\d{2}|\d{4}))?$/.exec(v))){var k=MESI[x[2].slice(0,3)];if(!k)return null;g=+x[1];m=k;a=x[3]?+x[3]:null;if(x[3]&&x[3].length===2)a=a>YY?1900+a:2000+a}
+  else if((x=/^(\d{1,2})[\/\-. ]+(\d{1,2})(?:[\/\-. ]+(\d{2}|\d{4}))?[\/\-. ]*$/.exec(v))){g=+x[1];m=+x[2];if(x[3]){a=+x[3];if(x[3].length===2)a=a>YY?1900+a:2000+a}}
+  else if((x=/^(\d{2})(\d{2})(\d{4}|\d{2})?$/.exec(v))){g=+x[1];m=+x[2];if(x[3]){a=+x[3];if(x[3].length===2)a=a>YY?1900+a:2000+a}}
+  else return null;
+  if(m<1||m>12||g<1||g>31)return null;
+  if(a!==null){if(a<1900||a>AA)return null;var d=new Date(a,m-1,g);if(d.getMonth()!==m-1||d>new Date())return null}
+  else if(g>[31,29,31,30,31,30,31,31,30,31,30,31][m-1])return null;
+  return {g:g,m:m,a:a}}
+function ND(v){var r=PD(v);if(!r)return String(v||'').trim();return ('0'+r.g).slice(-2)+'/'+('0'+r.m).slice(-2)+(r.a!==null?'/'+r.a:'')}
+function V(id){var e=document.getElementById(id);var v=e?e.value.trim():'';return /nasc$/.test(id)?ND(v):v}
+function figliLeggi(){var o=[];document.querySelectorAll('#figli .fig').forEach(function(r){var i=r.querySelectorAll('input');var n=i[0].value.trim(),d=ND(i[1].value);if(n||d)o.push({nome:n,nasc:d})});return o}
+function leggi(){var f=figliLeggi();
+  if(st.tipo==='famiglia')return {versione:VERS,tipo:'famiglia',compilato:new Date().toISOString(),famiglia:{cognome:V('fam_cognome'),indirizzo:V('indirizzo'),casa:st.casa,auto:st.auto,figli:f},marito:{nome:V('m_nome'),tel:V('m_tel'),nasc:V('m_nasc')},moglie:{nome:V('f_nome'),cognome:V('f_cognome'),tel:V('f_tel'),nasc:V('f_nasc')}};
+  return {versione:VERS,tipo:'singolo',compilato:new Date().toISOString(),persona:{nome:V('s_nome'),cognome:V('s_cognome'),sesso:st.sesso||'',tel:V('s_tel'),nasc:V('s_nasc')},casa:{indirizzo:V('indirizzo'),casa:st.casa,auto:st.auto,figli:f}}}
+function riempi(d){
+  function S(id,v){var e=document.getElementById(id);if(e&&v)e.value=v}
+  var fl=[];
+  if(d.tipo==='famiglia'&&d.famiglia){S('fam_cognome',d.famiglia.cognome);S('indirizzo',d.famiglia.indirizzo);st.casa=d.famiglia.casa||'';st.auto=d.famiglia.auto||'';fl=d.famiglia.figli||[];
+    var m=d.marito||{},w=d.moglie||{};S('m_nome',m.nome);S('m_tel',m.tel);S('m_nasc',m.nasc);S('f_nome',w.nome);S('f_cognome',w.cognome);S('f_tel',w.tel);S('f_nasc',w.nasc)}
+  else if(d.tipo==='singolo'&&d.persona){var p=d.persona,c=d.casa||{};S('s_nome',p.nome);S('s_cognome',p.cognome);st.sesso=p.sesso||'';S('s_tel',p.tel);S('s_nasc',p.nasc);S('indirizzo',c.indirizzo);st.casa=c.casa||'';st.auto=c.auto||'';fl=c.figli||[]}
+  fl.forEach(function(x){rigaFiglio(x.nome||'',x.nasc||'')})}
+/* validazione */
+function dataOk(v){v=String(v||'').trim();return !v||!!PD(v)}
+function err(id,t){var s=document.querySelector('[data-e="'+id+'"]');if(s)s.textContent=t||'';var e=document.getElementById(id);if(e)e.classList.toggle('bad',!!t);return !t}
+function valida(){var ok=true,primo=null;
+  function req(id,t){var bad=!V(id);if(!err(id,bad?t:''))ok=false;if(bad&&!primo)primo=id}
+  function dt(id){var bad=!dataOk(V(id));if(!err(id,bad?'Data non riconosciuta: scrivila (es. 5/6/1980) o scegli dal calendario.':''))ok=false;if(bad&&!primo)primo=id}
+  if(st.tipo==='famiglia'){req('fam_cognome','Indicare il cognome.');req('m_nome','Indicare il nome del marito.');req('f_nome','Indicare il nome della moglie.');dt('m_nasc');dt('f_nasc')}
+  else{req('s_nome','Indicare il nome.');req('s_cognome','Indicare il cognome.');dt('s_nasc');if(!st.sesso){err('sesso','Indicare il sesso.');ok=false;if(!primo)primo='sesso'}else err('sesso','')}
+  var bf=false;document.querySelectorAll('#figli .fig input[data-d]').forEach(function(i){var b=!dataOk(i.value);i.classList.toggle('bad',b);if(b)bf=true});
+  if(bf){ok=false;if(!primo)primo='addf'}
+  if(!ok){var e=document.getElementById(primo)||document.querySelector('[data-sn="sesso"]');if(e){e.scrollIntoView({block:'center'});if(e.focus)e.focus()}toast('Controllare i campi evidenziati.')}
+  return ok}
+/* testo compatibile con «Incolla una risposta» di Tesseract */
+function corpoTesto(d){var v=function(x){return x||''};var fg=function(f){return (f||[]).map(function(x){return x.nome+(x.nasc?' ('+x.nasc+')':'')}).join(', ')};var sn=function(x){return x};
+  if(d.tipo==='famiglia'){var f=d.famiglia,m=d.marito,w=d.moglie;
+    return 'DATI DELLA FAMIGLIA\nCognome della famiglia: '+v(f.cognome)+'\nIndirizzo (via, numero, CAP, città): '+v(f.indirizzo)+'\nCasa per i gruppi (sì/no): '+sn(v(f.casa))+'\nAuto disponibile (sì/no): '+sn(v(f.auto))+'\nFigli (es. Anna (12/03/2015), Luca (01/07/2018)): '+fg(f.figli)+'\n\nMARITO\nNome: '+v(m.nome)+'\nTelefono: '+v(m.tel)+'\nData di nascita (gg/mm/aaaa): '+v(m.nasc)+'\n\nMOGLIE\nNome: '+v(w.nome)+'\nCognome: '+v(w.cognome)+'\nTelefono: '+v(w.tel)+'\nData di nascita (gg/mm/aaaa): '+v(w.nasc)}
+  var p=d.persona,c=d.casa;
+  return 'DATI DELLA CASA\nIndirizzo (via, numero, CAP, città): '+v(c.indirizzo)+'\nCasa per i gruppi (sì/no): '+sn(v(c.casa))+'\nAuto disponibile (sì/no): '+sn(v(c.auto))+'\nFigli (es. Anna (12/03/2015), Luca (01/07/2018)): '+fg(c.figli)+'\n\nDATI PERSONALI\nNome: '+v(p.nome)+'\nCognome: '+v(p.cognome)+'\nSesso (M/F): '+v(p.sesso)+'\nTelefono: '+v(p.tel)+'\nData di nascita (gg/mm/aaaa): '+v(p.nasc)}
+/* file compilato = questo stesso modulo con i dati incorporati */
+function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: Rev.1\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
+function nomeFile(d){var s=d.tipo==='famiglia'?(d.famiglia.cognome+'_'+d.marito.nome+'_e_'+d.moglie.nome):(d.persona.cognome+'_'+d.persona.nome);
+  s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');return 'Modulo_Tesseract_'+(s||'compilato')+'.txt'}
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function scarica(nome,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500)}
+function salva(){if(!valida())return;var d=leggi(),nome=nomeFile(d);scarica(nome,testo(d));toast('File salvato: '+nome+(IOS?' (app File).':' (cartella Download).'))}
+function condividi(){if(!valida())return;var d=leggi(),nome=nomeFile(d),tx=testo(d),f=null;
+  try{f=new File([tx],nome,{type:'text/plain'})}catch(e){}
+  var puo=false;try{puo=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+  if(!puo){scarica(nome,tx);toast('File salvato come '+nome+': invialo su WhatsApp come allegato.');return}
+  if(!IOS)scarica(nome,tx);/* su Android e PC una copia resta anche in Download */
+  navigator.share({files:[f],title:'Dati anagrafici'}).then(function(){toast('File condiviso: '+nome)}).catch(function(e){if(e&&e.name==='AbortError'){toast(IOS?'Condivisione annullata.':'Copia salvata in Download: '+nome)}else{if(IOS)scarica(nome,tx);toast('Condivisione non riuscita: file salvato, invialo come allegato.')}})}
+function copia(){if(!valida())return;var t=testo(leggi());
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){toast('Testo copiato: incollalo in un messaggio.')},function(){fb(t)})}else fb(t)}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Testo copiato: incollalo in un messaggio.':'Copia non riuscita.')}
+/* eventi */
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){if(st.tipo!==t.dataset.t){var c=leggi();st.tipo=t.dataset.t;corpo(null);/* conserva i dati comuni */ var cm=c.tipo==='famiglia'?c.famiglia:c.casa;var ind=document.getElementById('indirizzo');if(ind&&cm.indirizzo)ind.value=cm.indirizzo;st.casa=cm.casa||st.casa;st.auto=cm.auto||st.auto;(cm.figli||[]).forEach(function(x){rigaFiglio(x.nome,x.nasc)});document.querySelectorAll('[data-sn]').forEach(segna)}return}
+  if(t.dataset.v){var g=t.closest('[data-sn]');st[g.dataset.sn]=t.dataset.v;segna(g);var s=document.querySelector('[data-e="'+g.dataset.sn+'"]');if(s)s.textContent='';return}
+  if(t.id==='addf'){var r=rigaFiglio('','');r.querySelector('input').focus();return}
+  if(t.dataset.rm){t.closest('.fig').remove();return}
+  if(t.id==='b-cond'){condividi();return}if(t.id==='b-salva'){salva();return}if(t.id==='b-copia'){copia();return}});
+function sincPk(pk){var tx=pk.closest('.dt').querySelector('input[data-d]'),r=PD(tx.value);pk.max=new Date().toISOString().slice(0,10);pk.value=r&&r.a!==null?r.a+'-'+('0'+r.m).slice(-2)+'-'+('0'+r.g).slice(-2):''}
+document.addEventListener('pointerdown',function(e){if(e.target.classList&&e.target.classList.contains('pk'))sincPk(e.target)});
+document.addEventListener('click',function(e){var k=e.target;if(k.classList&&k.classList.contains('pk')){sincPk(k);try{if(k.showPicker)k.showPicker()}catch(x){}}});
+document.addEventListener('change',function(e){var i=e.target;
+  if(i.classList&&i.classList.contains('pk')){if(i.value){var q=i.value.split('-'),tx=i.closest('.dt').querySelector('input[data-d]');tx.value=q[2]+'/'+q[1]+'/'+q[0];tx.classList.remove('bad');var s=tx.id&&document.querySelector('[data-e="'+tx.id+'"]');if(s)s.textContent=''}return}
+  if(i.dataset&&i.dataset.d)i.value=ND(i.value)});
+document.addEventListener('input',function(e){var i=e.target;if(i.dataset&&i.dataset.d)i.classList.remove('bad');
+  if(i.id){var s=document.querySelector('[data-e="'+i.id+'"]');if(s&&s.textContent){s.textContent='';i.classList.remove('bad')}}});
+disegna(null);
+window.__modulo={PD:PD,ND:ND,nomeFile:nomeFile,leggi:leggi,testo:testo,valida:valida,st:st};
+})();
+</script>
+</body>
+</html>
