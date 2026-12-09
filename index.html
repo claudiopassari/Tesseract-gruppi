@@ -1007,6 +1007,31 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
 .rwb{display:block;width:100%;text-align:left;font:inherit;font-size:.78rem;line-height:1.35;border:1px solid var(--acc);background:var(--accs);color:var(--acc);border-radius:9px;padding:.4rem .6rem;cursor:pointer;margin-top:.3rem}
 .rwb:hover{filter:brightness(.96)}.rwb b{text-decoration:underline;margin-left:.25rem}
 .cdr{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;justify-content:space-between;padding:.55rem .1rem;border-bottom:1px solid var(--bd)}
+
+/* v0.30: matrice degli abbinamenti con zoom proprio e barre a maniglie */
+.abw{position:relative;flex:1 1 0;min-height:0;display:flex}
+.abw .abc{flex:1 1 auto;min-width:0;min-height:0;scrollbar-width:none;touch-action:pan-x pan-y}
+.abw .abc::-webkit-scrollbar{display:none}
+.abc .abt{margin:0 18px 18px 0}
+#ab-corpo{--abk:1}
+.abt{--abr:13rem;font-size:calc(.76rem*var(--abk,1))}
+.ab-h{height:calc(7.4rem*var(--abk,1));width:calc(1.7rem*var(--abk,1));min-width:calc(1.7rem*var(--abk,1))}
+.ab-r{min-width:calc(var(--abr)*var(--abk,1));max-width:calc(var(--abr)*var(--abk,1))}
+.ab-n{width:calc(2.5rem*var(--abk,1));min-width:calc(2.5rem*var(--abk,1));font-size:calc(.72rem*var(--abk,1))}
+.ab-v,.ab-0,.ab-d{width:calc(1.7rem*var(--abk,1));min-width:calc(1.7rem*var(--abk,1));height:calc(1.55rem*var(--abk,1))}
+@media (max-width:760px){.abt{--abr:8.5rem}}
+.zbr{position:absolute;touch-action:none;z-index:6;background:color-mix(in srgb,var(--bd) 55%,transparent);border-radius:8px}
+.zbr.v{right:3px;top:3px;bottom:19px;width:12px}
+.zbr.h{left:3px;right:19px;bottom:3px;height:12px}
+.zth{position:absolute;background:color-mix(in srgb,var(--acc) 45%,var(--surf));border-radius:8px;cursor:grab}
+.zbr.v .zth{left:0;right:0}.zbr.h .zth{top:0;bottom:0}
+.zh{position:absolute;background:var(--acc);border-radius:6px}
+.zbr.v .zh{left:0;right:0;height:10px;cursor:ns-resize}.zbr.v .zh.a{top:0}.zbr.v .zh.b{bottom:0}
+.zbr.h .zh{top:0;bottom:0;width:10px;cursor:ew-resize}.zbr.h .zh.a{left:0}.zbr.h .zh.b{right:0}
+@media (pointer:coarse){.zbr.v{width:18px}.zbr.h{height:18px}.zbr.v{bottom:25px}.zbr.h{right:25px}.abc .abt{margin:0 24px 24px 0}.zbr.v .zh{height:14px}.zbr.h .zh{width:14px}}
+.abz{display:inline-flex;align-items:center;gap:.3rem}.abz[hidden]{display:none}
+#ab-zp{min-width:3.2rem;text-align:center}
+@media (max-width:760px){#ab-zoom{margin-left:auto}#ab-info{font-size:.72rem;line-height:1.3}}
 </style>
 </head>
 <body>
@@ -1183,7 +1208,7 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Preparazione e celebrazione<small data-inc="sub-sab">gruppo singolo del sabato</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Singolo<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -1198,15 +1223,16 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
       <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo<small id="s-cant-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="s-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
+      <h3>Abbinamenti</h3>
+      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare fratelli che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
+      <div id="s-abb-opz" hidden><div class="fld"><label for="s-orz">Orizzonte</label><select id="s-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
-      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare fratelli che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
-      <div id="s-abb-opz" hidden><div class="fld"><label for="s-orz">Orizzonte</label><select id="s-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
-      <h3>Preparazione e celebrazione</h3>
+      <h3>Singolo</h3>
       <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
       <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
-      <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; i Lontani sono usati solo a riempimento.</small></span></label>
+      <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
       <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
       <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni di «Celebrazione» in questo periodo, più quelle precedenti inserite a mano.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-mc" checked><span>Mostra il contatore accanto ai nomi</span></label>
@@ -1223,14 +1249,15 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo<small id="m-casa-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
+      <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
+      <h3>Abbinamenti</h3>
+      <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>I fratelli sono assegnati ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
+      <div id="m-abb-opz" hidden><div class="fld"><label for="m-orz">Orizzonte</label><select id="m-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
-      <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
-      <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
       <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
-      <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>I fratelli sono assegnati ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
-      <div id="m-abb-opz" hidden><div class="fld"><label for="m-orz">Orizzonte</label><select id="m-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
       <div id="m-riep"></div>
     </aside>
     <div>
@@ -1280,9 +1307,12 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
     <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
     <button class="btn" id="ab-ctl" type="button" title="Elenco degli eventi considerati ed esclusi">Controllo dati</button>
+    <span class="abz" id="ab-zoom" role="group" aria-label="Zoom della matrice"><button class="btn sm" id="ab-zm" type="button" aria-label="Riduci" title="Riduci (Ctrl + rotella)">−</button><button class="btn sm" id="ab-zp" type="button" title="Ripristina la dimensione automatica">100%</button><button class="btn sm" id="ab-zpl" type="button" aria-label="Ingrandisci" title="Ingrandisci (Ctrl + rotella)">+</button><button class="btn sm" id="ab-zfit" type="button" title="Mostra l'intera matrice">Adatta</button></span>
     <div class="mut" id="ab-info"></div>
   </div>
-  <div class="abc" id="ab-corpo"></div>
+  <div class="abw" id="ab-wrap"><div class="abc" id="ab-corpo"></div>
+    <div class="zbr v" id="ab-sv" hidden><div class="zth"><i class="zh a"></i><i class="zh b"></i></div></div>
+    <div class="zbr h" id="ab-sh" hidden><div class="zth"><i class="zh a"></i><i class="zh b"></i></div></div></div>
 </section>
 <section class="pane" id="p-impostazioni" hidden>
   <div class="split nodet" style="grid-template-columns:repeat(auto-fit,minmax(21rem,1fr))">
@@ -1319,11 +1349,11 @@ html[data-tema="scriptorium"] .tgl.escludi.on{color:var(--symx)}
     </div>
     <div class="card"><h2>Incontri</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Nome e giorno della settimana dei due tipi di incontro. Il nome compare nelle etichette, nei filtri e nei testi; la sigla negli interruttori è la sua iniziale.</div>
-      <div class="inl"><div class="fld"><label for="i-ns">Preparazione e celebrazione</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
+      <div class="inl"><div class="fld"><label for="i-ns">Singolo</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
       <div class="inl"><div class="fld"><label for="i-nmar">Distribuzione</label><input type="text" id="i-nmar" maxlength="24"></div><div class="fld"><label for="i-dm">Giorno</label><select id="i-dm"></select></div></div>
     </div>
     <div class="card"><h2>Orari predefiniti</h2>
-      <div class="inl"><div class="fld"><label for="i-os">Preparazione e celebrazione</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
+      <div class="inl"><div class="fld"><label for="i-os">Singolo</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
   </div>
 </section>
@@ -1415,7 +1445,7 @@ const MIGR={perso:0,padre:0};
 const LIV=[[4,'Assiduo','partecipa sempre'],[3,'Regolare','partecipa con regolarità'],[2,'Saltuario','manca di tanto in tanto'],[1,'Occasionale','partecipa una volta l\'anno, o poco più'],[0,'Salito al Padre','è salito al Padre'],[-1,'Ha lasciato','non partecipa più']];
 const FATT={4:1,3:.55,2:.2,1:.04};
 const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',lat:45.4685,lng:9.1824},{id:2,nome:'Luogo B (esempio)',ind:'Via Esempio 2, 20100 Milano',lat:45.4521,lng:9.2034},{id:3,nome:'Luogo C (esempio)',ind:'Via Esempio 3, 20100 Milano',lat:45.4803,lng:9.1702}];
-const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'pergamena',font:'sistema',regCiclo:'chiedi'};
+const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'scuro',font:'sistema',regCiclo:'chiedi'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},serie:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
@@ -1480,7 +1510,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.29',SW_DATA='09/12/2026';
+const SW_VER='0.30',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2443,7 +2473,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   L.push(['Chi non partecipa',`Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. I fratelli con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratti.`]);
   L.push(['Casualità','Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.']);
   L.push(['Controlli','Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni fratello compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.']);
-  modale(`<h2>Come funziona il sorteggio</h2><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">${m==='sab'?'Preparazione e celebrazione':'Distribuzione'} · descrizione aggiornata alle opzioni attive</div><div class="infoex">${L.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
+  modale(`<h2>Come funziona il sorteggio</h2><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">${m==='sab'?'Singolo':'Distribuzione'} · descrizione aggiornata alle opzioni attive</div><div class="infoex">${L.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
 
 /* ---- Lavagna: rendering ---- */
 const bEl=m=>$(m==='sab'?'#b-sab':'#b-mar');
@@ -3135,7 +3165,7 @@ $('#i-tex').addEventListener('change',e=>{TEX=e.target.checked;LS.s('tex',TEX);a
 $('#i-tema').addEventListener('change',e=>{S.impost.tema=e.target.value;salvaImp(false);applicaAspetto()});
 $('#i-font').addEventListener('change',e=>{S.impost.font=e.target.value;salvaImp(false);applicaAspetto()});
 const GIORNI=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
-function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'gruppo singolo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b}[k]}
+function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b}[k]}
 function aggInc(rendi){
   const a=incNome('sab'),b=incNome('mar');
   FLAGS.find(f=>f[0]==='dispS')[1]='Disponibile per «'+a+'»';FLAGS.find(f=>f[0]==='dispM')[1]='Disponibile per «'+b+'»';
@@ -3169,7 +3199,7 @@ function mostra(t){
   if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   if(t==='abbinamenti')window.__abb.rendi();
-  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
+  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
 let zoom=1;
@@ -3393,7 +3423,7 @@ function rendi(){
   $('#ab-info').innerHTML=D.n?`${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo==='fam'?'di famiglie':'di fratelli'} mai abbinate: <b>${tot-pres}</b> su ${tot}${tot?' ('+Math.round(100*(tot-pres)/tot)+'%)':''}${D.esc?` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)`:''}`:'';
   if(!S.persone.length){c.innerHTML='<div class="abv">Nessun fratello nell\'elenco: aprire un file o importare un elenco.</div>';return}
   if(!D.n){c.innerHTML=`<div class="abv">Nessun evento con la composizione dei gruppi nel periodo scelto${D.esc?` (${D.esc} eventi senza composizione, esclusi)`:''}. Gli abbinamenti sono ricavati dagli eventi del calendario: occorre aver pubblicato i sorteggi o aver caricato il calendario. «Controllo dati» elenca gli eventi presenti.</div>`;return}
-  if(AB.vista==='matrice')matrice(c,D,V);else fratello(c,D,V)}
+  if(AB.vista==='matrice')matrice(c,D,V);else fratello(c,D,V);abPost()}
 const P=$('#p-abbinamenti');
 P.addEventListener('click',e=>{
   if(e.target.closest('#ab-ctl')){controllo();return}
@@ -3402,7 +3432,48 @@ P.addEventListener('click',e=>{
   const r=e.target.closest('.ab-r[data-k]');if(r){AB.sel=r.dataset.k;AB.vista='fratello';rendi()}});
 P.addEventListener('change',e=>{const t=e.target;
   if(t.id==='ab-per'){AB.mesi=+t.value;rendi()}else if(t.id==='ab-ord'){if(AB.vista==='matrice')AB.ord=t.value;else AB.ordF=t.value;rendi()}else if(t.id==='ab-sel'){AB.sel=t.value;rendi()}});
-window.__abb={AB,calcola,voci,rendi,pv,controllo};
+/* ---- v0.30: zoom e barre di scorrimento con maniglie per la matrice ---- */
+const ZC=$('#ab-corpo'),ZV=$('#ab-sv'),ZH=$('#ab-sh');
+const abKc=()=>AB.k||AB.ka||1;
+const abTab=()=>ZC.querySelector('.abt');
+function abBars(){const t=abTab(),on=!!t&&AB.vista==='matrice';$('#ab-zoom').hidden=AB.vista!=='matrice';ZV.hidden=ZH.hidden=!on;if(!on)return;
+  $('#ab-zp').textContent=Math.round(abKc()*100)+'%';
+  [[ZV,true],[ZH,false]].forEach(([bar,v])=>{const th=$('.zth',bar),sz=v?ZC.scrollHeight:ZC.scrollWidth,cl=v?ZC.clientHeight:ZC.clientWidth,tr=v?bar.clientHeight:bar.clientWidth;
+    if(sz<=cl+1||!tr){th.style.display='none';return}th.style.display='block';
+    const len=Math.max(36,tr*cl/sz),pos=(tr-len)*((v?ZC.scrollTop:ZC.scrollLeft)/(sz-cl));
+    if(v){th.style.height=len+'px';th.style.top=pos+'px'}else{th.style.width=len+'px';th.style.left=pos+'px'}})}
+function abSetK(k,cx,cy){k=Math.min(3,Math.max(.4,k));const t=abTab(),w=ZC.clientWidth,h=ZC.clientHeight;if(cx==null)cx=w/2;if(cy==null)cy=h/2;
+  const fx=t?(ZC.scrollLeft+cx)/ZC.scrollWidth:0,fy=t?(ZC.scrollTop+cy)/ZC.scrollHeight:0;
+  AB.k=k;ZC.style.setProperty('--abk',k);
+  if(t){ZC.scrollLeft=fx*ZC.scrollWidth-cx;ZC.scrollTop=fy*ZC.scrollHeight-cy}abBars()}
+function abMis(){const t=abTab();ZC.style.setProperty('--abk',1);return [t.offsetWidth+18,t.offsetHeight+18]}
+function abAuto(){const t=abTab();if(!t||!ZC.clientWidth)return;AB.k=null;const [w1]=abMis();AB.ka=Math.min(2.2,Math.max(1,(ZC.clientWidth-2)/w1));ZC.style.setProperty('--abk',AB.ka);ZC.scrollLeft=0;abBars()}
+function abFit(){const t=abTab();if(!t||!ZC.clientWidth)return;const [w1,h1]=abMis();AB.k=Math.min(3,Math.max(.4,Math.min((ZC.clientWidth-2)/w1,(ZC.clientHeight-2)/h1)));ZC.style.setProperty('--abk',AB.k);ZC.scrollLeft=0;ZC.scrollTop=0;abBars()}
+function abPost(){if(AB.vista==='matrice'&&abTab()){if(AB.k==null)abAuto();else{ZC.style.setProperty('--abk',AB.k);abBars()}}else abBars()}
+function abBarInit(bar,v){const th=$('.zth',bar),pos=e=>v?e.clientY:e.clientX,len=()=>v?th.offsetHeight:th.offsetWidth,trk=()=>v?bar.clientHeight:bar.clientWidth;
+  th.addEventListener('pointerdown',e=>{if(e.target.classList.contains('zh'))return;e.preventDefault();th.setPointerCapture(e.pointerId);
+    const p0=pos(e),s0=v?ZC.scrollTop:ZC.scrollLeft,tot=v?ZC.scrollHeight-ZC.clientHeight:ZC.scrollWidth-ZC.clientWidth,k=tot/Math.max(1,trk()-len());
+    const mv=ev=>{const s=s0+(pos(ev)-p0)*k;if(v)ZC.scrollTop=s;else ZC.scrollLeft=s},up=()=>{th.removeEventListener('pointermove',mv);th.removeEventListener('pointerup',up)};
+    th.addEventListener('pointermove',mv);th.addEventListener('pointerup',up)});
+  $$('.zh',th).forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);
+    const p0=pos(e),k0=abKc(),l0=len(),tr=trk(),fine=h.classList.contains('b');
+    const mv=ev=>{const d=pos(ev)-p0,ln=Math.min(tr,Math.max(36,l0+(fine?d:-d)));abSetK(k0*l0/ln)},up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)}));
+  bar.addEventListener('pointerdown',e=>{if(e.target!==bar)return;const r=bar.getBoundingClientRect(),f=v?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+    if(v)ZC.scrollTop=f*(ZC.scrollHeight-ZC.clientHeight);else ZC.scrollLeft=f*(ZC.scrollWidth-ZC.clientWidth)})}
+abBarInit(ZV,true);abBarInit(ZH,false);
+ZC.addEventListener('scroll',abBars);
+if(window.ResizeObserver)new ResizeObserver(()=>{if(abTab()&&AB.vista==='matrice'){if(AB.k==null)abAuto();else abBars()}}).observe(ZC);
+ZC.addEventListener('wheel',e=>{if(!e.ctrlKey||AB.vista!=='matrice'||!abTab())return;e.preventDefault();const r=ZC.getBoundingClientRect();abSetK(abKc()*Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const abPt=new Map();let abPz=null;
+ZC.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;abPt.set(e.pointerId,[e.clientX,e.clientY]);if(abPt.size===2){const [a,b]=[...abPt.values()];abPz={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,k:abKc()}}});
+ZC.addEventListener('pointermove',e=>{if(!abPt.has(e.pointerId))return;abPt.set(e.pointerId,[e.clientX,e.clientY]);if(abPt.size===2&&abPz){const [a,b]=[...abPt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=ZC.getBoundingClientRect();abSetK(abPz.k*d/abPz.d,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}});
+['pointerup','pointercancel','pointerleave'].forEach(n=>ZC.addEventListener(n,e=>{abPt.delete(e.pointerId);if(abPt.size<2)abPz=null}));
+$('#ab-zm').addEventListener('click',()=>abSetK(abKc()/1.2));
+$('#ab-zpl').addEventListener('click',()=>abSetK(abKc()*1.2));
+$('#ab-zfit').addEventListener('click',abFit);
+$('#ab-zp').addEventListener('click',abAuto);
+window.__abb={AB,calcola,voci,rendi,pv,controllo,abSetK,abFit,abAuto,abBars};
 })();
 /* ---- v0.24: opzioni di abbinamento condivise fra sabato e martedì ---- */
 (function(){const el=(p,k)=>$('#'+p+'-'+k);

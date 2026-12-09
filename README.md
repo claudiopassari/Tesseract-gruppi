@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.29** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.30** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 
@@ -15,10 +15,11 @@ Versione del software: **v0.29** (visibile nella finestra Informazioni, icona «
 - **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
 - **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Cantore, Didascalo, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
 - **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema.
-- **Sorteggio**: «Gruppo singolo» (sabato) e «Distribuzione» (martedì), con modifica manuale. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri del sabato.
+- **Sorteggio**: due schede, «Singolo» (un solo gruppo, Eucaristia) e «Distribuzione» (gruppi delle case, Parola), con modifica manuale. I parametri comuni (Composizione, Vincoli, Abbinamenti) hanno lo stesso ordine nelle due schede; seguono le sezioni specifiche. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri di «Singolo».
+- **Abbinamenti**: la matrice si adatta alla larghezza disponibile e ha uno zoom proprio (pulsanti, Ctrl + rotella, pizzico su telefono) con barre di scorrimento a maniglie: il corpo scorre, le estremità ingrandiscono o riducono. «Adatta» mostra l'intera matrice, la percentuale ripristina la dimensione automatica.
 - **Calendario**: vista mese e agenda sul calendario predefinito dell'account Google.
 - **File**: Salva, Salva con nome, Nuova revisione, Apri da Drive o dal dispositivo, copia scaricabile. **Nessun salvataggio automatico**: l'indicatore in alto è verde se non c'è alcuna differenza dal file salvato, rosso altrimenti. Backup mensile al primo accesso del mese, solo se l'elenco dei nomi è cambiato.
-- **Impostazioni**: account Google, nome della comunità, cartelle Drive (dati, backup, esportazioni), esportazione e importazione del calendario (.ics e .json), tema (Chiaro, Scuro, Pergamena, Scriptorium), carattere, mappa, orari.
+- **Impostazioni**: account Google, nome della comunità, cartelle Drive (dati, backup, esportazioni), esportazione e importazione del calendario (.ics e .json), tema (predefinito: Scuro; disponibili Chiaro, Scuro, Pergamena, Scriptorium), carattere, mappa, orari.
 
 Il file dati si chiama `TesserACT_NOME-COMUNITA_Rev.N del GG-MM-AA.json`. Nome e revisione sono nel nome del file; all'avvio si apre la revisione più alta nella cartella dei dati.
 
