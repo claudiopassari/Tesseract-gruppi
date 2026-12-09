@@ -463,6 +463,26 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .cm-bar{display:flex;align-items:center;gap:.5rem;padding:.4rem .7rem;position:sticky;top:0;z-index:5;background:var(--surf);border-bottom:1px solid var(--bd);font-size:.8rem;color:var(--mut)}
 .cm-bar select{flex:1;min-width:0;padding:.35rem .5rem;border:1px solid var(--bd);border-radius:8px;background:var(--surf);font-size:.9rem}
 @media (max-width:1000px){.tools.vrow{flex-wrap:wrap;overflow-x:visible}}
+
+/* v0.6 */
+.cm-ro{flex:1;min-width:0;margin:0 .4rem;display:flex;align-items:center}
+.cm-ro .rcb{display:flex;flex-wrap:wrap;gap:.2rem .15rem;align-items:center;margin:0}
+.cm2 .sw{margin-left:0!important}
+.pinlbl{display:none;position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg,#fff);padding:.35rem .65rem;border-radius:8px;font-size:.82rem;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;z-index:9;max-width:18rem;overflow:hidden;text-overflow:ellipsis}
+.pinlbl small{display:block;opacity:.8;font-size:.72rem;font-weight:400}
+.lbl>.pinlbl{display:block}
+.acbox{position:fixed;z-index:400;background:var(--surf);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:16rem;overflow:auto}
+.acbox button{display:block;width:100%;text-align:left;padding:.55rem .75rem;border:0;background:none;font-size:.88rem;color:var(--ink)}
+.acbox button:hover,.acbox button.on{background:var(--accs)}
+.acfn{padding:.3rem .75rem;font-size:.7rem;color:var(--mut);border-top:1px solid var(--bd)}
+.cmp{display:flex;flex-direction:column;max-height:50vh;overflow:auto}
+.cmp-r{display:grid;grid-template-columns:3.2rem 1fr auto;gap:.6rem;align-items:baseline;padding:.45rem .3rem;border-bottom:1px solid var(--bd)}
+.cmp-r b{font-variant-numeric:tabular-nums;color:var(--acc)}
+.cmp-r small{color:var(--mut)}
+.cmp-r.oggi{background:var(--accs);border-radius:8px}
+.uchip.msel{outline:2px solid var(--acc);outline-offset:-2px;background:var(--accs)}
+.col.p .cl,.col.c0 .cl{min-height:3rem}
+body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -556,6 +576,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
         <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
         <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine" aria-label="Colonne"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
         <span style="flex:1"></span>
+        <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
         <button class="btn sm" id="f-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
         <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)" aria-label="Importa ed esporta"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">CSV</span></button>
         <input type="file" id="f-file" accept=".csv,.txt,text/csv" hidden>
@@ -604,40 +625,42 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo singolo<small>preparazione della celebrazione</small></button><button data-m="mar" type="button">Distribuzione<small>gruppi delle case</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Preparazione e celebrazione<small>gruppo singolo del sabato</small></button><button data-m="mar" type="button">Distribuzione<small>gruppi delle case</small></button></div>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
       <h2>Parametri</h2>
-      <h3>Dimensione</h3>
-      <div class="inl"><div class="fld"><label for="s-dim">Persone</label><input type="number" id="s-dim" min="1" max="40" value="7"></div><div class="fld"><label for="s-tol">Tolleranza ±</label><input type="number" id="s-tol" min="0" max="5" value="1"></div></div>
+      <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
-      <h3>Equità</h3>
-      <div class="fld"><label for="s-eq">Priorità a chi ha preparato meno: <b id="s-eqv">50%</b></label><input type="range" id="s-eq" min="0" max="100" value="50"></div>
-      <div class="fld"><label for="s-fin">Durata del contatore: <b id="s-finv">12 mesi</b></label><input type="range" id="s-fin" min="0" max="100" value="38"><small class="mut" style="font-size:.76rem">Da 3 mesi a 100 anni: conta le preparazioni del sabato in questo periodo.</small></div>
-      <h3>Frequenza</h3>
-      <label class="tg"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; i Lontani sono usati solo a riempimento.</small></span></label>
-      <div class="fld"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
-      <h3>Fratelli speciali</h3>
-      <label class="tg"><input type="checkbox" id="s-rari" checked><span>Lontani solo a riempimento<small>Restano disponibili, ma sono scelti per ultimi: i gruppi hanno una struttura più solida.</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-rari" checked><span>Lontani a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
       <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche i fratelli con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
       <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <h3>Vincoli</h3>
+      <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo</span></label>
+      <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo</span></label>
+      <h3>Preparazione e celebrazione</h3>
+      <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia in più o in meno rispetto al numero indicato.</small></div>
+      <label class="tg"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; i Lontani sono usati solo a riempimento.</small></span></label>
+      <div class="fld"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
+      <div class="fld"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni del sabato in questo periodo, più quelle precedenti inserite a mano.</small></div>
+      <label class="tg"><input type="checkbox" id="s-mc" checked><span>Mostra il contatore accanto ai nomi</span></label>
+      <div class="fld"><label for="s-eq">Priorità a chi ha preparato meno: <b id="s-eqv">50%</b></label><input type="range" id="s-eq" min="0" max="100" value="50"></div>
     </aside>
     <aside class="card par" id="par-mar" hidden>
       <h2>Parametri</h2>
+      <h3>Composizione</h3>
+      <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-rari" checked><span>Lontani a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche i fratelli con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <h3>Vincoli</h3>
+      <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo</span></label>
+      <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
-      <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
-      <h3>Vincoli</h3>
-      <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo</span></label>
       <label class="tg"><input type="checkbox" id="m-rc"><span>Responsabile del gruppo: una coppia</span></label>
-      <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il responsabile è scelto preferibilmente tra i più presenti.</small></span></label>
-      <h3>Fratelli speciali</h3>
-      <label class="tg"><input type="checkbox" id="m-rari" checked><span>Lontani a riempimento<small>Sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
-      <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche i fratelli con carisma<small>Di norma non possono partecipare.</small></span></label>
-      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta il flag Escludi</span></label>
     </aside>
     <div>
       <div class="bar2">
@@ -648,7 +671,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
         <span class="sp"></span>
         <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg>Inserisci nel calendario</button>
       </div>
-      <div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Trascina i nomi tra i gruppi; rilasciali su un altro nome per scambiarli; tocca un nome per il menu (sposta, sostituisci, responsabile, blocca). I fratelli bloccati restano al loro posto nei sorteggi successivi.</span></div>
+      <div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). I fratelli bloccati restano al loro posto nei sorteggi successivi.</span></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
     </div>
@@ -703,7 +726,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
       <div class="mut" style="font-size:.82rem">La chiave resta su questo dispositivo e non viene mai inserita nel repository. I luoghi di celebrazione si impostano nella scheda Mappa.</div>
     </div>
     <div class="card"><h2>Orari predefiniti</h2>
-      <div class="inl"><div class="fld"><label for="i-os">Gruppo singolo</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
+      <div class="inl"><div class="fld"><label for="i-os">Preparazione e celebrazione</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
   </div>
 </section>
@@ -789,7 +812,7 @@ const LIV=[[4,'Assiduo','viene spesso'],[3,'Saltuario','viene ogni tanto'],[2,'O
 const FATT={4:1,3:.55,2:.2,1:.04};
 const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',lat:45.4685,lng:9.1824},{id:2,nome:'Luogo B (esempio)',ind:'Via Esempio 2, 20100 Milano',lat:45.4521,lng:9.2034},{id:3,nome:'Luogo C (esempio)',ind:'Via Esempio 3, 20100 Milano',lat:45.4803,lng:9.1702}];
 const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},tema:'chiaro',font:'sistema'};
-const clampMesi=n=>Math.max(3,Math.min(1200,Math.round(+n)||12));
+const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
   cal:{mese:new Date(),vista:'mese',caricati:new Set()},mapSel:null,mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
@@ -827,7 +850,7 @@ const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
 const ordina=()=>{S.persone.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it')||(a.sesso<b.sesso?1:-1))};
 const nuovoId=()=>S.persone.reduce((m,p)=>Math.max(m,p.id),0)+1;
 const nuovaCoppia=()=>S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0)+1;
-function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':'M';p.stato=STATI.some(s=>s[0]===p.stato)?p.stato:'attivo';p.tel=String(p.tel||'');p.indirizzo=String(p.indirizzo||'');
+function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':'M';p.stato=STATI.some(s=>s[0]===p.stato)?p.stato:'attivo';p.tel=String(p.tel||'');p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
   p.ruoli=Object.assign(ruoliVuoti(),p.ruoli||{});Object.keys(p.ruoli).forEach(k=>{p.ruoli[k]=!!p.ruoli[k]});
   p.livello=[1,2,3,4].includes(+p.livello)?+p.livello:3;if(p.raro)p.livello=Math.min(p.livello,2);delete p.raro;
   ['casa','auto','escludi','forza'].forEach(k=>{p[k]=!!p[k]});
@@ -843,7 +866,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.5.2',SW_DATA='09/12/2026';
+const SW_VER='0.6',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   S.persone=(j.persone||[]).map(normP);
@@ -883,7 +906,7 @@ const famiglieAttive=()=>famiglie().filter(f=>f.ps.some(attiva));
 
 /* ================= Elenco ================= */
 const FLAGS=[['casa','Casa'],['auto','Auto'],['escludi','Escludi'],['forza','Forza']];
-const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','9rem','freq'],['stato','Stato','9.5rem','stt'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
+const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','7.5rem','nasc'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','9rem','freq'],['stato','Stato','9.5rem','stt'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
 const PR_BASE=['cognome','nome','livello','stato','casa','auto','forza','escludi'],PR_EST=['cognome','nome','indirizzo','ruoli','livello','stato','casa','auto','escludi','forza','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
@@ -903,7 +926,7 @@ const filt={q:'',ruoli:new Set(),rmode:'O',tipo:'tutti',fmin:1,fmax:4,fl:new Set
 const partner=p=>p.coppiaId==null?null:S.persone.find(q=>q.coppiaId===p.coppiaId&&q.id!==p.id)||null;
 const unitLabelF=f=>unitLabel(f.ps.map(p=>p.id));
 function valCol(f,k){const ps=f.ps;switch(k){
-  case 'cognome':return ps[0].cognome;case 'nome':return ps.map(p=>p.nome).join(' e ');case 'sesso':return ps.map(p=>p.sesso).join('');case 'tel':return ps.map(p=>p.tel).join(' ');
+  case 'cognome':return ps[0].cognome;case 'nome':return ps.map(p=>p.nome).join(' e ');case 'sesso':return ps.map(p=>p.sesso).join('');case 'tel':return ps.map(p=>p.tel).join(' ');case 'nasc':return ps.map(p=>p.nasc).join(' ');
   case 'indirizzo':return ps[0].indirizzo;case 'tipo':return (f.fam||f).ps.length>1?'Coppia':'Singolo';
   case 'ruoli':return RUOLI.filter(r=>ps.some(p=>p.ruoli[r[0]])).map(r=>r[2]).join(' ');
   case 'carismaNota':return ps.map(p=>p.ruoli.carisma?p.carismaNota:'').join(' ').trim();
@@ -939,6 +962,7 @@ function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
     case 'txt':return `<span class="rd">${esc(a[k])}</span>`;
     case 'nm':return `<span class="rd">${ps.map(p=>esc(p.nome)).join(' <span class="mut">e</span> ')}</span>`;
+    case 'nasc':return `<span class="rd">${ps.map(p=>esc(p.nasc)).join('<br>')}</span>`;
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
     case 'stt':{const att=ps.filter(p=>p.stato!=='padre');if(!att.length)return `<span class="rd">${ps.map(p=>(STATI.find(s=>s[0]===p.stato)||[0,''])[1]).join(' · ')}</span>`;const on=att.every(p=>p.stato==='attivo'),mx=!on&&att.some(attiva);return `<button type="button" class="sw${on?' on':''}${mx?' mx':''}" data-st="1" role="switch" aria-checked="${on}" title="Attivo / non attivo"><i></i><span>${on?'Attivo':mx?'Misto':'Non attivo'}</span></button>`}
     case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
@@ -951,6 +975,7 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
   switch(t){
     case 'txt':return `<input type="text" data-k="${k}" value="${esc(a[k])}"${k==='indirizzo'?' placeholder="Via, numero, CAP Milano"':k==='figli'?' placeholder="Nomi separati da virgola"':''}>`;
     case 'nm':return `<div class="mm">${ps.map((p,i)=>`${i?'<span class="mut">e</span>':''}<input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}" placeholder="Nome">`).join('')}</div>`;
+    case 'nasc':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM">`).join('')}</div>`;
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
     case 'stt':return `<div class="mm${ps.length>1?' col':''}">${ps.map(p=>`<select data-k="stato" data-pid="${p.id}">${STATI.map(([v,n])=>`<option value="${v}"${p.stato===v?' selected':''}>${n}</option>`).join('')}</select>`).join('')}</div>`;
     case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
@@ -964,7 +989,7 @@ function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.
   if(!opz.some(o=>o[0]===so.k))opz.push([so.k,COLM[so.k][1]]);
   const bar=`<div class="cm-bar"><label for="cm-ord">Ordina per</label><select id="cm-ord">${opz.map(([k,t])=>`<option value="${k}"${so.k===k?' selected':''}>${t}</option>`).join('')}</select><button type="button" class="btn sm" data-sortdir="1" aria-label="Inverti l'ordine">${so.d>0?'▲':'▼'}</button></div>`;
   const rows=l.map(f=>{const ps=f.ps,v=valCol(f,'livello'),tl=(LIV.find(x=>x[0]===v)||[0,''])[1];
-    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}"><td class="cm"><div class="cm1"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</div><div class="cm2">${['casa','auto','forza','escludi'].map(k=>celleSola(f,k)).join('')}${celleSola(f,'stato')}<span class="fq" role="img" title="Frequenza: ${tl}" aria-label="Frequenza: ${tl}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span></div></td></tr>`}).join('');
+    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}"><td class="cm"><div class="cm1"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</div><div class="cm2">${['casa','auto','forza','escludi'].map(k=>celleSola(f,k)).join('')}<span class="cm-ro">${celleSola(f,'ruoli')}</span>${celleSola(f,'stato')}<span class="fq" role="img" title="Frequenza: ${tl}" aria-label="Frequenza: ${tl}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span></div></td></tr>`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(COLM[k][2]),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
@@ -1055,7 +1080,7 @@ function rendiDettaglio(){
   const p0=S.byId.get(S.selId),box=$('#detail-body');
   if(!p0){box.innerHTML=`<div class="vuoto">${ic('users')}Seleziona una riga dell'elenco.</div>`;return}
   const f=famDi(p0),ps=f.ps,a=ps[0],cp=ps.length>1,singoli=S.persone.filter(q=>q.coppiaId==null&&!ps.includes(q));
-  const mesiTxt=S.impost.mesi<24?S.impost.mesi+' mesi':(S.impost.mesi/12)+' anni';
+  const mesiTxt=S.impost.mesi<24?S.impost.mesi+' mesi':(S.impost.mesi/12===1?'1 anno':(S.impost.mesi/12)+' anni');
   const stU=ps.every(p=>p.stato===ps[0].stato)?ps[0].stato:'',lvU=ps.every(p=>p.livello===ps[0].livello)?ps[0].livello:0;
   const optSt=(v,mix)=>(mix&&!v?'<option value="" selected>Misto</option>':'')+STATI.map(([x,n])=>`<option value="${x}"${v===x?' selected':''}>${n}</option>`).join('');
   const optLv=(v,mix)=>(mix&&!v?'<option value="" selected>Diversa</option>':'')+LIV.map(([n,t,d])=>`<option value="${n}"${v===n?' selected':''}>${t} · ${d}</option>`).join('');
@@ -1070,7 +1095,7 @@ function rendiDettaglio(){
     <div class="fld" style="margin-top:.6rem"><label>Figli (nomi separati da virgola)</label><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Es. Marco, Giulia"><div class="mut" style="font-size:.8rem;margin-top:.2rem">Numero di figli: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></div></div>
     <h3>${cp?'Componenti della famiglia':'Persona'}</h3>
     ${ps.map(p=>`<div class="pers" data-pid="${p.id}"><div class="inl"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld" style="max-width:6rem"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
-      <div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div>
+      <div class="inl"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita <small class="mut">(GG/MM o GG/MM/AAAA)</small></label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="Es. 24/06"></div></div>
       ${cp?`<div class="inl"><div class="fld"><label>Stato</label><select data-k="stato" data-pid="${p.id}">${optSt(p.stato,false)}</select></div>${attiva(p)?`<div class="fld"><label>Frequenza</label><select data-k="livello" data-pid="${p.id}">${optLv(p.livello,false)}</select></div>`:''}</div>`:''}
       <div class="lbl" style="margin-bottom:.3rem">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
       <div class="fld" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" data-pid="${p.id}" value="${p.prec||0}"></div>
@@ -1147,6 +1172,25 @@ $('#f-undo').addEventListener('click',annullaDati);$('#f-redo').addEventListener
 $('#f-nuovo').addEventListener('click',()=>{
   azzeraFiltri();const p=normP({id:nuovoId(),nome:'',cognome:'',casa:true,auto:true});S.persone.push(p);riindicizza();ordina();modificato('Nuovo fratello inserito');S.selId=p.id;rendiFratelli();rendiDettaglio();
   const r=$(`#f-tab tr[data-id="${p.id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false);const i=$('#detail-body [data-k=cognome]');if(i)i.focus()});
+
+/* ---- Compleanni ---- */
+function nascParse(s){s=String(s||'').trim();if(!s)return null;let m=/^(\d{1,2})[\/.\-\s](\d{1,2})(?:[\/.\-\s](\d{2,4}))?$/.exec(s),g,me,a=null;
+  if(m){g=+m[1];me=+m[2];if(m[3]){a=+m[3];if(a<100)a+=a>30?1900:2000}}
+  else{m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);if(!m)return null;a=+m[1];me=+m[2];g=+m[3]}
+  if(me<1||me>12||g<1||g>31||new Date(2024,me-1,g).getMonth()!==me-1)return null;return {g,m:me,a}}
+const MESI_IT=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+let compMese=null;
+function apriCompleanni(){const n=new Date();if(!compMese)compMese={m:n.getMonth(),y:n.getFullYear()};
+  const {m,y}=compMese,l=[];let senza=0,inv=0;
+  S.persone.filter(attiva).forEach(p=>{if(!p.nasc){senza++;return}const d=nascParse(p.nasc);if(!d){inv++;return}if(d.m-1===m)l.push({p,d})});
+  l.sort((a,b)=>a.d.g-b.d.g||a.p.cognome.localeCompare(b.p.cognome,'it')||a.p.nome.localeCompare(b.p.nome,'it'));
+  const oggi=n.getMonth()===m&&n.getFullYear()===y?n.getDate():-1;
+  modale(`<div class="row" style="justify-content:space-between;margin-bottom:.6rem"><button class="btn sm" data-cm="-1" type="button" aria-label="Mese precedente">${ic('cl','s')}</button><h2 style="margin:0">${MESI_IT[m]} ${y}</h2><button class="btn sm" data-cm="1" type="button" aria-label="Mese successivo">${ic('cr','s')}</button></div>
+  <div class="cmp">${l.map(({p,d})=>`<div class="cmp-r${d.g===oggi?' oggi':''}"><b>${z2(d.g)}/${z2(d.m)}</b><span>${esc(nomeC(p))}</span><small>${d.a?`${y-d.a} anni`:''}</small></div>`).join('')||'<div class="vuoto">Nessun compleanno in questo mese.</div>'}</div>
+  <div class="mut" style="font-size:.78rem;margin-top:.8rem">${l.length} compleanni${senza?` · ${senza} persone senza data di nascita`:''}${inv?` · ${inv} date non riconosciute`:''}. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel CSV.</div>
+  <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
+    h.addEventListener('click',ev=>{const b=ev.target.closest('[data-cm]');if(!b)return;let mm=compMese.m+ +b.dataset.cm,yy=compMese.y;if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}compMese={m:mm,y:yy};apriCompleanni()})})}
+$('#f-comp').addEventListener('click',()=>{compMese=null;apriCompleanni()});
 /* ---- Registro ---- */
 function apriRegistro(){
   const tipi=[['','Tutto'],['dati','Dati'],['sorteggio','Sorteggi'],['calendario','Calendario'],['file','File'],['sistema','Sistema']];let fl='';
@@ -1155,7 +1199,7 @@ function apriRegistro(){
     $('#lg-f',h).addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;fl=b.dataset.t;$$('#lg-f .chip',h).forEach(x=>x.classList.toggle('on',x===b));$('#lg-l',h).innerHTML=lista()});
     $('#lg-x',h).addEventListener('click',()=>scarica('tesseract-registro.txt',S.registro.map(x=>`${fmtT(x.t)}\t${x.tipo}\t${x.m}`).join('\r\n'),'text/plain;charset=utf-8'))})}
 /* ---- CSV ---- */
-const CSV_COLS=['nome','cognome','sesso','telefono','indirizzo','coppia','casa','auto','escludi','forza','frequenza','ruoli','nota_carisma','figli','precedenti','stato'];
+const CSV_COLS=['nome','cognome','sesso','telefono','indirizzo','coppia','casa','auto','escludi','forza','frequenza','ruoli','nota_carisma','figli','precedenti','stato','nascita'];
 function csvParse(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';const d=[';','\t',','].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
   const rows=[];let r=[],c='',q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
@@ -1173,20 +1217,20 @@ const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|c
 function livDa(v){const s=norm(v);if(/^[1-4]$/.test(s))return +s;if(/^ass/.test(s))return 4;if(/^salt/.test(s))return 3;if(/^occ/.test(s))return 2;if(/^(lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];
 const sessoDaNome=n=>{const s=norm(n).split(/\s+/)[0];return /a$/.test(s)&&!ECC.includes(s)?'F':'M'};
-const SIN={tel:'telefono',cellulare:'telefono',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec'};
+const SIN={tel:'telefono',cellulare:'telefono',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
 function csvLeggi(testo){
   const righe=csvParse(testo);if(righe.length<2)return {errore:'Il file non contiene righe di dati.'};
   const col=righe[0].map(h=>SIN[norm(h).replace(/\s+/g,'_')]||null);if(!col.includes('nome'))return {errore:'Intestazione non riconosciuta: serve almeno la colonna «nome» (e di norma «cognome»).'};
   const avvisi=[],out=[],coppie=new Map();let doppi=0,ncp=0;
   righe.slice(1).forEach((r,i)=>{const o={};col.forEach((c,j)=>{if(c)o[c]=(r[j]||'').trim()});if(!o.nome&&!o.cognome){avvisi.push(`Riga ${i+2}: senza nome, ignorata.`);return}
-    const base={tel:o.telefono||'',indirizzo:o.indirizzo||'',casa:sino(o.casa),auto:sino(o.auto),escludi:sino(o.escludi),forza:sino(o.forza),livello:o.livello?livDa(o.livello):(sino(o.raro)?2:3),ruoli:ruoliDa(o.ruoli),carismaNota:o.carismaNota||'',figli:o.figli||'',prec:o.prec||0,stato:statoDa(o.stato)};
+    const base={tel:o.telefono||'',indirizzo:o.indirizzo||'',casa:sino(o.casa),auto:sino(o.auto),escludi:sino(o.escludi),forza:sino(o.forza),livello:o.livello?livDa(o.livello):(sino(o.raro)?2:3),ruoli:ruoliDa(o.ruoli),carismaNota:o.carismaNota||'',figli:o.figli||'',prec:o.prec||0,stato:statoDa(o.stato),nasc:o.nasc||''};
     if(sino(o.raro)&&!o.livello)base.livello=2;
     const mm=!o.coppia&&/^(.+?)\s+e\s+(.+)$/i.exec(o.nome||'');
     if(mm){let n1=mm[1].trim(),n2=mm[2].trim(),cg=o.cognome||'';
       if(!cg){const pz=n2.split(/\s+/);if(pz.length>1){cg=pz.pop();n2=pz.join(' ')}}
       let s1=sessoDaNome(n1),s2=sessoDaNome(n2);if(s1===s2){s1='M';s2='F';doppi++}
       const k='__riga'+(ncp++);const a=normP(Object.assign({id:0,nome:n1,cognome:cg,sesso:s1},JSON.parse(JSON.stringify(base)))),b=normP(Object.assign({id:0,nome:n2,cognome:cg,sesso:s2},JSON.parse(JSON.stringify(base))));
-      a._c=b._c=k;coppie.set(k,[a,b]);out.push(a,b);return}
+      a.nasc=b.nasc='';a._c=b._c=k;coppie.set(k,[a,b]);out.push(a,b);return}
     const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^f|donna|moglie/i.test(o.sesso||'')?'F':'M'},base));
     p._c=(o.coppia||'').trim();if(p._c){if(!coppie.has(p._c))coppie.set(p._c,[]);coppie.get(p._c).push(p)}out.push(p)});
   let nc=0;coppie.forEach((l,k)=>{if(l.length===2){nc++;l.forEach(p=>{p.coppiaId=nc})}else avvisi.push(`Coppia «${k}»: ${l.length} persona/e invece di 2, trattate come singoli.`)});
@@ -1206,8 +1250,8 @@ function applicaImport(nuovi,modo){
   ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.lock.clear();modificato(`Importazione da CSV (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
   if(du)toast('Responsabile e vice duplicati nel file: mantenuto il primo di ciascuno.')}
 function scarica(nome,testo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function csvEsporta(){const rows=[CSV_COLS.join(';')];S.persone.forEach(p=>{const r=Object.keys(p.ruoli).filter(k=>p.ruoli[k]).join('+');rows.push([p.nome,p.cognome,p.sesso,p.tel,p.indirizzo,p.coppiaId!=null?'C'+p.coppiaId:'',p.casa?'sì':'',p.auto?'sì':'',p.escludi?'sì':'',p.forza?'sì':'',p.livello,r,p.carismaNota,p.figli,p.prec||'',(STATI.find(s=>s[0]===p.stato)||[0,''])[1]].map(csvCella).join(';'))});scarica('tesseract-elenco.csv','﻿'+rows.join('\r\n'))}
-function csvModello(){const rows=[CSV_COLS.join(';'),'Mario e Anna;Rossi;;+39 000 0000 111;Via Esempio 1, 20100 Milano;;sì;sì;;;4;cantore;;Marco, Giulia;','Luca;Bianchi;M;;Via Esempio 2, 20100 Milano;;;sì;sì;;2;didascalo;;;','Paolo;Verdi;M;;Via Esempio 3, 20100 Milano;;sì;;;;3;presbitero+carisma;Missione in Asia;;','Giorgio;Neri;M;;Via Esempio 4, 20100 Milano;C1;sì;sì;;;4;;;Elena;','Marta;Neri;F;;Via Esempio 4, 20100 Milano;C1;sì;sì;;;4;;;Elena;'];scarica('tesseract-modello.csv','﻿'+rows.map((r,i)=>i?r+';':r).join('\r\n'))}
+function csvEsporta(){const rows=[CSV_COLS.join(';')];S.persone.forEach(p=>{const r=Object.keys(p.ruoli).filter(k=>p.ruoli[k]).join('+');rows.push([p.nome,p.cognome,p.sesso,p.tel,p.indirizzo,p.coppiaId!=null?'C'+p.coppiaId:'',p.casa?'sì':'',p.auto?'sì':'',p.escludi?'sì':'',p.forza?'sì':'',p.livello,r,p.carismaNota,p.figli,p.prec||'',(STATI.find(s=>s[0]===p.stato)||[0,''])[1],p.nasc||''].map(csvCella).join(';'))});scarica('tesseract-elenco.csv','﻿'+rows.join('\r\n'))}
+function csvModello(){const rows=[CSV_COLS.join(';'),'Mario e Anna;Rossi;;+39 000 0000 111;Via Esempio 1, 20100 Milano;;sì;sì;;;4;cantore;;Marco, Giulia;','Luca;Bianchi;M;;Via Esempio 2, 20100 Milano;;;sì;sì;;2;didascalo;;;','Paolo;Verdi;M;;Via Esempio 3, 20100 Milano;;sì;;;;3;presbitero+carisma;Missione in Asia;;','Giorgio;Neri;M;;Via Esempio 4, 20100 Milano;C1;sì;sì;;;4;;;Elena;','Marta;Neri;F;;Via Esempio 4, 20100 Milano;C1;sì;sì;;;4;;;Elena;'];scarica('tesseract-modello.csv','﻿'+rows.map((r,i)=>i?r+';;':r).join('\r\n'))}
 $('#f-csv').addEventListener('click',()=>modale(`<h2>Importa ed esporta</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 1rem">Il formato è un file CSV, che Excel apre e salva («CSV delimitato dal separatore di elenco»). Una riga con due nomi uniti da «e» (ad esempio «Claudio e Daniela», cognome «Passari») è importata come coppia.</p><div class="csvb"><button class="btn" id="csv-i" type="button">Importa da file CSV…</button><button class="btn" id="csv-e" type="button">Esporta l'elenco in CSV</button><button class="btn" id="csv-m" type="button">Scarica il modello per Excel</button></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
   $('#csv-i',h).addEventListener('click',()=>{$('#f-file').click();chiudiHost()});$('#csv-e',h).addEventListener('click',csvEsporta);$('#csv-m',h).addEventListener('click',csvModello)}));
 $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1231,6 +1275,7 @@ const RIS={gl:{js:'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre
 const caricaRis=(url,integ,css)=>new Promise((ok,ko)=>{const e=document.createElement(css?'link':'script');if(css){e.rel='stylesheet';e.href=url}else{e.src=url;e.async=true}e.integrity=integ;e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>ko(new Error('Risorsa non raggiungibile'));document.head.appendChild(e)});
 const libs={};
 const lib=n=>libs[n]||(libs[n]=Promise.all([caricaRis(RIS[n].css,RIS[n].cssI,true),caricaRis(RIS[n].js,RIS[n].jsI,false)]).catch(e=>{delete libs[n];throw e}));
+const etichetta=(t,a)=>{const d=document.createElement('div');d.className='pinlbl';d.innerHTML=`<b>${esc(t)}</b>${a?`<small>${esc(a)}</small>`:''}`;return d};
 const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:false,fam:[],lug:[],
   webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}},
   attr:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
@@ -1262,8 +1307,8 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
       if(eng==='gl')new maplibregl.Marker({element:wrap,anchor:'bottom'}).setLngLat([lng,lat]).addTo(this.map);
       else if(eng==='lf'){wrap.className='pw';this.mk.set(key,L.marker([lat,lng],{icon:L.divIcon({className:'lfi',html:wrap,iconSize:[0,0]}),keyboard:false}).addTo(this.map))}
       else if(b){wrap.className='pw';wrap.style.left=((lng-b.o)/(b.O-b.o)*100)+'%';wrap.style.top=((1-(lat-b.a)/(b.A-b.a))*100)+'%';$('#schema').appendChild(wrap)}};
-    pf.forEach(f=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin';el.type='button';el.innerHTML=`<span>${f.ps.length}</span>`;el.title=f.ps.map(nomeC).join(' e ');wrap.appendChild(el);el.addEventListener('click',ev=>{ev.stopPropagation();selFam(f.key,false)});piazza(f.key,f.lat,f.lng,wrap)});
-    pl.forEach(l=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin lug';el.type='button';el.innerHTML=`<span>${ic('star','s')}</span>`;el.title=l.nome;wrap.appendChild(el);el.addEventListener('click',ev=>{ev.stopPropagation();selFam('L'+l.id,false)});piazza('L'+l.id,l.lat,l.lng,wrap)});
+    pf.forEach(f=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin';el.type='button';el.innerHTML=`<span>${f.ps.length}</span>`;el.title=f.ps.map(nomeC).join(' e ');wrap.appendChild(el);wrap.appendChild(etichetta(f.ps.map(nomeC).join(' e '),f.ind));el.addEventListener('click',ev=>{ev.stopPropagation();selFam(f.key,false)});piazza(f.key,f.lat,f.lng,wrap)});
+    pl.forEach(l=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin lug';el.type='button';el.innerHTML=`<span>${ic('star','s')}</span>`;el.title=l.nome;wrap.appendChild(el);wrap.appendChild(etichetta(l.nome||'Luogo di celebrazione',l.ind));el.addEventListener('click',ev=>{ev.stopPropagation();selFam('L'+l.id,false)});piazza('L'+l.id,l.lat,l.lng,wrap)});
     if(b){if(eng==='gl')this.map.fitBounds([[b.o,b.a],[b.O,b.A]],{padding:60,duration:0});else if(eng==='lf')this.map.fitBounds([[b.a,b.o],[b.A,b.O]],{padding:[40,40]})}
     this.aggiorna();
   },
@@ -1275,9 +1320,9 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
   vai(key,anim){const f=this.fam.find(x=>x.key===key)||this.lug.find(l=>'L'+l.id===key);if(!f||f.lat==null||!this.map)return;
     if(this.eng==='gl')this.map.flyTo({center:[f.lng,f.lat],zoom:14,duration:anim===false?0:600});
     else if(this.eng==='lf')this.map.setView([f.lat,f.lng],15,{animate:anim!==false})},
-  aggiorna(){this.fam.forEach(f=>{const w=this.els.get(f.key);if(!w)return;const el=w.firstChild,sel=S.mapSel===f.key;el.style.setProperty('--c',this.colore(f));w.style.display=S.mapVis.fr&&this.visibile(f)?'':'none';el.classList.toggle('sel',sel);
+  aggiorna(){this.fam.forEach(f=>{const w=this.els.get(f.key);if(!w)return;const el=w.firstChild,sel=S.mapSel===f.key;el.style.setProperty('--c',this.colore(f));w.style.display=S.mapVis.fr&&this.visibile(f)?'':'none';el.classList.toggle('sel',sel);w.classList.toggle('lbl',sel);
       if(this.eng==='lf'){const m=this.mk.get(f.key);if(m)m.setZIndexOffset(sel?1000:0)}else w.style.zIndex=sel?'5':''});
-    this.lug.forEach(l=>{const k='L'+l.id,w=this.els.get(k);if(!w)return;const sel=S.mapSel===k;w.style.display=S.mapVis.lu?'':'none';w.firstChild.classList.toggle('sel',sel);
+    this.lug.forEach(l=>{const k='L'+l.id,w=this.els.get(k);if(!w)return;const sel=S.mapSel===k;w.style.display=S.mapVis.lu?'':'none';w.firstChild.classList.toggle('sel',sel);w.classList.toggle('lbl',sel);
       if(this.eng==='lf'){const m=this.mk.get(k);if(m)m.setZIndexOffset(sel?1000:500)}else w.style.zIndex=sel?'6':'4'});
     rendiMapLista()}
 };
@@ -1330,11 +1375,45 @@ async function geocodificaMancanti(){
     if(lento)await new Promise(r=>setTimeout(r,1100))}
   geoInCorso=false;btn.disabled=false;if(ok)modificato(`Geocodifica degli indirizzi: ${ok} posizioni trovate`);rendiLuoghi();Mappa.mostra();toast(fine||`Posizioni trovate: ${ok}. Non trovate o fuori Milano: ${ko}.`)}
 $('#m-geo').addEventListener('click',geocodificaMancanti);
+/* ---- Suggerimenti per gli indirizzi: il testo digitato è inviato al servizio di geocodifica scelto in Impostazioni ---- */
+const AC_SEL='#m-luoghi input[data-c="ind"], #detail-body input[data-k="indirizzo"], #f-tab input[data-k="indirizzo"]';
+const AC={t:0,n:0,box:null,idx:-1,items:[],inp:null,sk:false};
+function acChiudi(){clearTimeout(AC.t);AC.n++;if(AC.box){AC.box.remove();AC.box=null}AC.items=[];AC.idx=-1}
+async function acCerca(q){const m=S.impost.mappa,k=encodeURIComponent(m.chiave||''),e=encodeURIComponent(q);
+  const comp=(n,via,civ,cap,cit)=>[(n&&n!==via?n:''),[via,civ].filter(Boolean).join(' '),[cap,cit].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('ac '+r.status);return r.json()};
+  let l=[];
+  if(m.fornitore==='geoapify'&&m.chiave){const j=await get(`https://api.geoapify.com/v1/geocode/autocomplete?text=${e}&filter=countrycode:it&bias=proximity:9.19,45.4642&limit=6&format=json&apiKey=${k}`);l=(j.results||[]).map(x=>({t:comp(x.name&&x.street?x.name:'',x.street||x.name,x.housenumber,x.postcode,x.city||x.town||x.village),lat:x.lat,lng:x.lon}))}
+  else if(m.fornitore==='maptiler'&&m.chiave){const j=await get(`https://api.maptiler.com/geocoding/${e}.json?country=it&autocomplete=true&limit=6&proximity=9.19,45.4642&key=${k}`);l=(j.features||[]).map(x=>({t:x.place_name||x.text,lat:x.center[1],lng:x.center[0]}))}
+  else{const j=await get(`https://photon.komoot.io/api/?q=${e}&limit=8&lat=45.4642&lon=9.19&location_bias_scale=0.5`);
+    l=(j.features||[]).filter(f=>f.properties&&f.properties.countrycode==='IT').map(f=>{const p=f.properties,via=p.street||(p.osm_key==='highway'?p.name:''),nome=p.street?p.name:(p.osm_key==='highway'?'':p.name);return {t:comp(nome,via,p.housenumber,p.postcode,p.city||p.district),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}})}
+  const v=new Set();return l.filter(x=>x.t&&!v.has(x.t)&&v.add(x.t)).slice(0,6)}
+function acMostra(inp,l){acChiudi();if(!l.length)return;AC.inp=inp;AC.items=l;const b=document.createElement('div');b.className='acbox';b.setAttribute('role','listbox');
+  b.innerHTML=l.map((x,i)=>`<button type="button" role="option" data-i="${i}">${esc(x.t)}</button>`).join('')+'<div class="acfn">Suggerimenti da un servizio esterno di geocodifica</div>';
+  document.body.appendChild(b);const r=inp.getBoundingClientRect(),w=Math.max(r.width,260);b.style.width=w+'px';b.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  let top=r.bottom+4;if(top+b.offsetHeight>innerHeight-8)top=Math.max(8,r.top-b.offsetHeight-4);b.style.top=top+'px';
+  b.addEventListener('pointerdown',ev=>{ev.preventDefault();const bt=ev.target.closest('button[data-i]');if(bt)acScegli(+bt.dataset.i)});AC.box=b}
+function acScegli(i){const x=AC.items[i],inp=AC.inp;if(!x||!inp)return;acChiudi();AC.sk=true;inp.value=x.t;inp.dispatchEvent(new Event('input',{bubbles:true}));
+  const lu=inp.closest('.lu');
+  if(lu){const l=S.luoghi.find(v=>v.id===+lu.dataset.id);if(l){l.lat=x.lat;l.lng=x.lng}}
+  else{const tr=inp.closest('tr[data-id]'),p0=tr?S.byId.get(+tr.dataset.id):S.byId.get(S.selId);if(p0)famDi(p0).ps.forEach(p=>{p.lat=x.lat;p.lng=x.lng})}
+  Mappa.sporca=true;inp.dispatchEvent(new Event('change',{bubbles:true}));AC.sk=false}
+document.addEventListener('input',e=>{const t=e.target;if(AC.sk||!(t instanceof HTMLInputElement)||!t.matches(AC_SEL))return;
+  clearTimeout(AC.t);const q=t.value.trim();if(q.length<3){acChiudi();return}
+  const my=++AC.n;AC.t=setTimeout(async()=>{try{const r=await acCerca(q);if(my!==AC.n||document.activeElement!==t)return;acMostra(t,r)}catch(x){acChiudi()}},350)});
+document.addEventListener('keydown',e=>{if(!AC.box||e.target!==AC.inp)return;const bt=$$('button',AC.box);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();AC.idx=(AC.idx+(e.key==='ArrowDown'?1:-1)+bt.length)%bt.length;bt.forEach((b,i)=>b.classList.toggle('on',i===AC.idx))}
+  else if(e.key==='Enter'&&AC.idx>=0){e.preventDefault();acScegli(AC.idx)}
+  else if(e.key==='Escape'){e.stopPropagation();acChiudi()}},true);
+document.addEventListener('focusout',e=>{if(e.target===AC.inp)acChiudi()});
+addEventListener('resize',acChiudi);
+
 
 /* ================= Sorteggio: motore ================= */
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function costruisciUnita(unite){const m=new Map();S.persone.filter(attiva).forEach(p=>{const k=unite?hk(p):'s'+p.id;if(!m.has(k))m.set(k,[]);m.get(k).push(p.id)});return [...m.values()]}
-const parSab=()=>({dim:+$('#s-dim').value||7,tol:Math.max(0,+$('#s-tol').value||0),unite:$('#s-unite').checked,eq:+$('#s-eq').value/100,liv:$('#s-liv').checked,livf:+$('#s-livf').value/100,rari:$('#s-rari').checked,car:!$('#s-car').checked,flag:$('#s-flag').checked});
+const TOL_SAB=2;
+const parSab=()=>({dim:+$('#s-dim').value||7,tol:TOL_SAB,casa:$('#s-casa').checked,cant:$('#s-cant').checked,unite:$('#s-unite').checked,eq:+$('#s-eq').value/100,liv:$('#s-liv').checked,livf:+$('#s-livf').value/100,rari:$('#s-rari').checked,car:!$('#s-car').checked,flag:$('#s-flag').checked});
 const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,cant:$('#m-cant').checked,casa:$('#m-casa').checked,liv:$('#m-liv').checked,rari:$('#m-rari').checked,car:!$('#m-car').checked,flag:$('#m-flag').checked});
 const ordinaPes=(a,w)=>a.map(u=>({u,k:Math.pow(Math.random(),1/Math.max(w(u),1e-9))})).sort((x,y)=>y.k-x.k).map(x=>x.u);
 const ordCogn=us=>us.slice().sort((a,b)=>{const x=upers(a)[0],y=upers(b)[0];return (x?x.cognome:'').localeCompare(y?y.cognome:'','it')});
@@ -1354,6 +1433,13 @@ function sorteggiaSabato(){
   const gr=[...bloccate,...forzati];let tot=gr.reduce((s,u)=>s+u.length,0);
   ordinaPes(norm_,w).forEach(u=>{if(tot<o.dim&&tot+u.length<=o.dim+o.tol){gr.push(u);tot+=u.length}});
   ordinaPes(fill,w).forEach(u=>{if(tot<o.dim-o.tol&&tot+u.length<=o.dim+o.tol){gr.push(u);tot+=u.length}});
+  {const attrs=[...(o.casa?['casa','auto']:[]),...(o.cant?['cant']:[])];
+   if(attrs.length){const miss=g=>attrs.filter(a=>!g.some(u=>ii(u)[a])).length;
+    for(let it=0;it<40&&miss(gr);it++){let fatto=false;
+      for(const c of ordinaPes(norm_.filter(u=>!gr.includes(u)),w)){if(!attrs.some(a=>!gr.some(u=>ii(u)[a])&&ii(c)[a]))continue;
+        for(const x of shuffle(gr.filter(u=>!bloccate.includes(u)&&!forzati.includes(u)&&u.length===c.length))){const g2=gr.map(u=>u===x?c:u);if(miss(g2)<miss(gr)){gr.splice(0,gr.length,...g2);fatto=true;break}}
+        if(fatto)break}
+      if(!fatto)break}}}
   const wm=Math.max(1e-9,...resto.map(w)),Pm={};resto.forEach(u=>{Pm[uk(u)]=w(u)/wm});
   const fix=[...bloccate,...forzati].map(uk),inG=new Set(gr.map(uk));
   S.board.sab={cont:[{unita:ordCogn(gr),resp:null},{unita:ordCogn(tutte.filter(u=>!inG.has(uk(u)))),resp:null}],eventoId:null,par:{dim:o.dim,tol:o.tol},P:Pm,fix};
@@ -1404,14 +1490,18 @@ function avvisi(c){const o=parMar(),w=[];if(!c.unita.length)return w;const us=c.
   if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');
   if(c.resp==null)w.push('nessun responsabile');else if(o.rc){const u=c.unita.find(x=>uk(x)===c.resp);if(u&&u.length<2)w.push('responsabile non in coppia')}
   return w}
+function avvisiSab(c){const o=parSab(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info);
+  if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
+  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');return w}
+const MULTI=new Set();
 function chipHTML(m,ci,ui,u,c,pool){
-  const ps=upers(u),key=uk(u),lock=S.lock.has(key),isR=c.resp===key,n=m==='sab'?cont(ps[0]):null;
-  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><b>${esc(unitLabel(u))}${n!=null?`<span class="cn" title="Preparazioni del sabato nel periodo">· ${n}</span>`:''}</b><small>${badgeU(u)}</small></span><span class="acts" style="display:flex">${m==='mar'&&!pool?`<button class="ib${isR?' on':''}" data-act="resp" title="Responsabile del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
+  const ps=upers(u),key=uk(u),lock=S.lock.has(key),isR=c.resp===key,n=m==='sab'&&mostraCont?cont(ps[0]):null;
+  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><b>${esc(unitLabel(u))}${n!=null?`<span class="cn" title="Preparazioni del sabato nel periodo">· ${n}</span>`:''}</b><small>${badgeU(u)}</small></span><span class="acts" style="display:flex">${m==='mar'&&!pool?`<button class="ib${isR?' on':''}" data-act="resp" title="Responsabile del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
 function colHTML(m,b,ci){
   const c=b.cont[ci],pool=ci===b.cont.length-1,ps=c.unita.flat().map(P);
   let meta='';
   if(!pool){const cs=c.unita.filter(u=>u.some(i=>P(i).casa)).length,au=c.unita.filter(u=>u.some(i=>P(i).auto)).length,cn=ps.filter(p=>p.ruoli.cant).length;
-    meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+(m==='mar'&&parMar().liv&&ps.length?`<span class="mt">Frequenza ${(ps.reduce((s,p)=>s+(p.livello||3),0)/ps.length).toFixed(1)}</span>`:'')+(m==='mar'?avvisi(c).map(w=>`<span class="mt w">${w}</span>`).join(''):'')}
+    meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+(m==='mar'&&parMar().liv&&ps.length?`<span class="mt">Frequenza ${(ps.reduce((s,p)=>s+(p.livello||3),0)/ps.length).toFixed(1)}</span>`:'')+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
   return `<section class="col ${pool?'p':'c'+(ci%6)}" data-cont="${ci}" data-mode="${m}"><header><b>${nomeCont(m,b,ci)}</b><span>${ps.length} persone</span></header>${pool&&c.unita.length>6?'<input class="pq" type="text" placeholder="Cerca nell\'elenco">':''}<div class="meta">${meta}</div><div class="cl">${c.unita.map((u,ui)=>chipHTML(m,ci,ui,u,c,pool)).join('')||'<div class="mut" style="font-size:.8rem;padding:.5rem .2rem">Nessuno</div>'}</div></section>`}
 function rendiBoard(m){
   const b=S.board[m],el=bEl(m);
@@ -1428,6 +1518,9 @@ function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.l
 function annulla(m){const h=S.hist[m];if(!h.u.length)return;h.r.push(JSON.stringify(S.board[m]));S.board[m]=JSON.parse(h.u.pop());rendiBoard(m)}
 function ripeti(m){const h=S.hist[m];if(!h.r.length)return;h.u.push(JSON.stringify(S.board[m]));S.board[m]=JSON.parse(h.r.pop());rendiBoard(m)}
 function trova(m,key){const b=S.board[m];if(!b)return null;for(let ci=0;ci<b.cont.length;ci++){const ui=b.cont[ci].unita.findIndex(u=>uk(u)===key);if(ui>=0)return [ci,ui]}return null}
+function muoviMolti(m,keys,cj){const b=S.board[m];snap(m);let n=0;
+  keys.forEach(k=>{const p=trova(m,k);if(!p||p[0]===cj)return;const u=b.cont[p[0]].unita.splice(p[1],1)[0];if(b.cont[p[0]].resp===uk(u))b.cont[p[0]].resp=null;b.cont[cj].unita.push(u);if(cj===b.cont.length-1)S.lock.delete(uk(u));n++});
+  MULTI.clear();rendiBoard(m);if(n)toast(n+' elementi spostati.')}
 function muovi(m,ci,ui,cj){const b=S.board[m];snap(m);const u=b.cont[ci].unita.splice(ui,1)[0];if(b.cont[ci].resp===uk(u))b.cont[ci].resp=null;b.cont[cj].unita.push(u);if(cj===b.cont.length-1)S.lock.delete(uk(u));rendiBoard(m)}
 function scambia(m,ci,ui,cj,uj){if(ci===cj&&ui===uj)return;const b=S.board[m];snap(m);const A=b.cont[ci].unita[ui],B=b.cont[cj].unita[uj];b.cont[ci].unita[ui]=B;b.cont[cj].unita[uj]=A;
   if(b.cont[ci].resp===uk(A))b.cont[ci].resp=uk(B);if(b.cont[cj].resp===uk(B)&&ci!==cj)b.cont[cj].resp=uk(A);
@@ -1441,16 +1534,16 @@ function iniziaDrag(e,chip){
   let drag=false,ghost=null;
   const hit=(x,y)=>document.elementFromPoint(x,y);
   const evid=t=>{$$('.over').forEach(n=>n.classList.remove('over'));const tc=t&&t.closest('.uchip'),col=t&&t.closest('.col');if(tc&&tc!==chip)tc.classList.add('over');else if(col)col.classList.add('over')};
-  const mv=ev=>{if(!drag&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){drag=true;ghost=chip.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=chip.offsetWidth+'px';document.body.appendChild(ghost);chip.classList.add('dragging')}
+  const mv=ev=>{if(!drag&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){drag=true;document.body.classList.add('dragging-on');ghost=chip.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=chip.offsetWidth+'px';document.body.appendChild(ghost);chip.classList.add('dragging')}
     if(drag){ghost.style.transform=`translate(${ev.clientX+10}px,${ev.clientY+10}px)`;evid(hit(ev.clientX,ev.clientY))}};
   const fine=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',fine);window.removeEventListener('pointercancel',fine);
-    $$('.over').forEach(n=>n.classList.remove('over'));chip.classList.remove('dragging');
+    $$('.over').forEach(n=>n.classList.remove('over'));chip.classList.remove('dragging');document.body.classList.remove('dragging-on');
     if(ghost)ghost.remove();
     if(ev.type==='pointercancel')return;
-    if(!drag){apriMenu(chip,m,key);return}
+    if(!drag){if(e.ctrlKey||e.shiftKey||e.metaKey){MULTI.has(key)?MULTI.delete(key):MULTI.add(key);rendiBoard(m);return}apriMenu(chip,m,key);return}
     const t=hit(ev.clientX,ev.clientY),tc=t&&t.closest('.uchip'),col=t&&t.closest('.col');
     if(tc&&tc!==chip&&tc.dataset.mode===m)scambia(m,ci,ui,+tc.dataset.ci,+tc.dataset.ui);
-    else if(col&&col.dataset.mode===m&&+col.dataset.cont!==ci)muovi(m,ci,ui,+col.dataset.cont)};
+    else if(col&&col.dataset.mode===m&&(MULTI.has(key)&&MULTI.size>1?true:+col.dataset.cont!==ci)){if(MULTI.has(key)&&MULTI.size>1)muoviMolti(m,[...MULTI],+col.dataset.cont);else muovi(m,ci,ui,+col.dataset.cont)}};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',fine);window.addEventListener('pointercancel',fine);
   if(e.pointerType!=='touch')e.preventDefault();
 }
@@ -1463,14 +1556,15 @@ function apriMenu(chip,m,key){
   if(m==='mar'&&!pool)h+=it(b.cont[ci].resp===key?'Rimuovi come responsabile':'Imposta come responsabile','resp','star');
   h+=it('Sostituisci con… <kbd class="k">F7</kbd>','sost','swap');
   if(!pool)h+=it(S.lock.has(key)?'Sblocca':'Blocca nel gruppo','lock','lock');
-  h+='<hr><div class="t">Sposta in</div>';
-  b.cont.forEach((c,j)=>{if(j!==ci)h+=`<button data-a="mv" data-j="${j}">${j===last?(m==='sab'?'Disponibili (rimuovi dal gruppo)':'Non assegnati'):(m==='sab'?'Gruppo estratto':'Gruppo '+(j+1))}</button>`});
+  h+=it(MULTI.has(key)?'Togli dalla selezione':'Aggiungi alla selezione','msel','users');if(MULTI.size)h+=it('Azzera la selezione ('+MULTI.size+')','mclr');
+  h+='<hr><div class="t">Sposta in'+(MULTI.size>1&&MULTI.has(key)?' ('+MULTI.size+' selezionati)':'')+'</div>';
+  b.cont.forEach((c,j)=>{if(j!==ci||(MULTI.size>1&&MULTI.has(key)))h+=`<button data-a="mv" data-j="${j}">${j===last?(m==='sab'?'Disponibili (rimuovi dal gruppo)':'Non assegnati'):(m==='sab'?'Gruppo estratto':'Gruppo '+(j+1))}</button>`});
   const p=document.createElement('div');p.className='pop';p.id='pop';p.innerHTML=h;document.body.appendChild(p);
   const r=chip.getBoundingClientRect();let top=r.bottom+4,left=r.left;
   if(top+p.offsetHeight>innerHeight-8)top=Math.max(8,r.top-p.offsetHeight-4);if(left+p.offsetWidth>innerWidth-8)left=innerWidth-p.offsetWidth-8;
   p.style.top=top+'px';p.style.left=Math.max(8,left)+'px';
   p.addEventListener('click',ev=>{const bt=ev.target.closest('button');if(!bt)return;const a=bt.dataset.a;chiudiPop();
-    if(a==='resp')impostaResp(m,ci,key);else if(a==='sost')apriSostituisci();else if(a==='lock')blocca(key);else if(a==='mv'){const q=trova(m,key);if(q)muovi(m,q[0],q[1],+bt.dataset.j)}});
+    if(a==='resp')impostaResp(m,ci,key);else if(a==='sost')apriSostituisci();else if(a==='lock')blocca(key);else if(a==='msel'){MULTI.has(key)?MULTI.delete(key):MULTI.add(key);rendiBoard(m)}else if(a==='mclr'){MULTI.clear();rendiBoard(m)}else if(a==='mv'){if(MULTI.size>1&&MULTI.has(key))muoviMolti(m,[...MULTI],+bt.dataset.j);else{const q=trova(m,key);if(q)muovi(m,q[0],q[1],+bt.dataset.j)}}});
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.uchip'))chiudiPop()});
 function apriSostituisci(){
@@ -1489,18 +1583,20 @@ function apriSostituisci(){
   el.addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;const chip=b.closest('.uchip'),key=+chip.dataset.key,ci=+chip.dataset.ci;if(b.dataset.act==='resp')impostaResp(m,ci,key);else if(b.dataset.act==='lock')blocca(key)});
   el.addEventListener('input',e=>{const q=e.target.closest('.pq');if(!q)return;const v=q.value.toLowerCase();$$('.col.p .uchip',el).forEach(c=>{c.hidden=!c.dataset.t.includes(v)})})});
 $('#s-eq').addEventListener('input',e=>{$('#s-eqv').textContent=e.target.value+'%'});
-const mesiDaSlider=v=>{let m=Math.round(3*Math.pow(400,v/100));if(m>24)m=Math.round(m/12)*12;return clampMesi(m)};
-const sliderDaMesi=m=>Math.round(100*Math.log(m/3)/Math.log(400));
-const txtMesi=m=>m<24?m+' mesi':(m/12)+' anni';
-function aggFin(){$('#s-fin').value=sliderDaMesi(S.impost.mesi);$('#s-finv').textContent=txtMesi(S.impost.mesi)}
-$('#s-fin').addEventListener('input',e=>{S.impost.mesi=mesiDaSlider(+e.target.value);$('#s-finv').textContent=txtMesi(S.impost.mesi);salvaImp();rendiFratelli();rendiDettaglio();rendiBoard('sab')});
-$('#s-fin').addEventListener('change',()=>{if(G.stato==='google')caricaStorico().then(()=>{rendiFratelli();rendiDettaglio();rendiBoard('sab')}).catch(()=>{})});
+const txtMesi=m=>m<24?m+' mesi':(m/12===1?'1 anno':(m/12)+' anni');
+let mostraCont=LS.g('mostraCont',true)!==false;
+function aggFin(){$$('#s-per button').forEach(b=>b.classList.toggle('on',+b.dataset.m===S.impost.mesi));$('#s-mc').checked=mostraCont}
+$('#s-per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.mesi=+b.dataset.m;salvaImp();aggFin();rendiFratelli();rendiDettaglio();rendiBoard('sab');if(G.stato==='google')caricaStorico().catch(()=>{})});
+$('#s-mc').addEventListener('change',e=>{mostraCont=e.target.checked;LS.s('mostraCont',mostraCont);rendiBoard('sab')});
 function aggMar(){const modo=$('#m-modo .on').dataset.v;$('#m-nl').textContent=modo==='n'?'Numero di gruppi':'Fratelli per gruppo';const nc=S.persone.filter(p=>p.ruoli.cant).length;$('#m-cant-n').textContent=`Cantori disponibili: ${nc}. L'opzione vale fino a ${nc} gruppi.`;if(S.board.mar)rendiBoard('mar')}
 $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#m-modo button').forEach(x=>x.classList.toggle('on',x===b));aggMar()});
 ['#m-casa','#m-rc','#m-cant'].forEach(s=>$(s).addEventListener('change',aggMar));
+[['s-unite','m-unite'],['s-rari','m-rari'],['s-car','m-car'],['s-flag','m-flag'],['s-casa','m-casa'],['s-cant','m-cant']].forEach(([a,b])=>{
+  $('#'+a).addEventListener('change',e=>{$('#'+b).checked=e.target.checked;aggMar()});
+  $('#'+b).addEventListener('change',e=>{$('#'+a).checked=e.target.checked})});
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
-function impostaModo(m){S.mode=m;chiudiPop();$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#par-sab').hidden=m!=='sab';$('#par-mar').hidden=m!=='mar';$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';rendiBoard(m);requestAnimationFrame(updSB)}
-function sorteggia(){if(S.mode==='sab')sorteggiaSabato();else{if($('#m-cant').checked&&(+$('#m-n').value||1)>S.persone.filter(p=>p.ruoli.cant).length&&$('#m-modo .on').dataset.v==='n')toast('Troppi gruppi per avere un cantore in ciascuno: opzione ignorata.');sorteggiaMartedi()}S.sel=null;{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?`Sorteggio del gruppo singolo: ${b.cont[0].unita.flat().length} persone`:`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}rendiBoard(S.mode);toast(S.mode==='sab'?'Gruppo estratto.':'Gruppi creati.')}
+function impostaModo(m){S.mode=m;MULTI.clear();chiudiPop();$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#par-sab').hidden=m!=='sab';$('#par-mar').hidden=m!=='mar';$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';rendiBoard(m);requestAnimationFrame(updSB)}
+function sorteggia(){if(S.mode==='sab')sorteggiaSabato();else{if($('#m-cant').checked&&(+$('#m-n').value||1)>S.persone.filter(p=>p.ruoli.cant).length&&$('#m-modo .on').dataset.v==='n')toast('Troppi gruppi per avere un cantore in ciascuno: opzione ignorata.');sorteggiaMartedi()}S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`:`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}rendiBoard(S.mode);toast(S.mode==='sab'?'Gruppo estratto.':'Gruppi creati.')}
 $('#b-go').addEventListener('click',sorteggia);
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
@@ -1670,7 +1766,7 @@ async function calLista(a,b,soloApp){let pt='',out=[];
   do{const j=await api(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${enc(a.toISOString())}&timeMax=${enc(b.toISOString())}`+(soloApp?`&privateExtendedProperty=${enc('tess=1')}`:'')+(pt?`&pageToken=${enc(pt)}`:''));
     out.push(...(j.items||[]).map(daG).filter(Boolean));pt=j.nextPageToken||''}while(pt);return out}
 const unisciEv=l=>{l.forEach(e=>{const i=S.eventi.findIndex(x=>x.id===e.id);if(i>=0)S.eventi[i]=e;else S.eventi.push(e)})};
-async function caricaStorico(){const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+200);unisciEv(await calLista(a,b,true))}
+async function caricaStorico(){const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+200);unisciEv(await calLista(a,b,true));rinfresca()}
 async function calCrea(o){for(let t=0;t<3;t++){const id='tess'+Date.now().toString(32)+Math.random().toString(32).slice(2,6);
   try{const body=perG(o,false);body.id=id;return daG(await api(CAL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}))}catch(e){if(e.status!==409)throw e}}
   throw new Error('Impossibile creare l\'evento.')}
@@ -1690,7 +1786,7 @@ async function caricaVista(){
   const key=v==='mese'?'m'+d.getFullYear()+'-'+d.getMonth():'agenda';if(S.cal.caricati.has(key))return;
   let a,b;if(v==='mese'){a=new Date(d.getFullYear(),d.getMonth(),-7);b=new Date(d.getFullYear(),d.getMonth()+1,9)}else{a=new Date();a.setDate(a.getDate()-30);b=new Date();b.setDate(b.getDate()+120)}
   $('#c-stato').textContent='Caricamento…';
-  try{unisciEv(await calLista(a,b,false));S.cal.caricati.add(key);$('#c-stato').textContent='';rendiCal()}catch(e){$('#c-stato').textContent='';errore(e)}}
+  try{unisciEv(await calLista(a,b,false));S.cal.caricati.add(key);$('#c-stato').textContent='';rendiCal();rinfresca()}catch(e){$('#c-stato').textContent='';errore(e)}}
 function rendiCal(){
   const v=S.cal.vista,d=S.cal.mese,gg=G.stato==='google';
   $$('#c-vista button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -1740,7 +1836,7 @@ function apriEvento(id,def,agg){
   const inList=!val.luogo||S.luoghi.some(l=>l.nome+(l.ind?', '+l.ind:'')===val.luogo);
   const nPers=st?(st.unita?st.unita.flat().length:st.gruppi.flatMap(g=>g.unita).flat().length):0;
   const dr=`<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo?(st?'Inserisci nel calendario':'Nuovo evento'):'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
-    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Gruppo singolo':'Distribuzione in gruppi'}: ${nPers} persone. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
+    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Preparazione e celebrazione':'Distribuzione in gruppi'}: ${nPers} persone. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
     ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="inl"><div class="fld"><label for="ev-data">Data</label><input type="date" id="ev-data" value="${val.data}"></div><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
@@ -1763,11 +1859,11 @@ function apriEvento(id,def,agg){
     const btn=$('#ev-ok');btn.disabled=true;btn.textContent='Salvataggio…';
     try{const r=await salvaEvento(o,e);
       const m=(agg&&agg.mode)||(def&&def.mode);if(m&&S.board[m])S.board[m].eventoId=r.id;
-      chiudiHost();rendiCal();rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}
+      chiudiHost();rendiCal();rinfresca();
       toast(nuovo?'Evento inserito nel calendario.':'Evento aggiornato.')}
     catch(er){const b2=$('#ev-ok');if(b2){b2.disabled=false;b2.textContent=nuovo?'Pubblica nel calendario':'Salva le modifiche'}errore(er)}});
   const del=$('#ev-del');if(del)del.addEventListener('click',async()=>{if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='Confermare l\'eliminazione';return}
-    del.disabled=true;try{await eliminaEvento(e.id);['sab','mar'].forEach(m=>{if(S.board[m]&&S.board[m].eventoId===e.id)S.board[m].eventoId=null});chiudiHost();rendiCal();rendiFratelli();rendiDettaglio();stato();toast('Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
+    del.disabled=true;try{await eliminaEvento(e.id);['sab','mar'].forEach(m=>{if(S.board[m]&&S.board[m].eventoId===e.id)S.board[m].eventoId=null});chiudiHost();rendiCal();rinfresca();stato();toast('Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
 }
 function caricaEvento(e){
   const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);
@@ -1915,12 +2011,14 @@ $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salva
 /* ================= Navigazione, vista, tastiera ================= */
 const TAB=['fratelli','mappa','sorteggio','calendario','impostazioni'];
 const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
+function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}}
 function mostra(t){
   S.tab=t;chiudiPop();TAB.forEach(k=>{$('#p-'+k).hidden=k!==t});
   $$('.nv').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#titolo').textContent=TIT[t][0];$('#sottotitolo').textContent=TIT[t][1];
   if(t==='mappa')requestAnimationFrame(()=>{Mappa.mostra()});
   if(t==='sorteggio')rendiBoard(S.mode);
+  if(t==='fratelli'){rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   $('#content').scrollTop=0;requestAnimationFrame(updSB);
 }
