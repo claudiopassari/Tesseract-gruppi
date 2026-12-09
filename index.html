@@ -277,7 +277,7 @@ body.compatta .rw .av{width:1.6rem;height:1.6rem;font-size:.62rem}
   .rh,.rw{grid-template-columns:minmax(0,1fr) 4.6rem 2.6rem 2rem;gap:.5rem}
   .rh :nth-child(3),.rw>:nth-child(3){display:none}
   .tools select{width:100%}
-  .tools .srch{flex-basis:100%}
+  .tools .srch{flex-basis:8rem}
   .bar h1{font-size:1.25rem}
   .cal .dd{min-height:4.2rem}
   .evc{font-size:.62rem;padding:.05rem .2rem}
@@ -408,7 +408,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .tg{display:flex!important;gap:.65rem}
 @media (max-width:760px){
   #f-filtri{display:inline-flex}
-  .frm.fcoll #f-ruoli,.frm.fcoll #f-flags .chip{display:none}
+  .frm.fcoll #f-ruoli,.frm.fcoll #f-flags .chip,.frm.fcoll #f-tiporow{display:none}
   .tw{max-height:calc(100vh - 17rem);max-height:calc(100dvh - 17rem)}
   .frm:not(.fcoll) .tw{max-height:calc(100vh - 19rem);max-height:calc(100dvh - 19rem)}
 }
@@ -419,7 +419,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .spl #btn-file{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px;padding-inline:.55rem}
 .vlist{display:flex;flex-wrap:wrap;gap:.45rem}
 #f-filtri{display:inline-flex!important}
-.frm.fcoll #f-ruoli,.frm.fcoll #f-flags{display:none}
+.frm.fcoll #f-ruoli,.frm.fcoll #f-flags,.frm.fcoll #f-tiporow{display:none}
 .tools.vrow{margin-bottom:.6rem}
 .tools.r2{margin-bottom:.6rem}
 #f-conta{white-space:nowrap}
@@ -504,6 +504,33 @@ span.tgl{pointer-events:none}
 .cm2 .fq{margin-left:.5rem;margin-right:.2rem}
 @media (max-width:1000px){.tools.r2{flex-wrap:wrap!important;overflow:visible!important}}
 
+/* v0.10 */
+#f-r1{position:relative;flex-wrap:nowrap}
+#f-r1 .srch{flex:1 1 8rem;min-width:0}
+#f-r1>.btn{flex:none}
+.nb{display:inline-grid;place-items:center;min-width:1.1rem;height:1.1rem;padding:0 .25rem;border-radius:99px;background:var(--acc);color:var(--accink,#fff);font-size:.68rem;font-weight:700;margin-left:.2rem}
+.amenu{position:absolute;right:0;top:calc(100% + .3rem);z-index:60;background:var(--surf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:.4rem;min-width:16rem;display:flex;flex-direction:column;gap:.15rem}
+.amenu[hidden]{display:none}
+.amenu .btn{justify-content:flex-start;border-color:transparent;background:none;width:100%;box-shadow:none}
+.amenu .btn:hover{background:var(--surf2)}
+.amenu .bl{display:inline!important}
+.amenu .ah{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:.4rem .5rem .1rem}
+#f-r3{flex-wrap:nowrap;align-items:center}
+#f-conta{white-space:normal;flex:0 1 auto;min-width:0}
+.lptip{position:fixed;z-index:900;background:#222;color:#fff;font-size:.78rem;padding:.3rem .55rem;border-radius:8px;max-width:16rem;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.rich-t{width:100%;font:inherit;font-size:.9rem;line-height:1.45;border:1px solid var(--bd);border-radius:10px;padding:.5rem .6rem;background:var(--surf);color:var(--ink)}
+.in-c small{display:block;font-size:.74rem;color:var(--mut);margin-top:.15rem}
+@media (max-width:1000px){.bar2 .bl,.bar2 kbd{display:none}}
+@media (max-width:760px){
+  #f-r1>.btn .bl{display:none}
+  .seg.sm button{padding:.28rem .5rem;font-size:.78rem}
+  #f-vrow{gap:.35rem}
+  .par>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .par>h2::after{content:"\25BE";font-size:.9rem;color:var(--mut)}
+  .par.coll>h2::after{content:"\25B8"}
+  .par.coll>*:not(h2){display:none!important}
+}
+@media (max-width:1000px){#f-pan{display:none}}
 /* ---- Pergamena istituzionale (v0.7) ---- */
 html[data-tema="pergamena"]{--bg:#e8d9b0;--surf:#f6edd3;--surf2:#eddcb0;--bd:#cdb678;--gold:#c9a43a;--gold2:#e6c25a;--verde:#1f3d2b;--verde2:#2d5a3a;--porpora:#7a1f45;--porpora2:#5c1433;--accs:#ecd2c6}
 html[data-tema="pergamena"] body{background:radial-gradient(ellipse at 15% 0%,#f4e8c6 0,transparent 55%),radial-gradient(ellipse at 100% 100%,#d8c186 0,transparent 55%),var(--bg)}
@@ -657,6 +684,9 @@ html[data-tema="scriptorium"] .col.c3{--cc:#5b7fd1}
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-3.500l2-5.500h12l2 5.500V16M4 16h16M7.500 16v3M16.500 16v3"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.1"/></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.600"/><circle cx="15" cy="6" r="1.600"/><circle cx="9" cy="12" r="1.600"/><circle cx="15" cy="12" r="1.600"/><circle cx="9" cy="18" r="1.600"/><circle cx="15" cy="18" r="1.600"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="19" cy="12" r="1.700"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10.500v11H9zM5 15V4h10.500"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.200"/><circle cx="18" cy="6" r="2.200"/><circle cx="18" cy="18" r="2.200"/><path d="m8 11 8-4M8 13l8 4"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4.500-6.500z"/></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 11 13M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.200 7.500V19l-3.600-1.800v-4.700z"/></symbol>
@@ -718,28 +748,37 @@ html[data-tema="scriptorium"] .col.c3{--cc:#5b7fd1}
       <div id="detail-body"></div>
     </aside>
     <div class="frm" style="min-width:0">
+      <div class="tools r1" id="f-r1">
+        <div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div>
+        <button class="btn sm" id="f-filtri" type="button" aria-expanded="false" title="Filtri" aria-label="Filtri"><svg class="i s"><use href="#i-filter"/></svg><span class="bl">Filtri</span><span class="nb" id="f-nfilt" hidden></span></button>
+        <button class="btn sm" id="f-nuovo" type="button" title="Nuovo fratello" aria-label="Nuovo fratello"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
+        <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg></button>
+        <div class="amenu" id="f-amenu" hidden role="menu">
+          <div class="ah">Elenco</div>
+          <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
+          <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
+          <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Importa ed esporta (CSV)</span></button>
+          <div class="ah">Nuovi fratelli</div>
+          <button class="btn sm" id="f-rich" type="button" title="Prepara il messaggio con i campi da compilare"><svg class="i s"><use href="#i-share"/></svg><span class="bl">Richiedi i dati a un fratello</span></button>
+          <button class="btn sm" id="f-incolla" type="button" title="Incolla la risposta ricevuta e aggiorna l'anagrafica"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Incolla una risposta</span></button>
+          <input type="file" id="f-file" accept=".csv,.txt,text/csv" hidden>
+        </div>
+      </div>
       <div class="tools vrow" id="f-vrow">
         <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
-        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco" title="Per famiglia: le coppie sono in una sola riga. Per persona: una riga per ogni fratello."><button data-v="fam" type="button">Per famiglia</button><button data-v="per" type="button">Per persona</button></div>
+        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco" title="Famiglia: le coppie sono in una sola riga. Persona: una riga per ogni fratello."><button data-v="fam" type="button">Famiglia</button><button data-v="per" type="button">Persona</button></div>
         <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
-        <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine" aria-label="Colonne"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
-        <span style="flex:1"></span>
-        <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
-        <button class="btn sm" id="f-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
-        <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)" aria-label="Importa ed esporta"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">CSV</span></button>
-        <input type="file" id="f-file" accept=".csv,.txt,text/csv" hidden>
-      </div>
-      <div class="tools"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div></div>
-      <div class="tools r2" id="f-r2">
-        <div class="seg sm" id="f-tipo" role="group" aria-label="Tutti, singoli o coppie"><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="singoli" type="button">Solo singoli</button><button data-v="coppie" type="button">Solo coppie</button></div>
-        <button class="btn sm" id="f-filtri" type="button" aria-expanded="false"><svg class="i s"><use href="#i-filter"/></svg>Filtri</button>
         <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
-        <button class="btn sm" id="f-undo" type="button" title="Annulla" aria-label="Annulla" disabled><svg class="i s"><use href="#i-undo"/></svg></button>
-        <button class="btn sm" id="f-redo" type="button" title="Ripeti" aria-label="Ripeti" disabled><svg class="i s"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="tools r3" id="f-r3">
         <span class="mut" id="f-conta" style="font-size:.8rem"></span>
         <button class="btn sm gh" id="f-reset" type="button" hidden>Azzera i filtri</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="f-undo" type="button" title="Annulla" aria-label="Annulla" disabled><svg class="i s"><use href="#i-undo"/></svg></button>
+        <button class="btn sm" id="f-redo" type="button" title="Ripeti" aria-label="Ripeti" disabled><svg class="i s"><use href="#i-redo"/></svg></button>
       </div>
       <div class="tools frq"><span class="lbl">Frequenza</span><div class="rg" id="f-rng"></div></div>
+      <div class="tools" id="f-tiporow"><span class="lbl">Tipo</span><div class="seg sm" id="f-tipo" role="group" aria-label="Tutti, singoli o coppie"><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="singoli" type="button">Solo singoli</button><button data-v="coppie" type="button">Solo coppie</button></div></div>
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
         <button class="chip" data-fl="casa" type="button">Casa</button><button class="chip" data-fl="auto" type="button">Auto</button><button class="chip" data-fl="escludi" type="button">Escludi</button><button class="chip" data-fl="forza" type="button">Forza</button>
@@ -815,12 +854,12 @@ html[data-tema="scriptorium"] .col.c3{--cc:#5b7fd1}
     <div>
       <div class="bar2">
         <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
-        <button class="btn" id="b-undo" type="button" title="Ctrl+Z"><svg class="i s"><use href="#i-undo"/></svg>Annulla</button>
-        <button class="btn" id="b-redo" type="button" title="Ctrl+Y"><svg class="i s"><use href="#i-redo"/></svg>Ripeti</button>
-        <button class="btn" id="b-sost" type="button"><svg class="i s"><use href="#i-swap"/></svg>Sostituisci <kbd class="k">F7</kbd></button>
+        <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
+        <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
+        <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
         <span class="sp"></span>
-        <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo">Copia testo</button>
-        <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg>Inserisci nel calendario</button>
+        <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
+        <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
       </div>
       <div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). I fratelli bloccati restano al loro posto nei sorteggi successivi.</span></div>
       <div id="b-sab"></div>
@@ -1022,7 +1061,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.9',SW_DATA='09/12/2026';
+const SW_VER='0.10',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -1172,6 +1211,7 @@ function rendiToolbar(){
   $$('#f-ruoli .chip[data-rk]').forEach(b=>b.classList.toggle('on',filt.ruoli.has(b.dataset.rk)));
   $$('#f-rmode button').forEach(b=>b.classList.toggle('on',b.dataset.v===filt.rmode));
   $$('#f-tipo button').forEach(b=>b.classList.toggle('on',b.dataset.v===filt.tipo));
+  {const n=filt.ruoli.size+filt.fl.size+(filt.tipo!=='tutti'?1:0)+Object.keys(filt.col).length,e=$('#f-nfilt');e.hidden=!n;e.textContent=n}
   $$('#f-vis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vistaEl));
   {const pc=presetCorr();$$('#f-prs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===pc);if(b.dataset.v==='pers')b.hidden=pc!=='pers'})}
   $$('#f-flags .chip[data-fl]').forEach(b=>b.classList.toggle('on',filt.fl.has(b.dataset.fl)));
@@ -1251,6 +1291,7 @@ function rendiDettaglio(){
   const optLv=(v,mix)=>(mix&&!v?'<option value="" selected>Diversa</option>':'')+LIV.map(([n,t,d])=>`<option value="${n}"${v===n?' selected':''}>${t} · ${d}</option>`).join('');
   const sesso=cp?ps.find(p=>p.sesso==='M')||a:a;
   box.innerHTML=`<div class="row" style="margin-bottom:.9rem"><span class="av c${colH(f.key)}" style="width:3rem;height:3rem;font-size:.95rem">${esc(iniz(a))}</span><div><h2>${esc(unitLabelF(f))}</h2><div class="mut" style="font-size:.84rem">${cp?'Coppia':'Singolo'}</div></div></div>
+    <div class="row" style="margin:-.3rem 0 .8rem"><button class="btn sm" data-act="condividi" type="button">${ic('share','s')}Condividi contatto</button><button class="btn sm" data-act="richiedi" type="button">${ic('copy','s')}Richiedi aggiornamento</button></div>
     <h3>${cp?'Coppia':'Dati del fratello'}</h3>
     <div class="fld"><label>Cognome${cp?' (del marito)':''}</label><input type="text" data-k="cognome" value="${esc(a.cognome)}"></div>
     <div class="fld"><label>Frequenza${cp?' (per entrambi)':''}</label><select data-k="livello">${optLv(lvU,true)}</select></div>
@@ -1311,6 +1352,8 @@ $('#detail-body').addEventListener('change',e=>{if(e.target.dataset.k==='nome'||
 $('#detail-body').addEventListener('click',async e=>{
   const rk=e.target.closest('[data-rk]');if(rk){const p=S.byId.get(+rk.closest('.pers').dataset.pid);if(p){await impostaRuolo(p,rk.dataset.rk,!p.ruoli[rk.dataset.rk]);rendiFratelli();rendiDettaglio()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const p0=S.byId.get(S.selId);if(!p0)return;const a=b.dataset.act,f=famDi(p0);
+  if(a==='condividi'){condividi('Contatto '+unitLabelF(f),testoContatto(f));return}
+  if(a==='richiedi'){apriRichiesta(p0);return}
   if(a==='mappa'){S.mapSel=f.key;mostra('mappa')}
   else if(a==='sep'){f.ps.forEach(p=>{p.coppiaId=null});modificato('Coppia separata: '+unitLabelF(f));rendiFratelli();rendiDettaglio()}
   else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
@@ -1321,6 +1364,22 @@ $('#detail-body').addEventListener('click',async e=>{
 /* ---- Barra degli strumenti dell'elenco ---- */
 $('#f-ruoli-chips').innerHTML=RUOLI.map(([k,s,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');
 $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(b){const k=b.dataset.rk;filt.ruoli.has(k)?filt.ruoli.delete(k):filt.ruoli.add(k);rendiFratelli();return}const m=e.target.closest('#f-rmode button');if(m){filt.rmode=m.dataset.v;rendiFratelli()}});
+(()=>{const b=$('#f-altro'),m=$('#f-amenu'),ch=()=>{m.hidden=true;b.setAttribute('aria-expanded','false')};
+  b.addEventListener('click',e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',String(o))});
+  m.addEventListener('click',e=>{if(e.target.closest('.btn'))setTimeout(ch,0)});
+  document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#f-amenu'))ch()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')ch()})})();
+/* Pressione prolungata (dito): mostra l'etichetta dei pulsanti che sono solo icone. */
+(()=>{const SEL='.btn[title],.ib[title]';let t=null,tip=null,bloc=false,bt=null;
+  const nascondi=()=>{if(tip){tip.remove();tip=null}};
+  const mostra=el=>{const x=el.getAttribute('title')||el.getAttribute('aria-label');if(!x)return;nascondi();tip=document.createElement('div');tip.className='lptip';tip.textContent=x;document.body.appendChild(tip);
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest(SEL);if(!el)return;clearTimeout(t);t=setTimeout(()=>{mostra(el);bloc=true},420)},true);
+  const fine=()=>{clearTimeout(t);if(tip){clearTimeout(bt);bt=setTimeout(()=>{nascondi();bloc=false},1500)}else bloc=false};
+  document.addEventListener('pointerup',fine,true);document.addEventListener('pointercancel',()=>{clearTimeout(t);nascondi();bloc=false},true);
+  document.addEventListener('click',e=>{if(bloc){e.preventDefault();e.stopPropagation();bloc=false}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest(SEL)&&matchMedia('(pointer:coarse)').matches)e.preventDefault()})})();
+$$('.par>h2').forEach(h=>h.addEventListener('click',()=>{if(innerWidth<=760)h.parentElement.classList.toggle('coll')}));
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});
 $('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'?'per':'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
 $('#f-prs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==='pers')return;applicaPreset(b.dataset.v)});
@@ -1337,6 +1396,59 @@ $('#f-undo').addEventListener('click',annullaDati);$('#f-redo').addEventListener
 $('#f-nuovo').addEventListener('click',()=>{
   azzeraFiltri();const p=normP({id:nuovoId(),nome:'',cognome:'',casa:true,auto:true});S.persone.push(p);riindicizza();ordina();modificato('Nuovo fratello inserito');S.selId=p.id;rendiFratelli();rendiDettaglio();
   const r=$(`#f-tab tr[data-id="${p.id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false);const i=$('#detail-body [data-k=cognome]');if(i)i.focus()});
+
+/* ---- Condividi contatto, richiesta dati, incolla risposta ---- */
+const ruoliTxt=p=>RUOLI.filter(r=>p.ruoli[r[0]]).map(r=>r[2]).join(', ');
+function testoContatto(f){const ps=f.ps.slice().sort((a,b)=>a.sesso===b.sesso?0:a.sesso==='M'?-1:1),a=ps[0],L=[];
+  const riga=p=>`${p.nome} ${p.cognome}`.trim()+(ruoliTxt(p)?` (${ruoliTxt(p)})`:'');
+  if(ps.length>1){L.push(`Famiglia ${a.cognome}`);ps.forEach(p=>{L.push(riga(p));if(p.tel)L.push('Tel. '+p.tel)})}
+  else{L.push(riga(a));if(a.tel)L.push('Tel. '+a.tel)}
+  const ind=ps.map(p=>p.indirizzo).find(Boolean);if(ind)L.push('Indirizzo: '+ind);return L.join('\n')}
+async function condividi(titolo,testo){
+  if(navigator.share){try{await navigator.share({title:titolo,text:testo});return}catch(e){if(e&&e.name==='AbortError')return}}
+  modale(`<h2>${esc(titolo)}</h2><div class="fld"><textarea class="rich-t" rows="9" readonly>${esc(testo)}</textarea></div><div class="mut" style="font-size:.8rem;margin-bottom:.8rem">Questo dispositivo non offre la condivisione diretta: apri WhatsApp oppure copia il testo.</div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="sh-c" type="button">Copia testo</button><a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(testo)}">WhatsApp</a></div>`,h=>{$('#sh-c',h).addEventListener('click',()=>copiaTesto(testo))})}
+const CAMPI_RICH=[['nome','Nome'],['cognome','Cognome'],['sesso','Sesso (M o F)'],['tel','Telefono'],['indirizzo','Indirizzo (via, numero, CAP, città)'],['nasc','Data di nascita (gg/mm/aaaa)'],['coniuge','Coniuge (nome e cognome)'],['figli','Figli (nomi separati da virgola)']];
+function testoRichiesta(p){const c=p?partner(p):null,v=p?{nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,coniuge:c?`${c.nome} ${c.cognome}`.trim():'',figli:p.figli}:{};
+  const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
+  return `Ciao${p&&p.nome?' '+p.nome:''}, per ${p?'aggiornare':'completare'} l'anagrafica${com} ti chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti${p?' (correggi quelli già indicati se non sono esatti)':''}. Grazie!\n\n`+CAMPI_RICH.map(([k,t])=>`${t.replace(/ \(.*\)$/,'')}: ${v[k]||''}`).join('\n')}
+function apriRichiesta(p){const t=testoRichiesta(p||null);
+  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Il messaggio è pronto da inviare su WhatsApp o altrove. Quando il fratello risponde, copia la risposta e usa «Incolla una risposta»: i dati vengono riconosciuti e proposti per la conferma.</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="12">${esc(t)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
+    $('#rq-c',h).addEventListener('click',()=>copiaTesto($('#rq-t',h).value));$('#rq-s',h).addEventListener('click',()=>condividi('Richiesta dati',$('#rq-t',h).value))})}
+const ALIAS={nome:['nome'],cognome:['cognome'],sesso:['sesso'],tel:['telefono','tel','cellulare','cell','numero'],indirizzo:['indirizzo','via','residenza','abitazione','domicilio'],nasc:['data di nascita','nascita','nato','nata','compleanno'],coniuge:['coniuge','moglie','marito','sposo','sposa'],figli:['figli','figlio','figlie']};
+function estraiRisposta(t){const o={};
+  String(t||'').split(/\r?\n/).forEach(r=>{const m=/^\s*([^:=]{2,40}?)\s*[:=]\s*(.*)$/.exec(r);if(!m)return;const k0=nrm(m[1]),v=m[2].trim();if(!v)return;
+    for(const k of Object.keys(ALIAS)){if(!o[k]&&ALIAS[k].some(a=>k0===a||k0.startsWith(a+' '))){o[k]=v;break}}});
+  if(!Object.keys(o).length){const tel=/(\+?\d[\d\s().-]{7,}\d)/.exec(t),dt=/\b(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})\b/.exec(t);if(tel)o.tel=tel[1].trim();if(dt)o.nasc=dt[1];
+    const r1=String(t||'').split(/\r?\n/).map(x=>x.trim()).find(Boolean);if(r1&&!/\d/.test(r1)){const w=r1.split(/\s+/);if(w.length>=2){o.nome=w[0];o.cognome=w.slice(1).join(' ')}}}
+  if(o.sesso)o.sesso=/^\s*(f|donna|femmina)/i.test(o.sesso)?'F':/^\s*(m|uomo|maschio)/i.test(o.sesso)?'M':'';
+  if(o.nasc){const d=nascParse(o.nasc);if(d)o.nasc=`${z2(d.g)}/${z2(d.m)}${d.a?'/'+d.a:''}`}
+  return o}
+function cercaPersona(txt,escl){const t=new Set(nrm(txt).split(' ').filter(Boolean));if(!t.size)return null;
+  return S.persone.find(q=>q!==escl&&nrm(q.nome).split(' ')[0]&&t.has(nrm(q.nome).split(' ')[0])&&(nrm(q.cognome).split(' ').every(w=>t.has(w))||(t.size===1&&escl&&q.cognome===escl.cognome)))||null}
+function apriIncolla(){
+  modale(`<h2>Incolla una risposta</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Incolla il messaggio ricevuto (WhatsApp, SMS, email). Sono riconosciuti i campi «Nome: …», «Telefono: …» e simili; prima di salvare puoi correggere ogni dato.</div><div class="fld"><textarea class="rich-t" id="in-t" rows="8" placeholder="Nome: Mario&#10;Cognome: Rossi&#10;Telefono: 333 1234567"></textarea></div><div id="in-ris"></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="in-an" type="button">Analizza</button><button class="btn pri" id="in-ok" type="button" hidden>Salva nell'elenco</button></div>`,h=>{
+    let ex=null;
+    $('#in-an',h).addEventListener('click',()=>{const o=estraiRisposta($('#in-t',h).value);if(!Object.keys(o).length){$('#in-ris',h).innerHTML='<div class="note"><svg class="i s"><use href="#i-info"/></svg><span>Nessun dato riconosciuto. Il testo deve contenere righe del tipo «Nome: Mario».</span></div>';return}
+      ex=S.persone.find(q=>nrm(q.nome)===nrm(o.nome)&&nrm(q.cognome)===nrm(o.cognome))||null;
+      const att=k=>{if(!ex)return '';const c=ex.coniuge;const m={nome:ex.nome,cognome:ex.cognome,sesso:ex.sesso,tel:ex.tel,indirizzo:ex.indirizzo,nasc:ex.nasc,figli:ex.figli}[k];return m&&m!==o[k]&&o[k]?`<small>Attuale: ${esc(m)}</small>`:''};
+      $('#in-ris',h).innerHTML=(ex?`<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Nell'elenco esiste già <b>${esc(nomeC(ex))}</b>: i dati vuoti non cancellano quelli presenti.</span></div><div class="fld"><label for="in-m">Azione</label><select id="in-m"><option value="agg">Aggiorna la scheda esistente</option><option value="nuovo">Crea una nuova scheda</option></select></div>`:'<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Nessuna scheda corrispondente: sarà creata una nuova scheda.</span></div>')+
+        `<div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-c="nome" value="${esc(o.nome||'')}">${att('nome')}</div><div class="fld in-c"><label>Cognome</label><input type="text" data-c="cognome" value="${esc(o.cognome||'')}">${att('cognome')}</div></div>
+        <div class="inl"><div class="fld in-c" style="max-width:7rem"><label>Sesso</label><select data-c="sesso"><option value="">—</option><option value="M"${o.sesso==='M'?' selected':''}>Uomo</option><option value="F"${o.sesso==='F'?' selected':''}>Donna</option></select></div><div class="fld in-c"><label>Telefono</label><input type="text" data-c="tel" value="${esc(o.tel||'')}">${att('tel')}</div></div>
+        <div class="fld in-c"><label>Indirizzo</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}">${att('indirizzo')}</div>
+        <div class="inl"><div class="fld in-c"><label>Data di nascita</label><input type="text" data-c="nasc" value="${esc(o.nasc||'')}">${att('nasc')}</div><div class="fld in-c"><label>Coniuge</label><input type="text" data-c="coniuge" value="${esc(o.coniuge||'')}"></div></div>
+        <div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}">${att('figli')}</div>`;
+      $('#in-ok',h).hidden=false;$('#in-an',h).textContent='Analizza di nuovo'});
+    $('#in-ok',h).addEventListener('click',()=>{const v={};$$('[data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.trim()});
+      if(!v.nome&&!v.cognome){toast('Indicare almeno il nome o il cognome.');return}
+      const m=$('#in-m',h),agg=ex&&(!m||m.value==='agg');let p;
+      if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'M',casa:true,auto:true});S.persone.push(p);riindicizza()}
+      ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});
+      let cn=false;if(v.coniuge&&p.coppiaId==null){const q=cercaPersona(v.coniuge,p);if(q&&q.coppiaId==null){const nc=nuovaCoppia();p.coppiaId=nc;q.coppiaId=nc;cn=true}}
+      {const fam=famDi(p).ps;if(v.indirizzo&&v.indirizzo!==p.indirizzo)fam.forEach(q=>{q.indirizzo=v.indirizzo;q.lat=null;q.lng=null});if(v.figli)fam.forEach(q=>{q.figli=v.figli})}
+      sincronizzaCoppie();
+      ordina();riindicizza();modificato(`${agg?'Aggiornati i dati di':'Nuovo fratello da risposta:'} ${nomeC(p)}`);S.selId=p.id;rendiFratelli();rendiDettaglio();chiudiHost();
+      toast(`${agg?'Scheda aggiornata':'Scheda creata'}: ${nomeC(p)}.${v.coniuge&&!cn&&p.coppiaId==null?' Coniuge non trovato: collegalo dalla scheda.':''}`)})})}
+$('#f-rich').addEventListener('click',()=>apriRichiesta(null));$('#f-incolla').addEventListener('click',apriIncolla);
 
 /* ---- Compleanni ---- */
 function nascParse(s){s=String(s||'').trim();if(!s)return null;let m=/^(\d{1,2})[\/.\-\s](\d{1,2})(?:[\/.\-\s](\d{2,4}))?$/.exec(s),g,me,a=null;
@@ -1684,7 +1796,7 @@ function rendiBoard(m){
     el.innerHTML=`<div class="mut" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Persone assegnate: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b></div><div class="margrid">${b.cont.map((_,i)=>colHTML(m,b,i)).join('')}</div>`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal').lastChild.textContent=m==='sab'&&S.serie.b.length>1?`Inserisci i ${S.serie.b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
+function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal .t').textContent=m==='sab'&&S.serie.b.length>1?`Inserisci i ${S.serie.b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length)return;h.r.push(JSON.stringify(S.board[m]));S.board[m]=JSON.parse(h.u.pop());rendiBoard(m)}
@@ -1774,7 +1886,7 @@ function sorteggiaSerie(n){const usati=new Set(),date=sabatiSerie(n),b=[];
   for(let k=0;k<n;k++){S.board.sab=null;sorteggiaSabato(usati);const bd=S.board.sab;bd.cont[0].unita.flat().forEach(id=>usati.add(id));b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
   S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}
 function serieVai(i){const s=S.serie;if(!s.b[i])return;if(s.b[s.i]){s.b[s.i].board=S.board.sab;s.b[s.i].hist=S.hist.sab}s.i=i;S.board.sab=s.b[i].board;S.hist.sab=s.b[i].hist;S.sel=null;MULTI.clear();rendiBoard('sab')}
-function sorteggia(){if(S.mode==='sab'){const n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;if(n>1)sorteggiaSerie(n);else{S.serie={b:[],i:0};sorteggiaSabato()}}else{if($('#m-cant').checked&&(+$('#m-n').value||1)>S.persone.filter(p=>p.ruoli.cant).length&&$('#m-modo .on').dataset.v==='n')toast('Troppi gruppi per avere un cantore in ciascuno: opzione ignorata.');sorteggiaMartedi()}S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`):`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}rendiBoard(S.mode);toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):'Gruppi creati.')}
+function sorteggia(){if(S.mode==='sab'){const n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;if(n>1)sorteggiaSerie(n);else{S.serie={b:[],i:0};sorteggiaSabato()}}else{if($('#m-cant').checked&&(+$('#m-n').value||1)>S.persone.filter(p=>p.ruoli.cant).length&&$('#m-modo .on').dataset.v==='n')toast('Troppi gruppi per avere un cantore in ciascuno: opzione ignorata.');sorteggiaMartedi()}S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`):`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));rendiBoard(S.mode);toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):'Gruppi creati.')}
 $('#b-go').addEventListener('click',sorteggia);
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
