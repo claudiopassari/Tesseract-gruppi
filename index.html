@@ -1105,6 +1105,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
+      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare fratelli che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
       <h3>Preparazione e celebrazione</h3>
       <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
       <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sabati consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
@@ -1368,7 +1369,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.21',SW_DATA='09/12/2026';
+const SW_VER='0.22',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -2049,7 +2050,7 @@ addEventListener('resize',acChiudi);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function costruisciUnita(unite,flag){const m=new Map();S.persone.filter(attiva).forEach(p=>{const k=unite?hk(p)+(flag&&p.escludi?'|x':''):'s'+p.id;if(!m.has(k))m.set(k,[]);m.get(k).push(p.id)});return [...m.values()]}
 const TOL_SAB=1;
-const parSab=()=>({dim:Math.max(1,+$('#s-dim').value||7),tol:TOL_SAB,casa:$('#s-casa').checked,cant:$('#s-cant').checked,unite:$('#s-unite').checked,eq:0,liv:false,livf:0,rari:false,car:!$('#s-car').checked,flag:$('#s-flag').checked,rc:$('#s-rc').checked,idon:$('#s-idon').checked,ciclo:$('#s-ciclo .on').dataset.v==='ciclo'});
+const parSab=()=>({dim:Math.max(1,+$('#s-dim').value||7),tol:TOL_SAB,casa:$('#s-casa').checked,cant:$('#s-cant').checked,unite:$('#s-unite').checked,eq:0,liv:false,livf:0,rari:false,car:!$('#s-car').checked,flag:$('#s-flag').checked,rc:$('#s-rc').checked,idon:$('#s-idon').checked,ciclo:$('#s-ciclo .on').dataset.v==='ciclo',abb:!!($('#s-abb')&&$('#s-abb').checked)});
 const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,idon:$('#m-idon').checked,cant:$('#m-cant').checked,casa:$('#m-casa').checked,liv:false,rari:false,car:!$('#m-car').checked,flag:$('#m-flag').checked});
 const sincResp=b=>{b.cont.slice(0,-1).forEach(c=>{c.resp=c.unita.length?uk(c.unita[0]):null})};
 const ordCogn=us=>us.slice().sort((a,b)=>{const x=upers(a)[0],y=upers(b)[0];return (x?x.cognome:'').localeCompare(y?y.cognome:'','it')});
@@ -2084,6 +2085,16 @@ function integrita(b){const err=[],seen=new Map(),pid=new Map();
   pid.forEach((n,id)=>{if(n>1)err.push('persona duplicata '+id)});
   return err}
 function conIntegrita(gen){let b,er=[];for(let i=0;i<5;i++){b=gen();if(b.chiedi)return b;er=integrita(b);if(!er.length)return b}throw new Error('Controllo di integrità non superato: '+er.slice(0,3).join(', '))}
+/* Co-preparazione del sabato per famiglia: chiave 'a|b' -> numero di volte nello stesso gruppo. */
+let _cpSig='',_cpMap=null;
+const hkId=id=>{const p=S.byId.get(id);return p?hk(p):null};
+function cpAggiungi(par,ids){const ks=[...new Set(ids.map(hkId).filter(Boolean))];for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){const k=ks[a]<ks[b]?ks[a]+'|'+ks[b]:ks[b]+'|'+ks[a];par.set(k,(par.get(k)||0)+1)}}
+function coprepSab(){const fine=new Date();fine.setHours(23,59,59,999);
+  const ev=S.eventi.filter(e=>e.tipo==='sabato'&&new Date(e.inizio)<=fine);
+  const sig=ev.map(e=>e.id+e.inizio+((e.membri||[]).length)).join(',')+'#'+S.persone.length+'#'+S.persone.reduce((a,p)=>a+(p.coppiaId==null?0:(p.coppiaId+1)*p.id),0);
+  if(sig===_cpSig&&_cpMap)return _cpMap;
+  const par=new Map();ev.forEach(e=>cpAggiungi(par,e.membri&&e.membri.length?e.membri:(e.unita?e.unita.flat():[])));
+  _cpSig=sig;_cpMap=par;return par}
 /* Sabato: un solo gruppo, estrazione costruttiva a quote. */
 function genSab(o,st,opz){opz=opz||{};
   const tutte=costruisciUnita(o.unite,o.flag),I=new Map(tutte.map(u=>[uk(u),info(u)])),ii=u=>I.get(uk(u));
@@ -2094,6 +2105,7 @@ function genSab(o,st,opz){opz=opz||{};
   const forz=o.flag?ok.filter(u=>!fissi.has(uk(u))&&ii(u).forza):[];
   forz.forEach(u=>fissi.add(uk(u)));
   const lib=ok.filter(u=>!fissi.has(uk(u))),msg=[],dim=o.dim;
+  const AFF=o.abb?(opz.abb||coprepSab()):null;
   const gr=[...bloc,...forz];let tot=gr.reduce((s,u)=>s+u.length,0),pool=lib,wrap=false,rem=[];
   const cOn=o.ciclo||!!opz.serie;
   if(cOn){const da=lib.filter(u=>u.every(id=>!st.get(id))),nDa=da.reduce((s,u)=>s+u.length,0);
@@ -2103,15 +2115,21 @@ function genSab(o,st,opz){opz=opz||{};
       else return {chiedi:nDa}}
     else pool=da}
   const dentro=u=>gr.includes(u),lim=u=>tot+u.length<=dim+o.tol;
+  /* Estrazione pesata: la probabilità cala con la media delle volte in cui il candidato ha già preparato con chi è nel gruppo. */
+  const pk=c=>{if(!AFF||!gr.length||c.length<2)return rnd(c);
+    const fg=[...new Set(gr.flatMap(u=>u.map(hkId)).filter(Boolean))];
+    const w=c.map(u=>{const fu=[...new Set(u.map(hkId).filter(Boolean))];let t=0,n=0;fu.forEach(a=>fg.forEach(b=>{if(a!==b){t+=AFF.get(a<b?a+'|'+b:b+'|'+a)||0;n++}}));return n?1/Math.pow(1+t/n,2):1});
+    let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<c.length;i++){r-=w[i];if(r<=0)return c[i]}return c[c.length-1]};
   for(const c of criteri(o)){let fatto=false,uso=-1;
     for(let k=0;k<c.fs.length&&!fatto;k++){const f=c.fs[k];
       if(gr.some(u=>f(ii(u)))){fatto=true;uso=k;break}
       let cand=pool.filter(u=>!dentro(u)&&f(ii(u))&&lim(u)),fb=false;
       if(!cand.length&&cOn){cand=lib.filter(u=>!dentro(u)&&f(ii(u))&&lim(u));fb=cand.length>0}
-      if(cand.length){const u=rnd(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da un fratello ${o.ciclo?'che ha già preparato nel ciclo':'già estratto nella serie'}.`)}}
+      if(cand.length){const u=pk(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da un fratello ${o.ciclo?'che ha già preparato nel ciclo':'già estratto nella serie'}.`)}}
     if(!fatto)msg.push(`Vincolo «${c.n}» non soddisfatto: nessun candidato.`);
     else if(uso>0&&c.n==='responsabile')msg.push('Nessuna coppia idonea disponibile: la precedenza va all\'idoneità.')}
-  for(const u of shuffle(pool.filter(u=>!dentro(u)))){if(tot>=dim)break;gr.push(u);tot+=u.length}
+  if(AFF){while(tot<dim){const r=pool.filter(u=>!dentro(u));if(!r.length)break;const u=pk(r);gr.push(u);tot+=u.length}}
+  else for(const u of shuffle(pool.filter(u=>!dentro(u)))){if(tot>=dim)break;gr.push(u);tot+=u.length}
   if(tot<dim)msg.push(`Gruppo di ${tot} persone: candidati insufficienti per arrivare a ${dim}.`);
   const cgc=criteri(o).find(c=>c.n==='responsabile');let resp=null;
   if(cgc){for(const f of cgc.fs){const c=gr.filter(u=>f(ii(u)));if(c.length){resp=rnd(c);break}}}
@@ -2166,8 +2184,8 @@ function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;
 async function sorteggia(){
   if(S.mode==='sab'){const o=parSab(),n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;
     try{
-      if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set();
-        for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true}));applicaReg(st,bd);
+      if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepSab()):null;
+        for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true,abb}));applicaReg(st,bd);if(abb)cpAggiungi(abb,bd.cont[0].unita.flat());
           if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`Flag «Forza»: ${rip.map(unitLabel).join(', ')} già incluso in un sabato precedente della serie.`)}
           bd.cont[0].unita.flat().forEach(id=>vist.add(id));
           b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
@@ -2246,6 +2264,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
     L.push(['Come si forma il gruppo',`Ogni fratello o coppia ha un solo biglietto; la coppia vale due persone ma estrae un solo biglietto. I biglietti sono estratti a sorte finché si raggiungono ${o.dim} persone: se l'ultima estrazione è una coppia, il gruppo può superare di una persona.${o.unite?' Le coppie restano unite.':' Le coppie possono essere divise.'}`]);
     L.push(['Vincoli',vinc.length?`Sono rispettati in quest'ordine: ${vinc.join(', ')}. Chi soddisfa più requisiti li copre tutti insieme (la stessa persona può avere casa e macchina). Per un requisito ancora scoperto si estrae fra chi lo soddisfa. Se nessuno lo soddisfa, il vincolo è ignorato e compare un avviso. I vincoli prevalgono sul ciclo: se serve, può essere estratto chi ha già preparato (con avviso).`:'Nessun vincolo attivo: il gruppo è estratto a caso fra i fratelli candidati.']);
     L.push(['Ciclo di preparazione',o.ciclo?`Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando restano meno fratelli di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo. Nelle serie di sabati i fratelli già estratti nella serie sono considerati come già preparati.`:'Modalità «Libero»: nessun controllo sulla storia del ciclo, tutti i fratelli disponibili hanno la stessa probabilità. Nelle serie di sabati sono comunque evitati, finché possibile, i fratelli già estratti nella serie.']);
+    if(m==='sab')L.push(['Abbinamenti',o.abb?'Opzione attiva: dopo il primo fratello, ogni estrazione è pesata in modo che chi ha già preparato spesso con i fratelli del gruppo abbia meno probabilità (peso inversamente proporzionale al quadrato di 1 + media delle volte). I vincoli e il ciclo hanno la precedenza; la casualità è ridotta. Nelle serie, i gruppi già estratti contano come preparazioni.':'Opzione disattiva: le coppie di fratelli sono indipendenti dalla storia delle preparazioni.']);
     const rg=S.impost.regCiclo||'chiedi';
     L.push(['Quando si registra la preparazione',`${rg==='sempre'?'La preparazione è registrata automaticamente':rg==='chiedi'?'Ti viene chiesto se registrare':'Non è registrata in automatico'} quando inserisci il gruppo nel calendario o usi «Copia testo»; il pulsante «Registra nel ciclo» la registra o la annulla in qualsiasi momento. Un gruppo registrato non viene contato due volte.`])}
   else{
