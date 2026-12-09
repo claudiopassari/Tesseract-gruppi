@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.32** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.33** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e il salvataggio avviene solo su richiesta, con controllo dei conflitti. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.33
+
+1. **Compleanni** in una finestra ampia: tutto schermo sul telefono, circa il 75 % dello schermo sul PC, con «Chiudi» in alto e in basso.
+2. Ogni riga riporta giorno e giorno della settimana, nominativo, età che si compie, giorni mancanti, qualifica (Fratello, Sorella, Figlio); per i fratelli anche telefono, frequenza e ruoli; per i figli «figlio di» i genitori.
+3. Viste: Mese, Calendario (solo PC), Prossimi 30 giorni, Anno intero. Filtri: Tutti, Fratelli, Figli. Sul PC l'elenco è su due colonne.
+4. **PDF dei compleanni**: periodo (mese, intervallo, anno), persone (fratelli e/o figli), ordine (per data o per cognome), età facoltativa; in fondo le persone senza data di nascita. A4 verticale, con data di emissione e numero di pagina.
+5. **PDF dell'elenco della comunità** (da «Importa ed esporta»): una riga per famiglia in ordine alfabetico, coniugi riuniti; colonne facoltative (telefono, indirizzo, figli, ruoli, date di nascita); chi è salito al Padre o ha lasciato è escluso salvo scelta contraria. A4 orizzontale.
+6. Le librerie PDF (jsPDF 4.2.1 e jspdf-autotable 5.0.9, con verifica d'integrità SRI) sono caricate da jsDelivr solo al primo uso. Se non sono raggiungibili, Tesseract apre la vista di stampa: scegliere «Salva come PDF» oppure la stampante.
+7. I PDF contengono dati personali: nel piè di pagina è riportata l'avvertenza di riservatezza.
 
 ## Novità della v0.32
 

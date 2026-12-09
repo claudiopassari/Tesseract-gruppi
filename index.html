@@ -646,6 +646,38 @@ body:not(.avanz) .adv{display:none!important}
 .cmp-r .cmp-n{flex:1 1 9rem}
 .cmp-r .fq{margin:0}
 .cmp-r .cmp-ro{display:flex;align-items:center;gap:.15rem}
+
+/* v0.33: finestra compleanni ampia, esportazioni PDF */
+.scrim.scg{padding:0}
+.modal.modg{width:75vw;max-width:90rem;height:78vh;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:1rem 1.2rem}
+.modg .cg{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);margin:.6rem 0}
+.cg-top{display:flex;align-items:center;gap:.6rem}
+.cg-top h2{margin:0;flex:1;text-align:center;font-size:1.3rem}
+.cg-bar{display:flex;flex-wrap:wrap;gap:.35rem .45rem;align-items:center}
+.cg-bar .sep{width:1px;align-self:stretch;background:var(--bd);margin:0 .25rem}
+.cg-r{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.8rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid var(--bd)}
+.cg-r.oggi{background:var(--accs);border-radius:8px}
+.cg-d{text-align:center;line-height:1.1}
+.cg-d b{display:block;font-size:1.45rem;color:var(--acc);font-variant-numeric:tabular-nums}
+.cg-d small{color:var(--mut);font-size:.72rem;text-transform:uppercase}
+.cg-t{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;border:1px solid currentColor;border-radius:4px;padding:0 .25rem;margin-left:.4rem;color:var(--mut);vertical-align:.1em}
+.cg-s{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem;font-size:.82rem;color:var(--mut);margin-top:.15rem}
+.cg-s a{color:inherit}.cg-s .fq{margin:0}
+.cg-a{text-align:right;line-height:1.25}.cg-a b{display:block}.cg-a small{color:var(--mut)}
+.cg-h{position:sticky;top:0;z-index:1;margin:0;padding:.35rem .5rem;background:var(--surf);border-bottom:1px solid var(--bd);font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.cg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--bd)}
+.cg-cal>div{background:var(--surf);min-height:5.2rem;padding:.25rem .35rem;font-size:.78rem;min-width:0}
+.cg-cal>.cg-w{min-height:0;text-align:center;font-weight:700;color:var(--mut);font-size:.72rem;text-transform:uppercase}
+.cg-cal>.oggi{background:var(--accs)}
+.cg-cal b{display:block;color:var(--acc)}
+.cg-cal span{display:block;line-height:1.25}.cg-cal span.fi{color:var(--mut);font-style:italic}
+html[data-tema="pergamena"] .cg-d b,html[data-tema="pergamena"] .cg-cal b{color:var(--porpora)}
+@media (max-width:760px){.scrim.scg .modal.modg{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:.8rem}.cg-r{grid-template-columns:3rem 1fr;gap:.2rem .6rem}.cg-a{grid-column:2;text-align:left;display:flex;gap:.6rem;align-items:baseline}.cg-a b{display:inline}.cg-vcal{display:none}}
+.pdfo h3{margin-top:1rem}
+@media (min-width:1100px){.cg.dc{column-count:2;column-gap:1.4rem}.cg.dc .cg-r{break-inside:avoid}}
+.pdfo .row{gap:.5rem;align-items:center;flex-wrap:wrap}
+#stampa{display:none}
+@media print{body.stp>*:not(#stampa){display:none!important}body.stp #stampa{display:block;color:#000;background:#fff;font:10pt Arial,sans-serif}#stampa h1{font-size:15pt;margin:0 0 2mm}#stampa p{margin:0 0 3mm}#stampa table{width:100%;border-collapse:collapse;table-layout:fixed}#stampa th,#stampa td{border:1px solid #999;padding:3px 5px;vertical-align:top;word-wrap:break-word}#stampa th{background:#ddd;text-align:left}#stampa tr.g td{background:#eee;font-weight:700}#stampa thead{display:table-header-group}#stampa tr{break-inside:avoid}#stampa .pie{margin-top:4mm;font-size:8pt;color:#444}}
 .uchip.isr .un b{color:var(--respc,var(--acc));font-weight:750}
 .rtag{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;margin-left:.4rem;border:1px solid currentColor;border-radius:4px;padding:0 .25rem;vertical-align:.1em}
 .rg-l{font-size:.62rem}
@@ -1541,7 +1573,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.32',SW_DATA='09/12/2026';
+const SW_VER='0.33',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2021,20 +2053,61 @@ function nascParse(s){s=String(s||'').trim();if(!s)return null;let m=/^(\d{1,2})
 const MESI_IT=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 let compMese=null,compH=null;
 function parseFigli(t){return String(t||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=/(\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?)/.exec(x),d=m?nascParse(m[1]):null,nome=x.replace(/\(?\s*\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?\s*\)?/,'').replace(/[()\s-]+$/,'').trim();return {nome:nome||x,d}})}
-function apriCompleanni(){const n=new Date();if(compMese==null)compMese=n.getMonth();
-  const m=compMese,y=n.getFullYear(),l=[];let senza=0,inv=0;
-  S.persone.filter(attiva).forEach(p=>{if(!p.nasc){senza++;return}const d=nascParse(p.nasc);if(!d){inv++;return}if(d.m-1===m)l.push({p,d})});
-  const nf=[];famiglieAttive().forEach(f=>{const genit=f.ps.map(p=>p.nome).join(' e ');parseFigli(f.ps.map(p=>p.figli).find(Boolean)).forEach(c=>{if(c.d&&c.d.m-1===m)nf.push({c,d:c.d,cog:f.ps[0].cognome,genit})})});
-  l.sort((a,b)=>a.d.g-b.d.g||a.p.cognome.localeCompare(b.p.cognome,'it')||a.p.nome.localeCompare(b.p.nome,'it'));
-  const oggi=n.getMonth()===m?n.getDate():-1;
-  modale(`<div class="row" style="justify-content:space-between;margin-bottom:.6rem"><button class="btn sm" data-cm="-1" type="button" aria-label="Mese precedente">${ic('cl','s')}</button><h2 style="margin:0">${MESI_IT[m]}</h2><button class="btn sm" data-cm="1" type="button" aria-label="Mese successivo">${ic('cr','s')}</button></div>
-  <div class="cmp">${l.map(({p,d})=>`<div class="cmp-r${d.g===oggi?' oggi':''}"><b class="cmp-d">${z2(d.g)}</b><span class="cmp-n"><b>${esc(p.cognome)}</b> ${esc(p.nome)}</span>${fqHtml(p.livello,livNome(p.livello))}<span class="cmp-ro">${symS(p)}${badgeR(p)}</span><small>${d.a?`${y-d.a} anni`:''}</small></div>`).join('')+nf.sort((a,b)=>a.d.g-b.d.g).map(({c,d,cog,genit})=>`<div class="cmp-r${d.g===oggi?' oggi':''}"><b class="cmp-d">${z2(d.g)}</b><span class="cmp-n"><b>${esc(cog)}</b> ${esc(c.nome)}</span><span class="cmp-ro mut">figlio di ${esc(genit)}</span><small>${d.a?`${y-d.a} anni`:''}</small></div>`).join('')||(l.length+nf.length?'':'<div class="vuoto">Nessun compleanno in questo mese.</div>')}</div>
-  <div class="mut" style="font-size:.78rem;margin-top:.8rem">${l.length} compleanni${nf.length?` e ${nf.length} di figli`:''}${senza?` · ${senza} persone senza data di nascita`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nel mese. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel CSV; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
-  <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
+let compVista='mese',compFil='tutti';
+const GG_IT=['dom','lun','mar','mer','gio','ven','sab'],MES3=MESI_IT.map(x=>x.slice(0,3).toLowerCase());
+function compDati(){const l=[];
+  S.persone.filter(attiva).forEach(p=>{const d=p.nasc?nascParse(p.nasc):null;l.push({t:'f',p,nome:p.nome,cog:p.cognome,d,sd:!p.nasc,inv:!!p.nasc&&!d})});
+  famiglieAttive().forEach(f=>{const genit=f.ps.map(p=>p.nome).join(' e ');parseFigli(f.ps.map(p=>p.figli).find(Boolean)).forEach(c=>l.push({t:'c',c,nome:c.nome,cog:f.ps[0].cognome,d:c.d,genit,sd:!c.d}))});return l}
+function compOcc(e,oggi,rif){const y=oggi.getFullYear();let dt=new Date(y,e.d.m-1,e.d.g);if(dt.getMonth()!==e.d.m-1)dt=new Date(y,e.d.m-1,e.d.g-1);
+  if(rif==='prox'&&dt<oggi){dt=new Date(y+1,e.d.m-1,e.d.g);if(dt.getMonth()!==e.d.m-1)dt=new Date(y+1,e.d.m-1,e.d.g-1)}
+  return {dt,diff:Math.round((dt-oggi)/864e5),eta:e.d.a?dt.getFullYear()-e.d.a:null}}
+function compLista(v,fil,m){const oggi=new Date();oggi.setHours(0,0,0,0);
+  let L=compDati().filter(e=>e.d);if(fil==='fr')L=L.filter(e=>e.t==='f');if(fil==='fi')L=L.filter(e=>e.t==='c');
+  L.forEach(e=>Object.assign(e,compOcc(e,oggi,v==='prox'?'prox':'anno')));
+  if(v==='mese'||v==='cal')L=L.filter(e=>e.d.m-1===m);if(v==='prox')L=L.filter(e=>e.diff<=30);
+  const cn=(a,b)=>a.cog.localeCompare(b.cog,'it')||a.nome.localeCompare(b.nome,'it');
+  L.sort(v==='prox'?(a,b)=>a.diff-b.diff||cn(a,b):v==='anno'?(a,b)=>a.d.m-b.d.m||a.d.g-b.d.g||cn(a,b):(a,b)=>a.d.g-b.d.g||cn(a,b));return L}
+function cgRiga(e,v){
+  const dl=`<div class="cg-d"><b>${z2(e.d.g)}</b><small>${GG_IT[e.dt.getDay()]}${v==='prox'?' '+MES3[e.d.m-1]:''}</small></div>`;
+  const quando=e.diff===0?'oggi':e.diff===1?'domani':e.diff<0?'già trascorso':`tra ${e.diff} giorni`;
+  const eta=e.eta!=null?`${e.eta} anni`:'età n.d.';
+  let nome,sub;
+  if(e.t==='f'){const p=e.p,tel=String(p.tel||'').trim();
+    nome=`<b>${esc(p.cognome)}</b> ${esc(p.nome)}<span class="cg-t">${p.sesso==='F'?'Sorella':'Fratello'}</span>`;
+    sub=`${symS(p)}${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,''))}">${esc(tel)}</a>`:''}${fqHtml(p.livello,livNome(p.livello))}<span>${esc(livNome(p.livello))}</span>${badgeR(p)}`}
+  else{nome=`<b>${esc(e.cog)}</b> ${esc(e.nome)}<span class="cg-t">Figlio</span>`;sub=`<span>figlio di ${esc(e.genit)}</span>`}
+  return `<div class="cg-r${e.diff===0?' oggi':''}">${dl}<div class="cg-n">${nome}<div class="cg-s">${sub}</div></div><div class="cg-a"><b>${eta}</b><small>${quando}</small></div></div>`}
+function cgCal(L,m){const y=new Date().getFullYear(),off=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),oggi=new Date(),isM=oggi.getMonth()===m;
+  const per={};L.forEach(e=>{(per[e.d.g]=per[e.d.g]||[]).push(e)});
+  let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="cg-w">${x}</div>`).join('')+'<div></div>'.repeat(off);
+  for(let g=1;g<=nd;g++)h+=`<div${isM&&g===oggi.getDate()?' class="oggi"':''}><b>${g}</b>${(per[g]||[]).map(e=>`<span${e.t==='c'?' class="fi"':''}>${esc(e.cog)} ${esc(e.nome)}</span>`).join('')}</div>`;
+  h+='<div></div>'.repeat((7-(off+nd)%7)%7);return `<div class="cg-cal">${h}</div>`}
+function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null)compMese=n.getMonth();
+  if(compVista==='cal'&&innerWidth<=760)compVista='mese';
+  const m=compMese,v=compVista,L=compLista(v,compFil,m),all=compDati();
+  const senza=all.filter(e=>e.t==='f'&&e.sd).length,inv=all.filter(e=>e.inv).length,fsd=all.filter(e=>e.t==='c'&&e.sd).length;
+  const nF=L.filter(e=>e.t==='f').length,nC=L.length-nF;
+  const tit=v==='prox'?'Prossimi 30 giorni':v==='anno'?`Anno ${y}`:`${MESI_IT[m]} ${y}`,nav=v==='mese'||v==='cal';
+  let corpo;
+  if(!L.length)corpo=`<div class="vuoto">Nessun compleanno${v==='prox'?' nei prossimi 30 giorni':v==='anno'?'':' in questo mese'}${compFil!=='tutti'?' per il filtro scelto':''}.</div>`;
+  else if(v==='cal')corpo=cgCal(L,m);
+  else if(v==='anno'){let mc=-1;corpo=L.map(e=>{let s='';if(e.d.m!==mc){mc=e.d.m;s=`<h3 class="cg-h">${MESI_IT[mc-1]} <small>(${L.filter(x=>x.d.m===mc).length})</small></h3>`}return s+cgRiga(e,v)}).join('')}
+  else corpo=L.map(e=>cgRiga(e,v)).join('');
+  const ch=(a,k,cur,t)=>`<button class="chip${k===cur?' on':''}" data-${a}="${k}" type="button">${t}</button>`;
+  modale(`<div class="cg-top">${nav?`<button class="btn sm" data-cm="-1" type="button" aria-label="Mese precedente">${ic('cl','s')}</button>`:''}<h2>${tit}</h2>${nav?`<button class="btn sm" data-cm="1" type="button" aria-label="Mese successivo">${ic('cr','s')}</button>`:''}<button class="btn" data-x="1" type="button">Chiudi</button></div>
+  <div class="cg-bar" style="margin-top:.6rem">${ch('cv','mese',v,'Mese')}<span class="cg-vcal">${ch('cv','cal',v,'Calendario')}</span>${ch('cv','prox',v,'Prossimi 30 giorni')}${ch('cv','anno',v,'Anno intero')}<span class="sep"></span>${ch('cf','tutti',compFil,'Tutti')}${ch('cf','fr',compFil,'Fratelli')}${ch('cf','fi',compFil,'Figli')}<span class="sep"></span><button class="btn sm" id="cg-pdf" type="button">PDF…</button></div>
+  <div class="cg${(v==='mese'||v==='prox')&&L.length>6?' dc':''}">${corpo}</div>
+  <div class="mut" style="font-size:.78rem">${nF} fratelli${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} fratelli senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
+  <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
+    $('.modal',h).classList.add('modg');$('#scr',h).classList.add('scg');
     if(compH)h.removeEventListener('click',compH);
-    compH=ev=>{const b=ev.target.closest('[data-cm]');if(!b||!$('.cmp',h))return;compMese=(compMese+ +b.dataset.cm+12)%12;apriCompleanni()};
+    compH=ev=>{if(!$('.cg',h))return;const b=ev.target.closest('[data-cm]'),c=ev.target.closest('[data-cv]'),f=ev.target.closest('[data-cf]');
+      if(b){compMese=(compMese+ +b.dataset.cm+12)%12;apriCompleanni()}
+      else if(c){compVista=c.dataset.cv;apriCompleanni()}
+      else if(f){compFil=f.dataset.cf;apriCompleanni()}
+      else if(ev.target.closest('#cg-pdf'))apriPdfComp()};
     h.addEventListener('click',compH)})}
-$('#f-comp').addEventListener('click',()=>{compMese=null;apriCompleanni()});
+$('#f-comp').addEventListener('click',()=>{compMese=null;compVista='mese';apriCompleanni()});
 /* ---- Registro ---- */
 function apriRegistro(){
   const tipi=[['','Tutto'],['dati','Dati'],['sorteggio','Sorteggi'],['calendario','Calendario'],['file','File'],['sistema','Sistema']];let fl='';
@@ -2219,8 +2292,8 @@ async function xlsxRighe(buf){
       while(rr.length<ci)rr.push('');rr[ci]=String(v).trim()});rows.push(rr)});return rows};
   let primo=null;for(const f of fogli){const r=leggi(f);if(primo===null)primo=r;const k=r.slice(0,6).findIndex(x=>x.some(h=>colDa(h)==='nome'));if(k>=0)return r.slice(k)}
   return primo||[]}
-$('#f-csv').addEventListener('click',()=>modale(`<h2>Importa ed esporta</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 1rem">Il formato consigliato è un file Excel (.xlsx): ha l'intestazione in grassetto, le colonne dimensionate, gli elenchi a discesa e un foglio di istruzioni, e può essere inviato così com'è a chi deve compilarlo e poi importato di nuovo. Sono accettati anche file CSV. I coniugi occupano due righe con lo stesso testo nella colonna «Famiglia»; una riga con due nomi uniti da «e» (ad esempio «Claudio e Daniela») è importata come coppia.</p><div class="csvb"><button class="btn" id="csv-i" type="button">Importa da file (Excel o CSV)…</button><button class="btn" id="csv-x" type="button">Esporta l'elenco in Excel</button><button class="btn" id="csv-m" type="button">Scarica il modello Excel vuoto</button><button class="btn" id="csv-e" type="button">Esporta l'elenco in CSV</button></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
-  $('#csv-i',h).addEventListener('click',()=>{$('#f-file').click();chiudiHost()});$('#csv-e',h).addEventListener('click',csvEsporta);$('#csv-x',h).addEventListener('click',()=>xlsxEsporta(false));$('#csv-m',h).addEventListener('click',()=>xlsxEsporta(true))}));
+$('#f-csv').addEventListener('click',()=>modale(`<h2>Importa ed esporta</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 1rem">Il formato consigliato è un file Excel (.xlsx): ha l'intestazione in grassetto, le colonne dimensionate, gli elenchi a discesa e un foglio di istruzioni, e può essere inviato così com'è a chi deve compilarlo e poi importato di nuovo. Sono accettati anche file CSV. I coniugi occupano due righe con lo stesso testo nella colonna «Famiglia»; una riga con due nomi uniti da «e» (ad esempio «Claudio e Daniela») è importata come coppia.</p><div class="csvb"><button class="btn" id="csv-i" type="button">Importa da file (Excel o CSV)…</button><button class="btn" id="csv-x" type="button">Esporta l'elenco in Excel</button><button class="btn" id="csv-m" type="button">Scarica il modello Excel vuoto</button><button class="btn" id="csv-e" type="button">Esporta l'elenco in CSV</button><button class="btn" id="csv-p" type="button">Elenco della comunità in PDF (stampa)…</button></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
+  $('#csv-i',h).addEventListener('click',()=>{$('#f-file').click();chiudiHost()});$('#csv-e',h).addEventListener('click',csvEsporta);$('#csv-x',h).addEventListener('click',()=>xlsxEsporta(false));$('#csv-m',h).addEventListener('click',()=>xlsxEsporta(true));$('#csv-p',h).addEventListener('click',apriPdfElenco)}));
 $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const buf=await f.arrayBuffer();let r;
   try{if(new Uint8Array(buf.slice(0,2)).join()==='80,75')r=csvLeggiRighe(await xlsxRighe(buf));else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(x){t=new TextDecoder('windows-1252').decode(buf)}r=csvLeggi(t)}}catch(x){toast('File non leggibile: '+(x&&x.message||x));return}
@@ -2246,10 +2319,110 @@ $('#f-chips').addEventListener('click',e=>{const b=e.target.closest('[data-fc]')
 
 /* ================= Mappa ================= */
 const RIS={gl:{js:'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js',jsI:'sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL',css:'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css',cssI:'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK'},
-  lf:{js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',jsI:'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH',css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',cssI:'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'}};
+  lf:{js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',jsI:'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH',css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',cssI:'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'},
+  pdf:{js:'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',jsI:'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3',js2:'https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js',js2I:'sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3'}};
 const caricaRis=(url,integ,css)=>new Promise((ok,ko)=>{const e=document.createElement(css?'link':'script');if(css){e.rel='stylesheet';e.href=url}else{e.src=url;e.async=true}e.integrity=integ;e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>ko(new Error('Risorsa non raggiungibile'));document.head.appendChild(e)});
 const libs={};
 const lib=n=>libs[n]||(libs[n]=Promise.all([caricaRis(RIS[n].css,RIS[n].cssI,true),caricaRis(RIS[n].js,RIS[n].jsI,false)]).catch(e=>{delete libs[n];throw e}));
+
+/* ---- v0.33: esportazioni PDF (jsPDF + autotable caricate al bisogno; in alternativa vista di stampa) ---- */
+let pdfP=null;
+const libPdf=()=>pdfP||(pdfP=caricaRis(RIS.pdf.js,RIS.pdf.jsI,false).then(()=>caricaRis(RIS.pdf.js2,RIS.pdf.js2I,false)).then(()=>{if(!(window.jspdf&&window.jspdf.jsPDF))throw new Error('jsPDF assente')}).catch(e=>{pdfP=null;throw e}));
+const pdfT=s=>{s=String(s==null?'':s).normalize('NFC');let o='';for(const ch of s){const c=ch.codePointAt(0);if(c===10||(c>=32&&c<=126)||(c>=160&&c<=255)||'–—‘’“”•…€'.includes(ch))o+=ch;else{const b=ch.normalize('NFD').replace(/[̀-ͯ]/g,'');o+=/^[\x20-\x7e]$/.test(b)?b:'?'}}return o};
+const dataOggiIt=()=>new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+const bollo=()=>new Date().toISOString().slice(0,10);
+async function pdfEsporta(M,nome){
+  await libPdf();
+  const {jsPDF}=window.jspdf,land=M.orient==='l',doc=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),uw=W-28,tot=M.w.reduce((a,b)=>a+b,0);
+  doc.setProperties({title:pdfT(M.titolo),creator:'Tesseract v'+SW_VER});
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(20);doc.text(pdfT(M.titolo),14,16);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(pdfT(M.sotto),14,22);
+  const cs={};M.w.forEach((w,i)=>{cs[i]={cellWidth:+(w/tot*uw).toFixed(2)}});
+  const body=M.body.map(r=>Array.isArray(r)?r.map(pdfT):[{content:pdfT(r.g),colSpan:M.head.length,styles:{fontStyle:'bold',fillColor:[232,232,232],textColor:20}}]);
+  const opt={head:[M.head.map(pdfT)],body,startY:27,theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:1.8,lineColor:[170,170,170],lineWidth:.15,textColor:20,overflow:'linebreak',valign:'top'},headStyles:{fillColor:[60,60,60],textColor:255,fontStyle:'bold'},columnStyles:cs,margin:{left:14,right:14,top:16,bottom:16},showHead:'everyPage',rowPageBreak:'avoid'};
+  if(typeof doc.autoTable==='function')doc.autoTable(opt);else if(window.jspdfAutoTable&&window.jspdfAutoTable.default)window.jspdfAutoTable.default(doc,opt);else throw new Error('autotable assente');
+  let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:27)+6;
+  const righe=[...(M.note||[]),...(M.coda?[M.coda]:[])];
+  doc.setFontSize(8.5);doc.setTextColor(60);
+  righe.forEach(tx=>{const ls=doc.splitTextToSize(pdfT(tx),uw);if(y+ls.length*4>H-14){doc.addPage();y=16}doc.text(ls,14,y);y+=ls.length*4+2});
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(pdfT(M.piede+' · Tesseract v'+SW_VER),14,H-8);doc.text(`Pagina ${i} di ${n}`,W-14,H-8,{align:'right'})}
+  scarica(nome,doc.output('blob'),'application/pdf')}
+function stampaHtml(M){
+  const v=document.getElementById('stampa');if(v)v.remove();const sv=document.getElementById('stampa-st');if(sv)sv.remove();
+  const tot=M.w.reduce((a,b)=>a+b,0),cel=c=>esc(c).replace(/\n/g,'<br>'),d=document.createElement('div');d.id='stampa';
+  d.innerHTML=`<h1>${esc(M.titolo)}</h1><p>${esc(M.sotto)}</p><table><colgroup>${M.w.map(w=>`<col style="width:${(w/tot*100).toFixed(1)}%">`).join('')}</colgroup><thead><tr>${M.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${M.body.map(r=>Array.isArray(r)?`<tr>${r.map(c=>`<td>${cel(c)}</td>`).join('')}</tr>`:`<tr class="g"><td colspan="${M.head.length}">${esc(r.g)}</td></tr>`).join('')}</tbody></table>${[...(M.note||[]),...(M.coda?[M.coda]:[])].map(x=>`<p>${esc(x)}</p>`).join('')}<p class="pie">${esc(M.piede)} · Tesseract v${SW_VER}</p>`;
+  const st=document.createElement('style');st.id='stampa-st';st.textContent=`@page{size:A4 ${M.orient==='l'?'landscape':'portrait'};margin:12mm}`;
+  document.head.appendChild(st);document.body.appendChild(d);document.body.classList.add('stp');
+  const fine=()=>{d.remove();st.remove();document.body.classList.remove('stp');removeEventListener('afterprint',fine)};
+  addEventListener('afterprint',fine);chiudiHost();toast('Nella finestra di stampa scegliere «Salva come PDF» oppure la stampante.');setTimeout(()=>print(),200)}
+async function creaDoc(M,nome){
+  toast('Creazione del PDF…');
+  try{await pdfEsporta(M,nome);registra('file','Esportato PDF: '+nome);toast('PDF creato: '+nome)}
+  catch(e){console.error(e);registra('sistema','PDF non generato ('+(e&&e.message)+'): usata la vista di stampa');stampaHtml(M)}}
+const fmtNasc=d=>d?`${z2(d.g)}/${z2(d.m)}${d.a?'/'+d.a:''}`:'';
+function modComp(o){
+  const oggi=new Date();oggi.setHours(0,0,0,0);const y=oggi.getFullYear();
+  let L=compDati().filter(e=>(e.t==='f'&&o.fr)||(e.t==='c'&&o.fi));
+  const senza=L.filter(e=>!e.d);L=L.filter(e=>e.d&&e.d.m-1>=o.da&&e.d.m-1<=o.a);
+  L.forEach(e=>Object.assign(e,compOcc(e,oggi,'anno')));
+  const cn=(a,b)=>a.cog.localeCompare(b.cog,'it')||a.nome.localeCompare(b.nome,'it');
+  L.sort(o.ord==='cog'?(a,b)=>cn(a,b)||a.d.m-b.d.m||a.d.g-b.d.g:(a,b)=>a.d.m-b.d.m||a.d.g-b.d.g||cn(a,b));
+  const rel=e=>e.t==='f'?(e.p.sesso==='F'?'Sorella':'Fratello'):'Figlio di '+e.genit;
+  const body=[];let mc=-1;
+  L.forEach(e=>{if(o.ord!=='cog'&&e.d.m!==mc){mc=e.d.m;body.push({g:MESI_IT[mc-1]})}
+    body.push([`${e.d.g} ${MESI_IT[e.d.m-1].toLowerCase()}`,`${e.cog} ${e.nome}`,rel(e),...(o.eta?[e.eta!=null?String(e.eta):'-']:[])])});
+  const per=o.da===o.a?`${MESI_IT[o.da]} ${y}`:o.da===0&&o.a===11?`Anno ${y}`:`${MESI_IT[o.da]} - ${MESI_IT[o.a]} ${y}`;
+  const com=String(S.impost.comunita||'').trim();
+  return {titolo:'Compleanni'+(com?' - comunità '+com:''),sotto:`${per} · ${L.length} compleanni · emesso il ${dataOggiIt()}`,orient:'p',head:['Data','Nominativo','Rapporto',...(o.eta?['Età']:[])],w:o.eta?[26,66,66,24]:[30,76,76],body,
+    note:o.eta?[`L'età indicata è quella che si compie nell'anno ${y}; «-» indica che l'anno di nascita non è noto.`]:[],
+    coda:senza.length?`Senza data di nascita (${senza.length}): `+senza.map(e=>e.t==='f'?`${e.cog} ${e.nome}`:`${e.nome} ${e.cog} (figlio di ${e.genit})`).join('; ')+'.':'',
+    piede:'Documento riservato: contiene dati personali',vuoto:!L.length}}
+function modElenco(o){
+  const inc=p=>o.ina||p.livello>=1;
+  const F=famiglie().map(f=>({f,ps:f.ps.filter(inc)})).filter(x=>x.ps.length);
+  F.sort((a,b)=>a.ps[0].cognome.localeCompare(b.ps[0].cognome,'it')||a.ps[0].nome.localeCompare(b.ps[0].nome,'it'));
+  const cols=[['N.',4,()=>''],['Famiglia',20,null],...(o.tel?[['Telefono',19,null]]:[]),...(o.ind?[['Indirizzo',24,null]]:[]),...(o.fig?[['Figli',20,null]]:[]),...(o.ruo?[['Ruoli',16,null]]:[]),...(o.nas?[['Nascita',14,null]]:[])];
+  const st=p=>p.livello===0?' (salito al Padre)':p.livello<0?' (ha lasciato)':'';
+  let np=0;
+  const body=F.map(({f,ps},i)=>{np+=ps.length;
+    const lab=ps.map((p,k)=>(k>0&&p.cognome===ps[0].cognome?p.nome:`${p.cognome} ${p.nome}`)+st(p)).join(' e ');
+    const tp=ps.filter(p=>p.tel),tel=tp.length>1&&new Set(tp.map(p=>p.tel)).size>1?tp.map(p=>`${p.nome}: ${p.tel}`).join('\n'):(tp[0]?tp[0].tel:'');
+    const ind=f.ind||(ps.find(p=>p.indirizzo)||{}).indirizzo||'';
+    const fig=parseFigli(f.ps.map(p=>p.figli).find(Boolean)).map(c=>c.nome+(o.nas&&c.d?` (${fmtNasc(c.d)})`:'')).join(', ');
+    const ruo=ps.map(p=>{const r=RUOLI.filter(([k])=>p.ruoli[k]).map(([k,s,tt])=>k==='carisma'&&p.carismaNota?`${tt} (${p.carismaNota})`:tt);return r.length?(ps.length>1?p.nome+': ':'')+r.join(', '):''}).filter(Boolean).join('\n');
+    const nas=ps.map(p=>{const d=p.nasc?nascParse(p.nasc):null;const s=d?fmtNasc(d):(p.nasc||'');return s?(ps.length>1?p.nome+' ':'')+s:''}).filter(Boolean).join('\n');
+    return [String(i+1),lab,...(o.tel?[tel]:[]),...(o.ind?[ind]:[]),...(o.fig?[fig]:[]),...(o.ruo?[ruo]:[]),...(o.nas?[nas]:[])]});
+  const com=String(S.impost.comunita||'').trim();
+  return {titolo:'Elenco della comunità'+(com?' '+com:''),sotto:`${F.length} famiglie · ${np} persone · emesso il ${dataOggiIt()}${o.ina?' · comprende anche chi è salito al Padre o ha lasciato':''}`,orient:'l',head:cols.map(c=>c[0]),w:cols.map(c=>c[1]),body,note:[],coda:'',
+    piede:'Documento riservato: contiene dati personali, non diffondere',vuoto:!F.length}}
+const tgl=(id,on,tx,sm)=>`<label class="tg"><input type="checkbox" id="${id}"${on?' checked':''}><span>${tx}${sm?`<small>${sm}</small>`:''}</span></label>`;
+function apriPdfComp(){
+  const sel=(id,v)=>`<select id="${id}">${MESI_IT.map((x,i)=>`<option value="${i}"${i===v?' selected':''}>${x}</option>`).join('')}</select>`;
+  modale(`<div class="pdfo"><h2>Compleanni in PDF</h2><h3>Periodo</h3><div class="row"><span>dal</span>${sel('pc-da',compMese)}<span>al</span>${sel('pc-a',compMese)}<button class="btn sm" id="pc-y" type="button">Anno intero</button></div>
+  <h3>Persone incluse</h3>${tgl('pc-fr',compFil!=='fi','Fratelli')}${tgl('pc-fi',compFil!=='fr','Figli','I figli sono quelli indicati nella scheda dei genitori, con la data di nascita tra parentesi.')}
+  <h3>Ordinamento</h3><div class="row"><select id="pc-o"><option value="data">Per data (raggruppati per mese)</option><option value="cog">Per cognome</option></select></div>
+  <h3>Contenuto</h3>${tgl('pc-e',true,'Mostra l\'età che si compie','Indicata solo se l\'anno di nascita è noto.')}
+  <p class="mut" style="font-size:.8rem;margin-top:.8rem">Formato A4 verticale, con titolo, data di emissione e numero di pagina. In fondo sono elencate le persone prive di data di nascita.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="pc-go" type="button">Crea PDF</button></div></div>`,h=>{
+    $('#pc-y',h).addEventListener('click',()=>{$('#pc-da',h).value='0';$('#pc-a',h).value='11'});
+    $('#pc-go',h).addEventListener('click',()=>{
+      let da=+$('#pc-da',h).value,a=+$('#pc-a',h).value;if(da>a)[da,a]=[a,da];
+      const o={da,a,fr:$('#pc-fr',h).checked,fi:$('#pc-fi',h).checked,ord:$('#pc-o',h).value,eta:$('#pc-e',h).checked};
+      if(!o.fr&&!o.fi){toast('Selezionare almeno una categoria di persone.');return}
+      const M=modComp(o);if(M.vuoto&&!M.coda){toast('Nessun compleanno nel periodo scelto.');return}
+      chiudiHost();creaDoc(M,`tesseract-compleanni-${bollo()}.pdf`)})})}
+function apriPdfElenco(){
+  modale(`<div class="pdfo"><h2>Elenco della comunità in PDF</h2><p class="mut" style="font-size:.84rem;margin:.2rem 0 .4rem">Una riga per famiglia, in ordine alfabetico; i coniugi sono riuniti. Formato A4 orizzontale, adatto alla stampa.</p>
+  <h3>Colonne</h3>${tgl('pe-tel',true,'Telefono')}${tgl('pe-ind',true,'Indirizzo')}${tgl('pe-fig',true,'Figli')}${tgl('pe-ruo',true,'Ruoli')}${tgl('pe-nas',false,'Date di nascita','Anche dei figli, se indicate.')}
+  <h3>Persone incluse</h3>${tgl('pe-ina',false,'Includi chi è salito al Padre o ha lasciato','Per impostazione predefinita sono esclusi.')}
+  <p class="mut" style="font-size:.8rem;margin-top:.8rem">Il documento contiene dati personali: disattivare le colonne non necessarie prima di distribuirlo.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="pe-go" type="button">Crea PDF</button></div></div>`,h=>{
+    $('#pe-go',h).addEventListener('click',()=>{
+      const g=i=>$('#'+i,h).checked,o={tel:g('pe-tel'),ind:g('pe-ind'),fig:g('pe-fig'),ruo:g('pe-ruo'),nas:g('pe-nas'),ina:g('pe-ina')};
+      const M=modElenco(o);if(M.vuoto){toast('Nessuna persona da elencare.');return}
+      chiudiHost();creaDoc(M,`tesseract-elenco-comunita-${bollo()}.pdf`)})})}
 const etichetta=(t,a)=>{const d=document.createElement('div');d.className='pinlbl';d.innerHTML=`<b>${esc(t)}</b>${a?`<small>${esc(a)}</small>`:''}`;return d};
 const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:false,fam:[],lug:[],
   webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}},
