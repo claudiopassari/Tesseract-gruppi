@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.36** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.37** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.37
+
+- **Il modulo restituisce un file di testo**: «Condividi» invia (o salva) `Modulo_Tesseract_Cognome_….txt`, molto più leggero e apribile su iPhone, iPad e Android. Su Android e PC una copia resta anche in Download; su iPhone e iPad si apre soltanto la condivisione. «Salva file» salva il file senza condividerlo; «Copia testo» resta disponibile.
+- **Importa moduli compilati…** legge ora i file di testo: se ne caricano insieme 10, 15 o 20 e l'elenco di controllo funziona come nella v0.36. I file che non sono moduli compilati (altri testi, pagine HTML) sono segnalati e scartati.
+- Il file `Tesseract_raccolta_anagrafica.html` (il modulo vuoto) resta lo stesso, salvo il formato di uscita.
 
 ## Novità della v0.36
 
