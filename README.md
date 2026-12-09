@@ -4,12 +4,14 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.28** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.29** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
 
 ## Funzioni
 
 - **Elenco**: tabella modificabile direttamente, una riga per famiglia (le coppie condividono casa, auto, indirizzo, figli, frequenza). Filtri per colonna, ordinamento, colonne spostabili e visibili a scelta, filtri per ruolo e frequenza, selettore singoli/tutti/coppie, scheda laterale comprimibile, annulla e ripeti, registro di sistema. Importazione ed esportazione CSV dall'icona del file. L'interruttore **Dettaglio / Modifica** sceglie se il tocco su una riga apre la scheda (predefinito su telefono) o se i campi si modificano nella tabella (predefinito su PC); su telefono i filtri si aprono dal pulsante «Filtri».
-- **Frequenza**: Assiduo, Saltuario, Occasionale, Lontano (i Lontani sono sempre inseriti nei gruppi; l'opzione li sposta a riempimento per una struttura più solida).
+- **Frequenza**: Assiduo, Regolare, Saltuario, Occasionale (poi Salito al Padre e Ha lasciato, esclusi dal sorteggio). Dalla v0.29 «Regolare» è il livello intermedio e «Lontano» è stato sostituito da «Occasionale»: i valori interni non cambiano, solo le etichette. Gli Occasionali sono sempre inseriti nei gruppi; l'opzione li sposta a riempimento per una struttura più solida.
+- **Coppie**: una coppia è formata da un uomo e da una donna (vincolo applicato a «Forma coppia» e al cambio di sesso; le coppie esistenti dello stesso sesso sono segnalate, non modificate).
+- **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (preparazione e celebrazione, sabato) e «Parola» (distribuzione, martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
 - **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
 - **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Cantore, Didascalo, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
 - **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema.
