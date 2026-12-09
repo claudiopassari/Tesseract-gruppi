@@ -483,6 +483,14 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .uchip.msel{outline:2px solid var(--acc);outline-offset:-2px;background:var(--accs)}
 .col.p .cl,.col.c0 .cl{min-height:3rem}
 body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
+
+/* v0.6.1 interruttore di stato */
+.sw.mx i{background:#3f6fd1}.sw.mx i::after{transform:translateX(.45rem)}
+.sw.off i{background:var(--sgko,#c0392b)}
+.sw.pd i{background:var(--mut)}
+.sw.ro{cursor:default;pointer-events:none}
+.sw.on,.sw.off,.sw.mx,.sw.pd{color:var(--ink)}
+.ft td .sw{height:1.9rem}
 </style>
 </head>
 <body>
@@ -866,7 +874,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.6',SW_DATA='09/12/2026';
+const SW_VER='0.6.1',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   S.persone=(j.persone||[]).map(normP);
@@ -958,13 +966,19 @@ function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin>1||filt.fmax<4?1:0)+filt.fl.size+Object.keys(filt.col).length;
 let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
+function swStato(f){const ps=f.ps,att=ps.filter(p=>p.stato!=='padre');
+  if(!att.length)return `<span class="sw ro pd" title="Salito al Padre"><i></i><span>Salito al Padre</span></span>`;
+  const n=att.filter(p=>p.stato==='attivo').length,tot=att.length,cp=ps.length>1,cls=n===tot?'on':n===0?'off':'mx';
+  const lab=cp?(n===tot?'Attivi':n===0?'Non attivi':`${n} su ${tot}`):(n?'Attivo':'Non attivo');
+  return cp?`<span class="sw ro ${cls}" title="Stato della coppia: solo visualizzazione. Si modifica dalla scheda o dalla vista Per persona."><i></i><span>${lab}</span></span>`
+    :`<button type="button" class="sw ${cls}" data-st="1" role="switch" aria-checked="${n>0}" title="Attivo / non attivo"><i></i><span>${lab}</span></button>`}
 function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
     case 'txt':return `<span class="rd">${esc(a[k])}</span>`;
     case 'nm':return `<span class="rd">${ps.map(p=>esc(p.nome)).join(' <span class="mut">e</span> ')}</span>`;
     case 'nasc':return `<span class="rd">${ps.map(p=>esc(p.nasc)).join('<br>')}</span>`;
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
-    case 'stt':{const att=ps.filter(p=>p.stato!=='padre');if(!att.length)return `<span class="rd">${ps.map(p=>(STATI.find(s=>s[0]===p.stato)||[0,''])[1]).join(' · ')}</span>`;const on=att.every(p=>p.stato==='attivo'),mx=!on&&att.some(attiva);return `<button type="button" class="sw${on?' on':''}${mx?' mx':''}" data-st="1" role="switch" aria-checked="${on}" title="Attivo / non attivo"><i></i><span>${on?'Attivo':mx?'Misto':'Non attivo'}</span></button>`}
+    case 'stt':return swStato(f);
     case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
     case 'freq':return `<span class="rd">${(LIV.find(l=>l[0]===v)||[0,''])[1]}</span>`;
     case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLM[k][1]}: ${v?'sì':'no'}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</button>`;
@@ -977,7 +991,7 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
     case 'nm':return `<div class="mm">${ps.map((p,i)=>`${i?'<span class="mut">e</span>':''}<input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}" placeholder="Nome">`).join('')}</div>`;
     case 'nasc':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM">`).join('')}</div>`;
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
-    case 'stt':return `<div class="mm${ps.length>1?' col':''}">${ps.map(p=>`<select data-k="stato" data-pid="${p.id}">${STATI.map(([v,n])=>`<option value="${v}"${p.stato===v?' selected':''}>${n}</option>`).join('')}</select>`).join('')}</div>`;
+    case 'stt':return swStato(f);
     case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
     case 'freq':return `<select data-k="livello">${LIV.map(([n,tt])=>`<option value="${n}"${v===n?' selected':''}>${tt}</option>`).join('')}</select>`;
     case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLM[k][1]}: ${v?'sì':'no'}${ps.length>1?' (vale per la coppia)':''}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</button>`;
