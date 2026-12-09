@@ -491,6 +491,62 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .sw.ro{cursor:default;pointer-events:none}
 .sw.on,.sw.off,.sw.mx,.sw.pd{color:var(--ink)}
 .ft td .sw{height:1.9rem}
+
+/* v0.7 */
+.ri.sx{font-size:1rem;font-weight:700;margin:0 .25rem 0 .1rem;line-height:1}
+.ri.m{color:#2f6fd0}.ri.f{color:#d9508a}
+span.tgl{pointer-events:none}
+.lk{border:0;background:none;color:var(--acc);text-decoration:underline;padding:0;font-size:inherit;cursor:pointer}
+.card.lst.editing{outline:2px solid var(--acc);outline-offset:-2px}
+#f-modnote{margin-bottom:.6rem}
+.cm-ic{display:flex;flex:none;align-items:center}
+.cm2 .fq{margin-left:.5rem;margin-right:.2rem}
+@media (max-width:1000px){.tools.r2{flex-wrap:wrap!important;overflow:visible!important}}
+
+/* ---- Pergamena istituzionale (v0.7) ---- */
+html[data-tema="pergamena"]{--bg:#e8d9b0;--surf:#f6edd3;--surf2:#eddcb0;--bd:#cdb678;--gold:#c9a43a;--gold2:#e6c25a;--verde:#1f3d2b;--verde2:#2d5a3a;--porpora:#7a1f45;--porpora2:#5c1433;--accs:#ecd2c6}
+html[data-tema="pergamena"] body{background:radial-gradient(ellipse at 15% 0%,#f4e8c6 0,transparent 55%),radial-gradient(ellipse at 100% 100%,#d8c186 0,transparent 55%),var(--bg)}
+html[data-tema="pergamena"] h1,html[data-tema="pergamena"] h2,html[data-tema="pergamena"] h3,html[data-tema="pergamena"] .brand b{font-family:Georgia,"Palatino Linotype","Book Antiqua",Palatino,serif}
+html[data-tema="pergamena"] .card h2,html[data-tema="pergamena"] .card h3,html[data-tema="pergamena"] .modal h2,html[data-tema="pergamena"] .drawer h2{color:var(--porpora)}
+html[data-tema="pergamena"] .rail{background:linear-gradient(180deg,#24493a 0,#1a3526 100%);border-right:3px double var(--gold)}
+html[data-tema="pergamena"] .brand b{color:var(--gold2)}
+html[data-tema="pergamena"] .nv:hover{background:#2f5a43;color:#f6edd3}
+html[data-tema="pergamena"] .nv[aria-current="page"]{background:linear-gradient(180deg,#e6c25a,#c9a43a);color:#1a2a18;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+html[data-tema="pergamena"] .bar{background:linear-gradient(180deg,#2d5a3a 0,#1f3d2b 100%);border-bottom:3px double var(--gold);padding-bottom:.7rem;box-shadow:0 4px 14px rgba(40,30,10,.25)}
+html[data-tema="pergamena"] .bar h1{color:#f6edd3;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+html[data-tema="pergamena"] .bar .sub{color:#e0d4a6}
+html[data-tema="pergamena"] .bar #btn-info{color:#e6c25a}
+html[data-tema="pergamena"] .card,html[data-tema="pergamena"] .col{border:1px solid var(--gold);box-shadow:inset 0 0 0 2px rgba(255,248,220,.55),0 6px 18px rgba(80,55,10,.14);border-radius:10px}
+html[data-tema="pergamena"] .col{border-top:5px solid var(--cc,var(--gold))}
+html[data-tema="pergamena"] .col.p{background:var(--surf2)}
+html[data-tema="pergamena"] .btn{border-color:var(--gold);background:linear-gradient(180deg,#f9f1d9,#eddcb0)}
+html[data-tema="pergamena"] .btn:hover:not([disabled]){background:#f3e4b8}
+html[data-tema="pergamena"] .btn.pri{background:linear-gradient(180deg,#8d2551,#5c1433);border-color:var(--gold);color:#f6edd3;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+html[data-tema="pergamena"] .btn.pri:hover:not([disabled]){background:linear-gradient(180deg,#a02c5d,#6c1a3c)}
+html[data-tema="pergamena"] .btn.dk{background:linear-gradient(180deg,#2d5a3a,#1a3526);border-color:var(--gold);color:#f6edd3}
+html[data-tema="pergamena"] .seg{border-color:var(--gold);background:#e4d09c}
+html[data-tema="pergamena"] .seg button.on{background:linear-gradient(180deg,#8d2551,#6a1838);color:#f6edd3;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+html[data-tema="pergamena"] .chip{border-color:var(--gold);background:#f6edd3}
+html[data-tema="pergamena"] .chip.on{background:linear-gradient(180deg,#2d5a3a,#1f3d2b);border-color:var(--gold);color:#f6edd3}
+html[data-tema="pergamena"] .ft th{background:linear-gradient(180deg,#2d5a3a,#1f3d2b);color:#f0e4bd;border-bottom:2px solid var(--gold)}
+html[data-tema="pergamena"] .ft th .hf{color:#e0d4a6}
+html[data-tema="pergamena"] .ft th .hf.on{background:var(--gold);color:#1a2a18}
+html[data-tema="pergamena"] .ft th .sa{color:var(--gold2)}
+html[data-tema="pergamena"] .ft tbody tr:nth-child(even) td{background:#f0e3bf}
+html[data-tema="pergamena"] .ft tr.sel td{background:#ecd2c6}
+html[data-tema="pergamena"] .ft tr:hover td{background:#f4e6c0}
+html[data-tema="pergamena"] .ft td{border-bottom-color:#dcc88e}
+html[data-tema="pergamena"] .ind{border-color:var(--gold);background:#f6edd3}
+html[data-tema="pergamena"] .modal,html[data-tema="pergamena"] .drawer{border:2px solid var(--gold)}
+html[data-tema="pergamena"] .drawer>header{background:linear-gradient(180deg,#2d5a3a,#1f3d2b);color:#f6edd3}
+html[data-tema="pergamena"] .drawer>header h2{color:#f6edd3}
+html[data-tema="pergamena"] .drawer>footer{background:#eddcb0;border-top-color:var(--gold)}
+html[data-tema="pergamena"] .uchip{border-color:#cdb678;background:#faf2db}
+html[data-tema="pergamena"] .uchip.selc{outline:2px solid var(--porpora)}
+html[data-tema="pergamena"] .pinlbl{background:var(--verde);color:#f6edd3;border:1px solid var(--gold)}
+html[data-tema="pergamena"] *:focus-visible{outline-color:var(--gold)}
+html[data-tema="pergamena"] .acbox{border-color:var(--gold)}
+html[data-tema="pergamena"] .cmp-r b{color:var(--porpora)}
 </style>
 </head>
 <body>
@@ -602,8 +658,9 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
       <div class="tools frq"><span class="lbl">Frequenza</span><div class="rg" id="f-rng"></div></div>
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: O = almeno uno, E = tutti"><button data-v="O" class="on" type="button">O</button><button data-v="E" type="button">E</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
-        <button class="chip" data-fl="casa" type="button">Casa</button><button class="chip" data-fl="auto" type="button">Auto</button><button class="chip" data-fl="escludi" type="button">Escludi</button><button class="chip" data-fl="forza" type="button">Forza</button><button class="chip" data-fl="inatt" type="button" title="Mostra anche chi è perso o salito al Padre">Persi e saliti al Padre</button>
+        <button class="chip" data-fl="casa" type="button">Casa</button><button class="chip" data-fl="auto" type="button">Auto</button><button class="chip" data-fl="escludi" type="button">Escludi</button><button class="chip" data-fl="forza" type="button">Forza</button><button class="chip on" data-hide="1" type="button" title="Le persone non attive restano nei dati: questo filtro le nasconde soltanto dalla tabella">Nascondi non attivi</button>
       </div>
+      <div class="note" id="f-modnote" hidden><svg class="i s"><use href="#i-info"/></svg><span>Modifica attiva: i tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.</span></div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
       <div class="leg" id="f-leg"></div>
     </div>
@@ -865,7 +922,7 @@ function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.se
   p.carismaNota=String(p.carismaNota||'');p.figli=String(p.figli||'');p.prec=Math.max(0,Math.round(+p.prec||0));
   p.lat=typeof p.lat==='number'?p.lat:null;p.lng=typeof p.lng==='number'?p.lng:null;p.coppiaId=p.coppiaId==null?null:+p.coppiaId;p.id=+p.id;return p}
 /* I dati comuni a una coppia (casa, auto, indirizzo, figli, frequenza, flag) sono resi uguali per i due coniugi; il cognome è quello del marito. */
-const COMUNI=['indirizzo','lat','lng','figli','cognome'];
+const COMUNI=['indirizzo','lat','lng','figli'];
 function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)return;const a=f.ps[0];
   const si=f.ps.find(p=>p.indirizzo);if(si&&!a.indirizzo){a.indirizzo=si.indirizzo;a.lat=si.lat;a.lng=si.lng}
   const sf=f.ps.find(p=>p.figli);if(sf&&!a.figli)a.figli=sf.figli;
@@ -874,7 +931,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.6.1',SW_DATA='09/12/2026';
+const SW_VER='0.7',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   S.persone=(j.persone||[]).map(normP);
@@ -916,21 +973,21 @@ const famiglieAttive=()=>famiglie().filter(f=>f.ps.some(attiva));
 const FLAGS=[['casa','Casa'],['auto','Auto'],['escludi','Escludi'],['forza','Forza']];
 const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','7.5rem','nasc'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','9rem','freq'],['stato','Stato','9.5rem','stt'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
-const PR_BASE=['cognome','nome','livello','stato','casa','auto','forza','escludi'],PR_EST=['cognome','nome','indirizzo','ruoli','livello','stato','casa','auto','escludi','forza','figli','nfigli','cont'];
+const PR_BASE=['cognome','nome','stato','livello','ruoli','casa','auto','forza','escludi'],PR_EST=['cognome','nome','stato','livello','ruoli','indirizzo','casa','auto','forza','escludi','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
-const vista=Object.assign({ord:COLS.map(c=>c[0]),vis:COLV0.slice(),sort:{k:'cognome',d:1}},LS.g('colonne2',{}));
+const vista=Object.assign({ord:COLS.map(c=>c[0]),vis:COLV0.slice(),sort:{k:'cognome',d:1}},LS.g('colonne3',{}));
 vista.ord=vista.ord.filter(k=>COLM[k]);COLS.forEach(c=>{if(!vista.ord.includes(c[0]))vista.ord.push(c[0])});
 vista.vis=vista.vis.filter(k=>COLM[k]);if(!vista.vis.length)vista.vis=COLV0.slice();if(!vista.sort||!COLM[vista.sort.k])vista.sort={k:'cognome',d:1};
-const salvaVista=()=>LS.s('colonne2',vista);
+const salvaVista=()=>LS.s('colonne3',vista);
 const _eqS=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 const presetCorr=()=>_eqS(vista.vis,PR_BASE)?'base':_eqS(vista.vis,PR_EST)?'estesa':'pers';
 const ordPreset=l=>l.concat(COLS.map(c=>c[0]).filter(k=>!l.includes(k)));
 const applicaPreset=n=>{const l=n==='base'?PR_BASE:PR_EST;vista.vis=l.slice();vista.ord=ordPreset(l);salvaVista();rendiFratelli()};
 const modoCard=()=>innerWidth<=760&&presetCorr()==='base';
-if(LS.g('colonne2',null)===null&&innerWidth<=760){vista.vis=PR_BASE.slice();vista.ord=ordPreset(PR_BASE)}
+if(LS.g('colonne3',null)===null&&innerWidth<=760){vista.vis=PR_BASE.slice();vista.ord=ordPreset(PR_BASE)}
 const colVis=()=>vista.ord.filter(k=>vista.vis.includes(k));
 const numerica=k=>COLM[k][3]==='num'||k==='cont'||k==='nfigli';
-const filt={q:'',ruoli:new Set(),rmode:'O',tipo:'tutti',fmin:1,fmax:4,fl:new Set(),col:{}};
+const filt={q:'',ruoli:new Set(),rmode:'O',tipo:'tutti',fmin:1,fmax:4,fl:new Set(),col:{},hide:true,keep:new Set()};
 const partner=p=>p.coppiaId==null?null:S.persone.find(q=>q.coppiaId===p.coppiaId&&q.id!==p.id)||null;
 const unitLabelF=f=>unitLabel(f.ps.map(p=>p.id));
 function valCol(f,k){const ps=f.ps;switch(k){
@@ -949,13 +1006,14 @@ function passaCol(f,k,c){const t=COLM[k][3],v=valCol(f,k);
   if(t==='ses'||t==='stt')return !c.v||String(v).includes(c.v);
   return !c.t||norm(v).includes(norm(c.t))}
 function listaF(){const q=norm(filt.q);
+  {const sig=JSON.stringify([filt.q,filt.tipo,filt.fmin,filt.fmax,filt.hide,[...filt.fl],[...filt.ruoli],filt.rmode,filt.col,vistaEl]);if(sig!==filt._sig){filt._sig=sig;filt.keep.clear()}}
   const base=vistaEl==='per'?famiglie().flatMap(f=>f.ps.map(p=>({key:f.key,ps:[p],fam:f}))):famiglie();
   const l=base.filter(f=>{const ps=f.ps;
     if(q&&!norm(ps.map(p=>`${p.nome} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
     if(filt.ruoli.size){const ks=[...filt.ruoli],h=k=>ps.some(p=>p.ruoli[k]);if(!(filt.rmode==='E'?ks.every(h):ks.some(h)))return false}
     const lv=Math.max(...ps.map(p=>p.livello));if(lv<filt.fmin||lv>filt.fmax)return false;
     const nfam=(f.fam||f).ps.length;if(filt.tipo==='coppie'&&nfam<2)return false;if(filt.tipo==='singoli'&&nfam>1)return false;
-    if(!filt.fl.has('inatt')&&!ps.some(attiva))return false;
+    if(filt.hide&&!ps.some(attiva)&&!ps.some(p=>filt.keep.has(p.id)))return false;
     for(const k of filt.fl){if(k==='inatt')continue;if(!ps.some(p=>p[k]))return false}
     for(const [k,c] of Object.entries(filt.col))if(!passaCol(f,k,c))return false;return true});
   const {k,d}=vista.sort;
@@ -963,47 +1021,48 @@ function listaF(){const q=norm(filt.q);
     if(!r)r=a.ps[0].cognome.localeCompare(b.ps[0].cognome,'it')||String(a.key).localeCompare(String(b.key))||(a.ps[0].sesso===b.ps[0].sesso?0:a.ps[0].sesso==='M'?-1:1)||a.ps[0].nome.localeCompare(b.ps[0].nome,'it');return r*d});
   return l}
 function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello')return filt.fmin>1||filt.fmax<4;return !!filt.col[k]}
-const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin>1||filt.fmax<4?1:0)+filt.fl.size+Object.keys(filt.col).length;
+const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin>1||filt.fmax<4?1:0)+filt.fl.size+(filt.hide?1:0)+Object.keys(filt.col).length;
 let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
-function swStato(f){const ps=f.ps,att=ps.filter(p=>p.stato!=='padre');
+const symS=p=>`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
+function swStato(f,ed){const ps=f.ps,att=ps.filter(p=>p.stato!=='padre');
   if(!att.length)return `<span class="sw ro pd" title="Salito al Padre"><i></i><span>Salito al Padre</span></span>`;
   const n=att.filter(p=>p.stato==='attivo').length,tot=att.length,cp=ps.length>1,cls=n===tot?'on':n===0?'off':'mx';
   const lab=cp?(n===tot?'Attivi':n===0?'Non attivi':`${n} su ${tot}`):(n?'Attivo':'Non attivo');
-  return cp?`<span class="sw ro ${cls}" title="Stato della coppia: solo visualizzazione. Si modifica dalla scheda o dalla vista Per persona."><i></i><span>${lab}</span></span>`
-    :`<button type="button" class="sw ${cls}" data-st="1" role="switch" aria-checked="${n>0}" title="Attivo / non attivo"><i></i><span>${lab}</span></button>`}
+  if(ed&&!cp)return `<button type="button" class="sw ${cls}" data-st="1" role="switch" aria-checked="${n>0}" title="Attivo / non attivo"><i></i><span>${lab}</span></button>`;
+  return `<span class="sw ro ${cls}" title="${cp?'Stato della coppia: si modifica dalla scheda o dalla vista Per persona.':'Si modifica dalla scheda, o in modalità Modifica.'}"><i></i><span>${lab}</span></span>`}
 function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
     case 'txt':return `<span class="rd">${esc(a[k])}</span>`;
     case 'nm':return `<span class="rd">${ps.map(p=>esc(p.nome)).join(' <span class="mut">e</span> ')}</span>`;
     case 'nasc':return `<span class="rd">${ps.map(p=>esc(p.nasc)).join('<br>')}</span>`;
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
-    case 'stt':return swStato(f);
+    case 'stt':return swStato(f,false);
     case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
     case 'freq':return `<span class="rd">${(LIV.find(l=>l[0]===v)||[0,''])[1]}</span>`;
-    case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLM[k][1]}: ${v?'sì':'no'}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</button>`;
+    case 'bool':return `<span class="tgl ${k}${v?' on':''}" title="${COLM[k][1]}: ${v?'sì':'no'}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</span>`;
     case 'num':return `<span class="rd">${v}</span>`;
-    case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<span class="rcb">${any?ps.map(p=>(ps.length>1?`<b class="ri">${esc((p.nome[0]||'?').toUpperCase())}</b>`:'')+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</span>`}
+    case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<span class="rcb">${any?ps.map(p=>symS(p)+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</span>`}
     default:return `<span class="${k==='tipo'||k==='carismaNota'?'mut':''}" data-v="${k}">${esc(v)}</span>`}}
 function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
-    case 'txt':return `<input type="text" data-k="${k}" value="${esc(a[k])}"${k==='indirizzo'?' placeholder="Via, numero, CAP Milano"':k==='figli'?' placeholder="Nomi separati da virgola"':''}>`;
+    case 'txt':return `<input type="text" data-k="${k}"${k==='cognome'&&vistaEl==='per'?` data-pid="${a.id}"`:''} value="${esc(a[k])}"${k==='indirizzo'?' placeholder="Via, numero, CAP Milano"':k==='figli'?' placeholder="Nomi separati da virgola"':''}>`;
     case 'nm':return `<div class="mm">${ps.map((p,i)=>`${i?'<span class="mut">e</span>':''}<input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}" placeholder="Nome">`).join('')}</div>`;
     case 'nasc':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM">`).join('')}</div>`;
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
-    case 'stt':return swStato(f);
+    case 'stt':return swStato(f,true);
     case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
     case 'freq':return `<select data-k="livello">${LIV.map(([n,tt])=>`<option value="${n}"${v===n?' selected':''}>${tt}</option>`).join('')}</select>`;
     case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLM[k][1]}: ${v?'sì':'no'}${ps.length>1?' (vale per la coppia)':''}">${ic({casa:'home',auto:'car',escludi:'x',forza:'star'}[k])}</button>`;
     case 'num':return `<input type="number" min="0" data-k="${k}" value="${v}">`;
-    case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<button type="button" class="rcb" data-ruoli="1" title="Modifica i ruoli">${any?ps.map(p=>(ps.length>1?`<b class="ri">${esc((p.nome[0]||'?').toUpperCase())}</b>`:'')+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</button>`}
+    case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<button type="button" class="rcb" data-ruoli="1" title="Modifica i ruoli">${any?ps.map(p=>symS(p)+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</button>`}
     default:return `<span class="${k==='tipo'||k==='carismaNota'?'mut':''}" data-v="${k}">${esc(v)}</span>`}}
 function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const opz=[['cognome','Cognome'],['livello','Frequenza'],['stato','Stato'],['casa','Casa'],['auto','Auto'],['cont','Contatore']];
   if(!opz.some(o=>o[0]===so.k))opz.push([so.k,COLM[so.k][1]]);
   const bar=`<div class="cm-bar"><label for="cm-ord">Ordina per</label><select id="cm-ord">${opz.map(([k,t])=>`<option value="${k}"${so.k===k?' selected':''}>${t}</option>`).join('')}</select><button type="button" class="btn sm" data-sortdir="1" aria-label="Inverti l'ordine">${so.d>0?'▲':'▼'}</button></div>`;
   const rows=l.map(f=>{const ps=f.ps,v=valCol(f,'livello'),tl=(LIV.find(x=>x[0]===v)||[0,''])[1];
-    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}"><td class="cm"><div class="cm1"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</div><div class="cm2">${['casa','auto','forza','escludi'].map(k=>celleSola(f,k)).join('')}<span class="cm-ro">${celleSola(f,'ruoli')}</span>${celleSola(f,'stato')}<span class="fq" role="img" title="Frequenza: ${tl}" aria-label="Frequenza: ${tl}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span></div></td></tr>`}).join('');
+    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}"><td class="cm"><div class="cm1"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</div><div class="cm2">${cella(f,'stato')}<span class="fq" role="img" title="Frequenza: ${tl}" aria-label="Frequenza: ${tl}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span><span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto','forza','escludi'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span></div></td></tr>`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(COLM[k][2]),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
@@ -1013,7 +1072,7 @@ function rendiFratelli(){
   if(modoCard())box.innerHTML=cardHtml(l);else
   box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${COLM[k][2]}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
   box.scrollLeft=sx;box.scrollTop=sy;
-  const nu=vistaEl==='per'?S.persone.filter(p=>filt.fl.has('inatt')||attiva(p)).length:(filt.fl.has('inatt')?famiglie():famiglieAttive()).length;$('#f-conta').textContent=`${l.length} di ${nu} righe · ${S.persone.filter(attiva).length} persone attive`;
+  {const tot=vistaEl==='per'?S.persone.length:famiglie().length,nasc=S.persone.filter(p=>!attiva(p)).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(filt.hide&&nasc?` · ${nasc} non attivi nascosti <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo), stato (attivo / non attivo).</span>';
   rendiToolbar();requestAnimationFrame(updSB)}
 /* ---- Intestazione e filtri ---- */
@@ -1025,9 +1084,11 @@ function rendiToolbar(){
   $$('#f-vis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vistaEl));
   {const pc=presetCorr();$$('#f-prs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===pc);if(b.dataset.v==='pers')b.hidden=pc!=='pers'})}
   $$('#f-flags .chip[data-fl]').forEach(b=>b.classList.toggle('on',filt.fl.has(b.dataset.fl)));
+  $$('#f-flags .chip[data-hide]').forEach(b=>b.classList.toggle('on',filt.hide));
+  $('#f-modnote').hidden=!modTab;$('.card.lst').classList.toggle('editing',modTab);
   if(rngF)rngF.set(filt.fmin,filt.fmax);
   const n=nFiltri(),r=$('#f-reset');r.hidden=!n;r.textContent=`Azzera i filtri (${n})`}
-function azzeraFiltri(){filt.q='';filt.ruoli.clear();filt.tipo='tutti';filt.fmin=1;filt.fmax=4;filt.fl.clear();filt.col={};$('#f-q').value='';rendiFratelli()}
+function azzeraFiltri(){filt.hide=false;filt.q='';filt.ruoli.clear();filt.tipo='tutti';filt.fmin=1;filt.fmax=4;filt.fl.clear();filt.col={};$('#f-q').value='';rendiFratelli()}
 function creaRange(el,cb){
   el.innerHTML=`<div class="rg-t"></div><div class="rg-f"></div><button type="button" class="rg-h" data-h="a" role="slider" aria-label="Frequenza minima"></button><button type="button" class="rg-h" data-h="b" role="slider" aria-label="Frequenza massima"></button>${[1,2,3,4].map(n=>`<span class="rg-l" style="left:${(n-1)/3*100}%">${LIV.find(x=>x[0]===n)[1]}</span>`).join('')}`;
   let a=1,b=4;const pos=n=>(n-1)/3*100+'%';
@@ -1109,7 +1170,7 @@ function rendiDettaglio(){
     <div class="fld" style="margin-top:.6rem"><label>Figli (nomi separati da virgola)</label><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Es. Marco, Giulia"><div class="mut" style="font-size:.8rem;margin-top:.2rem">Numero di figli: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></div></div>
     <h3>${cp?'Componenti della famiglia':'Persona'}</h3>
     ${ps.map(p=>`<div class="pers" data-pid="${p.id}"><div class="inl"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld" style="max-width:6rem"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
-      <div class="inl"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita <small class="mut">(GG/MM o GG/MM/AAAA)</small></label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="Es. 24/06"></div></div>
+      ${cp?`<div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div>`:''}<div class="inl"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita <small class="mut">(GG/MM o GG/MM/AAAA)</small></label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="Es. 24/06"></div></div>
       ${cp?`<div class="inl"><div class="fld"><label>Stato</label><select data-k="stato" data-pid="${p.id}">${optSt(p.stato,false)}</select></div>${attiva(p)?`<div class="fld"><label>Frequenza</label><select data-k="livello" data-pid="${p.id}">${optLv(p.livello,false)}</select></div>`:''}</div>`:''}
       <div class="lbl" style="margin-bottom:.3rem">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
       <div class="fld" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" data-pid="${p.id}" value="${p.prec||0}"></div>
@@ -1120,7 +1181,7 @@ function rendiDettaglio(){
 function campoInput(t,p0){const k=t.dataset.k,f=famDi(p0);
   if(t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(!p)return;p[k]=k==='prec'?Math.max(0,Math.round(+t.value||0)):t.value}
   else if(t.type==='number')setU(f,k,Math.max(0,Math.round(+t.value||0)));
-  else{setU(f,k,t.value);if(k==='indirizzo')f.ps.forEach(p=>{p.lat=p.lng=null})}
+  else{if(k==='cognome'&&f.ps.length>1)f.ps[0].cognome=t.value;else setU(f,k,t.value);if(k==='indirizzo')f.ps.forEach(p=>{p.lat=p.lng=null})}
   if(k==='figli'){$$('[data-v=nfigli]').forEach(()=>{});const c=$(`#f-tab tr[data-id="${f.ps[0].id}"] [data-v=nfigli]`);if(c)c.textContent=nFigli(t.value);const d=$('#d-nf');if(d)d.textContent=nFigli(t.value)}
   modificato(`Modifica ${COLM[k]?COLM[k][1].toLowerCase():k}: ${unitLabelF(f)}`,'t'+f.key+k+(t.dataset.pid||''));return f}
 const setU=(f,k,v)=>f.ps.forEach(p=>{p[k]=v});
@@ -1136,7 +1197,7 @@ tab.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;vista.sort=vista.sort.k===k?{k,d:-vista.sort.d}:{k,d:1};salvaVista();rendiFratelli();return}
   const fb=e.target.closest('[data-filt]');if(fb){e.stopPropagation();apriFiltroCol(fb.dataset.filt,fb);return}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const p=S.byId.get(+tr.dataset.id);if(!p)return;const f=famDi(p);
-  const sb=e.target.closest('[data-st]');if(sb){const rp=vistaEl==='per'?[p]:f.ps,att=rp.filter(q=>q.stato!=='padre'),on=att.every(q=>q.stato==='attivo');att.forEach(q=>{q.stato=on?'perso':'attivo'});modificato(`Stato ${on?'non attivo':'attivo'}: ${att.map(nomeC).join(' e ')}`);seleziona(p.id,false);rendiFratelli();rendiDettaglio();return}
+  const sb=e.target.closest('[data-st]');if(sb){const rp=vistaEl==='per'?[p]:f.ps,att=rp.filter(q=>q.stato!=='padre'),on=att.every(q=>q.stato==='attivo');att.forEach(q=>{q.stato=on?'perso':'attivo';filt.keep.add(q.id)});modificato(`Stato ${on?'non attivo':'attivo'}: ${att.map(nomeC).join(' e ')}`);seleziona(p.id,false);rendiFratelli();rendiDettaglio();return}
   const tg=e.target.closest('[data-b]');if(tg){const k=tg.dataset.b,v=!valCol(f,k);setU(f,k,v);modificato(`${COLM[k][1]} ${v?'attivato':'disattivato'}: ${unitLabelF(f)}`);seleziona(p.id,false);rendiFratelli();return}
   const rb=e.target.closest('[data-ruoli]');if(rb){seleziona(p.id,false);apriPopRuoli(f,rb);return}
   seleziona(p.id,!e.target.closest('input,select'));if(!modTab&&innerWidth>1000&&$('#split-fr').classList.contains('coll'))comprimi()});
@@ -1152,10 +1213,10 @@ tab.addEventListener('dragstart',e=>{const th=e.target.closest('th[data-k]');if(
 tab.addEventListener('dragover',e=>{if(dragCol&&e.target.closest('th[data-k]'))e.preventDefault()});
 tab.addEventListener('drop',e=>{const th=e.target.closest('th[data-k]');if(!th||!dragCol)return;e.preventDefault();const dst=th.dataset.k;if(dst!==dragCol){vista.ord.splice(vista.ord.indexOf(dragCol),1);vista.ord.splice(vista.ord.indexOf(dst),0,dragCol);salvaVista();rendiFratelli()}dragCol=null});
 $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.selId);if(!p0)return;
-  if(t.dataset.dst){const f=famDi(p0),v=t.value;if(v){f.ps.forEach(p=>{p.stato=v});modificato(`Stato: ${unitLabelF(f)}`);rendiFratelli();rendiDettaglio()}return}
+  if(t.dataset.dst){const f=famDi(p0),v=t.value;if(v){f.ps.forEach(p=>{p.stato=v;filt.keep.add(p.id)});modificato(`Stato: ${unitLabelF(f)}`);rendiFratelli();rendiDettaglio()}return}
   if(t.dataset.cnota){const p=S.byId.get(+t.closest('.pers').dataset.pid);if(p){p.carismaNota=t.value;modificato('Nota del carisma: '+nomeC(p),'cn'+p.id);rendiFratelli()}return}
   if(t.dataset.f){const f=famDi(p0);setU(f,t.dataset.f,t.checked);modificato(`${t.dataset.f} ${t.checked?'attivato':'disattivato'}: ${unitLabelF(f)}`);rendiFratelli();return}
-  if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.k==='stato'||t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(p)p[t.dataset.k]=t.dataset.k==='livello'?+t.value:t.value}else{if(t.value==='')return;setU(f,'livello',+t.value)}modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();if(t.dataset.k==='stato')rendiDettaglio();return}
+  if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.k==='stato'||t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(p){p[t.dataset.k]=t.dataset.k==='livello'?+t.value:t.value;if(t.dataset.k==='stato')filt.keep.add(p.id)}}else{if(t.value==='')return;setU(f,'livello',+t.value)}modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();if(t.dataset.k==='stato')rendiDettaglio();return}
   if(!t.dataset.k)return;const f=campoInput(t,p0);const h=$('#detail-body h2');if(h)h.textContent=unitLabelF(f);const av=$('#detail-body .av');if(av)av.textContent=iniz(f.ps[0]);rendiFratelli()});
 $('#detail-body').addEventListener('change',e=>{if(e.target.dataset.k==='nome'||e.target.dataset.k==='cognome'){ordina();rendiFratelli()}});
 $('#detail-body').addEventListener('click',async e=>{
@@ -1177,7 +1238,8 @@ $('#f-prs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 let _cardPrev=modoCard();addEventListener('resize',()=>{const c=modoCard();if(c!==_cardPrev){_cardPrev=c;rendiFratelli()}});
 $('#f-pan').addEventListener('click',()=>{if(innerWidth<=1000)pannelloOv(!$('#detail').classList.contains('ov'));else comprimi()});
 $('#d-back').addEventListener('click',()=>pannelloOv(false));
-$('#f-flags').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;const k=b.dataset.fl;filt.fl.has(k)?filt.fl.delete(k):filt.fl.add(k);rendiFratelli()});
+$('#f-conta').addEventListener('click',e=>{if(e.target.closest('[data-showin]')){filt.hide=false;rendiFratelli()}});
+$('#f-flags').addEventListener('click',e=>{if(e.target.closest('[data-hide]')){filt.hide=!filt.hide;rendiFratelli();return}const b=e.target.closest('[data-fl]');if(!b)return;const k=b.dataset.fl;filt.fl.has(k)?filt.fl.delete(k):filt.fl.add(k);rendiFratelli()});
 $('#f-q').addEventListener('input',e=>{filt.q=e.target.value;rendiFratelli()});
 $('#f-reset').addEventListener('click',azzeraFiltri);
 rngF=creaRange($('#f-rng'),(a,b)=>{filt.fmin=a;filt.fmax=b;rendiFratelli()});
@@ -2032,7 +2094,7 @@ function mostra(t){
   $('#titolo').textContent=TIT[t][0];$('#sottotitolo').textContent=TIT[t][1];
   if(t==='mappa')requestAnimationFrame(()=>{Mappa.mostra()});
   if(t==='sorteggio')rendiBoard(S.mode);
-  if(t==='fratelli'){rendiFratelli();rendiDettaglio()}
+  if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   $('#content').scrollTop=0;requestAnimationFrame(updSB);
 }
