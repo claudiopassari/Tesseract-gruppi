@@ -840,7 +840,7 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 .infoex{max-height:62vh;overflow:auto;padding-right:.3rem}
 .tgl.dispS.on,.tgl.dispM.on,.tgl.idoneo.on,.tgl.ciclo.on{color:var(--acc)}
 .infobar{flex-wrap:wrap;white-space:normal;row-gap:0}
-@media (min-width:1001px) and (max-width:1599px){#b-caus .bl{display:none}}
+
 
 /* ===== v0.17 ===== */
 .sez h3{font-size:.8rem;margin:.8rem 0 .3rem}
@@ -912,6 +912,10 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 .abr.z b{color:var(--acc)}
 #p-abbinamenti{min-width:0}#p-abbinamenti .abh>*{min-width:0}
 @media (max-width:760px){#p-abbinamenti .abh .seg{flex:1 1 100%}#p-abbinamenti .abh .seg button{flex:1;text-align:center;padding:.4rem .4rem}#p-abbinamenti .abh select{flex:1 1 40%}.ab-r{min-width:8.5rem;max-width:8.5rem;padding:0 .4rem!important}.abr{grid-template-columns:minmax(0,1fr) 4rem 2.6rem}}
+.ixb{border:1px solid var(--bd);background:var(--surf2);border-radius:999px;padding:.18rem .65rem;font-size:.74rem;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.ixb:hover{border-color:var(--acc)}
+.ixb b{color:var(--ink);font-size:.84rem;margin-left:.15rem}
+.ixb[data-f=a] b{color:var(--ok)}.ixb[data-f=m] b{color:color-mix(in srgb,var(--oro) 65%,#000)}.ixb[data-f=b] b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -1091,7 +1095,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
-      <h2 class="hix">Parametri<span id="s-ix" class="adv ix"></span></h2>
+      <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
       <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Lontani a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
@@ -1117,7 +1121,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       <div id="s-riep"></div>
     </aside>
     <aside class="card par" id="par-mar" hidden>
-      <h2>Parametri</h2>
+      <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-mar" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
       <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Lontani a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
@@ -1138,7 +1142,6 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       <div class="bar2">
         <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
         <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
-        <button class="btn" id="b-caus" type="button" title="Misura la casualità del sorteggio con i parametri correnti" aria-label="Casualità"><svg class="i s"><use href="#i-dice"/></svg><span class="bl">Casualità</span></button>
         <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
         <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
         <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
@@ -1369,7 +1372,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.22',SW_DATA='09/12/2026';
+const SW_VER='0.23',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -2247,9 +2250,9 @@ function verifica(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),t0=p
   return {N,omessi,dup,gruppi,mn,mx,media:somma/Math.max(1,gruppi),v,ms:Math.round(performance.now()-t0),o}}
 function apriCasualita(){const m=S.mode,N=m==='sab'?600:300,r=simula(m,N);
   const spieg=m==='sab'?'100 = ogni fratello che può essere estratto ha la stessa probabilità; 0 = il gruppo è sempre lo stesso. Il ciclo e i vincoli riducono la casualità per costruzione.':'100 = ogni coppia di fratelli ha la stessa probabilità di trovarsi nello stesso gruppo; i vincoli riducono la casualità per costruzione.';
-  modale(`<h2>Casualità del sorteggio</h2><div class="mut" style="font-size:.84rem;line-height:1.5">Stima su ${N} sorteggi di prova con i parametri correnti. Nessun gruppo viene modificato.</div>
+  modale(`<h2>Casualità del sorteggio</h2><div class="mut" style="font-size:.84rem;line-height:1.5">Stima su ${N} sorteggi di prova con i parametri correnti. Nessun gruppo viene modificato. Il valore varia di uno o due punti a ogni calcolo.</div>
     <div style="font-size:2.2rem;font-weight:700;margin:.6rem 0 0">${r.indice==null?'—':r.indice}<small style="font-size:1rem;font-weight:500"> / 100</small></div>
-    <div class="mut" style="font-size:.8rem;line-height:1.45;margin-bottom:.7rem">${spieg}</div>
+    <div class="mut" style="font-size:.8rem;line-height:1.45;margin-bottom:.7rem">${spieg}${m==='sab'&&parSab().ciclo?' Con il ciclo attivo il valore è basso per costruzione: chi ha già preparato è escluso, e ciò non indica un difetto.':''}</div>
     ${m==='sab'?`<h3>Probabilità di essere estratti</h3><div class="cands" style="max-height:14rem">${r.righe.map(x=>`<div class="prow"><span>${esc(x.l)}</span><b>${x.n} su ${N}</b><small>${Math.round(100*x.n/N)}%</small></div>`).join('')}</div>`:''}
     ${r.mai.length?`<h3>${m==='sab'?'Non possono uscire':'Note'}</h3><div class="cands" style="max-height:10rem">${r.mai.map(x=>`<div class="prow"><span>${esc(x[0])}</span><small>${esc(x[1])}</small></div>`).join('')}</div>`:''}
     <div id="cs-out"></div>
@@ -2966,7 +2969,9 @@ const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove
 function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
 document.body.classList.toggle('avanz',false);
 let ixT=0;
-const aggIxD=()=>{clearTimeout(ixT);ixT=setTimeout(aggRiep,120)};
+function aggCas(){const m=S.mode,b=$('#ix-'+m);if(!b||S.tab!=='sorteggio')return;let r;try{r=simula(m,400)}catch(e){return}
+  const v=r.indice;b.querySelector('b').textContent=v==null?'\u2014':v+'/100';b.dataset.f=v==null?'':v>=70?'a':v>=40?'m':'b'}
+const aggIxD=()=>{clearTimeout(ixT);ixT=setTimeout(()=>{aggRiep();aggCas()},120)};
 $('#par-sab').addEventListener('input',aggIxD);$('#par-sab').addEventListener('change',aggIxD);
 function mostra(t){
   S.tab=t;chiudiPop();TAB.forEach(k=>{$('#p-'+k).hidden=k!==t});
@@ -3067,7 +3072,7 @@ $('#i-reg').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#s-ciclo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#s-ciclo button').forEach(x=>x.classList.toggle('on',x===b));aggIxD()});
 $('#par-mar').addEventListener('input',aggIxD);$('#par-mar').addEventListener('change',aggIxD);
 $('#b-info').addEventListener('click',infoSorteggio);
-$('#b-caus').addEventListener('click',apriCasualita);
+$$('.ixb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();apriCasualita()}));
 $('#b-reg').addEventListener('click',()=>{const b=S.board.sab;if(!b)return;if(b.reg)annullaCiclo(b);else registraCiclo(boardSab())});
 $('#f-azzciclo').addEventListener('click',async()=>{$('#f-amenu').hidden=true;$('#f-altro').setAttribute('aria-expanded','false');
   const n=S.persone.filter(p=>p.ciclo).length;
