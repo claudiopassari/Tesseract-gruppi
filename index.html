@@ -373,6 +373,28 @@ html[data-tema="scuro"] .card,html[data-tema="scuro"] .col{border:1px solid #3d4
 .tgl.on{opacity:1;color:var(--ok)}
 .tgl.escludi.on{color:var(--sgko)}.tgl.forza.on{color:var(--oro)}
 .tgl:hover{background:var(--surf2)}
+.avv{display:grid;gap:.5rem}.avv-b{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;width:100%;text-align:left;border:1px solid var(--bd);background:var(--surf2);color:var(--ink);border-radius:12px;padding:.7rem .9rem;cursor:pointer}.avv-b span{font-size:.8rem;color:var(--mut);line-height:1.4}.avv-b:hover{border-color:var(--acc)}.avv-b.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.avv-b.pri span{color:rgba(255,255,255,.85)}.avv-b:disabled{opacity:.6}
+.dh{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}.dh-t{flex:1;min-width:0}.dh-t h2{margin:0;font-size:1.08rem;line-height:1.2;overflow-wrap:anywhere}.dh-a{display:flex;gap:.25rem}
+.ib2{border:1px solid var(--bd);background:var(--surf2);color:var(--mut);width:2.1rem;height:2.1rem;border-radius:9px;display:inline-grid;place-items:center;padding:0;cursor:pointer;text-decoration:none;flex:none}.ib2:hover{color:var(--ink);background:var(--accs)}.ib2[hidden]{display:none}
+.tgr{display:flex;flex-wrap:wrap;gap:.3rem}
+.tgl.tg2{width:2.3rem;height:2.3rem;margin:0;padding:0;border:1px solid var(--bd);background:var(--surf2);opacity:.55}
+.tgl.tg2.on{opacity:1;background:var(--surf);border-color:currentColor}
+.tgl.tg2:focus-visible,.fsl-s:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.tgcap{font-size:.78rem;color:var(--mut);min-height:1.15rem;margin:.25rem 0 .55rem}
+.fsl{margin:.1rem 0 .4rem}.fsl-t{position:relative;display:flex;align-items:center;touch-action:none;user-select:none}
+.fsl-t::before,.fsl-t::after{content:"";position:absolute;left:calc(100%/12);top:50%;height:3px;border-radius:2px;transform:translateY(-50%);pointer-events:none}
+.fsl-t::before{right:calc(100%/12);background:var(--bd)}.fsl-t::after{width:calc((100% - 100%/6)*var(--p,0));background:var(--acc)}
+.fsl-s{position:relative;z-index:1;flex:1;height:2rem;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.fsl-s i{display:block;width:.55rem;height:.55rem;border-radius:50%;background:var(--bd);transition:all .12s}
+.fsl-s.fill i{background:var(--acc)}
+.fsl-s.on i{width:1.15rem;height:1.15rem;background:var(--acc);border:3px solid var(--surf);box-shadow:0 0 0 2px var(--acc)}
+.fsl-s.on.lo i{background:var(--mut);box-shadow:0 0 0 2px var(--mut)}
+.fsl-d{font-size:.84rem;display:flex;align-items:center;gap:.45rem;margin:.05rem 0 .4rem;flex-wrap:wrap}
+.adr{display:flex;gap:.35rem;align-items:center}.adr input{flex:1;min-width:0}
+.r3,.r2{display:grid;gap:.5rem}.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 5.7rem}.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3 .fld,.r2 .fld{margin-bottom:.45rem;min-width:0}.r3 input,.r2 input,.r3 select{width:100%;min-width:0}
+#detail-body .pers{padding:.55rem .65rem}#detail-body .pers .lbl{margin:.2rem 0 .3rem}#detail-body .rled{gap:.2rem}#detail-body .rled .chip{padding:.1rem .38rem;font-size:.7rem}
+.mn2{margin-top:.6rem;border-top:1px solid var(--bd);padding-top:.5rem}.mn2 summary{cursor:pointer;color:var(--mut);font-size:.84rem;display:flex;align-items:center;gap:.4rem;list-style:none}.mn2 summary::-webkit-details-marker{display:none}.mn2-b{display:grid;gap:.4rem;margin-top:.5rem}.mn2-b .row{margin:0}
+
 .rcb{border:0;background:none;padding:.2rem .3rem;border-radius:8px;display:flex;align-items:center;gap:.05rem;min-height:1.8rem;text-align:left;width:100%;flex-wrap:wrap}
 .rcb:hover{background:var(--surf2)}
 .ri{font-size:.66rem;color:var(--mut);margin:0 .15rem 0 .1rem}
@@ -1002,6 +1024,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       </div>
     </div>
   </header>
+  <div class="banner dstrip" id="demo-strip" hidden><span>Dati dimostrativi: non vengono salvati.</span><button class="btn sm" id="demo-x" type="button">Chiudi la demo</button></div>
   <div class="banner" id="banner" hidden><span id="banner-t"></span><button class="btn sm" id="banner-b" type="button">Riconnetti</button></div>
   <div class="viewport" id="viewport">
     <div class="content" id="content"><div id="inner">
@@ -1378,10 +1401,10 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.24',SW_DATA='09/12/2026';
+const SW_VER='0.25',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
-  MIGR.perso=0;MIGR.padre=0;
+  G.fitt=false;MIGR.perso=0;MIGR.padre=0;
   const vecchio=(+j.versione||1)<3;let riall=0;
   S.persone=(j.persone||[]).map(p=>{if(vecchio&&p&&!p.stato&&(+p.livello===0||+p.livello===-1)){p.livello=-1-(+p.livello);riall++}return normP(p)});
   const lu=j.luoghi||(j.impost&&j.impost.luoghi)||[];
@@ -1397,8 +1420,10 @@ function caricaDati(j){
   LS.s('impost',S.impost);resetDH();
   if(riall){const t=`Aggiornamento dello schema dati (versione 3): la scala Frequenza ora pone «Ha lasciato» sotto «Salito al Padre». ${riall} persone riallineate; le classificazioni restano invariate. Salvare per completare la conversione.`;G.migraPend=true;registra('sistema',t);setTimeout(()=>toast(t),600)}
   if(MIGR.perso||MIGR.padre){const t=`Conversione dello Stato in Frequenza: ${MIGR.perso} «persi» diventano «Ha lasciato», ${MIGR.padre} «saliti al Padre» diventano «Salito al Padre». Verificare nell'Elenco e salvare.`;registra('sistema',t);setTimeout(()=>toast(t),600)}}
-function init(){const d=genera();S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)});
-  Object.assign(G,{fileId:null,fileName:'',fileMod:null,origine:null,rev:1,ora:''});resetDH();G.snap=contenuto()}
+function init(demo){
+  if(demo){const d=genera();S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)})}
+  else{S.persone=[];S.luoghi=[];S.registro=[];riindicizza();S.eventi=[]}
+  Object.assign(G,{fileId:null,fileName:'',fileMod:null,origine:null,rev:1,ora:'',fitt:!!demo});resetDH();G.snap=contenuto()}
 /* ---- Registro e cronologia delle modifiche ---- */
 let DH={u:[],r:[],cur:'',ch:null,t:0};
 const statoDati=()=>JSON.stringify({p:S.persone,l:S.luoghi});
@@ -1615,37 +1640,55 @@ function apriPopRuoli(f,anchor){
     await impostaRuolo(p,b.dataset.rk,!p.ruoli[b.dataset.rk]);rendiFratelli();rendiDettaglio();if($('#pop')===pop){pop.innerHTML=draw()}});
   pop.addEventListener('input',e=>{if(!e.target.dataset.cnota)return;const p=S.byId.get(+e.target.closest('.pers').dataset.pid);if(p){p.carismaNota=e.target.value;modificato('Nota del carisma: '+nomeC(p),'cn'+p.id)}})}
 /* ---- Scheda laterale (a sinistra) ---- */
+const flagNome=k=>FLAGS.find(x=>x[0]===k)[1];
+const tgD=(k,on,pid)=>{const t=flagNome(k)+': '+(on?'sì':'no');return `<button type="button" class="tgl tg2 ${k}${on?' on':''}" ${pid!=null?`data-pf="${k}" data-pid="${pid}"`:`data-f="${k}"`} aria-pressed="${!!on}" title="${t}" aria-label="${t}">${ic(ICB[k])}</button>`};
+const DEFCAP='Tocca un\'icona per attivare o disattivare.';
+const tgGrp=(btns,lab)=>`<div class="tgg"><div class="tgr" role="group" aria-label="${esc(lab)}">${btns}</div><div class="tgcap" aria-live="polite" data-def="${esc(DEFCAP)}">${esc(DEFCAP)}</div></div>`;
+const LVO=[-1,0,1,2,3,4];
+const fslDesc=(v,mix)=>{if(mix)return `<b>Diversa</b><span class="mut">· frequenze differenti nella coppia</span>`;const l=LIV.find(x=>x[0]===v)||[v,'',''];return `${fqHtml(v,l[1])}<b>${l[1]}</b><span class="mut">· ${l[2]}</span>`};
+const fslP=(v,mix)=>mix||v<1?0:(v+1)/5;
+const fslHtml=(v,attr,mix)=>`<div class="fsl" role="radiogroup" aria-label="Frequenza" ${attr}><div class="fsl-t" style="--p:${fslP(v,mix)}">${LVO.map((n,i)=>{const l=LIV.find(x=>x[0]===n),on=!mix&&n===v,foc=on||(mix&&i===0);return `<button type="button" role="radio" class="fsl-s${!mix&&n>=1&&n<=v?' fill':''}${on?' on':''}${n<1?' lo':''}" data-lv="${n}" aria-checked="${on}" tabindex="${foc?0:-1}" title="${l[1]} · ${l[2]}" aria-label="${l[1]}"><i></i></button>`}).join('')}</div><div class="fsl-d">${fslDesc(v,mix)}</div></div>`;
+function fslVal(el){const p0=S.byId.get(S.selId);if(el.dataset.fs==='p'){const p=S.byId.get(+el.dataset.pid);return{v:p?p.livello:0,mix:false}}
+  const ps=p0?famDi(p0).ps:[];return ps.every(q=>q.livello===ps[0].livello)?{v:ps[0].livello,mix:false}:{v:0,mix:true}}
+function fslSet(el){const{v,mix}=fslVal(el);const t=$('.fsl-t',el);t.style.setProperty('--p',fslP(v,mix));
+  $$('.fsl-s',el).forEach((b,i)=>{const n=+b.dataset.lv,on=!mix&&n===v;b.classList.toggle('on',on);b.classList.toggle('fill',!mix&&n>=1&&n<=v);b.setAttribute('aria-checked',String(on));b.tabIndex=(on||(mix&&i===0))?0:-1});
+  $('.fsl-d',el).innerHTML=fslDesc(v,mix)}
+function fslApply(el,n){const p0=S.byId.get(S.selId);if(!p0)return;const f=famDi(p0);
+  if(el.dataset.fs==='p'){const p=S.byId.get(+el.dataset.pid);if(!p||p.livello===n)return;p.livello=n;filt.keep.add(p.id)}
+  else{if(f.ps.every(q=>q.livello===n))return;setLiv(f.ps,n);f.ps.forEach(q=>filt.keep.add(q.id))}
+  modificato('Modifica frequenza: '+unitLabelF(f),'lv'+f.key);rendiFratelli();$$('#detail-body .fsl').forEach(fslSet)}
 function rendiDettaglio(){
   const p0=S.byId.get(S.selId),box=$('#detail-body');
   if(!p0){box.innerHTML=`<div class="vuoto">${ic('users')}Seleziona una riga dell'elenco.</div>`;return}
   const f=famDi(p0),ps=f.ps,a=ps[0],cp=ps.length>1,singoli=S.persone.filter(q=>q.coppiaId==null&&!ps.includes(q));
   const mesiTxt=S.impost.mesi<24?S.impost.mesi+' mesi':(S.impost.mesi/12===1?'1 anno':(S.impost.mesi/12)+' anni');
-  const lvU=ps.every(p=>p.livello===ps[0].livello)?ps[0].livello:0;
-  const optLv=(v,mix)=>(mix&&!v?'<option value="" selected>Diversa</option>':'')+LIV.map(([n,t,d])=>`<option value="${n}"${v===n?' selected':''}>${t} · ${d}</option>`).join('');
-  const sesso=cp?ps.find(p=>p.sesso==='M')||a:a;
-  box.innerHTML=`<div class="row" style="margin-bottom:.9rem"><span class="av c${colH(f.key)}" style="width:3rem;height:3rem;font-size:.95rem">${esc(iniz(a))}</span><div><h2>${esc(unitLabelF(f))}</h2><div class="mut" style="font-size:.84rem">${cp?'Coppia':'Singolo'}</div></div></div>
-    <div class="row" style="margin:-.3rem 0 .8rem"><button class="btn sm" data-act="condividi" type="button">${ic('share','s')}Condividi contatto</button><button class="btn sm" data-act="richiedi" type="button">${ic('copy','s')}Richiedi aggiornamento</button></div>
-    <h3>${cp?'Coppia':'Dati del fratello'}</h3>
-    <div class="fld"><label>Cognome${cp?' (del marito)':''}</label><input type="text" data-k="cognome" value="${esc(a.cognome)}"></div>
-    <div class="fld"><label>Frequenza${cp?' (per entrambi)':''}</label><select data-k="livello">${optLv(lvU,true)}</select></div>
-    <div class="fld"><label>Indirizzo</label><input type="text" data-k="indirizzo" value="${esc(a.indirizzo)}" placeholder="Via, numero, CAP Milano"></div>
-    <div class="row" style="margin-bottom:.5rem">${a.indirizzo?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.indirizzo)}">${ic('ext','s')}Apri su Google Maps</a>`:''}<button class="btn sm" data-act="mappa" type="button">${ic('map','s')}Mostra sulla mappa</button></div>
-    ${FLAGS.filter(([k])=>!(cp&&PF.includes(k))).map(([k,t])=>`<label class="tg"><input type="checkbox" data-f="${k}" ${valCol(f,k)?'checked':''}><span>${t}${cp&&(k==='casa'||k==='auto')?'<small>Una sola per la coppia.</small>':''}</span></label>`).join('')}
-    <div class="fld" style="margin-top:.6rem"><label>Figli (nomi separati da virgola)</label><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Es. Marco, Giulia"><div class="mut" style="font-size:.8rem;margin-top:.2rem">Numero di figli: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></div></div>
-    <h3>${cp?'Componenti della famiglia':'Persona'}</h3>
-    ${ps.map(p=>`<div class="pers" data-pid="${p.id}"><div class="inl"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld" style="max-width:6rem"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
-      ${cp?`<div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div>`:''}<div class="inl"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita <small class="mut">(GG/MM o GG/MM/AAAA)</small></label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="Es. 24/06"></div></div>
-      ${cp?`<div class="inl"><div class="fld"><label>Frequenza</label><select data-k="livello" data-pid="${p.id}">${optLv(p.livello,false)}</select></div></div>${PF.map(k=>`<label class="tg"><input type="checkbox" data-pf="${k}" data-pid="${p.id}"${p[k]?' checked':''}><span>${esc(FLAGS.find(x=>x[0]===k)[1])} (solo ${esc(p.nome||'questa persona')})</span></label>`).join('')}`:''}
-      <div class="lbl" style="margin-bottom:.3rem">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
+  const lvOk=ps.every(p=>p.livello===ps[0].livello);
+  const fam=cp?FLAGS.filter(([k])=>!PF.includes(k)):FLAGS;
+  const addr=a.indirizzo||'';
+  box.innerHTML=`<div class="dh"><span class="av c${colH(f.key)}" style="width:2.8rem;height:2.8rem;font-size:.9rem;flex:none">${esc(iniz(a))}</span><div class="dh-t"><h2>${esc(unitLabelF(f))}</h2><div class="mut" style="font-size:.82rem">${cp?'Coppia':'Singolo'}</div></div>
+      <div class="dh-a"><button class="ib2" data-act="condividi" type="button" title="Condividi contatto" aria-label="Condividi contatto">${ic('share')}</button><button class="ib2" data-act="richiedi" type="button" title="Richiedi aggiornamento" aria-label="Richiedi aggiornamento">${ic('copy')}</button></div></div>
+    <div class="lbl">${cp?'Famiglia':'Opzioni'}</div>
+    ${tgGrp(fam.map(([k])=>tgD(k,valCol(f,k))).join(''),cp?'Opzioni della famiglia (valgono per entrambi)':'Opzioni')}
+    <div class="lbl">Frequenza${cp?' (entrambi)':''}</div>
+    ${fslHtml(lvOk?ps[0].livello:0,'data-fs="fam"',!lvOk)}
+    <div class="fld"><label>Indirizzo</label><div class="adr"><input type="text" data-k="indirizzo" value="${esc(addr)}" placeholder="Via, numero, CAP Milano"><a class="ib2" id="d-maps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" title="Apri su Google Maps" aria-label="Apri su Google Maps"${addr.trim()?'':' hidden'}>${ic('ext')}</a><button class="ib2" data-act="mappa" type="button" title="Mostra sulla mappa" aria-label="Mostra sulla mappa">${ic('map')}</button></div></div>
+    <div class="fld"><label>Figli <span class="mut" style="font-weight:400">· numero: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></span></label><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Nomi separati da virgola"></div>
+    ${ps.map(p=>`<div class="pers" data-pid="${p.id}">
+      <div class="r3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
+      <div class="r2"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita</label><input type="text" data-k="nasc" data-pid="${p.id}" value="${esc(p.nasc)}" placeholder="GG/MM/AAAA"></div></div>
+      ${cp?`<div class="lbl">Opzioni di ${esc(p.nome||'questa persona')}</div>${tgGrp(PF.map(k=>tgD(k,p[k],p.id)).join(''),'Opzioni di '+(p.nome||'questa persona'))}<div class="lbl">Frequenza di ${esc(p.nome||'questa persona')}</div>${fslHtml(p.livello,`data-fs="p" data-pid="${p.id}"`,false)}`:''}
+      <div class="lbl">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
       <div class="fld adv" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" data-pid="${p.id}" value="${p.prec||0}"></div>
-      <div class="mut adv" style="font-size:.84rem;margin-top:.3rem">Contatore: <b style="color:var(--ink)">${cont(p)}</b> (ultimi ${mesiTxt}, più le preparazioni precedenti)</div>
-      <div class="row" style="margin-top:.5rem"><button class="btn sm dg" data-act="elimina" data-pid="${p.id}" type="button">${ic('trash','s')}Elimina ${esc(p.nome||'fratello')}</button></div></div>`).join('')}
-    <h3>Coppia</h3>${cp?`<div class="row"><span class="mut" style="font-size:.86rem">Indirizzo, casa, auto e figli sono condivisi; frequenza, Escludi e Forza si impostano per ciascuno.</span><button class="btn sm" data-act="sep" type="button">Separa</button></div>`:`<div class="row"><select id="d-part" style="flex:1">${singoli.length?singoli.map(q=>`<option value="${q.id}">${esc(nomeC(q))}</option>`).join(''):'<option value="">Nessun singolo disponibile</option>'}</select><button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'}>Forma coppia</button><button class="btn sm" data-act="coniuge" type="button">Aggiungi coniuge</button></div>`}`;
+      <div class="mut adv" style="font-size:.84rem;margin-top:.3rem">Contatore: <b style="color:var(--ink)">${cont(p)}</b> (ultimi ${mesiTxt}, più le preparazioni precedenti)</div></div>`).join('')}
+    <details class="mn2"><summary>${ic('more','s')}Altre azioni</summary><div class="mn2-b">
+      ${cp?`<button class="btn sm" data-act="sep" type="button">Separa la coppia</button>`:`<div class="row"><select id="d-part" style="flex:1">${singoli.length?singoli.map(q=>`<option value="${q.id}">${esc(nomeC(q))}</option>`).join(''):'<option value="">Nessun singolo disponibile</option>'}</select><button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'}>Forma coppia</button></div><button class="btn sm" data-act="coniuge" type="button">Aggiungi il coniuge</button>`}
+      ${ps.map(p=>`<button class="btn sm dg" data-act="elimina" data-pid="${p.id}" type="button">${ic('trash','s')}Elimina ${esc(p.nome||'fratello')}</button>`).join('')}
+    </div></details>`;
 }
 function campoInput(t,p0){const k=t.dataset.k,f=famDi(p0);
   if(t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(!p)return;p[k]=k==='prec'?Math.max(0,Math.round(+t.value||0)):t.value}
   else if(t.type==='number')setU(f,k,Math.max(0,Math.round(+t.value||0)));
-  else{if(k==='cognome'&&f.ps.length>1)f.ps[0].cognome=t.value;else setU(f,k,t.value);if(k==='indirizzo')f.ps.forEach(p=>{p.lat=p.lng=null})}
+  else{if(k==='cognome'&&f.ps.length>1)f.ps[0].cognome=t.value;else setU(f,k,t.value);if(k==='indirizzo'){f.ps.forEach(p=>{p.lat=p.lng=null});const m=$('#d-maps');if(m){m.hidden=!t.value.trim();m.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.value)}}}
   if(k==='figli'){$$('[data-v=nfigli]').forEach(()=>{});const c=$(`#f-tab tr[data-id="${f.ps[0].id}"] [data-v=nfigli]`);if(c)c.textContent=nFigli(t.value);const d=$('#d-nf');if(d)d.textContent=nFigli(t.value)}
   modificato(`Modifica ${COLM[k]?COLM[k][1].toLowerCase():k}: ${unitLabelF(f)}`,'t'+f.key+k+(t.dataset.pid||''));return f}
 const setU=(f,k,v)=>f.ps.forEach(p=>{p[k]=v});
@@ -1681,8 +1724,23 @@ $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.
   if(t.dataset.f){const f=famDi(p0);setU(f,t.dataset.f,t.checked);modificato(`${(FLAGS.find(x=>x[0]===t.dataset.f)||[0,t.dataset.f])[1]} ${t.checked?'attivato':'disattivato'}: ${unitLabelF(f)}`);rendiFratelli();return}
   if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(p){p[t.dataset.k]=t.dataset.k==='livello'?+t.value:t.value;if(t.dataset.k==='livello')filt.keep.add(p.id)}}else{if(t.value==='')return;setLiv(f.ps,+t.value);f.ps.forEach(q=>filt.keep.add(q.id))}modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();if(t.dataset.k==='livello')rendiDettaglio();return}
   if(!t.dataset.k)return;const f=campoInput(t,p0);const h=$('#detail-body h2');if(h)h.textContent=unitLabelF(f);const av=$('#detail-body .av');if(av)av.textContent=iniz(f.ps[0]);rendiFratelli()});
+(()=>{const box=$('#detail-body');let dr=null;
+  const idx=(el,x)=>{const r=$('.fsl-t',el).getBoundingClientRect();return LVO[Math.max(0,Math.min(5,Math.floor((x-r.left)/r.width*6)))]};
+  box.addEventListener('pointerdown',e=>{const t=e.target.closest('.fsl-t');if(!t||e.button>0)return;dr=t.parentElement;try{t.setPointerCapture(e.pointerId)}catch(x){}});
+  box.addEventListener('pointermove',e=>{if(dr)fslApply(dr,idx(dr,e.clientX))});
+  const fine=()=>{dr=null};box.addEventListener('pointerup',fine);box.addEventListener('pointercancel',fine);
+  box.addEventListener('keydown',e=>{const b=e.target.closest('.fsl-s');if(!b)return;const el=b.closest('.fsl'),i=LVO.indexOf(+b.dataset.lv);let j=null;
+    if(e.key==='ArrowRight'||e.key==='ArrowUp')j=Math.min(5,i+1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')j=Math.max(0,i-1);else if(e.key==='Home')j=0;else if(e.key==='End')j=5;
+    if(j==null)return;e.preventDefault();fslApply(el,LVO[j]);const nb=$(`.fsl-s[data-lv="${LVO[j]}"]`,el);if(nb)nb.focus()});
+  const cap=(e,on)=>{const t=e.target.closest&&e.target.closest('.tg2');if(!t)return;const c=t.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=on?t.title:c.dataset.def};
+  box.addEventListener('mouseover',e=>cap(e,true));box.addEventListener('mouseout',e=>cap(e,false));box.addEventListener('focusin',e=>cap(e,true));box.addEventListener('focusout',e=>cap(e,false))})();
 $('#detail-body').addEventListener('change',e=>{if(e.target.dataset.k==='nome'||e.target.dataset.k==='cognome'){ordina();rendiFratelli()}});
 $('#detail-body').addEventListener('click',async e=>{
+  const tg=e.target.closest('.tg2');if(tg){const p0=S.byId.get(S.selId);if(!p0)return;const f=famDi(p0),k=tg.dataset.f||tg.dataset.pf,rp=tg.dataset.pf?[S.byId.get(+tg.dataset.pid)].filter(Boolean):f.ps;if(!rp.length)return;
+    const v=!((k==='dispS'||k==='dispM')?rp.every(q=>q[k]):rp.some(q=>q[k]));rp.forEach(q=>{q[k]=v});
+    modificato(`${flagNome(k)} ${v?'attivato':'disattivato'}: ${rp.length===1?nomeC(rp[0]):unitLabelF(f)}`);rendiFratelli();
+    const t=flagNome(k)+': '+(v?'sì':'no');tg.classList.toggle('on',v);tg.setAttribute('aria-pressed',String(v));tg.title=t;tg.setAttribute('aria-label',t);const c=tg.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=t;return}
+  const st=e.target.closest('.fsl-s');if(st){fslApply(st.closest('.fsl'),+st.dataset.lv);return}
   const rk=e.target.closest('[data-rk]');if(rk){const p=S.byId.get(+rk.closest('.pers').dataset.pid);if(p){await impostaRuolo(p,rk.dataset.rk,!p.ruoli[rk.dataset.rk]);rendiFratelli();rendiDettaglio()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const p0=S.byId.get(S.selId);if(!p0)return;const a=b.dataset.act,f=famDi(p0);
   if(a==='condividi'){condividi('Contatto '+unitLabelF(f),testoContatto(f));return}
@@ -1703,7 +1761,7 @@ $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]')
   document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#f-amenu'))ch()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ch()})})();
 /* Pressione prolungata (dito): mostra l'etichetta dei pulsanti che sono solo icone. */
-(()=>{const SEL='.btn[title],.ib[title]';let t=null,tip=null,bloc=false,bt=null;
+(()=>{const SEL='.btn[title],.ib[title],.ib2[title],.tg2[title]';let t=null,tip=null,bloc=false,bt=null;
   const nascondi=()=>{if(tip){tip.remove();tip=null}};
   const mostra=el=>{const x=el.getAttribute('title')||el.getAttribute('aria-label');if(!x)return;nascondi();tip=document.createElement('div');tip.className='lptip';tip.textContent=x;document.body.appendChild(tip);
     const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
@@ -1894,6 +1952,7 @@ $('#f-csv').addEventListener('click',()=>modale(`<h2>Importa ed esporta</h2><p c
 $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const buf=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(x){t=new TextDecoder('windows-1252').decode(buf)}
   const r=csvLeggi(t);if(r.errore){toast(r.errore);return}
+  if(G.fitt){init(false);azzeraSessione();renderTutto()}
   modale(`<h2>Importa da CSV</h2><p style="margin:.3rem 0 .8rem">Letti <b>${r.persone.length}</b> fratelli, di cui <b>${r.coppie}</b> coppie.</p>${r.avvisi.length?`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>${r.avvisi.slice(0,6).map(esc).join('<br>')}${r.avvisi.length>6?`<br>… e altri ${r.avvisi.length-6} avvisi`:''}</span></div>`:''}
     <div class="seg" id="im-modo" style="margin-bottom:.6rem"><button data-v="sostituisci" class="on" type="button">Sostituisci l'elenco</button><button data-v="aggiungi" type="button">Aggiungi ai presenti</button></div>
     <div class="mut" style="font-size:.8rem;margin-bottom:1rem">Sostituendo, i fratelli con lo stesso nome e cognome mantengono identità, contatori e posizione sulla mappa; gli altri vengono eliminati. I sorteggi in corso vengono azzerati. L'operazione si può annullare dall'elenco.</div>
@@ -1946,7 +2005,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
     if(!eng){try{await lib('lf');const t=this.tile();this.map=L.map(box,{zoomControl:true}).setView([45.465,9.19],12);L.tileLayer(t.u,{maxZoom:19,attribution:t.a}).addTo(this.map);eng='lf'}catch(e){try{if(this.map)this.map.remove()}catch(x){}this.map=null}}
     if(!eng){eng='sch';box.innerHTML='<div class="schema" id="schema"></div>'}
     this.eng=eng;
-    msg.textContent={gl:'Mappa vettoriale',lf:'Mappa a tessere (WebGL non disponibile)',sch:'Mappa schematica (librerie non raggiungibili)'}[eng]+(G.stato==='demo'?' · posizioni dimostrative':'');
+    msg.textContent={gl:'Mappa vettoriale',lf:'Mappa a tessere (WebGL non disponibile)',sch:'Mappa schematica (librerie non raggiungibili)'}[eng]+(G.fitt?' · posizioni dimostrative':'');
     const pf=this.fam.filter(f=>f.lat!=null),pl=this.lug.filter(l=>l.lat!=null),tutti=[...pf,...pl];
     const b=tutti.length?{a:Math.min(...tutti.map(f=>f.lat))-.006,A:Math.max(...tutti.map(f=>f.lat))+.006,o:Math.min(...tutti.map(f=>f.lng))-.008,O:Math.max(...tutti.map(f=>f.lng))+.008}:null;
     const piazza=(key,lat,lng,wrap)=>{this.els.set(key,wrap);
@@ -1975,7 +2034,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
 function rendiMapLista(){
   const fam=Mappa.pronto&&Mappa.fam.length?Mappa.fam:famiglieAttive();
   const l=S.mapVis.fr?fam.filter(f=>Mappa.filtrata(f)):[];const nvis=l.filter(f=>!MAPH.has(f.key)).length;
-  $('#m-lista').innerHTML=(l.length?`<div class="mselbar"><button class="btn sm" data-mall="1" type="button">Seleziona tutto</button><button class="btn sm" data-mnone="1" type="button">Deseleziona tutto</button><small class="mut" title="Spunta per mostrare un nome sulla mappa. Maiusc + clic: intervallo. Ctrl + clic: selezione multipla (se tutti sono visibili, mostra solo quello scelto).">${nvis} di ${l.length} sulla mappa</small></div>`:'')+l.map(f=>{const [c,t]=Mappa.colore(f);return `<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><label class="mck" title="Mostra sulla mappa (Maiusc: intervallo; Ctrl: selezione multipla)"><input type="checkbox" data-vk="${f.key}"${MAPH.has(f.key)?'':' checked'}><span></span></label><span class="av" style="background:${c};color:${t}">${f.ps.length}</span><div><b>${esc(unitLabelF(f))}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`}).join('')||`<div class="vuoto">${S.mapVis.fr?'Nessun risultato.':'Fratelli nascosti dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
+  $('#m-lista').innerHTML=(l.length?`<div class="mselbar"><button class="btn sm" data-mall="1" type="button">Seleziona tutto</button><button class="btn sm" data-mnone="1" type="button">Deseleziona tutto</button><small class="mut" title="Spunta per mostrare un nome sulla mappa. Maiusc + clic: intervallo. Ctrl + clic: selezione multipla (se tutti sono visibili, mostra solo quello scelto).">${nvis} di ${l.length} sulla mappa</small></div>`:'')+l.map(f=>{const [c,t]=Mappa.colore(f);return `<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><label class="mck" title="Mostra sulla mappa (Maiusc: intervallo; Ctrl: selezione multipla)"><input type="checkbox" data-vk="${f.key}"${MAPH.has(f.key)?'':' checked'}><span></span></label><span class="av" style="background:${c};color:${t}">${f.ps.length}</span><div><b>${esc(unitLabelF(f))}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`}).join('')||`<div class="vuoto">${S.mapVis.fr?(S.persone.length?'Nessun risultato.':'Nessun fratello nell\'elenco.'):'Fratelli nascosti dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
   const senza=fam.filter(f=>f.lat==null&&f.ind.trim()).length+S.luoghi.filter(x=>x.lat==null&&x.ind.trim()).length,g=$('#m-geo');g.hidden=!senza;if(!g.disabled)g.textContent=`Geocodifica indirizzi (${senza})`;
   const d=$('#m-det');
   if(S.mapSel&&S.mapSel[0]==='L'){const lu=S.luoghi.find(x=>'L'+x.id===S.mapSel);
@@ -2195,6 +2254,7 @@ async function dopoPubblica(lista){lista=lista.filter(b=>b&&!b.reg);if(!lista.le
 function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;return se.b.length>1?se.b.map(e=>e.board):[S.board.sab]}
 /* Esecuzione del sorteggio */
 async function sorteggia(){
+  if(!S.persone.some(attiva)){toast('Nessun fratello attivo nell\'elenco: aprire un file o importare un elenco.');return}
   if(S.mode==='sab'){const o=parSab(),n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;
     try{
       if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepPesi(o.fonte||'tutti',o.orz||36)):null;
@@ -2445,7 +2505,7 @@ function pubblicaSerie(){const se=S.serie;if(se.b[se.i]){se.b[se.i].board=S.boar
 const SCOPE='openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events.owned';
 const SCOPE_NEC=['https://www.googleapis.com/auth/drive.file','https://www.googleapis.com/auth/calendar.events.owned'];
 const FILE_LEGACY='tesseract-dati.json';
-const G={tok:null,exp:0,email:'',stato:'demo',fileId:null,fileName:'',fileMod:null,rev:1,origine:null,snap:'',sporco:false,incorso:false,ora:''};
+const G={tok:null,exp:0,email:'',stato:'demo',fitt:false,fileId:null,fileName:'',fileMod:null,rev:1,origine:null,snap:'',sporco:false,incorso:false,ora:''};
 const cid=()=>((S.impost.google&&S.impost.google.clientId)||CLIENT_ID_FISSO||'').trim();
 class ErrSess extends Error{constructor(){super('Sessione Google scaduta.');this.sess=true}}
 function leggiTokSess(){try{const j=JSON.parse(sessionStorage.getItem('tesseract.tok')||'null');if(j&&j.exp>Date.now()+60000){G.tok=j.tok;G.exp=j.exp;G.email=j.email||'';return true}}catch(e){}return false}
@@ -2473,6 +2533,7 @@ function errore(e){if(e&&e.sess){mostraBanner('La sessione Google è scaduta. Le
 function mostraBanner(t){$('#banner-t').textContent=t;$('#banner').hidden=false}
 async function riconnetti(){try{await richiediToken();scriviTokSess();$('#banner').hidden=true;toast('Sessione ripristinata.')}catch(e){errore(e)}}
 $('#banner-b').addEventListener('click',riconnetti);
+$('#demo-x').addEventListener('click',()=>{init(false);azzeraSessione();renderTutto();modaleAccesso()});
 
 /* ---- Drive: cartelle, revisioni, backup ---- */
 const DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files',enc=encodeURIComponent,MIME_F='application/vnd.google-apps.folder';
@@ -2512,6 +2573,7 @@ async function confermaScarto(){return G.sporco?conferma('Modifiche non salvate'
 /* ---- Salvataggio: sovrascrivi, nuova revisione, salva con nome ---- */
 async function salva(modo){
   if(G.incorso)return;
+  if(G.fitt){toast('Dati dimostrativi: non vengono salvati.');return}
   if(!S.impost.comunita.trim()){if(!await chiediComunita())return}
   let nome=null;
   if(modo==='nome'){nome=await chiediTesto('Revisiona con nome','Nome del nuovo file. Il file corrente non viene modificato.',G.fileName||nomeFile(G.rev+(G.fileId?1:0)),'Revisiona');if(!nome)return;if(!/\.json$/i.test(nome))nome+='.json'}
@@ -2550,7 +2612,7 @@ async function apriLocale(file){
   let j;try{j=JSON.parse(await file.text())}catch(e){toast('Il file non è un JSON valido.');return}
   if(!j||!Array.isArray(j.persone)){toast('Il file non contiene un elenco di fratelli di Tesseract.');return}
   if(!await confermaScarto())return;
-  caricaDati(j);G.rev=revDa(file.name)||+j.rev||1;G.fileId=null;G.fileMod=null;G.fileName=file.name;G.origine='locale';azzeraSessione();resetDH();registra('file','Aperto dal dispositivo '+file.name);segnaSalvato();renderTutto();toast('Aperto dal dispositivo: '+file.name+(G.stato==='google'?'. Il salvataggio creerà una nuova revisione su Drive.':'.'))}
+  chiudiHost();caricaDati(j);G.rev=revDa(file.name)||+j.rev||1;G.fileId=null;G.fileMod=null;G.fileName=file.name;G.origine='locale';azzeraSessione();resetDH();registra('file','Aperto dal dispositivo '+file.name);segnaSalvato();renderTutto();toast('Aperto dal dispositivo: '+file.name+(G.stato==='google'?'. Il salvataggio creerà una nuova revisione su Drive.':'.'))}
 /* ---- Backup mensile: primo accesso del mese, solo se l'elenco dei nomi è cambiato ---- */
 async function backupMensile(){
   const oggi=new Date(),mese=oggi.getFullYear()+'-'+z2(oggi.getMonth()+1),bk=await cartella('backup'),pref=`TesserACT_${comSan()}_Backup_`;
@@ -2558,16 +2620,21 @@ async function backupMensile(){
   if(l.some(f=>f.name.startsWith(pref+mese)))return;
   if(l.length){const prev=await driveLeggi(l[0].id);if(JSON.stringify((prev.persone||[]).map(normP))===JSON.stringify(S.persone))return}
   const n=`${pref}${ymd(oggi)}.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup mensile creato: '+n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
+/* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
+async function caricaDemo(silent){
+  if(G.stato==='google'){toast('Con l\'account Google collegato i dati dimostrativi non sono disponibili.');return false}
+  if(!silent&&(S.persone.length||G.sporco)){if(!await conferma('Carica dati dimostrativi','I dati attualmente in memoria saranno sostituiti da dati fittizi, che non vengono mai salvati. Il file originale non viene modificato. Continuare?','Carica'))return false}
+  init(true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast('Dati dimostrativi caricati: non vengono salvati.');return true}
 /* ---- Avvio e uscita ---- */
-function chiediCreazione(){return new Promise(ris=>{modale(`<h2>Nessun file dati trovato</h2><p style="margin:.4rem 0 .8rem;line-height:1.5">Nella cartella dei dati non esiste ancora una revisione di Tesseract. Verrà creata la Rev.1.</p><div class="fld"><label for="cr-n">Nome della comunità</label><input type="text" id="cr-n" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"></div><div class="row"><button class="btn pri" id="cr-v" type="button">Elenco vuoto</button><button class="btn" id="cr-d" type="button">Dati dimostrativi fittizi</button></div><div class="mut" style="font-size:.8rem;margin-top:.8rem">Con l'elenco vuoto si inseriscono i fratelli a mano o con un file CSV.</div>`,h=>{
-  const f=v=>{const n=$('#cr-n',h).value.trim();if(!n){$('#cr-n',h).focus();return}S.impost.comunita=n;LS.s('impost',S.impost);ris(v)};$('#cr-v',h).addEventListener('click',()=>f('vuoto'));$('#cr-d',h).addEventListener('click',()=>f('demo'))},true)})}
+function chiediCreazione(){return new Promise(ris=>{modale(`<h2>Nessun file dati trovato</h2><p style="margin:.4rem 0 .8rem;line-height:1.5">Nella cartella dei dati non esiste ancora una revisione di Tesseract. Verrà creata la Rev.1.</p><div class="fld"><label for="cr-n">Nome della comunità</label><input type="text" id="cr-n" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"></div><div class="row"><button class="btn pri" id="cr-v" type="button">Elenco vuoto</button></div><div class="mut" style="font-size:.8rem;margin-top:.8rem">Con l'elenco vuoto si inseriscono i fratelli a mano o con un file CSV.</div>`,h=>{
+  const f=v=>{const n=$('#cr-n',h).value.trim();if(!n){$('#cr-n',h).focus();return}S.impost.comunita=n;LS.s('impost',S.impost);ris(v)};$('#cr-v',h).addEventListener('click',()=>f('vuoto'))},true)})}
 async function avviaGoogle(){
   const lista=await revisioni();let nuovo=false;
   if(lista.length){const f=lista[0];if(!S.impost.comunita.trim()){const m=RE_NOME.exec(f.name);if(m){S.impost.comunita=m[1];LS.s('impost',S.impost)}}await caricaDaDrive(f)}
   else{const leg=await driveLista(`name='${FILE_LEGACY}' and trashed=false`);
     if(leg.length){caricaDati(await driveLeggi(leg[0].id));G.fileId=null;G.fileName='';G.origine=null;G.rev=0;nuovo=true;registra('sistema','Importato il file dati precedente: verrà salvato come nuova revisione.');azzeraSessione();resetDH()}
-    else{const sc=await chiediCreazione();chiudiHost();if(sc==='demo'){const d=genera();S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0))}else{S.persone=[];S.luoghi=[]}ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();nuovo=true}}
-  G.stato='google';S.eventi=[];LS.s('googleUsato',true);
+    else{const sc=await chiediCreazione();chiudiHost();S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();nuovo=true}}
+  G.stato='google';G.fitt=false;S.eventi=[];LS.s('googleUsato',true);
   try{await caricaStorico()}catch(e){errore(e)}
   chiudiHost();renderTutto();mostra('fratelli');toast('Collegato come '+(G.email||'account Google')+'.');
   registra('sistema','Accesso Google: '+(G.email||''));
@@ -2575,11 +2642,11 @@ async function avviaGoogle(){
   else backupMensile().catch(()=>{})}
 async function accedi(){
   try{await richiediToken();const u=await api('https://www.googleapis.com/oauth2/v3/userinfo');G.email=u.email||'';scriviTokSess();await avviaGoogle()}catch(e){errore(e)}}
-function esci(){try{if(window.google&&G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
+async function esci(){if(!await confermaScarto())return;try{if(window.google&&G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   Object.assign(G,{tok:null,exp:0,email:'',stato:'demo',fileId:null,fileName:'',fileMod:null,origine:null,incorso:false,ora:''});
   try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);$('#banner').hidden=true;
-  init();azzeraSessione();renderTutto();mostra('fratelli');toast('Disconnesso. Dati dimostrativi ripristinati.')}
-window.addEventListener('beforeunload',e=>{if(contenuto()!==G.snap||G.incorso||G.migraPend){e.preventDefault();e.returnValue=''}});
+  init(false);azzeraSessione();renderTutto();mostra('fratelli');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
+window.addEventListener('beforeunload',e=>{if(!G.fitt&&(contenuto()!==G.snap||G.incorso||G.migraPend)){e.preventDefault();e.returnValue=''}});
 
 /* ---- Calendar (calendario predefinito dell'account) ---- */
 const CAL='https://www.googleapis.com/calendar/v3/calendars/primary/events';
@@ -2632,7 +2699,7 @@ function rendiCal(){
   const v=S.cal.vista,d=S.cal.mese,gg=G.stato==='google';
   $$('#c-vista button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('#c-agg').hidden=!gg;
-  $('#c-nota').innerHTML=gg?`${ic('info','s')}<span>Calendario predefinito di <b>${esc(G.email)}</b>. Gli eventi creati dall'app contengono i gruppi e alimentano i contatori; quelli creati altrove sono mostrati ma non contati.</span>`:`${ic('info','s')}<span>Modalità demo: gli eventi restano in memoria e non vengono inviati a Google Calendar.</span>`;
+  $('#c-nota').innerHTML=gg?`${ic('info','s')}<span>Calendario predefinito di <b>${esc(G.email)}</b>. Gli eventi creati dall'app contengono i gruppi e alimentano i contatori; quelli creati altrove sono mostrati ma non contati.</span>`:`${ic('info','s')}<span>Senza accesso Google gli eventi restano in memoria e non vengono inviati a Google Calendar.</span>`;
   $('#c-tit').textContent=v==='mese'?d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'Prossimi eventi';
   const corpo=$('#c-corpo');
   if(v==='mese'){
@@ -2731,7 +2798,7 @@ function apriEvento(id,def,agg){
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
     <div class="row">${st?`<button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
-    <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Modalità demo: l\'evento resta in memoria.'}</div>
+    <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
   const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
@@ -2825,12 +2892,13 @@ function modale(html,fn,forzato){const h=$('#host');h.removeEventListener('click
 function aggiornaAccount(){
   const a=$('#acct');if(!a)return;const ko=G.sporco||G.incorso;
   if(G.stato==='google')a.innerHTML=`<span class="dot ${ko?'sg-ko':'sg-ok'}"></span><div class="t"><b>${esc(G.email||'Account Google')}</b><br><small class="mut">${G.incorso?'Salvataggio…':ko?'Modifiche non salvate':'Salvato'+(G.ora?' alle '+G.ora:'')}</small></div>`;
-  else a.innerHTML=`<span class="dm">DEMO</span><div class="t"><b>Dati fittizi</b><br><small class="mut">${ko?'Modifiche non salvate':'Nessun collegamento Google'}</small></div>`}
+  else a.innerHTML=G.fitt?`<span class="dm">DEMO</span><div class="t"><b>Dati dimostrativi</b><br><small class="mut">Non vengono salvati</small></div>`:`<span class="dm">LOCALE</span><div class="t"><b>${G.fileName?esc(G.fileName):'Nessun file aperto'}</b><br><small class="mut">${ko?'Modifiche non salvate':'Nessun collegamento Google'}</small></div>`;
+  const ds=$('#demo-strip');if(ds)ds.hidden=!G.fitt}
 function rendiAccountImp(){
   const b=$('#i-account');if(!b)return;const og=location.origin&&location.origin!=='null'?location.origin:'(aprire la pagina dal suo indirizzo https)';const gg=G.stato==='google',g=S.impost.google;
   b.innerHTML=`<h2>Account Google</h2>
     ${gg?`<div class="note" style="margin-bottom:.8rem"><span class="dot sg-ok" style="margin-top:.2rem"></span><span>Collegato come <b style="color:var(--ink)">${esc(G.email)}</b>. Il file dati è nella cartella scelta su Drive (sezione «File e salvataggi»); gli eventi sono nel calendario predefinito dell'account.</span></div><div class="row"><button class="btn dg" id="g-esci" type="button">Esci</button></div>`
-    :`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Modalità demo con dati fittizi. L'accesso con l'account Google recupera il file dati da Drive e il calendario predefinito dell'account.</span></div>
+    :`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Nessun collegamento Google: i dati si aprono e si salvano come file sul dispositivo. L'accesso con l'account Google recupera il file dati da Drive e il calendario predefinito dell'account.</span></div>
       <button class="btn pri" id="g-accedi" type="button">Accedi con Google</button>`}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:1rem">L'applicazione è in fase di prova: alla prima connessione Google mostra «app non verificata»; scegliere «Avanzate → Continua». L'accesso funziona solo dalla pagina pubblicata (https). Il consenso va concesso di nuovo ogni 7 giorni.</div>`}
 $('#i-account').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -2845,10 +2913,11 @@ function rendiFileImp(){
     <div class="note" style="margin-bottom:.8rem"><span class="dot ${G.sporco?'sg-ko':'sg-ok'}" style="margin-top:.2rem"></span><span>${G.fileName?`File corrente: <b style="color:var(--ink)">${esc(G.fileName)}</b> (revisione ${G.rev}, ${G.origine==='drive'?'su Drive':'dal dispositivo'}).`:'Nessun file associato: il primo salvataggio crea la prima revisione.'} ${G.sporco?'Ci sono modifiche non salvate.':'Nessuna modifica da salvare.'}</span></div>
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Revisiona <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="nome" type="button">Revisiona con nome…</button><button class="btn" data-fa="rev" type="button">Nuova revisione</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Scarica una copia</button></div>
+    <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
     <h3>Cartelle su Drive</h3>${riga('dati','Dati e revisioni','Il mio Drive (radice)')}${riga('backup','Backup mensili','Sottocartella «Backup» della cartella dei dati')}${riga('export','Esportazioni del calendario','Sottocartella «Esportazioni» della cartella dei dati')}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Il salvataggio automatico non è previsto: l'indicatore in alto è rosso quando ci sono modifiche e verde quando tutto è salvato. «Revisiona» aggiorna il file corrente; «Nuova revisione» crea il file successivo e lascia intatto il precedente. Il backup mensile viene creato al primo accesso del mese, solo se l'elenco dei fratelli è cambiato dall'ultimo backup.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else salva(a);return}
+  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else salva(a);return}
   const k=b.dataset.pc||b.dataset.pd;if(!k)return;
   try{
     if(b.dataset.pd){S.impost.drive[k]=null;salvaImp(false);rendiFileImp();return}
@@ -2856,7 +2925,7 @@ $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button
     salvaImp(false);registra('sistema',`Cartella «${k}» impostata: ${S.impost.drive[k].nome}`);rendiFileImp();toast('Cartella impostata.')
   }catch(er){errore(er)}});
 $('#i-file').addEventListener('change',e=>{if(e.target.id==='i-com'){S.impost.comunita=e.target.value.trim();salvaImp();rendiFileImp()}});
-function scaricaCopia(){const n=G.fileName||nomeFile(G.rev);registra('file','Scaricata una copia: '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');toast('Copia scaricata: '+n);aggiornaIndicatore()}
+function scaricaCopia(){if(G.fitt){toast('Dati dimostrativi: non vengono salvati.');return}const n=G.fileName||nomeFile(G.rev);registra('file','Scaricata una copia: '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');toast('Copia scaricata: '+n);aggiornaIndicatore()}
 /* ---- Calendario: esportazione e importazione ---- */
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const icsUnesc=s=>String(s||'').replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1');
@@ -3127,7 +3196,7 @@ $('#m-lista').addEventListener('click',e=>{
 })();
 /* ================= Avvio ================= */
 (()=>{const t0=LS.g('tema',null);if(t0&&S.impost.tema==='chiaro'&&TEMI.some(x=>x[0]===t0))S.impost.tema=t0})();
-init();costruisciAspetto();applicaAspetto();
+init(false);costruisciAspetto();applicaAspetto();
 const largo=LS.g('barra',innerWidth>=1100);if(largo)$('#app').classList.add('wide');$('#v-barra').textContent=largo?'estesa':'compatta';
 if(LS.g('pannelloCompresso',innerWidth<1600)&&innerWidth>1000){$('#split-fr').classList.add('coll');$('#v-det').textContent='compressa'}
 $('#b-copia').addEventListener('click',()=>{const m=S.mode;if(!S.board[m])return;copiaTesto(testoStruttura(Object.assign({tipo:m==='sab'?'sabato':'martedi'},strutturaDaBoard(m))));if(m==='sab')dopoPubblica(boardSab())});
@@ -3136,20 +3205,24 @@ $('#m-liv').addEventListener('change',aggMar);
 aggFin();
 const LOGO='<svg viewBox="0 0 100 100" style="width:3rem;height:3rem"><path d="M50 2C50 36 64 50 98 50C64 50 50 64 50 98C50 64 36 50 2 50C36 50 50 36 50 2Z" fill="#7a1f2b"/><g fill="none" stroke="#f6efd8" stroke-width="3.5"><rect x="33" y="33" width="22" height="22"/><rect x="45" y="45" width="22" height="22"/><path d="M33 33L45 45M55 33L67 45M33 55L45 67M55 55L67 67"/></g></svg>';
 function modaleAccesso(){
-  const ho=!!cid();
   modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Gruppi e calendario della comunità</div></div></div>
-    <p style="margin:.4rem 0 1rem;line-height:1.5">Con l'account Google l'applicazione recupera il file dati da Drive e il calendario predefinito. In alternativa si può esplorare l'interfaccia con dati interamente fittizi.</p>
-    ${ho?'':'<div class="fld"><label for="ma-cid">ID cliente OAuth di Google</label><input type="text" id="ma-cid" autocomplete="off" placeholder="123456789-xxxx.apps.googleusercontent.com"><div class="mut" style="font-size:.76rem">La procedura per ottenerlo è in Impostazioni → Account Google.</div></div>'}
-    <div class="row"><button class="btn pri" id="ma-g" type="button">Accedi con Google</button><button class="btn" id="ma-d" type="button">Continua in modalità demo</button></div>`,h=>{
-    $('#ma-d',h).addEventListener('click',()=>{LS.s('demoOk',true);chiudiHost()});
-    $('#ma-g',h).addEventListener('click',async()=>{const i=$('#ma-cid',h);if(i){S.impost.google.clientId=i.value.trim();salvaImp(false)}
-      const b=$('#ma-g',h);b.disabled=true;await accedi();if(G.stato!=='google'&&$('#ma-g')){$('#ma-g').disabled=false}})});
+    <p style="margin:.4rem 0 .9rem;line-height:1.5">Scegliere da dove caricare l'elenco dei fratelli. La pagina non contiene alcun dato: tutto proviene dal file indicato.</p>
+    <div class="avv">
+      <button class="avv-b pri" id="ma-g" type="button"><b>Accedi con Google</b><span>Apre l'ultima revisione del file dati su Drive e collega il calendario dell'account.</span></button>
+      <button class="avv-b" id="ma-f" type="button"><b>Apri un file dal dispositivo</b><span>File dati di Tesseract (.json) salvato in precedenza.</span></button>
+      <button class="avv-b" id="ma-c" type="button"><b>Importa un elenco CSV</b><span>Crea l'elenco a partire da un foglio di calcolo.</span></button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
+    $('#ma-n',h).addEventListener('click',chiudiHost);
+    $('#ma-f',h).addEventListener('click',()=>$('#file-in').click());
+    $('#ma-c',h).addEventListener('click',()=>{chiudiHost();$('#f-csv').click()});
+    $('#ma-g',h).addEventListener('click',async()=>{const b=$('#ma-g',h);b.disabled=true;await accedi();if(G.stato!=='google'&&$('#ma-g')){$('#ma-g').disabled=false}})},true);
 }
 S.impost.mappa={fornitore:'osm',chiave:''};
 renderTutto();mostra('fratelli');
 (async()=>{
-  if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init();azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
-  if(!LS.g('demoOk',false)||LS.g('googleUsato',false))modaleAccesso();
+  if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
+  modaleAccesso();
 })();
 /* ---- v0.21: abbinamenti (co-preparazione) ---- */
 (function(){
@@ -3210,6 +3283,7 @@ function rendi(){
   $('#ab-ord').innerHTML=oo.map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('');
   const tot=V.length*(V.length-1)/2,set=new Set(V.map(v=>v.k));let pres=0;D.par.forEach((n,k)=>{const [a,b]=k.split('|');if(set.has(a)&&set.has(b))pres++});
   $('#ab-info').innerHTML=D.n?`${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo==='fam'?'di famiglie':'di fratelli'} mai abbinate: <b>${tot-pres}</b> su ${tot}${tot?' ('+Math.round(100*(tot-pres)/tot)+'%)':''}${D.esc?` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)`:''}`:'';
+  if(!S.persone.length){c.innerHTML='<div class="abv">Nessun fratello nell\'elenco: aprire un file o importare un elenco.</div>';return}
   if(!D.n){c.innerHTML=`<div class="abv">Nessun evento con la composizione dei gruppi nel periodo scelto${D.esc?` (${D.esc} eventi senza composizione, esclusi)`:''}. Gli abbinamenti sono ricavati dagli eventi del calendario: occorre aver pubblicato i sorteggi o aver caricato il calendario. «Controllo dati» elenca gli eventi presenti.</div>`;return}
   if(AB.vista==='matrice')matrice(c,D,V);else fratello(c,D,V)}
 const P=$('#p-abbinamenti');
@@ -3226,7 +3300,7 @@ window.__abb={AB,calcola,voci,rendi,pv,controllo};
 (function(){const el=(p,k)=>$('#'+p+'-'+k);
   const sync=da=>{const b=da==='s'?'m':'s';el(b,'abb').checked=el(da,'abb').checked;el(b,'orz').value=el(da,'orz').value;el(b,'fonte').value=el(da,'fonte').value;['s','m'].forEach(p=>{$('#'+p+'-abb-opz').hidden=!el(p,'abb').checked});aggIxD();aggMar()};
   ['s','m'].forEach(p=>['abb','orz','fonte'].forEach(k=>el(p,k).addEventListener('change',()=>sync(p))))})();
-window.__tesseract={caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS};
+window.__tesseract={caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS};
 })();
 </script>
 </body>
