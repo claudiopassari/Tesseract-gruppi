@@ -1071,7 +1071,7 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
       <h3>Preparazione e celebrazione</h3>
       <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
-      <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sabati consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie. I gruppi si pubblicano insieme.</small></div>
+      <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sabati consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; i Lontani sono usati solo a riempimento.</small></span></label>
       <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
       <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni del sabato in questo periodo, più quelle precedenti inserite a mano.</small></div>
@@ -1321,7 +1321,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.19',SW_DATA='09/12/2026';
+const SW_VER='0.20',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo},registro:S.registro.slice(-500)});
 function caricaDati(j){
   MIGR.perso=0;MIGR.padre=0;
@@ -2048,10 +2048,11 @@ function genSab(o,st,opz){opz=opz||{};
   forz.forEach(u=>fissi.add(uk(u)));
   const lib=ok.filter(u=>!fissi.has(uk(u))),msg=[],dim=o.dim;
   const gr=[...bloc,...forz];let tot=gr.reduce((s,u)=>s+u.length,0),pool=lib,wrap=false,rem=[];
-  if(o.ciclo){const da=lib.filter(u=>u.every(id=>!st.get(id))),nDa=da.reduce((s,u)=>s+u.length,0);
+  const cOn=o.ciclo||!!opz.serie;
+  if(cOn){const da=lib.filter(u=>u.every(id=>!st.get(id))),nDa=da.reduce((s,u)=>s+u.length,0);
     if(nDa<dim-tot){
       if(opz.wrap==='no'){pool=da;msg.push(`Gruppo ridotto: restano solo ${nDa} fratelli da preparare nel ciclo.`)}
-      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));msg.push(nDa?`Il ciclo si conclude con questo gruppo (${nDa} fratelli rimanenti inclusi); ne inizia uno nuovo.`:'Il ciclo era concluso: ne inizia uno nuovo.')}
+      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));msg.push(o.ciclo?(nDa?`Il ciclo si conclude con questo gruppo (${nDa} fratelli rimanenti inclusi); ne inizia uno nuovo.`:'Il ciclo era concluso: ne inizia uno nuovo.'):(nDa?`Nella serie restano solo ${nDa} fratelli non ancora estratti: sono inclusi e il gruppo è completato con fratelli già estratti.`:'Nella serie sono stati estratti tutti i fratelli disponibili: si riparte da capo.'))}
       else return {chiedi:nDa}}
     else pool=da}
   const dentro=u=>gr.includes(u),lim=u=>tot+u.length<=dim+o.tol;
@@ -2059,8 +2060,8 @@ function genSab(o,st,opz){opz=opz||{};
     for(let k=0;k<c.fs.length&&!fatto;k++){const f=c.fs[k];
       if(gr.some(u=>f(ii(u)))){fatto=true;uso=k;break}
       let cand=pool.filter(u=>!dentro(u)&&f(ii(u))&&lim(u)),fb=false;
-      if(!cand.length&&o.ciclo){cand=lib.filter(u=>!dentro(u)&&f(ii(u))&&lim(u));fb=cand.length>0}
-      if(cand.length){const u=rnd(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da un fratello che ha già preparato nel ciclo.`)}}
+      if(!cand.length&&cOn){cand=lib.filter(u=>!dentro(u)&&f(ii(u))&&lim(u));fb=cand.length>0}
+      if(cand.length){const u=rnd(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da un fratello ${o.ciclo?'che ha già preparato nel ciclo':'già estratto nella serie'}.`)}}
     if(!fatto)msg.push(`Vincolo «${c.n}» non soddisfatto: nessun candidato.`);
     else if(uso>0&&c.n==='responsabile')msg.push('Nessuna coppia idonea disponibile: la precedenza va all\'idoneità.')}
   for(const u of shuffle(pool.filter(u=>!dentro(u)))){if(tot>=dim)break;gr.push(u);tot+=u.length}
@@ -2118,8 +2119,11 @@ function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;
 async function sorteggia(){
   if(S.mode==='sab'){const o=parSab(),n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;
     try{
-      if(n>1){const st=statoCiclo(),date=sabatiSerie(n),b=[];
-        for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si'}));applicaReg(st,bd);b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
+      if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set();
+        for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true}));applicaReg(st,bd);
+          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`Flag «Forza»: ${rip.map(unitLabel).join(', ')} già incluso in un sabato precedente della serie.`)}
+          bd.cont[0].unita.flat().forEach(id=>vist.add(id));
+          b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
         S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}
       else{S.serie={b:[],i:0};
         const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
@@ -2194,7 +2198,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   if(m==='sab'){
     L.push(['Come si forma il gruppo',`Ogni fratello o coppia ha un solo biglietto; la coppia vale due persone ma estrae un solo biglietto. I biglietti sono estratti a sorte finché si raggiungono ${o.dim} persone: se l'ultima estrazione è una coppia, il gruppo può superare di una persona.${o.unite?' Le coppie restano unite.':' Le coppie possono essere divise.'}`]);
     L.push(['Vincoli',vinc.length?`Sono rispettati in quest'ordine: ${vinc.join(', ')}. Chi soddisfa più requisiti li copre tutti insieme (la stessa persona può avere casa e macchina). Per un requisito ancora scoperto si estrae fra chi lo soddisfa. Se nessuno lo soddisfa, il vincolo è ignorato e compare un avviso. I vincoli prevalgono sul ciclo: se serve, può essere estratto chi ha già preparato (con avviso).`:'Nessun vincolo attivo: il gruppo è estratto a caso fra i fratelli candidati.']);
-    L.push(['Ciclo di preparazione',o.ciclo?`Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando restano meno fratelli di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo. Nelle serie di sabati i fratelli già estratti nella serie sono considerati come già preparati.`:'Modalità «Libero»: nessun controllo sulla storia, tutti i fratelli disponibili hanno la stessa probabilità.']);
+    L.push(['Ciclo di preparazione',o.ciclo?`Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando restano meno fratelli di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo. Nelle serie di sabati i fratelli già estratti nella serie sono considerati come già preparati.`:'Modalità «Libero»: nessun controllo sulla storia del ciclo, tutti i fratelli disponibili hanno la stessa probabilità. Nelle serie di sabati sono comunque evitati, finché possibile, i fratelli già estratti nella serie.']);
     const rg=S.impost.regCiclo||'chiedi';
     L.push(['Quando si registra la preparazione',`${rg==='sempre'?'La preparazione è registrata automaticamente':rg==='chiedi'?'Ti viene chiesto se registrare':'Non è registrata in automatico'} quando inserisci il gruppo nel calendario o usi «Copia testo»; il pulsante «Registra nel ciclo» la registra o la annulla in qualsiasi momento. Un gruppo registrato non viene contato due volte.`])}
   else{
