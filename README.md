@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.34** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.35** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -52,6 +52,12 @@ Note:
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
 
+## Novità della v0.35
+
+- **Salva con nome sul dispositivo**: nel menu del file e in Impostazioni (Ctrl + Maiusc + S) il file dati viene scaricato sul dispositivo con il nome scelto; il file su Drive e il salvataggio automatico non cambiano. Sostituisce «Scarica una copia».
+- **Modulo Famiglia o Singolo**: «Richiedi i dati a un fratello» offre due moduli selezionabili. Il modulo Famiglia riporta prima i dati comuni (cognome della famiglia, che è quello del marito, indirizzo, casa, auto, figli), poi marito (nome, telefono, nascita) e moglie (nome, cognome, telefono, nascita). Il modulo Singolo riporta i dati della casa e quelli personali. La richiesta in forma di descrizione è stata eliminata.
+- **Incolla una risposta**: legge entrambi i moduli con un'unica importazione; il cognome della moglie, se vuoto, resta vuoto; la moglie è riconosciuta anche tramite il marito già presente; i dati vuoti non cancellano quelli esistenti. Se mancano le intestazioni «Marito» e «Moglie», i due blocchi «Nome» sono assegnati in ordine e l'anteprima lo segnala.
+
 ## Novità della v0.34
 
 1. **Salvataggio automatico**: ogni modifica è scritta subito nel file dati su Drive (con un'attesa di circa 0,3 secondi per riunire modifiche ravvicinate). Niente più revisioni: il file è unico e il pulsante «Revisiona» diventa «Salva» (Ctrl+S), che forza il salvataggio immediato.
@@ -74,7 +80,7 @@ Note:
 - **Sorteggio**: pannello Parametri più largo (fino a 40 rem) e di larghezza identica in Singolo e Distribuzione.
 - **Distribuzione in serie**: da 2 a 10 distribuzioni consecutive, una per settimana. Ognuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti; per ogni distribuzione sono provate più soluzioni e conservata la migliore. Le schede della serie e la pubblicazione nel calendario funzionano come per il Singolo.
 - **Descrizione degli eventi**: formato Esteso (una riga per persona) o Compatto («Gruppo 1: NOME COGNOME, Nome Cognome, …», referente in maiuscolo, una riga per gruppo). Il formato predefinito si sceglie in Impostazioni → Calendario Google e si cambia anche per il singolo evento. Entrambi i formati sono riconosciuti nella lettura delle preparazioni passate.
-- **Richiesta dati**: il messaggio comprende Casa, Auto e i figli con la data di nascita (per le coppie come dati di famiglia); «Incolla una risposta» li riconosce.
+- **Richiesta dati**: modulo Famiglia (coppia) o Singolo, con Casa, Auto e figli con la data di nascita come dati comuni; «Incolla una risposta» li riconosce.
 - **Impostazioni**: pannelli comprimibili per titolo (su telefono compressi, tranne l'account) e disposti su due colonne su PC.
 - Il titolo della vista Agenda del calendario è «Agenda».
 

@@ -1163,7 +1163,7 @@ html[data-tema] .tgl.dispS.on,html[data-tema] .tgl.dispM.on,html[data-tema] .tgl
           <hr>
           <button data-fc="drive" type="button">Apri da Drive…</button>
           <button data-fc="loc" type="button">Apri dal dispositivo…</button>
-          <button data-fc="copia" type="button">Scarica una copia</button>
+          <button data-fc="copia" type="button">Salva con nome sul dispositivo… <kbd>Ctrl + Maiusc + S</kbd></button>
           <hr>
           <button data-fc="log" type="button">Registro modifiche</button>
         </div>
@@ -1572,7 +1572,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.34',SW_DATA='09/12/2026';
+const SW_VER='0.35',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1973,26 +1973,31 @@ function testoContatto(f){const ps=f.ps.slice().sort((a,b)=>a.sesso===b.sesso?0:
 async function condividi(titolo,testo){
   if(navigator.share){try{await navigator.share({title:titolo,text:testo});return}catch(e){if(e&&e.name==='AbortError')return}}
   modale(`<h2>${esc(titolo)}</h2><div class="fld"><textarea class="rich-t" rows="9" readonly>${esc(testo)}</textarea></div><div class="mut" style="font-size:.8rem;margin-bottom:.8rem">Questo dispositivo non offre la condivisione diretta: apri WhatsApp oppure copia il testo.</div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="sh-c" type="button">Copia testo</button><a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(testo)}">WhatsApp</a></div>`,h=>{$('#sh-c',h).addEventListener('click',()=>copiaTesto(testo))})}
-const CAMPI_RICH=[['nome','Nome'],['cognome','Cognome'],['sesso','Sesso (M o F)'],['tel','Telefono'],['indirizzo','Indirizzo (via, numero, CAP, città)'],['nasc','Data di nascita (gg/mm/aaaa)'],['coniuge','Coniuge (nome e cognome)'],['casa','Casa per i gruppi (sì/no)'],['auto','Auto disponibile (sì/no)'],['figli','Figli (nomi e date di nascita)']];
-const ESEMPIO_FIGLI='Per i figli indicare il nome e, tra parentesi, la data di nascita, ad esempio: Anna (12/03/2015), Luca (01/07/2018).';
-function testoRichiestaFam(p,c){const [a,b]=[p,c].sort((x,y)=>x.sesso===y.sesso?0:x.sesso==='M'?-1:1);
-  const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
-  const bl=(q,t)=>`${t}\nNome: ${q.nome||''}\nCognome: ${q.cognome||''}\nTelefono: ${q.tel||''}\nData di nascita (gg/mm/aaaa): ${q.nasc||''}`;
-  return `Ciao ${a.nome||''} e ${b.nome||''}, per aggiornare l'anagrafica${com} vi chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti, sia del marito sia della moglie (correggete quelli già indicati se non sono esatti). ${ESEMPIO_FIGLI} Grazie!\n\nDati della famiglia\nIndirizzo (via, numero, CAP, città): ${a.indirizzo||b.indirizzo||''}\nCasa per i gruppi (sì/no): ${a.casa||b.casa?'sì':'no'}\nAuto disponibile (sì/no): ${a.auto||b.auto?'sì':'no'}\nFigli (nomi e date di nascita): ${a.figli||b.figli||''}\n\n${bl(a,'Marito')}\n\n${bl(b,'Moglie')}`}
-function testoRichiesta(p){if(p&&partner(p))return testoRichiestaFam(p,partner(p));const c=p?partner(p):null,v=p?{nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,coniuge:c?`${c.nome} ${c.cognome}`.trim():'',casa:p.casa?'sì':'no',auto:p.auto?'sì':'no',figli:p.figli}:{};
-  const com=S.impost.comunita?` della comunità ${S.impost.comunita}`:' della comunità';
-  return `Ciao${p&&p.nome?' '+p.nome:''}, per ${p?'aggiornare':'completare'} l'anagrafica${com} ti chiedo di rispondere a questo messaggio, scrivendo i dati dopo i due punti${p?' (correggi quelli già indicati se non sono esatti)':''}. ${ESEMPIO_FIGLI} Grazie!\n\n`+CAMPI_RICH.map(([k,t])=>`${t}: ${v[k]||''}`).join('\n')}
-function apriRichiesta(p){const t=testoRichiesta(p||null);
-  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Il messaggio è pronto da inviare su WhatsApp o altrove. Quando il fratello risponde, copia la risposta e usa «Incolla una risposta»: i dati vengono riconosciuti e proposti per la conferma.</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="${p&&partner(p)?24:15}">${esc(t)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
-    $('#rq-c',h).addEventListener('click',()=>copiaTesto($('#rq-t',h).value));$('#rq-s',h).addEventListener('click',()=>condividi('Richiesta dati',$('#rq-t',h).value))})}
-const ALIAS={nome:['nome'],cognome:['cognome'],sesso:['sesso'],tel:['telefono','tel','cellulare','cell','numero'],indirizzo:['indirizzo','via','residenza','abitazione','domicilio'],nasc:['data di nascita','nascita','nato','nata','compleanno'],coniuge:['coniuge','moglie','marito','sposo','sposa'],figli:['figli','figlio','figlie'],casa:['casa'],auto:['auto','automobile','macchina']};
+const FIG_ET='Figli (es. Anna (12/03/2015), Luca (01/07/2018))';
+function testoModFam(a,b){const v=x=>x||'';
+  return `DATI DELLA FAMIGLIA\nCognome della famiglia: ${v(a.cognome)}\nIndirizzo (via, numero, CAP, città): ${v(a.indirizzo)||v(b.indirizzo)}\nCasa per i gruppi (sì/no): ${v(a.casa)||v(b.casa)}\nAuto disponibile (sì/no): ${v(a.auto)||v(b.auto)}\n${FIG_ET}: ${v(a.figli)||v(b.figli)}\n\nMARITO\nNome: ${v(a.nome)}\nTelefono: ${v(a.tel)}\nData di nascita (gg/mm/aaaa): ${v(a.nasc)}\n\nMOGLIE\nNome: ${v(b.nome)}\nCognome: ${v(b.cognome)}\nTelefono: ${v(b.tel)}\nData di nascita (gg/mm/aaaa): ${v(b.nasc)}`}
+function testoModSing(p){const v=x=>x||'';
+  return `DATI DELLA CASA\nIndirizzo (via, numero, CAP, città): ${v(p.indirizzo)}\nCasa per i gruppi (sì/no): ${v(p.casa)}\nAuto disponibile (sì/no): ${v(p.auto)}\n${FIG_ET}: ${v(p.figli)}\n\nDATI PERSONALI\nNome: ${v(p.nome)}\nCognome: ${v(p.cognome)}\nSesso (M/F): ${v(p.sesso)}\nTelefono: ${v(p.tel)}\nData di nascita (gg/mm/aaaa): ${v(p.nasc)}`}
+const datiForm=p=>({nome:p.nome,cognome:p.cognome,sesso:p.sesso,tel:p.tel,indirizzo:p.indirizzo,nasc:p.nasc,figli:p.figli,casa:p.casa?'sì':'no',auto:p.auto?'sì':'no'});
+function testoRichiesta(p,modo){const c=p?partner(p):null;modo=modo||(c?'fam':p?'sing':'fam');
+  if(modo==='sing')return testoModSing(p?datiForm(p):{});
+  if(!p)return testoModFam({},{});
+  if(c){const [a,b]=[p,c].sort((x,y)=>x.sesso===y.sesso?0:x.sesso==='M'?-1:1);return testoModFam(datiForm(a),datiForm(b))}
+  return p.sesso==='F'?testoModFam({},datiForm(p)):testoModFam(datiForm(p),{})}
+function apriRichiesta(p){let modo=p&&partner(p)?'fam':p?'sing':'fam';const righe=m=>m==='fam'?22:15;
+  modale(`<h2>${p?'Richiedi l\'aggiornamento dei dati':'Richiedi i dati a un fratello'}</h2><div class="seg sm" id="rq-m" role="group" aria-label="Tipo di modulo" style="margin:.4rem 0 .6rem"><button data-m="fam" type="button" class="${modo==='fam'?'on':''}">Famiglia (coppia)</button><button data-m="sing" type="button" class="${modo==='sing'?'on':''}">Singolo</button></div><div class="mut" style="font-size:.84rem;line-height:1.5;margin:0 0 .8rem">Modulo da inviare su WhatsApp o altrove: chi lo riceve risponde scrivendo i dati dopo i due punti. Per leggere la risposta usa «Incolla una risposta».</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="${righe(modo)}">${esc(testoRichiesta(p||null,modo))}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,h=>{
+    $('#rq-m',h).addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;modo=b.dataset.m;$$('#rq-m button',h).forEach(x=>x.classList.toggle('on',x===b));const ta=$('#rq-t',h);ta.value=testoRichiesta(p||null,modo);ta.rows=righe(modo)});
+    $('#rq-c',h).addEventListener('click',()=>copiaTesto($('#rq-t',h).value));$('#rq-s',h).addEventListener('click',()=>condividi('Modulo dati',$('#rq-t',h).value))})}
+const ALIAS={cognomeFam:['cognome della famiglia','cognome famiglia','cognome del marito'],nome:['nome'],cognome:['cognome'],sesso:['sesso'],tel:['telefono','tel','cellulare','cell','numero'],indirizzo:['indirizzo','via','residenza','abitazione','domicilio'],nasc:['data di nascita','nascita','nato','nata','compleanno'],coniuge:['coniuge','moglie','marito','sposo','sposa'],figli:['figli','figlio','figlie'],casa:['casa'],auto:['auto','automobile','macchina']};
 const optSN=v=>`<option value="">—</option><option value="sì"${v==='sì'?' selected':''}>Sì</option><option value="no"${v==='no'?' selected':''}>No</option>`;
 function estraiRisposta(t){const o={};
-  let sz=null;const SK=['nome','cognome','sesso','tel','nasc'];
-  String(t||'').split(/\r?\n/).forEach(r=>{const hd=/^[\s\-\u2014\u2013*#]*(marito|moglie|sposo|sposa|dati della famiglia|famiglia)[\s:\-\u2014\u2013]*$/i.exec(r);if(hd){const w=hd[1].toLowerCase();sz=/^(marito|sposo)$/.test(w)?'M':/^(moglie|sposa)$/.test(w)?'F':null;return}
-    const m=/^\s*([^:=]{2,40}?)\s*[:=]\s*(.*)$/.exec(r);if(!m)return;const k0=nrm(m[1]),v=m[2].trim();if(!v)return;
-    for(const k of Object.keys(ALIAS)){const T=sz&&SK.includes(k)?((o.sez=o.sez||{})[sz]=o.sez[sz]||{}):o;if(!T[k]&&ALIAS[k].some(a=>k0===a||k0.startsWith(a+' '))){T[k]=v;break}}});
-  if(o.sez)Object.keys(o.sez).forEach(c=>{const d=o.sez[c];if(d.nasc){const x=nascParse(d.nasc);if(x)d.nasc=`${z2(x.g)}/${z2(x.m)}${x.a?'/'+x.a:''}`}});
+  let sz=null,txt=String(t||'');const SK=['nome','cognome','sesso','tel','nasc'];
+  if(!/^[\s\-*#]*(marito|moglie|sposo|sposa)[\s:\-]*$/im.test(txt)){const L=txt.split(/\r?\n/),ix=[];L.forEach((r,i)=>{if(/^\s*nome\s*[:=]/i.test(r))ix.push(i)});if(ix.length>=2){L.splice(ix[1],0,'MOGLIE');L.splice(ix[0],0,'MARITO');o.senzaInt=true;txt=L.join('\n')}}
+  txt.split(/\r?\n/).forEach(r=>{const hd=/^[\s\-\u2014\u2013*#]*(marito|moglie|sposo|sposa|dati della famiglia|dati della casa|dati personali|famiglia)[\s:\-\u2014\u2013]*$/i.exec(r);if(hd){const w=hd[1].toLowerCase();sz=/^(marito|sposo)$/.test(w)?'M':/^(moglie|sposa)$/.test(w)?'F':null;return}
+    const m=/^\s*([^:=]{2,70}?)\s*[:=]\s*(.*)$/.exec(r);if(!m)return;const k0=nrm(m[1]),v=m[2].trim();if(!v)return;
+    for(const k of Object.keys(ALIAS)){const T=sz&&SK.includes(k)?((o.sez=o.sez||{})[sz]=o.sez[sz]||{}):o;if(ALIAS[k].some(a=>k0===a||k0.startsWith(a+' '))){if(!T[k])T[k]=v;else if(k==='figli')T[k]+=', '+v;break}}});
+  if(o.sez){Object.keys(o.sez).forEach(c=>{const d=o.sez[c];if(d.nasc){const x=nascParse(d.nasc);if(x)d.nasc=`${z2(x.g)}/${z2(x.m)}${x.a?'/'+x.a:''}`}});
+    if(o.cognomeFam&&o.sez.M)o.sez.M.cognome=o.cognomeFam;else if(!o.cognomeFam&&o.sez.M&&o.sez.M.cognome)o.cognomeFam=o.sez.M.cognome}
   if(!Object.keys(o).length){const tel=/(\+?\d[\d\s().-]{7,}\d)/.exec(t),dt=/\b(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})\b/.exec(t);if(tel)o.tel=tel[1].trim();if(dt)o.nasc=dt[1];
     const r1=String(t||'').split(/\r?\n/).map(x=>x.trim()).find(Boolean);if(r1&&!/\d/.test(r1)){const w=r1.split(/\s+/);if(w.length>=2){o.nome=w[0];o.cognome=w.slice(1).join(' ')}}}
   ['casa','auto'].forEach(k=>{if(o[k]!==undefined){const s=nrm(o[k]);const v=/^(s|si|x|1|yes|vero|true|certo|ok)(\s|$)/.test(s)?'sì':/^(n|no|0|false|falso)(\s|$)/.test(s)?'no':'';if(v)o[k]=v;else delete o[k]}});
@@ -2002,16 +2007,20 @@ function estraiRisposta(t){const o={};
 function cercaPersona(txt,escl){const t=new Set(nrm(txt).split(' ').filter(Boolean));if(!t.size)return null;
   return S.persone.find(q=>q!==escl&&nrm(q.nome).split(' ')[0]&&t.has(nrm(q.nome).split(' ')[0])&&(nrm(q.cognome).split(' ').every(w=>t.has(w))||(t.size===1&&escl&&q.cognome===escl.cognome)))||null}
 const SEZ_T={M:'Marito',F:'Moglie'};
-const cercaSez=d=>S.persone.find(q=>nrm(q.nome)===nrm(d.nome||'')&&nrm(q.cognome)===nrm(d.cognome||''))||null;
-function sezHtml(o){const ks=Object.keys(o.sez);
-  return `<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Risposta di una famiglia: sono riconosciuti i dati di ${ks.length>1?'entrambi i coniugi':'un coniuge'}. I dati vuoti non cancellano quelli presenti.</span></div>
-  <div class="inl"><div class="fld in-c"><label>Indirizzo (comune alla famiglia)</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}"></div><div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}"></div></div>
-  <div class="inl"><div class="fld in-c"><label>Casa per i gruppi</label><select data-c="casa">${optSN(o.casa)}</select></div><div class="fld in-c"><label>Auto disponibile</label><select data-c="auto">${optSN(o.auto)}</select></div></div>`+
-  ks.map(c=>{const d=o.sez[c],ex=cercaSez(d);return `<div class="sez" data-sez="${c}"><h3>${SEZ_T[c]||c} · ${ex?'scheda esistente: '+esc(nomeC(ex)):'nuova scheda'}</h3><div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-s="nome" value="${esc(d.nome||'')}"></div><div class="fld in-c"><label>Cognome</label><input type="text" data-s="cognome" value="${esc(d.cognome||'')}"></div></div><div class="inl"><div class="fld in-c"><label>Telefono</label><input type="text" data-s="tel" value="${esc(d.tel||'')}"></div><div class="fld in-c"><label>Data di nascita</label><input type="text" data-s="nasc" value="${esc(d.nasc||'')}"></div></div></div>`}).join('')}
-function salvaSez(h){const com={};$$('[data-c]',h).forEach(x=>{com[x.dataset.c]=x.value.trim()});const pers=[];
-  $$('[data-sez]',h).forEach(b=>{const v={};$$('[data-s]',b).forEach(x=>{v[x.dataset.s]=x.value.trim()});v.sesso=b.dataset.sez;if(!v.nome&&!v.cognome)return;
-    let p=cercaSez(v);if(!p){p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso,casa:true,auto:true});S.persone.push(p);riindicizza()}
-    ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});pers.push(p)});
+const cercaSez=(d,altro)=>{const n=nrm(d.nome||''),c=nrm(d.cognome||'');if(!n)return null;
+  const r=S.persone.find(q=>nrm(q.nome)===n&&nrm(q.cognome)===c);if(r)return r;
+  if(!c){const pa=altro?partner(altro):null;if(pa&&nrm(pa.nome)===n)return pa}
+  return null};
+function sezHtml(o){const ks=Object.keys(o.sez).sort((a,b)=>a==='M'?-1:b==='M'?1:0);let prev=null;
+  const sez=ks.map(c=>{const d=o.sez[c],ex=cercaSez(d,prev);if(c==='M')prev=ex;return `<div class="sez" data-sez="${c}"><h3>${SEZ_T[c]||c} · ${ex?'scheda esistente: '+esc(nomeC(ex)):'nuova scheda'}</h3><div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-s="nome" value="${esc(d.nome||'')}"></div>${c==='F'?`<div class="fld in-c"><label>Cognome</label><input type="text" data-s="cognome" value="${esc(d.cognome||'')}"></div>`:''}</div><div class="inl"><div class="fld in-c"><label>Telefono</label><input type="text" data-s="tel" value="${esc(d.tel||'')}"></div><div class="fld in-c"><label>Data di nascita</label><input type="text" data-s="nasc" value="${esc(d.nasc||'')}"></div></div></div>`}).join('');
+  return `<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Risposta di una famiglia: sono riconosciuti i dati di ${ks.length>1?'entrambi i coniugi':'un coniuge'}. I dati vuoti non cancellano quelli presenti.${o.senzaInt?' Le intestazioni «Marito» e «Moglie» mancavano: i due blocchi «Nome» sono stati assegnati nell\'ordine a marito e moglie; da verificare.':''}</span></div>
+  <div class="inl"><div class="fld in-c"><label>Cognome della famiglia (del marito)</label><input type="text" data-c="cognomeFam" value="${esc(o.cognomeFam||'')}"></div><div class="fld in-c"><label>Indirizzo</label><input type="text" data-c="indirizzo" value="${esc(o.indirizzo||'')}"></div></div>
+  <div class="fld in-c"><label>Figli</label><input type="text" data-c="figli" value="${esc(o.figli||'')}"></div>
+  <div class="inl"><div class="fld in-c"><label>Casa per i gruppi</label><select data-c="casa">${optSN(o.casa)}</select></div><div class="fld in-c"><label>Auto disponibile</label><select data-c="auto">${optSN(o.auto)}</select></div></div>`+sez}
+function salvaSez(h){const com={};$$('[data-c]',h).forEach(x=>{com[x.dataset.c]=x.value.trim()});const pers=[];let prev=null;
+  ['M','F'].forEach(c=>{const b=$(`[data-sez="${c}"]`,h);if(!b)return;const v={};$$('[data-s]',b).forEach(x=>{v[x.dataset.s]=x.value.trim()});v.sesso=c;if(c==='M'&&com.cognomeFam)v.cognome=com.cognomeFam;if(!v.nome)return;
+    let p=cercaSez(v,prev);if(!p){p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome||'',sesso:c,casa:true,auto:true});S.persone.push(p);riindicizza()}
+    ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});pers.push(p);if(c==='M')prev=p});
   if(!pers.length){toast('Indicare almeno un nome.');return}
   if(pers.length===2){const c=pers[0].coppiaId!=null?pers[0].coppiaId:pers[1].coppiaId;const nc=c!=null?c:nuovaCoppia();pers[0].coppiaId=nc;pers[1].coppiaId=nc}
   {const fam=famDi(pers[0]).ps;if(com.indirizzo&&com.indirizzo!==pers[0].indirizzo)fam.forEach(q=>{q.indirizzo=com.indirizzo;q.lat=null;q.lng=null});if(com.figli)fam.forEach(q=>{q.figli=com.figli});['casa','auto'].forEach(k=>{if(com[k])fam.forEach(q=>{q[k]=com[k]==='sì'})})}
@@ -2022,7 +2031,7 @@ function apriIncolla(){
     let ex=null,sezMode=false;
     $('#in-an',h).addEventListener('click',()=>{const o=estraiRisposta($('#in-t',h).value);if(!Object.keys(o).length){$('#in-ris',h).innerHTML='<div class="note"><svg class="i s"><use href="#i-info"/></svg><span>Nessun dato riconosciuto. Il testo deve contenere righe del tipo «Nome: Mario».</span></div>';return}
       if(o.sez){sezMode=true;$('#in-ris',h).innerHTML=sezHtml(o);$('#in-ok',h).hidden=false;$('#in-an',h).textContent='Analizza di nuovo';return}
-      sezMode=false;ex=S.persone.find(q=>nrm(q.nome)===nrm(o.nome)&&nrm(q.cognome)===nrm(o.cognome))||null;
+      sezMode=false;ex=cercaSez({nome:o.nome,cognome:o.cognome},null);
       const att=k=>{if(!ex)return '';const c=ex.coniuge;const m={nome:ex.nome,cognome:ex.cognome,sesso:ex.sesso,tel:ex.tel,indirizzo:ex.indirizzo,nasc:ex.nasc,figli:ex.figli}[k];return m&&m!==o[k]&&o[k]?`<small>Attuale: ${esc(m)}</small>`:''};
       $('#in-ris',h).innerHTML=(ex?`<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Nell'elenco esiste già <b>${esc(nomeC(ex))}</b>: i dati vuoti non cancellano quelli presenti.</span></div><div class="fld"><label for="in-m">Azione</label><select id="in-m"><option value="agg">Aggiorna la scheda esistente</option><option value="nuovo">Crea una nuova scheda</option></select></div>`:'<div class="note" style="margin-bottom:.7rem"><svg class="i s"><use href="#i-info"/></svg><span>Nessuna scheda corrispondente: sarà creata una nuova scheda.</span></div>')+
         `<div class="inl"><div class="fld in-c"><label>Nome</label><input type="text" data-c="nome" value="${esc(o.nome||'')}">${att('nome')}</div><div class="fld in-c"><label>Cognome</label><input type="text" data-c="cognome" value="${esc(o.cognome||'')}">${att('cognome')}</div></div>
@@ -3106,7 +3115,7 @@ async function backupCrea(sfx){const bk=await cartella('backup'),d=new Date(),n=
   await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup creato: '+n);return n}
 async function backupSicurezza(mot){const n=await backupCrea('sicurezza');registra('sistema','Backup di sicurezza '+mot);return n}
 async function backupManuale(){
-  if(G.stato!=='google'||G.fitt){toast('Il backup su Drive richiede l\'accesso con Google: usare «Scarica una copia».');return}
+  if(G.stato!=='google'||G.fitt){toast('Il backup su Drive richiede l\'accesso con Google: usare «Salva con nome sul dispositivo».');return}
   try{toast('Creazione del backup…');const n=await backupCrea('manuale');aggiornaIndicatore();toast('Backup creato: '+n)}catch(e){errore(e)}}
 async function backupMensile(){
   const oggi=new Date(),mese=oggi.getFullYear()+'-'+z2(oggi.getMonth()+1),bk=await cartella('backup'),pref=`TesserACT_${comSan()}_Backup_`;
@@ -3411,7 +3420,7 @@ function rendiFileImp(){
     <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Usato nel nome dei file: <code>${esc(nomeFile())}</code></div></div>
     <div class="note" style="margin-bottom:.8rem"><span class="dot ${G.sporco?'sg-ko':'sg-ok'}" style="margin-top:.2rem"></span><span>${G.fileName?`File corrente: <b style="color:var(--ink)">${esc(G.fileName)}</b> (${G.origine==='drive'?'su Drive':'dal dispositivo'}).`:'Nessun file associato: il primo salvataggio crea il file dati.'} ${G.sporco?'Ci sono modifiche non salvate.':'Nessuna modifica da salvare.'}</span></div>
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
-    <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Scarica una copia</button></div>
+    <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
     <h3>Cartelle su Drive</h3>${riga('dati','File dati','Il mio Drive (radice)')}${riga('backup','Backup (mensili, manuali, di sicurezza)','Sottocartella «Backup» della cartella dei dati')}${riga('export','Esportazioni del calendario','Sottocartella «Esportazioni» della cartella dei dati')}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Ogni modifica viene salvata subito nel file dati su Drive, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Il backup è creato automaticamente ogni mese (al primo accesso del mese) e a richiesta con «Crea backup ora»; prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo ne viene creato uno di sicurezza. I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
@@ -3424,7 +3433,12 @@ $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button
     salvaImp(false);registra('sistema',`Cartella «${k}» impostata: ${S.impost.drive[k].nome}`);rendiFileImp();toast('Cartella impostata.')
   }catch(er){errore(er)}});
 $('#i-file').addEventListener('change',e=>{if(e.target.id==='i-com'){S.impost.comunita=e.target.value.trim();salvaImp();rendiFileImp()}});
-function scaricaCopia(){if(G.fitt){toast('Dati dimostrativi: non vengono salvati.');return}const n=G.fileName||nomeFile();registra('file','Scaricata una copia: '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');toast('Copia scaricata: '+n);aggiornaIndicatore()}
+async function salvaConNome(){
+  if(G.fitt){toast('Dati dimostrativi: non vengono salvati.');return}
+  let n=await chiediTesto('Salva con nome sul dispositivo','Il file viene scaricato sul dispositivo. Il file su Drive e il salvataggio automatico non vengono modificati.',`TesserACT_${comSan()}_${ymd(new Date())}.json`,'Salva');
+  if(!n)return;n=n.replace(/[\\/:*?"<>|]+/g,'-').trim();if(!n)return;if(!/\.json$/i.test(n))n+='.json';
+  registra('file','Salvato sul dispositivo: '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');toast('File salvato sul dispositivo: '+n);aggiornaIndicatore()}
+function scaricaCopia(){return salvaConNome()}
 /* ---- Calendario: esportazione e importazione ---- */
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const icsUnesc=s=>String(s||'').replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1');
@@ -3605,7 +3619,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='F9'){e.preventDefault();if(S.tab==='sorteggio')sorteggia();return}
   if(e.key==='F7'){e.preventDefault();if(S.tab==='sorteggio')apriSostituisci();return}
   if(e.key==='Escape'){if(S.cal.sel&&S.tab==='calendario'&&!$('#host').firstElementChild){S.cal.sel=null;rendiCal();return}chiudiPop();chiudiHost();$('#menu-file').hidden=true;if(!$('#m-luomod').hidden){$('#m-luomod-ok').click()}chiudiPanFiltri();pannelloOv(false);return}
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();salva('sov');return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(e.shiftKey)salvaConNome();else salva('sov');return}
   if(S.tab!=='sorteggio'&&(e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();annullaDati();return}if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();ripetiDati();return}}
   if(S.tab==='sorteggio'&&(e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){
     if(e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();annulla(S.mode)}else if(e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey)){e.preventDefault();ripeti(S.mode)}}
