@@ -1165,6 +1165,7 @@ html[data-tema] .tgl.dispS.on,html[data-tema] .tgl.dispM.on,html[data-tema] .tgl
           <button data-fc="bk" type="button">Crea backup ora</button>
           <hr>
           <button data-fc="drive" type="button">Apri da Drive…</button>
+          <button data-fc="recupera" type="button">Recupera da backup…</button>
           <button data-fc="loc" type="button">Apri dal dispositivo…</button>
           <button data-fc="copia" type="button">Salva con nome sul dispositivo… <kbd>Ctrl + Maiusc + S</kbd></button>
           <hr>
@@ -1581,7 +1582,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.41',SW_DATA='09/12/2026';
+const SW_VER='0.42',SW_DATA='09/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -3255,16 +3256,16 @@ async function migraDrive(){const d=S.impost.drive;if(d.dati)return 0;let n=0;
       await api(`${DRV}/${f.id}?addParents=${enc(dest)}${pa.length?'&removeParents='+enc(pa.join(',')):''}&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});n++}
     if(n)registra('sistema',`Spostati ${n} file nelle cartelle ${DEF_CART.dati} e ${DEF_CART.backup}`)}catch(e){if(e instanceof ErrSess)throw e;errore(e)}
   return n}
-const RE_NOME=/^TesserACT_(.+?)(?:_Rev\.(\d+)(?: del (\d\d-\d\d-\d\d))?)?\.json$/;
+const RE_NOME=/^TesserACT(?:_(.+?))?(?:_Rev\.(\d+)(?: del (\d\d-\d\d-\d\d))?)?\.json$/;
 const comSan=()=>String(S.impost.comunita||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'-')||'comunita';
 const dataBreve=d=>`${z2(d.getDate())}-${z2(d.getMonth()+1)}-${z2(d.getFullYear()%100)}`;
-const nomeFile=()=>`TesserACT_${comSan()}.json`;
+const nomeFile=()=>'TesserACT.json';
 const revDa=n=>{const m=RE_NOME.exec(n||'');return m&&m[2]?+m[2]:null};
 const mappaFile=l=>l.filter(f=>!/_Backup_/.test(f.name||'')).map(f=>{const m=RE_NOME.exec(f.name||'');return m?Object.assign({},f,{rev:m[2]?+m[2]:null,comu:m[1]}):null}).filter(Boolean);
 const ordinaFile=l=>l.sort((a,b)=>(b.rev==null)-(a.rev==null)||(b.rev||0)-(a.rev||0)||String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
 async function fileOvunque(){const l=await driveLista(`trashed=false and mimeType='application/json' and name contains 'TesserACT_'`);return ordinaFile(mappaFile(l))}
 async function fileDati(){const base=await cartella('dati'),l=await driveLista(`'${base}' in parents and trashed=false and mimeType='application/json'`);
-  const c=S.impost.comunita.trim();return ordinaFile(mappaFile(l).filter(f=>!c||f.comu===comSan()))}
+  return ordinaFile(mappaFile(l))}
 /* ---- Indicatore di salvataggio (verde = nessuna modifica, rosso = modifiche da salvare) ---- */
 function pianificaAuto(){if(!G.sporco||G.stato!=='google'||G.fitt||G.incorso||G.pausa||G.tAuto||G.tRit)return;G.tAuto=setTimeout(()=>{G.tAuto=null;salva('auto')},300)}
 function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;pianificaAuto();const b=$('#ind');if(!b)return;
@@ -3276,14 +3277,12 @@ function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;piani
 function segnaSalvato(c){G.snap=c!==undefined?c:contenuto();const d=new Date();G.ora=z2(d.getHours())+':'+z2(d.getMinutes());aggiornaIndicatore()}
 const chiediTesto=(tit,testo,val,ok)=>new Promise(r=>{modale(`<h2>${tit}</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 .8rem">${testo}</p><div class="fld"><input type="text" id="ct-v" value="${esc(val)}" autocomplete="off"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="ct-n" type="button">Annulla</button><button class="btn pri" id="ct-y" type="button">${ok||'Conferma'}</button></div>`,h=>{
   const v=$('#ct-v',h),f=()=>{const x=v.value.trim();chiudiHost();r(x||null)};v.focus();v.select();v.addEventListener('keydown',e=>{if(e.key==='Enter')f()});$('#ct-y',h).addEventListener('click',f);$('#ct-n',h).addEventListener('click',()=>{chiudiHost();r(null)})},true)});
-async function chiediComunita(){const n=await chiediTesto('Nome della comunità','Il nome è usato nei nomi dei file di salvataggio e di backup.',S.impost.comunita,'Imposta');if(!n)return null;S.impost.comunita=n;salvaImp();rendiImp();return n}
 async function confermaScarto(){if(G.sporco&&G.stato==='google'&&!G.fitt){await salva('sov');aggiornaIndicatore()}return G.sporco?conferma('Modifiche non salvate','Le modifiche non salvate andranno perse. Continuare?','Continua'):true}
 /* ---- Salvataggio automatico: ogni modifica viene scritta subito nel file dati su Drive ---- */
 async function salva(modo){
   const auto=modo==='auto';
   if(G.fitt){if(!auto)toast('Dati dimostrativi: non vengono salvati.');return}
   if(auto&&(G.stato!=='google'||G.pausa||(contenuto()===G.snap&&!G.migraPend)))return;
-  if(!S.impost.comunita.trim()){if(auto)return;if(!await chiediComunita())return}
   if(G.stato!=='google'){if(!auto)salvaLocale();return}
   if(modo==='sov')G.pausa=false;
   if(G.incorso)return;
@@ -3295,8 +3294,8 @@ async function salva(modo){
       const m=await driveMod(G.fileId);if(G.fileMod&&m!==G.fileMod){G.incorso=false;G.pausa=true;aggiornaIndicatore();conflitto();return}
       const r=await driveScrivi(G.fileId,testo);G.fileMod=r.modifiedTime;if(!auto){registra('file','Salvato '+G.fileName);toast('Salvato: '+G.fileName)}}
     else{
-      const base=await cartella('dati'),n=nomeFile(),ex=(await fileDati()).find(f=>f.name===n);
-      if(ex){G.fileId=ex.id;G.fileName=n;G.origine='drive';G.incorso=false;G.pausa=true;aggiornaIndicatore();conflitto();return}
+      const base=await cartella('dati'),n=nomeFile(),ex=await fileDati();
+      if(ex.length){G.incorso=false;G.pausa=true;aggiornaIndicatore();await adottaFileComparso(ex);return}
       const r=await driveCrea(n,testo,base);G.fileId=r.id;G.fileName=n;G.fileMod=r.modifiedTime;G.origine='drive';registra('file','Creato '+n);toast('File dati creato su Drive: '+n)}
     G.incorso=false;G.errSalva=false;G.tentativi=0;segnaSalvato(c);rendiImp()
   }catch(e){G.incorso=false;G.errSalva=true;const k=G.tentativi||0;G.tentativi=k+1;
@@ -3313,11 +3312,52 @@ function conflitto(){modale(`<h2>File modificato altrove</h2><p style="margin:.4
 function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
 function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true;if(S.tab==='abbinamenti'&&window.__abb)window.__abb.rendi()}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.pausa=false;G.fileId=f.id;G.fileName=f.name;G.origine='drive';azzeraSessione();resetDH();segnaSalvato();renderTutto()}
+/* ---- File dati unico per account, riconciliazione e recupero dai backup (v0.42) ---- */
+const fmtBk=i=>{const d=new Date(i);return isNaN(d)?'':`${z2(d.getDate())}/${z2(d.getMonth()+1)}/${d.getFullYear()} ${z2(d.getHours())}:${z2(d.getMinutes())}`};
+const kbTxt=n=>n==null||n===''?'':(+n<1024?`${+n} B`:`${(+n/1024).toFixed(1).replace('.',',')} kB`);
+const nPers=n=>n==null?'persone non leggibili':`${n} ${n===1?'persona':'persone'}`;
+const tipoBk=n=>/_sicurezza\.json$/.test(n||'')?'di sicurezza':/_manuale\.json$/.test(n||'')?'manuale':/_duplicato\.json$/.test(n||'')?'file dati duplicato':RE_BKM.test(n||'')?'mensile':'backup';
+async function spostaInBackup(f){const bk=await cartella('backup'),base=await cartella('dati'),d=new Date(f.modifiedTime||Date.now());
+  const nome=`TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_duplicato.json`;
+  await api(`${DRV}/${f.id}?addParents=${enc(bk)}&removeParents=${enc(base)}&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nome})});registra('file',`File dati duplicato spostato nei backup: ${nome}`)}
+/* Deve esistere un solo file dati: se ce ne sono di più, si sceglie quello da tenere e gli altri diventano backup. */
+async function riconciliaFile(lista){
+  const info=await Promise.all(lista.map(async(f,i)=>{let n=null;if(i<12){try{const j=await driveLeggi(f.id);if(j&&Array.isArray(j.persone))n=j.persone.length}catch(e){}}return Object.assign({},f,{n})}));
+  let sel=0;info.forEach((f,i)=>{if((f.n||0)>(info[sel].n||0))sel=i});
+  return new Promise(res=>{modale(`<h2>Più file dati trovati</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 .6rem">Nella cartella dei dati deve esserci un solo file. Scegli quello da tenere: gli altri non vengono eliminati ma spostati nella cartella Backup.</p><div id="rf-l">${info.map((f,i)=>`<label class="imv"><input type="radio" name="rf" value="${i}"${i===sel?' checked':''}><span><b>${esc(f.name)}</b><small>${esc(fmtBk(f.modifiedTime))}${f.size?' · '+kbTxt(f.size):''} · ${nPers(f.n)}${f.n===0?' (vuoto)':''}</small></span></label>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn pri" id="rf-ok" type="button">Tieni questo file</button></div>`,h=>{
+    $('#rf-ok',h).addEventListener('click',async()=>{const k=+(($('input[name=rf]:checked',h)||{}).value||0),tieni=info[k];chiudiHost();
+      for(const f of info){if(f===tieni)continue;try{await spostaInBackup(f)}catch(e){errore(e)}}
+      registra('file','File dati unico: tenuto '+tieni.name);res(tieni)})},true)})}
+async function backupLista(){const bk=await cartella('backup'),l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`,'id,name,modifiedTime,size');return l.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
+async function ripristinaBackup(f,j){
+  try{if(!j)j=await driveLeggi(f.id)}catch(e){errore(e);return}
+  if(!j||!Array.isArray(j.persone)){toast('Il backup non contiene un elenco di fratelli di Tesseract.');return}
+  const n=j.persone.length,cur=S.persone.length;
+  if(!await conferma('Recupera da backup',`Il backup del ${fmtBk(f.modifiedTime)} (${nPers(n)}) sostituirà i dati correnti (${nPers(cur)}) e sarà salvato nel file dati.${cur?' Prima viene creato un backup di sicurezza dei dati correnti.':''}${n===0?' <b>Attenzione: il backup è vuoto.</b>':''}`,'Recupera'))return;
+  chiudiHost();
+  if(cur){try{await backupSicurezza('prima del recupero di '+f.name)}catch(e){errore(e);toast('Backup di sicurezza non riuscito: recupero annullato.');return}}
+  caricaDati(j);azzeraSessione();resetDH();registra('file','Dati recuperati dal backup '+f.name);renderTutto();await salva('sov');toast('Dati recuperati dal backup del '+fmtBk(f.modifiedTime)+'.')}
+async function apriRecupero(){
+  if(G.stato!=='google'||G.fitt){toast('Il recupero dai backup richiede l\'accesso con Google.');return}
+  let l;try{l=await backupLista()}catch(e){errore(e);return}
+  if(!l.length){modale(`<h2>Recupera da backup</h2><div class="vuoto">Nessun backup nella cartella Backup.</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`);return}
+  const en=await Promise.all(l.map(async(f,i)=>{let j=null,n=null;if(i<12){try{j=await driveLeggi(f.id);n=j&&Array.isArray(j.persone)?j.persone.length:null}catch(e){}}return {f,j,n}}));
+  const riga=(x,i,tit)=>`<button class="cand" data-i="${i}" type="button"><span style="white-space:nowrap">${esc(tit||fmtBk(x.f.modifiedTime))}</span><small>${esc((tit?fmtBk(x.f.modifiedTime)+' · ':'')+tipoBk(x.f.name)+' · '+nPers(x.n)+(x.n===0?' (vuoto)':'')+(x.f.size?' · '+kbTxt(x.f.size):''))}</small></button>`;
+  modale(`<h2>Recupera da backup</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .6rem">I backup sono ordinati per data, qualunque sia il nome del file. Il recupero sostituisce i dati correnti, dopo un backup di sicurezza.</div><div class="cands" id="rb">${riga(en[0],0,'Più recente')}${en[1]?riga(en[1],1,'Penultimo'):''}${en.length>2?`<div class="mut" style="font-size:.78rem;margin:.6rem 0 .2rem">Altri backup</div>${en.slice(2).map((x,i)=>riga(x,i+2)).join('')}`:''}</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
+    $('#rb',h).addEventListener('click',e=>{const b=e.target.closest('.cand');if(!b)return;const x=en[+b.dataset.i];ripristinaBackup(x.f,x.j)})})}
+async function proponiBackup(){
+  const l=await backupLista();if(!l.length)return;const f=l[0];let n=null,j=null;try{j=await driveLeggi(f.id);n=j&&Array.isArray(j.persone)?j.persone.length:null}catch(e){}
+  modale(`<h2>Nessun file dati su Drive</h2><p style="margin:.4rem 0 .8rem;line-height:1.5">Non esiste ancora il file dati: l'elenco è vuoto e il file sarà creato alla prima modifica. L'ultimo backup è del ${esc(fmtBk(f.modifiedTime))} (${esc(nPers(n))}).</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Elenco vuoto</button><button class="btn" id="pb-a" type="button">Altri backup…</button>${n>0?'<button class="btn pri" id="pb-r" type="button">Recupera l\'ultimo</button>':''}</div>`,h=>{
+    $('#pb-a',h).addEventListener('click',()=>{chiudiHost();apriRecupero()});const r=$('#pb-r',h);if(r)r.addEventListener('click',()=>{chiudiHost();ripristinaBackup(f,j)})})}
+/* File comparso su Drive tra l'apertura e il primo salvataggio (es. creato da un altro dispositivo): si adotta, i dati locali vanno in un backup di sicurezza. */
+async function adottaFileComparso(ex){
+  try{if(S.persone.length)await backupSicurezza('prima di adottare il file dati comparso su Drive');
+    const f=ex.length>1?await riconciliaFile(ex):ex[0];await caricaDaDrive(f);registra('file','Adottato il file dati comparso su Drive: '+f.name);toast('Sul Drive esisteva già un file dati: aperto. Le modifiche locali sono nel backup di sicurezza.')}
+  catch(e){errore(e)}}
 async function apriDaDrive(){
-  let l;try{l=await fileDati();if(!l.length)l=await fileOvunque()}catch(e){errore(e);return}
-  modale(`<h2>Apri da Drive</h2><div class="mut" style="font-size:.84rem;margin-bottom:.6rem">File dati nella cartella dei dati${S.impost.drive.dati?' («'+esc(S.impost.drive.dati.nome)+'»)':' (Tesseract/SAVE)'}.</div><div class="cands" id="rv">${l.map((f,i)=>`<button class="cand" data-i="${i}" type="button"><span>${esc(f.name)}</span><small>${esc(String(f.modifiedTime||'').slice(0,10))}</small></button>`).join('')||'<div class="vuoto">Nessun file dati trovato nella cartella.</div>'}</div><div class="row" style="justify-content:space-between;margin-top:.8rem"><button class="btn" data-x="1" type="button">Annulla</button></div>`,h=>{
-    $('#rv',h).addEventListener('click',async e=>{const b=e.target.closest('.cand');if(!b)return;chiudiHost();if(!await confermaScarto())return;try{await caricaDaDrive(l[+b.dataset.i]);registra('file','Aperto '+G.fileName);aggiornaIndicatore();toast('Aperto: '+G.fileName)}catch(er){errore(er)}});
-})}
+  let l;try{l=await fileDati();if(!l.length&&await migraDrive())l=await fileDati()}catch(e){errore(e);return}
+  if(!l.length){modale(`<h2>Apri da Drive</h2><div class="vuoto">Nessun file dati nella cartella dei dati: sarà creato al primo salvataggio.</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn pri" id="ad-r" type="button">Recupera da backup…</button></div>`,h=>{$('#ad-r',h).addEventListener('click',()=>{chiudiHost();apriRecupero()})});return}
+  try{if(!await confermaScarto())return;const f=l.length>1?await riconciliaFile(l):l[0];await caricaDaDrive(f);registra('file','Aperto '+G.fileName);aggiornaIndicatore();toast('Aperto: '+G.fileName)}catch(er){errore(er)}}
 async function apriLocale(file){
   let j;try{j=JSON.parse(await file.text())}catch(e){toast('Il file non è un JSON valido.');return}
   if(!j||!Array.isArray(j.persone)){toast('Il file non contiene un elenco di fratelli di Tesseract.');return}
@@ -3328,18 +3368,19 @@ async function apriLocale(file){
   if(!await confermaScarto())return;
   chiudiHost();caricaDati(j);G.fileId=null;G.fileMod=null;G.fileName=file.name;G.origine='locale';azzeraSessione();resetDH();registra('file','Aperto dal dispositivo '+file.name);segnaSalvato();renderTutto();toast('Aperto dal dispositivo: '+file.name+'.')}
 /* ---- Backup: uno al mese (primo accesso del mese), a richiesta e di sicurezza prima delle sostituzioni ---- */
-const RE_BKM=/_Backup_(\d{4}-\d{2})-\d{2}\.json$/;
-async function backupCrea(sfx){const bk=await cartella('backup'),d=new Date(),n=`TesserACT_${comSan()}_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
+const RE_BKM=/_Backup_(\d{4}-\d{2})-\d{2}(?:_\d{6})?(?:_mensile)?\.json$/;
+async function backupCrea(sfx){const bk=await cartella('backup'),d=new Date(),n=`TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
   await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup creato: '+n);return n}
 async function backupSicurezza(mot){const n=await backupCrea('sicurezza');registra('sistema','Backup di sicurezza '+mot);return n}
 async function backupManuale(){
   if(G.stato!=='google'||G.fitt){toast('Il backup su Drive richiede l\'accesso con Google: usare «Salva con nome sul dispositivo».');return}
   try{toast('Creazione del backup…');const n=await backupCrea('manuale');aggiornaIndicatore();toast('Backup creato: '+n)}catch(e){errore(e)}}
 async function backupMensile(){
-  const oggi=new Date(),mese=oggi.getFullYear()+'-'+z2(oggi.getMonth()+1),bk=await cartella('backup'),pref=`TesserACT_${comSan()}_Backup_`;
-  const l=(await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`)).filter(f=>f.name.startsWith(pref));
+  if(!S.persone.length)return;
+  const oggi=new Date(),mese=oggi.getFullYear()+'-'+z2(oggi.getMonth()+1),bk=await cartella('backup');
+  const l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`);
   if(l.some(f=>{const m=RE_BKM.exec(f.name);return m&&m[1]===mese}))return;
-  const n=`${pref}${ymd(oggi)}.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup mensile creato: '+n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
+  const n=`TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_mensile.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup mensile creato: '+n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
 setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMensile().catch(()=>{})},6*36e5);
 /* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
 async function caricaDemo(silent){
@@ -3347,20 +3388,19 @@ async function caricaDemo(silent){
   if(!silent&&(S.persone.length||G.sporco)){if(!await conferma('Carica dati dimostrativi','I dati attualmente in memoria saranno sostituiti da dati fittizi, che non vengono mai salvati. Il file originale non viene modificato. Continuare?','Carica'))return false}
   init(true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast('Dati dimostrativi caricati: non vengono salvati.');return true}
 /* ---- Avvio e uscita ---- */
-function chiediCreazione(){return new Promise(ris=>{modale(`<h2>Nessun file dati trovato</h2><p style="margin:.4rem 0 .8rem;line-height:1.5">Nella cartella dei dati non esiste ancora il file dati di Tesseract. Verrà creato automaticamente.</p><div class="fld"><label for="cr-n">Nome della comunità</label><input type="text" id="cr-n" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"></div><div class="row"><button class="btn pri" id="cr-v" type="button">Elenco vuoto</button></div><div class="mut" style="font-size:.8rem;margin-top:.8rem">Con l'elenco vuoto si inseriscono i fratelli a mano o con un file CSV.</div>`,h=>{
-  const f=v=>{const n=$('#cr-n',h).value.trim();if(!n){$('#cr-n',h).focus();return}S.impost.comunita=n;LS.s('impost',S.impost);ris(v)};$('#cr-v',h).addEventListener('click',()=>f('vuoto'))},true)})}
 async function avviaGoogle(){
-  let lista=await fileDati();let nuovo=false;
+  let lista=await fileDati();let nuovo=false,vuoto=false;
   if(!lista.length&&await migraDrive())lista=await fileDati();
-  if(lista.length){const f=lista[0];if(!S.impost.comunita.trim()){const m=RE_NOME.exec(f.name);if(m){S.impost.comunita=m[1];LS.s('impost',S.impost)}}await caricaDaDrive(f)}
+  if(lista.length){const f=lista.length>1?await riconciliaFile(lista):lista[0];await caricaDaDrive(f)}
   else{const leg=await driveLista(`name='${FILE_LEGACY}' and trashed=false`);
     if(leg.length){caricaDati(await driveLeggi(leg[0].id));G.fileId=null;G.fileName='';G.origine=null;G.rev=0;nuovo=true;registra('sistema','Importato il file dati precedente: verrà salvato nel file dati.');azzeraSessione();resetDH()}
-    else{const sc=await chiediCreazione();chiudiHost();S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();nuovo=true}}
+    else{S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();vuoto=true}}
   G.stato='google';G.fitt=false;S.eventi=[];LS.s('googleUsato',true);
   try{await caricaStorico()}catch(e){errore(e)}
   chiudiHost();renderTutto();mostra('fratelli');toast('Collegato come '+(G.email||'account Google')+'.');
   registra('sistema','Accesso Google: '+(G.email||''));
   if(nuovo){G.snap='';aggiornaIndicatore();await salva('sov')}
+  else if(vuoto){segnaSalvato();proponiBackup().catch(e=>{if(!(e instanceof ErrSess))errore(e)})}
   else backupMensile().catch(()=>{})}
 async function accedi(){
   try{await richiediToken();const u=await api('https://www.googleapis.com/oauth2/v3/userinfo');G.email=u.email||'';scriviTokSess();await avviaGoogle()}catch(e){errore(e)}}
@@ -3622,11 +3662,13 @@ function aggiornaAccount(){
   else a.innerHTML=G.fitt?`<span class="dm">DEMO</span><div class="t"><b>Dati dimostrativi</b><br><small class="mut">Non vengono salvati</small></div>`:`<span class="dm">LOCALE</span><div class="t"><b>${G.fileName?esc(G.fileName):'Nessun file aperto'}</b><br><small class="mut">${ko?'Modifiche non salvate':'Nessun collegamento Google'}</small></div>`;
   const ds=$('#demo-strip');if(ds)ds.hidden=!G.fitt}
 function rendiAccountImp(){
-  const b=$('#i-account');if(!b)return;const og=location.origin&&location.origin!=='null'?location.origin:'(aprire la pagina dal suo indirizzo https)';const gg=G.stato==='google',g=S.impost.google;
+  const b=$('#i-account');if(!b)return;const og=location.origin&&location.origin!=='null'?location.origin:'(aprire la pagina dal suo indirizzo https)';const gg=G.stato==='google',g=S.impost.google;const idp=((g&&g.clientId)||'').trim(),idUff=!idp||idp===CLIENT_ID_FISSO,idAtt=cid();
   b.innerHTML=`<h2>Account Google</h2>
     ${gg?`<div class="note" style="margin-bottom:.8rem"><span class="dot sg-ok" style="margin-top:.2rem"></span><span>Collegato come <b style="color:var(--ink)">${esc(G.email)}</b>. Il file dati è nella cartella scelta su Drive (sezione «File e salvataggi»); gli eventi sono nel calendario predefinito dell'account.</span></div><div class="row"><button class="btn dg" id="g-esci" type="button">Esci</button></div>`
     :`<div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Nessun collegamento Google: i dati si aprono e si salvano come file sul dispositivo. L'accesso con l'account Google recupera il file dati da Drive e il calendario predefinito dell'account.</span></div>
       <button class="btn pri" id="g-accedi" type="button">Accedi con Google</button>`}
+    <h3>ID cliente</h3><div class="note" style="margin-bottom:.4rem"><span class="dot ${idUff?'sg-ok':'sg-ko'}" style="margin-top:.2rem"></span><span>In uso: <b style="color:var(--ink)">${idUff?'ID ufficiale di Tesseract':'ID personale'}</b> (<code>${esc(idAtt.slice(0,12))}…</code>).${idUff?'':' Attenzione: con un ID diverso da quello ufficiale i file creati dagli altri dispositivi non sono visibili, anche con lo stesso account Google.'}</span></div>
+    <div class="mut" style="font-size:.78rem;line-height:1.5">Google Drive consente a Tesseract di vedere solo i file creati con lo stesso ID cliente: tutti i dispositivi della comunità devono usare lo stesso.</div>
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:1rem">L'applicazione è in fase di prova: alla prima connessione Google mostra «app non verificata»; scegliere «Avanzate → Continua». L'accesso funziona solo dalla pagina pubblicata (https). Il consenso va concesso di nuovo ogni 7 giorni.</div>`}
 $('#i-account').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='g-accedi'){b.disabled=true;await accedi();b.disabled=false;rendiAccountImp()}
@@ -3636,15 +3678,15 @@ function rendiFileImp(){
   const b=$('#i-file');if(!b)return;const gg=G.stato==='google',d=S.impost.drive;
   const riga=(k,t,def)=>`<div class="cartella"><div><b>${t}</b><small class="mut">${d[k]?esc(d[k].nome):def}</small></div><div class="row"><button class="btn sm" data-pc="${k}" type="button"${gg?'':' disabled'}>Modifica percorso…</button>${d[k]?`<button class="btn sm gh" data-pd="${k}" type="button">Predefinita</button>`:''}</div></div>`;
   b.innerHTML=`<h2>File e salvataggi</h2>
-    <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Usato nel nome dei file: <code>${esc(nomeFile())}</code></div></div>
+    <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Etichetta salvata nel file dati e quindi comune a tutti i dispositivi. Non influisce sul nome né sulla ricerca del file dati, che è unico: <code>${esc(nomeFile())}</code></div></div>
     <div class="note" style="margin-bottom:.8rem"><span class="dot ${G.sporco?'sg-ko':'sg-ok'}" style="margin-top:.2rem"></span><span>${G.fileName?`File corrente: <b style="color:var(--ink)">${esc(G.fileName)}</b> (${G.origine==='drive'?'su Drive':'dal dispositivo'}).`:'Nessun file associato: il primo salvataggio crea il file dati.'} ${G.sporco?'Ci sono modifiche non salvate.':'Nessuna modifica da salvare.'}</span></div>
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
-    <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
+    <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg?'':' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
     <h3>Cartelle su Drive</h3>${riga('dati','File dati',DEF_CART.dati)}${riga('backup','Backup (mensili, manuali, di sicurezza)',DEF_CART.backup)}${riga('export','Esportazioni del calendario',DEF_CART.export)}
-    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Ogni modifica viene salvata subito nel file dati su Drive, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Il backup è creato automaticamente ogni mese (al primo accesso del mese) e a richiesta con «Crea backup ora»; prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo ne viene creato uno di sicurezza. I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
+    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Il backup è creato automaticamente ogni mese (al primo accesso del mese) e a richiesta con «Crea backup ora»; prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo ne viene creato uno di sicurezza. I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='bk')backupManuale();else salva('sov');return}
+  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='bk')backupManuale();else salva('sov');return}
   const k=b.dataset.pc||b.dataset.pd;if(!k)return;
   try{
     if(b.dataset.pd){S.impost.drive[k]=null;salvaImp(false);rendiFileImp();return}
@@ -3850,6 +3892,7 @@ $('#btn-salva').addEventListener('click',()=>salva('sov'));
 $('#menu-file').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;$('#menu-file').hidden=true;const c=b.dataset.fc;
   if(c==='sov')salva('sov');else if(c==='bk')backupManuale();
   else if(c==='drive'){if(G.stato!=='google')toast('Accedere con Google per aprire i file da Drive.');else apriDaDrive()}
+  else if(c==='recupera'){if(G.stato!=='google')toast('Accedere con Google per recuperare i backup da Drive.');else apriRecupero()}
   else if(c==='loc')$('#file-in').click();
   else if(c==='copia')scaricaCopia()
   else if(c==='log')apriRegistro()});
@@ -4100,7 +4143,7 @@ window.__abb={AB,calcola,voci,rendi,pv,controllo,abSetK,abFit,abAuto,abBars};
   const sync=da=>{const b=da==='s'?'m':'s';el(b,'abb').checked=el(da,'abb').checked;el(b,'orz').value=el(da,'orz').value;el(b,'fonte').value=el(da,'fonte').value;['s','m'].forEach(p=>{$('#'+p+'-abb-opz').hidden=!el(p,'abb').checked});aggIxD();aggMar()};
   ['s','m'].forEach(p=>['abb','orz','fonte'].forEach(k=>el(p,k).addEventListener('change',()=>sync(p))))})();
 aggInc();
-window.__tesseract={cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV};
+window.__tesseract={apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV};
 })();
 </script>
 </body>

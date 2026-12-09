@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.41** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.42** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -21,7 +21,7 @@ Versione del software: **v0.41** (visibile nella finestra Informazioni, icona «
 - **File**: ogni modifica è salvata subito nel file dati su Drive, senza creare revisioni (con l'accesso Google). L'indicatore in alto è verde se tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito (in tal caso è ritentato). Comandi: Salva ora, Crea backup ora, Apri da Drive o dal dispositivo, copia scaricabile. Backup automatico ogni mese (al primo accesso del mese), backup manuale a richiesta e backup di sicurezza prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo; i backup non sono mai sovrascritti né eliminati dall'app.
 - **Impostazioni**: account Google, nome della comunità, cartelle Drive (dati, backup, esportazioni), esportazione e importazione del calendario (.ics e .json), tema (predefinito: Scuro; disponibili Chiaro, Scuro, Pergamena, Scriptorium), carattere, mappa, orari.
 
-Il file dati si chiama `TesserACT_NOME-COMUNITA.json`. I file con numerazione di revisione creati dalle versioni precedenti (`..._Rev.N del GG-MM-AA.json`) sono riconosciuti: all'avvio si apre il file senza numerazione, se esiste, altrimenti la revisione più alta, che continua a essere usata con il proprio nome. Il backup è nella sottocartella «Backup» (`..._Backup_AAAA-MM-GG.json` mensile, `..._manuale.json`, `..._sicurezza.json`).
+Il file dati è unico per account e si chiama `TesserACT.json` (cartella `Tesseract / SAVE`). I file creati dalle versioni precedenti (`TesserACT_NOME-COMUNITA.json`, anche con numerazione `_Rev.N`) sono riconosciuti e mantengono il loro nome.
 
 **Cartelle su Drive.** Con l'ambito `drive.file` l'app vede solo i file e le cartelle che ha creato o che l'utente le ha indicato con il selettore. Due modi: (1) «Percorso…» (testo `Cartella/Sottocartella`): le cartelle mancanti sono create dall'app; una cartella già esistente creata a mano non è visibile e ne verrebbe creata una omonima; (2) «Scegli…» con il selettore di Google (richiede una chiave API e il numero del progetto, facoltativi, da inserire in Impostazioni → Account Google → Selettore).
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.42
+
+- **File dati unico per account**: in `Tesseract / SAVE` esiste un solo file dati, `TesserACT.json`. La ricerca non dipende più dal nome della comunità, che diventa un'etichetta salvata nel file e quindi comune a tutti i dispositivi: chiunque acceda con lo stesso account (e lo stesso ID cliente) vede lo stesso file.
+- **Nessuna creazione all'accesso**: se la cartella è vuota, l'elenco resta vuoto e il file è creato soltanto alla prima modifica; prima di crearlo la cartella viene riletta e, se nel frattempo è comparso un file, si apre quello e le modifiche locali vanno in un backup di sicurezza.
+- **Più file trovati**: una finestra mostra data, dimensione e numero di persone e chiede quale tenere; gli altri non sono eliminati ma spostati in `Tesseract / Backup` come `..._duplicato.json`.
+- **Recupera da backup…** (menu Salva e Impostazioni → File e salvataggi): elenco di tutti i backup per data, indipendente dal nome, con le scorciatoie «Più recente» e «Penultimo», tipo, dimensione e numero di persone (i backup vuoti sono segnalati e mai preselezionati). Il recupero chiede conferma, crea un backup di sicurezza dei dati correnti e sostituisce il contenuto del file dati.
+- **Accesso con cartella dati vuota e backup presenti**: avviso con «Recupera l'ultimo», «Altri backup…» ed «Elenco vuoto».
+- **Backup**: nuovo nome `TesserACT_Backup_AAAA-MM-GG_HHMMSS_tipo.json`; i nomi precedenti restano riconosciuti. Il backup mensile non è creato per un elenco vuoto.
+- **ID cliente**: Impostazioni → Account Google indica se è in uso l'ID ufficiale o uno personale, con l'avviso che i file creati con ID diversi non sono visibili tra loro (limite del permesso `drive.file`).
+- Rimossi la richiesta bloccante del nome della comunità e la finestra «Nessun file dati trovato».
 
 ## Novità della v0.41
 
