@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati dei fratelli (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.33** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» i file dati, che hanno una numerazione sequenziale propria.
+Versione del software: **v0.34** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -18,10 +18,10 @@ Versione del software: **v0.33** (visibile nella finestra Informazioni, icona «
 - **Sorteggio**: due schede, «Singolo» (un solo gruppo, Eucaristia) e «Distribuzione» (gruppi delle case, Parola), con modifica manuale. I parametri comuni (Composizione, Vincoli, Abbinamenti) hanno lo stesso ordine nelle due schede; seguono le sezioni specifiche. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri di «Singolo».
 - **Abbinamenti**: la matrice si adatta alla larghezza disponibile e ha uno zoom proprio (pulsanti, Ctrl + rotella, pizzico su telefono) con barre di scorrimento a maniglie: il corpo scorre, le estremità ingrandiscono o riducono. «Adatta» mostra l'intera matrice, la percentuale ripristina la dimensione automatica.
 - **Calendario**: vista mese e agenda sul calendario predefinito dell'account Google.
-- **File**: Salva, Salva con nome, Nuova revisione, Apri da Drive o dal dispositivo, copia scaricabile. **Nessun salvataggio automatico**: l'indicatore in alto è verde se non c'è alcuna differenza dal file salvato, rosso altrimenti. Backup mensile al primo accesso del mese, solo se l'elenco dei nomi è cambiato.
+- **File**: ogni modifica è salvata subito nel file dati su Drive, senza creare revisioni (con l'accesso Google). L'indicatore in alto è verde se tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito (in tal caso è ritentato). Comandi: Salva ora, Crea backup ora, Apri da Drive o dal dispositivo, copia scaricabile. Backup automatico ogni mese (al primo accesso del mese), backup manuale a richiesta e backup di sicurezza prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo; i backup non sono mai sovrascritti né eliminati dall'app.
 - **Impostazioni**: account Google, nome della comunità, cartelle Drive (dati, backup, esportazioni), esportazione e importazione del calendario (.ics e .json), tema (predefinito: Scuro; disponibili Chiaro, Scuro, Pergamena, Scriptorium), carattere, mappa, orari.
 
-Il file dati si chiama `TesserACT_NOME-COMUNITA_Rev.N del GG-MM-AA.json`. Nome e revisione sono nel nome del file; all'avvio si apre la revisione più alta nella cartella dei dati.
+Il file dati si chiama `TesserACT_NOME-COMUNITA.json`. I file con numerazione di revisione creati dalle versioni precedenti (`..._Rev.N del GG-MM-AA.json`) sono riconosciuti: all'avvio si apre il file senza numerazione, se esiste, altrimenti la revisione più alta, che continua a essere usata con il proprio nome. Il backup è nella sottocartella «Backup» (`..._Backup_AAAA-MM-GG.json` mensile, `..._manuale.json`, `..._sicurezza.json`).
 
 **Cartelle su Drive.** Con l'ambito `drive.file` l'app vede solo i file e le cartelle che ha creato o che l'utente le ha indicato con il selettore. Due modi: (1) «Percorso…» (testo `Cartella/Sottocartella`): le cartelle mancanti sono create dall'app; una cartella già esistente creata a mano non è visibile e ne verrebbe creata una omonima; (2) «Scegli…» con il selettore di Google (richiede una chiave API e il numero del progetto, facoltativi, da inserire in Impostazioni → Account Google → Selettore).
 
@@ -49,8 +49,15 @@ Note:
 - L'accesso non funziona dall'anteprima integrata né da un file locale: usare la pagina pubblicata in un browser.
 - Il token dura circa un'ora e non si rinnova da solo: alla scadenza compare un avviso con «Riconnetti»; le modifiche restano nella pagina e vengono salvate dopo la riconnessione.
 - In stato «Test» il consenso scade dopo 7 giorni.
-- Il file dati è creato dall'app (ambito `drive.file`) e il salvataggio avviene solo su richiesta, con controllo dei conflitti. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
+- Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.34
+
+1. **Salvataggio automatico**: ogni modifica è scritta subito nel file dati su Drive (con un'attesa di circa 0,3 secondi per riunire modifiche ravvicinate). Niente più revisioni: il file è unico e il pulsante «Revisiona» diventa «Salva» (Ctrl+S), che forza il salvataggio immediato.
+2. **Backup**: uno ogni mese, creato al primo accesso del mese; uno a richiesta con «Crea backup ora» (menu del file e Impostazioni); uno di sicurezza prima di un'importazione che sostituisce l'elenco e prima dell'apertura di un file dal dispositivo. Se il backup di sicurezza non riesce, l'operazione è annullata.
+3. **Errori di rete e conflitti**: se un salvataggio non riesce, l'indicatore mostra «Non salvato» e l'app ritenta con attesa crescente; se il file su Drive è stato modificato altrove, i salvataggi si fermano finché non si sceglie la versione da conservare.
+4. **File esistenti**: i file con numerazione «Rev.» delle versioni precedenti continuano a funzionare e sono usati con il proprio nome.
 
 ## Novità della v0.33
 
