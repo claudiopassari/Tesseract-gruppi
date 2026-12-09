@@ -547,6 +547,21 @@ html[data-tema="pergamena"] .pinlbl{background:var(--verde);color:#f6edd3;border
 html[data-tema="pergamena"] *:focus-visible{outline-color:var(--gold)}
 html[data-tema="pergamena"] .acbox{border-color:var(--gold)}
 html[data-tema="pergamena"] .cmp-r b{color:var(--porpora)}
+
+.selbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--accs);border:1px solid var(--acc);border-radius:11px;padding:.45rem .7rem;margin-bottom:.7rem;position:sticky;top:0;z-index:5}
+.selbar[hidden]{display:none}
+.selbar b{font-size:.88rem}
+.btn.on{background:var(--on);color:var(--onink);border-color:var(--on)}
+.cal.selm .evc::before{content:"";display:inline-block;width:.7em;height:.7em;border:1.5px solid #fff;border-radius:3px;margin-right:.3em;vertical-align:-.05em;box-sizing:border-box}
+.cal.selm .evc.sel{outline:2px solid var(--acc);outline-offset:-2px;filter:brightness(.85)}
+.cal.selm .evc.sel::before{background:#fff}
+.cal.selm .dd{cursor:cell}
+.agenda .it .ck{flex:none;width:1.1rem;height:1.1rem;border:2px solid var(--mut);border-radius:4px;box-sizing:border-box}
+.agenda .it.sel{background:var(--accs);border-color:var(--acc)}
+.agenda .it.sel .ck{background:var(--acc);border-color:var(--acc)}
+.agenda .it.sel .ck::after{content:"";display:block;width:.28rem;height:.55rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto;position:relative;top:-1px}
+html[data-tema="pergamena"] .btn.on{background:linear-gradient(180deg,#2d5a3a,#1a3526);border-color:var(--gold);color:#f6edd3}
+html[data-tema="pergamena"] .selbar{border-color:var(--gold);background:#ecd2c6}
 </style>
 </head>
 <body>
@@ -753,9 +768,11 @@ html[data-tema="pergamena"] .cmp-r b{color:var(--porpora)}
     <span style="flex:1"></span>
     <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="agenda" type="button">Agenda</button></div>
     <span class="mut" id="c-stato" style="font-size:.8rem"></span>
+    <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
     <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
   </div>
+  <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>
   <div class="note cn" id="c-nota" style="margin-top:.8rem"></div>
 </section>
@@ -880,7 +897,7 @@ const IMP0={mappa:{fornitore:'osm',chiave:''},orari:{sab:'21:00',mar:'21:00'},me
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
-  cal:{mese:new Date(),vista:'mese',caricati:new Set()},mapSel:null,mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
+  cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapVis:{fr:true,lu:true}};
 (()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
   if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;S.impost=o})();
 const P=id=>S.byId.get(id);
@@ -931,7 +948,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,c:S.impost.comunita,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.7',SW_DATA='09/12/2026';
+const SW_VER='0.7.1',SW_DATA='09/12/2026';
 const datiFile=()=>({versione:2,sw:SW_VER,comunita:S.impost.comunita,rev:G.rev,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi},registro:S.registro.slice(-500)});
 function caricaDati(j){
   S.persone=(j.persone||[]).map(normP);
@@ -1875,17 +1892,61 @@ function rendiCal(){
     const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
     for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
       const ev=S.eventi.filter(e=>e.inizio.slice(0,10)===k).sort((a,b)=>a.inizio.localeCompare(b.inizio));
-      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':e.inizio.slice(11,16)+' '}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
-    corpo.innerHTML=`<div class="cal">${h}</div>`;
+      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':e.inizio.slice(11,16)+' '}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
+    corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
   }else{
     const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
     const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
     const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
-    corpo.innerHTML=`<div class="agenda">${[...g].map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${l.map(e=>`<div class="it ${e.tipo}" data-e="${esc(e.id)}"><span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
+    corpo.innerHTML=`<div class="agenda">${[...g].map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${l.map(e=>`<div class="it ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
   }
-  requestAnimationFrame(updSB);caricaVista();
+  calSelBar();requestAnimationFrame(updSB);caricaVista();
 }
-$('#c-corpo').addEventListener('click',e=>{const ev=e.target.closest('[data-e]');if(ev){e.stopPropagation();apriEvento(ev.dataset.e);return}const dd=e.target.closest('[data-d]');if(dd)apriEvento(null,{tipo:'altro',titolo:'',data:dd.dataset.d})});
+function calVisibili(){const d=S.cal.mese;
+  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>e.inizio.slice(0,7)===m)}
+  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b})}
+function calSelBar(){const s=S.cal.sel,b=$('#c-sel');b.classList.toggle('on',!!s);b.setAttribute('aria-pressed',s?'true':'false');b.textContent=s?'Fine selezione':'Seleziona';
+  const bar=$('#c-selbar');bar.hidden=!s;if(!s)return;const n=s.size;
+  $('#c-seln').textContent=n===0?'Nessun evento selezionato':n===1?'1 evento selezionato':`${n} eventi selezionati`;
+  $('#c-selall').textContent=S.cal.vista==='mese'?'Seleziona tutti del mese':'Seleziona tutti';
+  $('#c-selnone').disabled=!n;$('#c-del').disabled=!n}
+function calTogli(ids){const s=S.cal.sel;if(!s||!ids.length)return;const tutti=ids.every(i=>s.has(i));ids.forEach(i=>tutti?s.delete(i):s.add(i));
+  $$('#c-corpo [data-e]').forEach(el=>el.classList.toggle('sel',s.has(el.dataset.e)));calSelBar()}
+const attendi=ms=>new Promise(r=>setTimeout(r,ms));
+async function calEliminaSel(){
+  const s=S.cal.sel;if(!s||!s.size)return;
+  const l=S.eventi.filter(e=>s.has(e.id)).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+  if(!l.length){s.clear();calSelBar();return}
+  const dt=e=>e.inizio.slice(0,10).split('-').reverse().join('/'),gg=G.stato==='google';
+  const el=l.slice(0,12).map(e=>`<span style="display:block">${dt(e)} · ${esc(e.titolo)}</span>`).join('')+(l.length>12?`<span style="display:block" class="mut">… e altri ${l.length-12}</span>`:'');
+  const ok=await conferma(l.length===1?'Eliminare l\'evento?':`Eliminare ${l.length} eventi?`,`${gg?'Gli eventi saranno cancellati in modo definitivo da Google Calendar. ':''}I contatori delle presenze saranno ricalcolati.<span style="display:block;margin-top:.6rem;max-height:14rem;overflow:auto;font-size:.88rem">${el}</span>`,'Elimina');
+  if(!ok)return;
+  const btn=$('#c-del'),fatti=[],falliti=[];btn.disabled=true;let sess=null;
+  for(let i=0;i<l.length;i++){const e=l[i];$('#c-stato').textContent=`Eliminazione ${i+1} di ${l.length}…`;
+    if(gg){let esito=null;
+      for(let t=0;t<3&&!esito;t++){try{await api(`${CAL}/${enc(e.id)}`,{method:'DELETE'});esito='ok'}catch(er){
+        if(er&&er.sess){sess=er;esito='stop'}else if(er&&(er.status===410||er.status===404))esito='ok';else if(er&&er.status===429&&t<2)await attendi(1200*(t+1));else esito={er}}}
+      if(esito==='stop')break;
+      if(esito==='ok')fatti.push(e);else falliti.push({e,m:(esito.er&&esito.er.status===403)?'non modificabile da questo account':((esito.er&&esito.er.message)||'errore')})}
+    else fatti.push(e)}
+  $('#c-stato').textContent='';
+  const idf=new Set(fatti.map(e=>e.id));
+  S.eventi=S.eventi.filter(e=>!idf.has(e.id));fatti.forEach(e=>s.delete(e.id));
+  ['sab','mar'].forEach(m=>{if(S.board[m]&&idf.has(S.board[m].eventoId))S.board[m].eventoId=null});
+  if(fatti.length)registra('calendario',`Eliminati ${fatti.length} eventi dal calendario: `+fatti.slice(0,6).map(e=>`«${e.titolo}» (${dt(e)})`).join(', ')+(fatti.length>6?` e altri ${fatti.length-6}`:''));
+  aggiornaIndicatore();
+  if(sess){errore(sess)}
+  else if(falliti.length){toast(`Eliminati ${fatti.length} eventi; ${falliti.length} non eliminati (${falliti[0].m}).`);falliti.forEach(f=>registra('calendario',`Eliminazione non riuscita per «${f.e.titolo}» (${dt(f.e)}): ${f.m}`))}
+  else{toast(fatti.length===1?'Evento eliminato.':`${fatti.length} eventi eliminati.`);S.cal.sel=null}
+  rendiCal();rinfresca();stato()}
+$('#c-sel').addEventListener('click',()=>{S.cal.sel=S.cal.sel?null:new Set();rendiCal()});
+$('#c-selall').addEventListener('click',()=>{const s=S.cal.sel;if(!s)return;calVisibili().forEach(e=>s.add(e.id));$$('#c-corpo [data-e]').forEach(el=>el.classList.toggle('sel',s.has(el.dataset.e)));calSelBar()});
+$('#c-selnone').addEventListener('click',()=>{const s=S.cal.sel;if(!s)return;s.clear();$$('#c-corpo [data-e]').forEach(el=>el.classList.remove('sel'));calSelBar()});
+$('#c-del').addEventListener('click',calEliminaSel);
+$('#c-corpo').addEventListener('click',e=>{
+  if(S.cal.sel){const ev=e.target.closest('[data-e]');if(ev){e.stopPropagation();calTogli([ev.dataset.e]);return}
+    const dd=e.target.closest('[data-d]');if(dd)calTogli(S.eventi.filter(x=>x.inizio.slice(0,10)===dd.dataset.d).map(x=>x.id));return}
+  const ev=e.target.closest('[data-e]');if(ev){e.stopPropagation();apriEvento(ev.dataset.e);return}const dd=e.target.closest('[data-d]');if(dd)apriEvento(null,{tipo:'altro',titolo:'',data:dd.dataset.d})});
 $('#c-prev').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()-1,1);rendiCal()});
 $('#c-next').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()+1,1);rendiCal()});
 $('#c-oggi').addEventListener('click',()=>{S.cal.mese=new Date();rendiCal()});
@@ -2117,7 +2178,7 @@ document.addEventListener('keydown',e=>{
   if(m[e.key]){e.preventDefault();chiudiHost();mostra(m[e.key]);return}
   if(e.key==='F9'){e.preventDefault();if(S.tab==='sorteggio')sorteggia();return}
   if(e.key==='F7'){e.preventDefault();if(S.tab==='sorteggio')apriSostituisci();return}
-  if(e.key==='Escape'){chiudiPop();chiudiHost();$('#menu-file').hidden=true;pannelloOv(false);return}
+  if(e.key==='Escape'){if(S.cal.sel&&S.tab==='calendario'&&!$('#host').firstElementChild){S.cal.sel=null;rendiCal();return}chiudiPop();chiudiHost();$('#menu-file').hidden=true;pannelloOv(false);return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();salva(e.shiftKey?'nome':'sov');return}
   if(S.tab!=='sorteggio'&&(e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();annullaDati();return}if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();ripetiDati();return}}
   if(S.tab==='sorteggio'&&(e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){
