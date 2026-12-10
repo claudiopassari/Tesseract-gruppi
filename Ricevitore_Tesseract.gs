@@ -3,7 +3,7 @@
   Versione 1 (per Tesseract v0.41)
 
   Programma da installare una sola volta nell'account Google della comunita'
-  (https://script.google.com). Riceve i moduli compilati dai fratelli, li salva
+  (https://script.google.com). Riceve i moduli compilati dalle persone, li salva
   nella cartella «Tesseract / Raccolta anagrafiche» del Drive e li consegna a
   Tesseract soltanto quando il responsabile preme «Controlla risposte».
 
