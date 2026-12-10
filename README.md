@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.45** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.46** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.46
+
+- **Modulo v6, uscite separate**: «Invia con WhatsApp», «Condividi» e «Salva file» trattano soltanto il file di testo (.txt); «Copia testo» copia il testo da incollare in un messaggio. «Invia con WhatsApp» salva il file e apre WhatsApp (nella chat del responsabile, se il numero è stato inserito): la persona tocca la graffetta, «Documento» e sceglie il file. «Condividi» apre il foglio di condivisione di sistema con il file (anche su iPhone, se il sistema lo consente; altrimenti il file è salvato e compare un pannello di aiuto).
+- **Scarica il modulo**: la maschera propone l'opzione «Apri direttamente la mia chat WhatsApp all'invio» con il campo del numero di telefono. Il numero è incorporato soltanto nel file scaricato: non è salvato in Tesseract né nel repository e va reinserito a ogni download. Senza numero nulla cambia. La maschera contiene anche le **istruzioni** da inviare alle persone prima del file, copiabili con un tocco.
+- **Nessun limite pratico ai figli**: tolti il tetto di 600 caratteri nell'importazione (circa 25 figli) e quello di 30 figli nel testo e nel link precompilato; ora sono ammessi circa 8000 caratteri (oltre 250 figli). Provati 0, 3, 13, 40 e 60 figli.
 
 ## Novità della v0.45
 
