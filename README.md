@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.46** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.47** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.47
+
+- **Modulo v7: suggerimenti per l'indirizzo**. Mentre si scrive l'indirizzo (da 3 caratteri) compare un elenco di indirizzi italiani nel formato «via civico, CAP città», leggibile da Google Maps e dagli altri servizi di mappa; scelta una voce, il campo è compilato. Il testo digitato è inviato a Photon (servizio gratuito basato su OpenStreetMap), e l'elenco lo dichiara; se il servizio non risponde il campo funziona normalmente. Nessuna preferenza geografica (non più centrata su Milano). Il completamento automatico del browser sul campo indirizzo è disattivato per non sovrapporsi.
+- **Pulsanti numerati**: 1. Invia con WhatsApp, 2. Condividi, 3. Salva file, 4. Copia testo, nell'ordine dei tentativi da fare; stessa numerazione nel pannello «Altre opzioni». Il testo introduttivo e le istruzioni da inviare alle persone (maschera «Scarica il modulo») spiegano di provare in ordine e citano l'indirizzo suggerito.
+- Il modulo ha sempre il calendario su tutte le date (adulti e figli); nessuna modifica.
 
 ## Novità della v0.46
 
