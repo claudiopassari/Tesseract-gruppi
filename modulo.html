@@ -62,8 +62,8 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px
 </head>
 <body>
 <div class="wrap">
-<h1>Modulo dati della comunità <span class="rv">v7</span></h1>
-<p class="inf" id="inf1">I dati servono soltanto all'organizzazione dei gruppi e restano nel file che invii al responsabile. Compila i campi, poi invia i dati provando in ordine i pulsanti numerati: 1, 2 e 3 producono un file di testo da allegare; 4 copia il testo da incollare in un messaggio.</p>
+<h1>Modulo dati della comunità <span class="rv">v8</span></h1>
+<p class="inf" id="inf1">I dati servono soltanto all'organizzazione dei gruppi e restano nel file che invii al responsabile. Compila i campi, poi invia i dati provando in ordine i pulsanti numerati: 1 condivide un file di testo con l'app che scegli; 2 invia il testo su WhatsApp; 3 salva il file; 4 copia il testo.</p>
 <p class="inf" id="avv" hidden style="color:var(--acc);font-weight:600">Per condividere il file apri questa pagina in Safari (o nel browser del telefono), non nel browser interno di un'altra app: <a id="avl" href="https://claudiopassari.github.io/Tesseract-gruppi/modulo.html" target="_blank" rel="noopener">apri la pagina online</a>. In alternativa, a fine compilazione potrai inviare i dati con WhatsApp.</p>
 <div id="app"></div>
 </div>
@@ -74,7 +74,7 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px
 (function(){'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
 var VERS=1;
-/* numero del responsabile (solo cifre, con prefisso internazionale): inserito da Tesseract al momento del download; vuoto = nessuna chat preselezionata */
+/* numero del responsabile (solo cifre, con prefisso internazionale): inserito da Tesseract nel file scaricato o nel link (#n=); vuoto = nessuna chat preselezionata */
 var NUM='';NUM=/^[0-9]{8,15}$/.test(NUM)?NUM:'';
 var app=$('#app'),bar=$('#bar'),tst=$('#toast');
 var st={tipo:'famiglia',casa:'',auto:''};
@@ -88,6 +88,7 @@ function daLink(c){var g=(Array.isArray(c.g)?c.g:[]).slice(0,300).map(function(f
   if(c.t==='s'){var p=c.p||[];st.tipo='singolo';return {tipo:'singolo',persona:{nome:cs(p[0],60),cognome:cs(p[1],60),sesso:p[2]==='F'?'F':p[2]==='M'?'M':'',tel:cs(p[3],30),nasc:cs(p[4],10)},casa:{indirizzo:cs(c.i,200),casa:snc(c.h),auto:snc(c.a),figli:g}}}
   return null}
 (function(){var h=(location.hash||'').replace(/^#/,''),o={};h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)o[x.slice(0,i)]=x.slice(i+1)});
+  if(/^[0-9]{8,15}$/.test(o.n||''))NUM=o.n;
   if(/^[A-Za-z0-9_-]{10,200}$/.test(o.r||'')&&/^[A-Za-z0-9]{4,20}$/.test(o.k||''))RIC={url:'https://script.google.com/macros/s/'+o.r+'/exec',k:o.k};
   if(o.d){try{DL=daLink(JSON.parse(b64d(o.d)))}catch(e){DL=null}}})();
 var MSG={chiusa:'La raccolta dei dati è chiusa.',scaduta:'La raccolta dei dati è scaduta.',codice:'Il link non è valido o è stato sostituito: chiedi un nuovo link al responsabile.',formato:'I dati non sono stati accettati dal ricevitore.',piena:'Il ricevitore ha raggiunto il limite di risposte in attesa: avvisa il responsabile.'};
@@ -115,7 +116,7 @@ function disegna(dati){
   app.innerHTML='<div class="card"><h2>Tipo di modulo</h2><div class="seg" id="tipo" role="group" aria-label="Tipo di modulo"><button type="button" data-t="famiglia">Famiglia (coppia)</button><button type="button" data-t="singolo">Singolo</button></div></div><div id="corpo"></div>';
   corpo(dati);
   bar.parentNode.classList.remove('hid');
-  bar.innerHTML=RIC?'<button class="btn" id="b-altro" type="button">Altre opzioni</button><button class="btn pri" id="b-invia" type="button">Invia</button>':'<button class="btn pri" id="b-wa" type="button">1. Invia con WhatsApp</button><button class="btn" id="b-cond" type="button">2. Condividi</button><button class="btn" id="b-salva" type="button">3. Salva file</button><button class="btn" id="b-copia" type="button">4. Copia testo</button>'}
+  bar.innerHTML=RIC?'<button class="btn" id="b-altro" type="button">Altre opzioni</button><button class="btn pri" id="b-invia" type="button">Invia</button>':'<button class="btn pri" id="b-cond" type="button">1. Condividi</button><button class="btn" id="b-wa" type="button">2. Invia testo su WhatsApp</button><button class="btn" id="b-salva" type="button">3. Salva file</button><button class="btn" id="b-copia" type="button">4. Copia testo</button>'}
 function corpo(dati){
   $('#corpo').innerHTML=st.tipo==='famiglia'?vistaFam():vistaSing();
   document.querySelectorAll('#tipo button').forEach(function(b){b.classList.toggle('on',b.dataset.t===st.tipo)});
@@ -175,7 +176,7 @@ function corpoTesto(d){var v=function(x){return x||''};var fg=function(f){return
   var p=d.persona,c=d.casa;
   return 'DATI DELLA CASA\nIndirizzo (via, numero, CAP, città): '+v(c.indirizzo)+'\nCasa per i gruppi (sì/no): '+sn(v(c.casa))+'\nAuto disponibile (sì/no): '+sn(v(c.auto))+'\nFigli (es. Anna (12/03/2015), Luca (01/07/2018)): '+fg(c.figli)+'\n\nDATI PERSONALI\nNome: '+v(p.nome)+'\nCognome: '+v(p.cognome)+'\nSesso (M/F): '+v(p.sesso)+'\nTelefono: '+v(p.tel)+'\nData di nascita (gg/mm/aaaa): '+v(p.nasc)}
 /* file compilato = questo stesso modulo con i dati incorporati */
-function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: v7\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
+function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: v8\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
 function nomeFile(d){var s=d.tipo==='famiglia'?(d.famiglia.cognome+'_'+d.marito.nome+'_e_'+d.moglie.nome):(d.persona.cognome+'_'+d.persona.nome);
   s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');return 'Modulo_Tesseract_'+(s||'compilato')+'.txt'}
 var LINK='https://claudiopassari.github.io/Tesseract-gruppi/modulo.html';
@@ -183,7 +184,6 @@ var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='Mac
 function scarica(nome,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500)}
 function salva(){if(!valida())return;var d=leggi(),nome=nomeFile(d);scarica(nome,testo(d));toast('File salvato: '+nome+(IOS?' (app File).':' (cartella Download).'))}
 function wa(tx){return 'https://wa.me/'+NUM+'?text='+encodeURIComponent(tx)}
-var MSGWA='Dati anagrafici per i gruppi: il file è in allegato.';
 function waChat(m){return 'https://wa.me/'+NUM+(m?'?text='+encodeURIComponent(m):'')}
 function smsUrl(tx){return 'sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(tx)}
 function mailUrl(tx){return 'mailto:?subject='+encodeURIComponent('Dati anagrafici')+'&body='+encodeURIComponent(tx)}
@@ -199,17 +199,25 @@ function mostraTesto(tx,motivo,intro,det){var h='<h2>Invio dei dati</h2><p>'+(in
   var s=$('#p-s');if(s)s.onclick=function(){navigator.share({title:'Dati anagrafici',text:tx}).then(function(){toast('Condiviso come messaggio.');$('#pan').classList.remove('on')}).catch(function(e){if(!e||e.name!=='AbortError')toast('Condivisione non riuscita'+(e&&e.name?' ('+e.name+')':'')+': usa «Copia».')})};
   $('#p-c').onclick=function(){var a=$('#pt');copiaIn(tx,function(){toast('Testo copiato: incollalo in una chat.')},function(){a.removeAttribute('readonly');a.focus();a.select();try{a.setSelectionRange(0,tx.length)}catch(e){}toast('Tieni premuto sul testo selezionato e scegli «Copia».')})};
   $('#p-x').onclick=function(){$('#pan').classList.remove('on')}}
-function pannelloFile(nome,motivo){var dove=IOS?"nell'app File":'nella cartella Download';
-  $('#pc').innerHTML='<h2>Invio con WhatsApp</h2><p>'+(motivo?esc(motivo)+' ':'')+'Il file «'+esc(nome)+'» è stato salvato '+dove+'. Tocca «Apri WhatsApp'+(NUM?'» (si apre la chat del responsabile)':'» e scegli il destinatario')+', poi la graffetta, «Documento», e seleziona il file.</p><div class="rw"><a class="btn pri" id="w-a" target="_blank" rel="noopener" href="'+waChat(MSGWA)+'">Apri WhatsApp</a><button class="btn" id="w-c" type="button">Copia testo</button><button class="btn" id="w-x" type="button">Chiudi</button></div>';
+var MAXWA=2500;/* oltre questa lunghezza il testo non è inserito nel collegamento: resta negli appunti */
+function pannelloTesto(lungo){
+  $('#pc').innerHTML='<h2>Testo su WhatsApp</h2><p>'+(lungo?'Il testo è lungo: è stato copiato. ':'')+'WhatsApp è stato aperto'+(NUM?' nella chat del responsabile':'')+(lungo?': incolla il testo nel messaggio e premi Invia.':' con i dati già scritti: premi Invia nel messaggio. Il testo è anche negli appunti, se non compare.')+'</p><div class="rw"><a class="btn pri" id="w-a" target="_blank" rel="noopener" href="'+waChat(lungo?'':testo(leggi()))+'">Riapri WhatsApp</a><button class="btn" id="w-c" type="button">Copia testo</button><button class="btn" id="w-x" type="button">Chiudi</button></div>';
   $('#pan').classList.add('on');
   $('#w-c').onclick=function(){var t=testo(leggi());copiaIn(t,function(){toast('Testo copiato: incollalo in un messaggio.')},function(){mostraTesto(t,'','Copia automatica non disponibile.')})};
   $('#w-x').onclick=function(){$('#pan').classList.remove('on')}}
-function apriWA(){if(!valida())return;var d=leggi(),nome=nomeFile(d);scarica(nome,testo(d));pannelloFile(nome)}
+function inviaTestoWA(){if(!valida())return;var t=testo(leggi()),lungo=t.length>MAXWA;
+  copiaIn(t,function(){},function(){if(lungo)mostraTesto(t,'','Copia automatica non disponibile.')});/* copia di sicurezza negli appunti */
+  var a=document.createElement('a');a.href=waChat(lungo?'':t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  pannelloTesto(lungo)}
+function pannelloAiuto(motivo){
+  $('#pc').innerHTML='<h2>Condivisione del file non disponibile</h2><p>'+esc(motivo)+' Prova in ordine le altre opzioni.</p><div class="rw"><button class="btn pri" id="a-w" type="button">2. Invia testo su WhatsApp</button><button class="btn" id="a-s" type="button">3. Salva file</button><button class="btn" id="a-t" type="button">4. Copia testo</button><button class="btn" id="a-x" type="button">Chiudi</button></div>';
+  $('#pan').classList.add('on');
+  $('#a-w').onclick=function(){$('#pan').classList.remove('on');inviaTestoWA()};$('#a-s').onclick=function(){$('#pan').classList.remove('on');salva()};$('#a-t').onclick=function(){$('#pan').classList.remove('on');copia()};$('#a-x').onclick=function(){$('#pan').classList.remove('on')}}
 function condividi(){if(!valida())return;var d=leggi(),nome=nomeFile(d),tx=testo(d),f=null,file=false;
   try{f=new File([tx],nome,{type:'text/plain'});file=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
-  if(!file){scarica(nome,tx);pannelloFile(nome,'La condivisione del file non è disponibile in questo browser.');return}
+  if(!file){pannelloAiuto('La condivisione del file non è disponibile in questo browser.');return}
   if(!IOS)scarica(nome,tx);/* su Android e PC una copia resta anche in Download */
-  navigator.share({files:[f],title:'Dati anagrafici'}).then(function(){toast('File condiviso: '+nome)}).catch(function(e){if(e&&e.name==='AbortError'){toast(IOS?'Condivisione annullata.':'Copia salvata in Download: '+nome)}else{scarica(nome,tx);pannelloFile(nome,'La condivisione non è riuscita ('+((e&&e.name)||'errore')+').')}})}
+  navigator.share({files:[f],title:'Dati anagrafici'}).then(function(){toast('File condiviso: '+nome)}).catch(function(e){if(e&&e.name==='AbortError'){toast(IOS?'Condivisione annullata.':'Copia salvata in Download: '+nome)}else{pannelloAiuto('La condivisione non è riuscita ('+((e&&e.name)||'errore')+').')}})}
 function copia(){if(!valida())return;var t=testo(leggi());copiaIn(t,function(){toast('Testo copiato: incollalo in un messaggio.')},function(){mostraTesto(t,'','Copia automatica non disponibile.')})}
 
 /* invio diretto al ricevitore */
@@ -228,8 +236,8 @@ function invia(){if(inv||!RIC)return;if(!valida())return;var d=leggi(),tx=testo(
       .catch(function(e){clearTimeout(tm);if(n<1&&!(e&&e.message==='risposta non valida')){setTimeout(function(){tenta(n+1)},1500);return}
         fine();fallito(tx,'Invio non confermato: connessione assente o non riuscita.',false,((e&&e.name)||'')+(e&&e.message?': '+e.message:''))})}
   tenta(0)}
-function altre(){$('#pc').innerHTML='<h2>Altri modi di inviare</h2><p>Da usare solo se «Invia» non funziona: prova in ordine.</p><div class="rw"><button class="btn pri" id="o-w" type="button">1. Invia con WhatsApp</button><button class="btn" id="o-c" type="button">2. Condividi</button><button class="btn" id="o-s" type="button">3. Salva file</button><button class="btn" id="o-t" type="button">4. Copia testo</button><button class="btn" id="o-x" type="button">Chiudi</button></div>';$('#pan').classList.add('on');
-  $('#o-w').onclick=function(){$('#pan').classList.remove('on');apriWA()};$('#o-c').onclick=function(){$('#pan').classList.remove('on');condividi()};$('#o-s').onclick=function(){$('#pan').classList.remove('on');salva()};$('#o-t').onclick=function(){$('#pan').classList.remove('on');copia()};$('#o-x').onclick=function(){$('#pan').classList.remove('on')}}
+function altre(){$('#pc').innerHTML='<h2>Altri modi di inviare</h2><p>Da usare solo se «Invia» non funziona: prova in ordine.</p><div class="rw"><button class="btn pri" id="o-c" type="button">1. Condividi</button><button class="btn" id="o-w" type="button">2. Invia testo su WhatsApp</button><button class="btn" id="o-s" type="button">3. Salva file</button><button class="btn" id="o-t" type="button">4. Copia testo</button><button class="btn" id="o-x" type="button">Chiudi</button></div>';$('#pan').classList.add('on');
+  $('#o-w').onclick=function(){$('#pan').classList.remove('on');inviaTestoWA()};$('#o-c').onclick=function(){$('#pan').classList.remove('on');condividi()};$('#o-s').onclick=function(){$('#pan').classList.remove('on');salva()};$('#o-t').onclick=function(){$('#pan').classList.remove('on');copia()};$('#o-x').onclick=function(){$('#pan').classList.remove('on')}}
 /* eventi */
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.dataset.t){if(st.tipo!==t.dataset.t){var c=leggi();st.tipo=t.dataset.t;corpo(null);/* conserva i dati comuni */ var cm=c.tipo==='famiglia'?c.famiglia:c.casa;var ind=document.getElementById('indirizzo');if(ind&&cm.indirizzo)ind.value=cm.indirizzo;st.casa=cm.casa||st.casa;st.auto=cm.auto||st.auto;(cm.figli||[]).forEach(function(x){rigaFiglio(x.nome,x.nasc)});document.querySelectorAll('[data-sn]').forEach(segna)}return}
@@ -237,7 +245,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   if(t.id==='addf'){var r=rigaFiglio('','');r.querySelector('input').focus();return}
   if(t.dataset.rm){t.closest('.fig').remove();return}
   if(t.id==='b-invia'){invia();return}if(t.id==='b-altro'){altre();return}if(t.id==='b-rit'){disegna(window.__ult||null);return}
-  if(t.id==='b-wa'){apriWA();return}if(t.id==='b-cond'){condividi();return}if(t.id==='b-salva'){salva();return}if(t.id==='b-copia'){copia();return}});
+  if(t.id==='b-wa'){inviaTestoWA();return}if(t.id==='b-cond'){condividi();return}if(t.id==='b-salva'){salva();return}if(t.id==='b-copia'){copia();return}});
 function sincPk(pk){var tx=pk.closest('.dt').querySelector('input[data-d]'),r=PD(tx.value);pk.max=new Date().toISOString().slice(0,10);pk.value=r&&r.a!==null?r.a+'-'+('0'+r.m).slice(-2)+'-'+('0'+r.g).slice(-2):''}
 document.addEventListener('pointerdown',function(e){if(e.target.classList&&e.target.classList.contains('pk'))sincPk(e.target)});
 document.addEventListener('click',function(e){var k=e.target;if(k.classList&&k.classList.contains('pk')){sincPk(k);try{if(k.showPicker)k.showPicker()}catch(x){}}});

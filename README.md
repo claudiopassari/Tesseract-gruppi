@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.47** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.48** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.48
+
+- **Modulo v8, priorità al testo**: pulsanti 1. Condividi (il file .txt con l'app scelta dal foglio di condivisione), 2. Invia testo su WhatsApp (apre la chat del responsabile con i dati già scritti, se il numero è presente; il testo è anche copiato negli appunti; oltre circa 2500 caratteri la chat si apre senza testo, che resta negli appunti), 3. Salva file, 4. Copia testo. Eliminato il vecchio «Invia con WhatsApp» (salvataggio del file e allegato a mano). Se la condivisione del file non è disponibile (per esempio su alcuni iPhone) un pannello rimanda ai pulsanti 2, 3 e 4.
+- **Numero del responsabile anche nel link**: la copia del link del modulo (Raccolta dati) chiede lo stesso numero facoltativo del download del file e lo accoda al link (#n=…). L'opzione è preselezionata; il numero non è salvato in Tesseract né nel repository e va reinserito ogni volta; chi riceve file o link può leggerlo.
+- **Istruzioni da inviare** riscritte (versione per il file e per il link), centrate su «1. Condividi» e, in alternativa, «2. Invia testo su WhatsApp».
 
 ## Novità della v0.47
 
