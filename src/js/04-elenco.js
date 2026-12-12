@@ -4,7 +4,7 @@ const PF=['escludi','forza','idoneo','dispS','dispM','ciclo'];
 const ICB={casa:'home',auto:'car',escludi:'x',forza:'star',idoneo:'idon',dispS:'dS',dispM:'dM',ciclo:'ck'};
 const COLT={dispS:'Disponibile il sabato',dispM:'Disponibile il martedì',idoneo:'Idoneo capogruppo',ciclo:'Preparato nel ciclo'};
 const AVANZ=false;
-const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','4.8rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
+const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','6.2rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
 const PR_BASE=['cognome','nome','livello','ruoli','casa','auto','forza','escludi'],PR_EST=['cognome','nome','eta','livello','ruoli','indirizzo','casa','auto','forza','escludi','idoneo','dispS','dispM','ciclo','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
@@ -60,7 +60,7 @@ function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin!==1||filt.fmax!==4?1:0)+filt.fl.size+Object.keys(filt.col).length;
 let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
-const symS=p=>`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
+const symS=p=>!p.sesso?`<b class="ri sx" role="img" aria-label="Sesso non indicato" title="Sesso non indicato">?</b>`:`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
 function etaP(p){const d=nascParse(p.nasc);if(!d||!d.a)return null;const n=new Date();let e=n.getFullYear()-d.a;if(n.getMonth()+1<d.m||(n.getMonth()+1===d.m&&n.getDate()<d.g))e--;return e>=0&&e<130?e:null}
 const fqHtml=(v,t)=>v>=1?`<span class="fq" role="img" title="Frequenza: ${t}" aria-label="Frequenza: ${t}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span>`:`<span class="fq lvx${v===0?'':' lvd'}" role="img" title="${t}" aria-label="${t}">${v===0?'†':'<i></i>'}</span>`;
@@ -72,7 +72,7 @@ function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
     case 'nasc':return `<span class="rd">${ps.map(p=>esc(p.nasc)).join('<br>')}</span>`;
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
-    case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
+    case 'ses':return `<span class="rd">${ps.map(p=>p.sesso||'—').join(' · ')}</span>`;
     case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="rd fqr">${fqHtml(v,tl)}${tl}</span>`}
     case 'bool':return `<span class="tgl ${k}${v?' on':''}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}">${ic(ICB[k])}</span>`;
     case 'num':return `<span class="rd">${v}</span>`;
@@ -86,7 +86,7 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
     case 'nasc':return `<div class="mm col">${ps.map(p=>dtHtml(`data-k="nasc" data-pid="${p.id}"`,p.nasc,'GG/MM/AAAA',{lab:'Calendario: data di nascita di '+(p.nome||'questa persona')})).join('')}</div>`;
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
-    case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
+    case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}">${partner(p)?'':`<option value=""${p.sesso?'':' selected'}>—</option>`}<option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
     case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="fqr">${fqHtml(v,tl)}<select data-k="livello">${LIV.map(([n,tt])=>`<option value="${n}"${v===n?' selected':''}>${tt}</option>`).join('')}</select></span>`}
     case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}${ps.length>1?' (vale per la coppia)':''}">${ic(ICB[k])}</button>`;
     case 'num':return `<input type="number" min="0" data-k="${k}" value="${v}">`;

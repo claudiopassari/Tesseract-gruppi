@@ -57,7 +57,17 @@ esegui(c, async browser => {
     const prima = JSON.stringify(f.persone); caricaDati(f); return prima === JSON.stringify(S.persone); });
   ok(due, 'riapertura del file convertito: dati invariati');
 
+  // Sesso (v0.52): singolo senza sesso resta «non indicato»; nella coppia si deduce dal coniuge, o marito/moglie per ordine di inserimento.
+  const sx = await page.evaluate(() => { const { S, caricaDati } = window.__tesseract;
+    caricaDati({ versione: 3, persone: [{ id: 1, nome: 'Solo', cognome: 'Prova' }, { id: 2, nome: 'Uno', cognome: 'Prova', coppiaId: 7, sesso: 'F' }, { id: 3, nome: 'Due', cognome: 'Prova', coppiaId: 7 },
+      { id: 4, nome: 'Tre', cognome: 'Prova', coppiaId: 8 }, { id: 5, nome: 'Quattro', cognome: 'Prova', coppiaId: 8 }, { id: 6, nome: 'Cinque', cognome: 'Prova', sesso: 'X' }] });
+    return Object.fromEntries(S.persone.map(p => [p.id, p.sesso])); });
+  ok(sx[1] === '' && sx[6] === '', 'sesso: singolo senza valore valido, non indicato ' + JSON.stringify(sx));
+  ok(sx[2] === 'F' && sx[3] === 'M', 'sesso: coniuge dedotto');
+  ok(sx[4] === 'M' && sx[5] === 'F', 'sesso: coppia senza valori, marito e moglie per ordine di inserimento');
+
   // Il motore dei sorteggi funziona sui dati convertiti.
+  await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });
   ok(v === 0, 'sorteggio sui dati convertiti: integrità');
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));

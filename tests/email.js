@@ -18,7 +18,7 @@ esegui(c, async browser => {
 
   // ---- Dati dimostrativi ----
   const demo = await page.evaluate(() => window.__tesseract.S.persone.map(p => p.email));
-  ok(demo.some(Boolean) && demo.filter(Boolean).every(x => /@example\.com$/.test(x)), 'demo: alcune email, solo @example.com');
+  ok(demo.some(Boolean) && demo.filter(Boolean).every(x => /@example(\.com)?$/.test(x)), 'demo: alcune email, solo @example.com (più una non valida voluta)');
 
   // ---- Importazione CSV: intestazioni riconosciute senza distinzione di maiuscole ----
   for (const h of ['Email', 'E-mail', 'MAIL', 'e-Mail']) {

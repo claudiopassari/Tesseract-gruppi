@@ -46,7 +46,7 @@ $('#f-nuovo').addEventListener('click',async()=>{
 const COMPL_LIV=[['grave','Grave'],['imp','Importante'],['utile','Utile'],['dubbi','Da verificare']];
 /* [id, livello, etichetta, campo della scheda, ambito: p = persona, f = famiglia] */
 const COMPL_CAMPI=[['nome','grave','Nome','nome','p'],['cognome','grave','Cognome','cognome','p'],
-  ['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','imp','Indirizzo non sulla mappa','indirizzo','f'],
+  ['sesso','imp','Sesso (singolo)','sesso','p'],['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','imp','Indirizzo non sulla mappa','indirizzo','f'],
   ['nasc','utile','Data di nascita','nasc','p'],['anno','utile','Anno di nascita','nasc','p'],['email','utile','Email','email','p'],
   ['telx','dubbi','Telefono non riconosciuto','tel','p'],['emailx','dubbi','Email non valida','email','p'],['figli','dubbi','Figli senza data di nascita','figli','f']];
 const COMPL_M=Object.fromEntries(COMPL_CAMPI.map(c=>[c[0],c]));
@@ -59,7 +59,7 @@ function completezza(persone,o){o=o||COMPL_DEF;const liv=Object.assign({},COMPL_
   g.forEach((ps,key)=>{const vive=o.inattivi?ps:ps.filter(p=>p.livello>=1);if(!vive.length)return;const v=[];
     const add=(id,p)=>{const c=COMPL_M[id];if(!liv[c[1]]||(id==='email'&&!o.email))return;v.push({id,liv:c[1],et:c[2],campo:c[3],pid:p?p.id:null,nome:p?String(p.nome||'').trim():''});conta[id]++};
     vive.forEach(p=>{const nm=String(p.nome||'').trim(),cg=String(p.cognome||'').trim(),tel=String(p.tel||'').trim(),em=String(p.email||'').trim(),d=String(p.nasc||'').trim();
-      if(!nm)add('nome',p);if(!cg)add('cognome',p);
+      if(!nm)add('nome',p);if(!cg)add('cognome',p);if(!p.sesso&&ps.length===1)add('sesso',p);
       if(!tel)add('tel',p);else if(!normNum(tel))add('telx',p);
       if(!d)add('nasc',p);else{const x=nascParse(d);if(x&&!x.a)add('anno',p)}
       if(!em)add('email',p);else if(!emailOk(em))add('emailx',p)});

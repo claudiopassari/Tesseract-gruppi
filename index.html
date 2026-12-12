@@ -1671,46 +1671,43 @@ let toastT=0;
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},3200)}
 
 /* ================= Dati fittizi ================= */
-const NM=['Marco','Luca','Paolo','Giovanni','Andrea','Matteo','Stefano','Giorgio','Antonio','Franco','Roberto','Davide','Fabio','Emanuele','Pietro','Daniele','Alberto','Simone','Michele','Gabriele','Riccardo','Tommaso','Enrico','Massimo'];
-const NF=['Maria','Anna','Giulia','Francesca','Laura','Chiara','Elena','Paola','Sara','Silvia','Marta','Lucia','Rita','Teresa','Carla','Monica','Cristina','Barbara','Irene','Valentina','Roberta','Federica','Alessandra','Daniela'];
-const CG=['Rossi','Bianchi','Colombo','Ricci','Marino','Greco','Bruno','Gallo','Conti','De Luca','Costa','Giordano','Mancini','Rizzo','Lombardi','Moretti','Barbieri','Fontana','Santoro','Mariani','Rinaldi','Caruso','Ferrara','Galli','Martini','Leone','Longo','Gentile','Martinelli','Vitale','Serra','Coppola','De Santis','Marchetti','Parisi','Villa','Conte','Ferri','Fabbri','Marini','Grasso','Valentini','Sala','Gatti','Pellegrini','Monti'];
-const VIE=['Via Padova','Viale Monza','Corso Buenos Aires','Via Lorenteggio','Via Washington','Via Solari','Via Ripamonti','Via Forze Armate','Via Mac Mahon','Via Farini','Via Imbonati','Via Cenisio','Via Vigevano','Via Savona','Via Torino','Via Novara','Viale Certosa','Via Palmanova','Via Ornato','Via Gallarate','Viale Fulvio Testi','Via Salomone','Via Mecenate','Via Lorenzini'];
-const CAP=['20124','20125','20126','20127','20128','20129','20131','20132','20133','20134','20135','20136','20137','20139','20141','20142','20143','20144','20145','20146','20147','20148','20149','20151','20152','20153','20154','20155','20156','20157','20158','20159','20161','20162'];
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function genera(){
-  const f=rng(20261208),g2=rng(777),P=a=>a[Math.floor(f()*a.length)];
+  const f=rng(20261208);   /* casualità ripetibile, solo per la cronologia del calendario */
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const S_=sh(CG),mN=sh(NM),fN=sh(NF),out=[];
-  let id=1,cid=1,si=0;
-  const via=()=>`${P(VIE)} ${1+Math.floor(f()*180)}, ${P(CAP)} Milano`;
-  const pos=()=>({lat:45.425+f()*.085,lng:9.13+f()*.115});
-  const tel=()=>`+39 000 0000 ${100+Math.floor(f()*900)}`;
-  const flag=()=>({escludi:f()<.03,forza:f()<.03});
-  for(let i=0;i<11;i++){
-    const cg=S_[si++],cm=S_[si++],ind=via(),fl=flag(),po=pos(),coppia=cid++;
-    [['M',mN[i],cg],['F',fN[i],cm]].forEach(([s,n,c])=>out.push({id:id++,nome:n,cognome:c,sesso:s,coppiaId:coppia,tel:tel(),indirizzo:ind,lat:po.lat,lng:po.lng,casa:true,auto:true,...fl,ruoli:{}}));
-  }
-  {const sing=[];
-  for(let i=0;i<22;i++){
-    const s=f()<.5?'M':'F',po=pos(),p={id:id++,nome:P(s==='M'?NM:NF),cognome:S_[si++],sesso:s,coppiaId:null,tel:tel(),indirizzo:via(),lat:po.lat,lng:po.lng,casa:false,auto:false,...flag(),ruoli:{}};
-    sing.push(p);out.push(p)}
-  const q=sh(sing);q[0].casa=q[0].auto=true;q.slice(1,7).forEach(p=>{p.casa=true});q.slice(7,10).forEach(p=>{p.auto=true})}
-  const ids=out.map(p=>p.id),r6=sh(ids);
-  const resp=r6[0],vice=r6[1],cat=new Set(r6.slice(0,10)),corr=new Set(sh(ids).slice(0,4)),cant=new Set(sh(ids).slice(0,10)),did=new Set(sh(ids).slice(0,6));
-  out.forEach(p=>{p.ruoli={resp:p.id===resp,vice:p.id===vice,cat:cat.has(p.id),corr:corr.has(p.id),cant:cant.has(p.id),did:did.has(p.id),pres:false,carisma:false};if(p.ruoli.resp||p.ruoli.vice){p.escludi=false}});
-  sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach((p,i)=>{p.ruoli.carisma=true;p.carismaNota=i?'Missione in Asia':'Monastero'});
-  sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach(p=>{p.ruoli.pres=true});
-  sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach((p,i)=>{p._f=i?0:-1});
-  {const lib=out.filter(p=>!p.ruoli.cant&&!p.ruoli.resp&&!p.ruoli.vice&&!p.ruoli.carisma);if(lib[0])lib[0].ruoli.capoc=true;lib.slice(1,4).forEach(p=>{p.ruoli.ost=true});lib.slice(4,8).forEach(p=>{p.ruoli.lett=true})}
-  sh(out.filter(p=>p.coppiaId!=null&&p.sesso==='M'&&!p.ruoli.carisma)).slice(0,4).forEach(p=>{p.idoneo=true});
-  sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.pres)).slice(0,2).forEach(p=>{p.idoneo=true});
-  {const sg=sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.escludi));if(sg[0])sg[0].dispS=false;if(sg[1])sg[1].dispM=false}
-  out.forEach(p=>{if(p.coppiaId!=null&&f()<.5)p.figli=sh(NM.concat(NF)).slice(0,1+Math.floor(f()*3)).map(n=>g2()<.6?`${n} (${z2(1+Math.floor(g2()*28))}/${z2(1+Math.floor(g2()*12))}/${2008+Math.floor(g2()*14)})`:n).join(', ')});
-  out.forEach(p=>{const r=f();p.livello=r<.35?4:r<.65?3:r<.88?2:1;if(p._f!=null){p.livello=p._f;delete p._f}});
+  /* Dati dimostrativi (v0.52): 5 famiglie e 10 singoli, elenco fisso e leggibile. Dati completi, salvo alcuni difetti voluti
+     (commentati «DIFETTO»), per provare «Completezza dei dati». Solo dati inventati: telefoni +39 000…, email @example.com. */
+  const out=[];let id=1;
+  const R=s=>Object.fromEntries((s?s.split(' '):[]).map(k=>[k,true]));
+  const per=(x,c)=>{const p=Object.assign({id:id++,coppiaId:c||null,casa:false,auto:false,escludi:false,forza:false,idoneo:false,dispS:true,dispM:true,livello:3,email:'',figli:'',carismaNota:''},x);p.ruoli=R(x.ruoli);out.push(p);return p};
+  const fam=(c,ind,ll,comuni,M,F)=>{[M,F].forEach(x=>per(Object.assign({indirizzo:ind,lat:ll&&ll[0],lng:ll&&ll[1]},comuni,x),c))};
+  fam(1,'Via Padova 112, 20127 Milano',[45.4985,9.2290],{casa:true,auto:true,figli:'Luca (12/03/2015), Sara (05/09/2018)',livello:4},
+    {nome:'Marco',cognome:'Rossi',sesso:'M',tel:'+39 000 0000 101',nasc:'14/02/1979',email:'marco.rossi@example.com',ruoli:'resp cat',idoneo:true},
+    {nome:'Giulia',cognome:'Bianchi',sesso:'F',tel:'+39 000 0000 102',nasc:'03/06/1981',email:'giulia.bianchi@example.com',ruoli:'cat cant'});
+  fam(2,'Viale Monza 45, 20125 Milano',[45.4945,9.2180],{casa:true,auto:true,figli:'Pietro (21/01/2012), Anna'},   /* DIFETTO: figlia senza data */
+    {nome:'Paolo',cognome:'Colombo',sesso:'M',tel:'+39 000 0000 103',nasc:'22/11/1975',email:'paolo.colombo@example.com',ruoli:'corr',idoneo:true},
+    {nome:'Chiara',cognome:'Colombo',sesso:'F',tel:'+39 000 0000 104',nasc:'09/09/1977',email:'chiara.colombo@example',ruoli:'lett'});   /* DIFETTO: email non valida */
+  fam(3,'',null,{auto:true,figli:'Tommaso (30/07/2020)'},   /* DIFETTO: indirizzo mancante */
+    {nome:'Stefano',cognome:'Ferrari',sesso:'M',tel:'+39 000 0000 105',nasc:'17/04/1984',email:'stefano.ferrari@example.com',ruoli:'vice'},
+    {nome:'Laura',cognome:'Greco',sesso:'F',tel:'+39 000 0000 106',nasc:'28/12/1986',email:'laura.greco@example.com',ruoli:'cant'});
+  fam(4,'Via Lorenteggio 210, 20147 Milano',[45.4508,9.1290],{casa:true,auto:true,figli:'Matilde (02/05/2010), Giovanni (19/10/2013), Irene (07/01/2017)',livello:4},
+    {nome:'Andrea',cognome:'Ricci',sesso:'M',tel:'+39 000 0000 107',nasc:'05/08/1972',email:'andrea.ricci@example.com',ruoli:'did',idoneo:true},
+    {nome:'Elena',cognome:'Ricci',sesso:'F',tel:'+39 000 0000 108',nasc:'14/03',email:'elena.ricci@example.com',ruoli:'did'});   /* DIFETTO: anno di nascita mancante */
+  fam(5,'Corso Buenos Aires 33, 20124 Milano',[45.4790,9.2080],{casa:true,livello:2},
+    {nome:'Davide',cognome:'Marino',sesso:'M',tel:'+39 000 0000 109',nasc:'11/11/1988',email:'davide.marino@example.com',ruoli:'ost',forza:true},
+    {nome:'Paola',cognome:'Conti',sesso:'F',tel:'+39 000 0000 110',nasc:'25/02/1990'});   /* email assente: facoltativa, non è un difetto */
+  per({nome:'Francesca',cognome:'Bruno',sesso:'F',tel:'+39 000 0000 111',nasc:'19/05/1983',email:'francesca.bruno@example.com',indirizzo:'Via Solari 15, 20144 Milano',lat:45.4560,lng:9.1680,casa:true,ruoli:'carisma',carismaNota:'Monastero'});
+  per({nome:'Matteo',cognome:'Gallo',sesso:'M',tel:'',nasc:'02/10/1992',email:'matteo.gallo@example.com',indirizzo:'Via Ripamonti 88, 20141 Milano',lat:45.4420,lng:9.2010,auto:true,ruoli:'cant',idoneo:true});   /* DIFETTO: telefono mancante */
+  per({nome:'Silvia',cognome:'Costa',sesso:'F',tel:'12 34',nasc:'30/01/1995',email:'silvia.costa@example.com',indirizzo:'Via Washington 70, 20146 Milano',lat:45.4640,lng:9.1530,ruoli:'cant',dispS:false});   /* DIFETTO: telefono non valido */
+  per({nome:'Giorgio',cognome:'Fontana',sesso:'M',tel:'+39 000 0000 114',nasc:'08/07/1969',email:'giorgio.fontana@example.com',indirizzo:'Via Farini 40, 20159 Milano',lat:null,lng:null,casa:true,auto:true,ruoli:'capoc',dispM:false});   /* DIFETTO: indirizzo non sulla mappa */
+  per({nome:'Teresa',cognome:'Moretti',sesso:'F',tel:'+39 000 0000 115',nasc:'',indirizzo:'Via Cenisio 22, 20154 Milano',lat:45.4870,lng:9.1640,ruoli:'lett',livello:1});   /* DIFETTO: data di nascita mancante */
+  per({nome:'Alex',cognome:'Santoro',sesso:'',tel:'+39 000 0000 116',nasc:'16/09/1998',email:'alex.santoro@example.com',indirizzo:'Via Vigevano 9, 20144 Milano',lat:45.4550,lng:9.1720,ruoli:'lett'});   /* DIFETTO: sesso non indicato */
+  per({nome:'Emanuele',cognome:'Barbieri',sesso:'M',tel:'+39 000 0000 117',nasc:'12/12/1965',email:'emanuele.barbieri@example.com',indirizzo:'Via Torino 51, 20123 Milano',lat:45.4600,lng:9.1850,ruoli:'pres'});
+  per({nome:'Marta',cognome:'Leone',sesso:'F',tel:'+39 000 0000 118',nasc:'04/04/1987',email:'marta.leone@example.com',indirizzo:'Via Novara 160, 20153 Milano',lat:45.4800,lng:9.1350,ruoli:'carisma',carismaNota:'Missione in Asia'});
+  per({nome:'Roberto',cognome:'Serra',sesso:'M',tel:'',nasc:'21/03/1970',indirizzo:'Viale Certosa 12, 20155 Milano',lat:45.4920,lng:9.1500,livello:-1});   /* non attivo (Ha lasciato): escluso dai controlli */
+  per({nome:'Rita',cognome:'Villa',sesso:'F',tel:'+39 000 0000 120',nasc:'10/10/1940',indirizzo:'Via Palmanova 7, 20132 Milano',lat:45.5050,lng:9.2370,livello:0});   /* Salita al Padre */
   out.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||(a.sesso<b.sesso?1:-1));
-  /* email dimostrative (solo @example.com), senza alterare la sequenza casuale */
-  out.forEach((p,i)=>{if(i%3===0){const s=x=>norm(x).replace(/[^a-z]/g,'');p.email=`${s(p.nome)}.${s(p.cognome)}@example.com`}});
   /* cronologia di esempio nel calendario */
   const byId=new Map(out.map(p=>[p.id,p]));
   const um=new Map();out.forEach(p=>{const k=p.coppiaId!=null?'c'+p.coppiaId:'s'+p.id;if(!um.has(k))um.set(k,[]);um.get(k).push(p.id)});
@@ -1787,7 +1784,7 @@ const nuovaCoppia=()=>S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0)+1;
 /* Email della singola persona (v0.49): spazi tolti, minuscole. Il controllo del formato avvisa ma non blocca. Non è un dato comune ai coniugi. */
 const normEmail=s=>String(s==null?'':s).replace(/\s+/g,'').toLowerCase();
 const emailOk=s=>!s||/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(s);
-function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':'M';p.tel=String(p.tel||'');p.email=normEmail(p.email);p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
+function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':p.sesso==='M'?'M':'';p.tel=String(p.tel||'');p.email=normEmail(p.email);p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
   p.ruoli=Object.assign(ruoliVuoti(),p.ruoli||{});Object.keys(p.ruoli).forEach(k=>{p.ruoli[k]=!!p.ruoli[k]});
   {let lv=+p.livello;if(![-1,0,1,2,3,4].includes(lv))lv=3;if(p.raro)lv=Math.min(lv,2);if(p.stato==='perso'){lv=-1;MIGR.perso++}else if(p.stato==='padre'){lv=0;MIGR.padre++}p.livello=lv;delete p.raro;delete p.stato}
   ['casa','auto','escludi','forza','idoneo'].forEach(k=>{p[k]=!!p[k]});p.dispS=p.dispS!==false;p.dispM=p.dispM!==false;p.ciclo=p.ciclo?1:0;
@@ -1796,8 +1793,14 @@ function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.se
 /* I dati comuni a una coppia (casa, auto, indirizzo, figli, frequenza, flag) sono resi uguali per i due coniugi; il cognome è quello del marito. */
 const COMUNI=['indirizzo','lat','lng','figli'];
 const sessoOk=(p,v)=>!famDi(p).ps.some(q=>q!==p&&q.sesso===v);
-const coppieStessoSesso=()=>famiglie().filter(f=>f.ps.length===2&&f.ps[0].sesso===f.ps[1].sesso);
+/* Sesso (v0.52): nella coppia è sempre indicato e opposto a quello del coniuge (cambiandone uno si adegua l'altro);
+   per il singolo va dichiarato e può restare «non indicato» (''). Restituisce false se il valore non è ammesso. */
+function impostaSesso(p,v){v=v==='F'?'F':v==='M'?'M':'';const c=partner(p);
+  if(c){if(!v){toast('In una coppia il sesso è sempre indicato: marito uomo, moglie donna.');return false}p.sesso=v;c.sesso=v==='M'?'F':'M';return true}
+  p.sesso=v;return true}
+const coppieStessoSesso=()=>famiglie().filter(f=>f.ps.length===2&&f.ps[0].sesso&&f.ps[0].sesso===f.ps[1].sesso);
 function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)return;const a=f.ps[0];
+  {const [x,y]=f.ps.slice().sort((p,q)=>p.id-q.id);if(!x.sesso&&!y.sesso){x.sesso='M';y.sesso='F';n++}else if(!x.sesso){x.sesso=y.sesso==='M'?'F':'M';n++}else if(!y.sesso){y.sesso=x.sesso==='M'?'F':'M';n++}}
   const si=f.ps.find(p=>p.indirizzo);if(si&&!a.indirizzo){a.indirizzo=si.indirizzo;a.lat=si.lat;a.lng=si.lng}
   const sf=f.ps.find(p=>p.figli);if(sf&&!a.figli)a.figli=sf.figli;
   const c={casa:f.ps.some(p=>p.casa),auto:f.ps.some(p=>p.auto)};
@@ -1805,7 +1808,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.51',SW_DATA='12/12/2026';
+const SW_VER='0.52',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1859,7 +1862,7 @@ const PF=['escludi','forza','idoneo','dispS','dispM','ciclo'];
 const ICB={casa:'home',auto:'car',escludi:'x',forza:'star',idoneo:'idon',dispS:'dS',dispM:'dM',ciclo:'ck'};
 const COLT={dispS:'Disponibile il sabato',dispM:'Disponibile il martedì',idoneo:'Idoneo capogruppo',ciclo:'Preparato nel ciclo'};
 const AVANZ=false;
-const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','4.8rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
+const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','6.2rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
 const PR_BASE=['cognome','nome','livello','ruoli','casa','auto','forza','escludi'],PR_EST=['cognome','nome','eta','livello','ruoli','indirizzo','casa','auto','forza','escludi','idoneo','dispS','dispM','ciclo','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
@@ -1915,7 +1918,7 @@ function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin!==1||filt.fmax!==4?1:0)+filt.fl.size+Object.keys(filt.col).length;
 let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
-const symS=p=>`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
+const symS=p=>!p.sesso?`<b class="ri sx" role="img" aria-label="Sesso non indicato" title="Sesso non indicato">?</b>`:`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
 function etaP(p){const d=nascParse(p.nasc);if(!d||!d.a)return null;const n=new Date();let e=n.getFullYear()-d.a;if(n.getMonth()+1<d.m||(n.getMonth()+1===d.m&&n.getDate()<d.g))e--;return e>=0&&e<130?e:null}
 const fqHtml=(v,t)=>v>=1?`<span class="fq" role="img" title="Frequenza: ${t}" aria-label="Frequenza: ${t}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span>`:`<span class="fq lvx${v===0?'':' lvd'}" role="img" title="${t}" aria-label="${t}">${v===0?'†':'<i></i>'}</span>`;
@@ -1927,7 +1930,7 @@ function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
     case 'nasc':return `<span class="rd">${ps.map(p=>esc(p.nasc)).join('<br>')}</span>`;
     case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
-    case 'ses':return `<span class="rd">${ps.map(p=>p.sesso).join(' · ')}</span>`;
+    case 'ses':return `<span class="rd">${ps.map(p=>p.sesso||'—').join(' · ')}</span>`;
     case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="rd fqr">${fqHtml(v,tl)}${tl}</span>`}
     case 'bool':return `<span class="tgl ${k}${v?' on':''}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}">${ic(ICB[k])}</span>`;
     case 'num':return `<span class="rd">${v}</span>`;
@@ -1941,7 +1944,7 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
     case 'nasc':return `<div class="mm col">${ps.map(p=>dtHtml(`data-k="nasc" data-pid="${p.id}"`,p.nasc,'GG/MM/AAAA',{lab:'Calendario: data di nascita di '+(p.nome||'questa persona')})).join('')}</div>`;
     case 'tel':return `<div class="mm col">${ps.map(p=>`<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
-    case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
+    case 'ses':return `<div class="mm">${ps.map(p=>`<select data-k="sesso" data-pid="${p.id}">${partner(p)?'':`<option value=""${p.sesso?'':' selected'}>—</option>`}<option value="M"${p.sesso==='M'?' selected':''}>M</option><option value="F"${p.sesso==='F'?' selected':''}>F</option></select>`).join('')}</div>`;
     case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="fqr">${fqHtml(v,tl)}<select data-k="livello">${LIV.map(([n,tt])=>`<option value="${n}"${v===n?' selected':''}>${tt}</option>`).join('')}</select></span>`}
     case 'bool':return `<button type="button" class="tgl ${k}${v?' on':''}" data-b="${k}" aria-pressed="${v}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}${ps.length>1?' (vale per la coppia)':''}">${ic(ICB[k])}</button>`;
     case 'num':return `<input type="number" min="0" data-k="${k}" value="${v}">`;
@@ -2069,7 +2072,7 @@ function fslApply(el,n){const p0=S.byId.get(S.selId);if(!p0)return;const f=famDi
 function rendiDettaglio(){
   const p0=S.byId.get(S.selId),box=$('#detail-body');
   if(!p0){box.innerHTML=`<div class="vuoto">${ic('users')}Seleziona una riga dell'elenco.</div>`;return}
-  const f=famDi(p0),ps=f.ps,a=ps[0],cp=ps.length>1,singoli=S.persone.filter(q=>q.coppiaId==null&&!ps.includes(q)&&q.sesso!==p0.sesso);
+  const f=famDi(p0),ps=f.ps,a=ps[0],cp=ps.length>1,singoli=S.persone.filter(q=>q.coppiaId==null&&!ps.includes(q)&&!(q.sesso&&q.sesso===p0.sesso));
   const mesiTxt=S.impost.mesi<24?S.impost.mesi+' mesi':(S.impost.mesi/12===1?'1 anno':(S.impost.mesi/12)+' anni');
   const lvOk=ps.every(p=>p.livello===ps[0].livello);
   const fam=cp?FLAGS.filter(([k])=>!PF.includes(k)):FLAGS;
@@ -2083,7 +2086,7 @@ function rendiDettaglio(){
     <div class="fld"><label>Indirizzo</label><div class="adr"><input type="text" data-k="indirizzo" value="${esc(addr)}" placeholder="Via, numero, CAP Milano"><a class="ib2" id="d-maps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" title="Apri su Google Maps" aria-label="Apri su Google Maps"${addr.trim()?'':' hidden'}>${ic('ext')}</a><button class="ib2" data-act="mappa" type="button" title="Mostra sulla mappa" aria-label="Mostra sulla mappa">${ic('map')}</button></div></div>
     <div class="fld"><label>Figli <span class="mut" style="font-weight:400">· numero: <b id="d-nf" style="color:var(--ink)">${nFigli(a.figli)}</b></span></label><span class="dtf"><input type="text" data-k="figli" value="${esc(a.figli)}" placeholder="Anna (12/03/2015), Luca (1 luglio 2018)"><button type="button" class="dtb" data-dtb="figli" aria-label="Calendario: data di nascita di un figlio" title="Inserisci la data del figlio">${ic('cal')}</button></span></div>
     ${ps.map(p=>`<div class="pers" data-pid="${p.id}">
-      <div class="dr3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
+      <div class="dr3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}">${cp?'':`<option value=""${p.sesso?'':' selected'}title="Sesso non indicato">—</option>`}<option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
       <div class="dr2"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita</label>${dtHtml(`data-k="nasc" data-pid="${p.id}"`,p.nasc,'GG/MM/AAAA',{lab:'Calendario: data di nascita'})}</div></div>
       <div class="fld"><label>Email</label><input type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="email" data-pid="${p.id}" value="${esc(p.email)}" placeholder="nome@esempio.it"></div>
       ${cp?`<div class="lbl">Opzioni di ${esc(p.nome||'questa persona')}</div>${tgGrp(PF.map(k=>tgD(k,p[k],p.id)).join(''),'Opzioni di '+(p.nome||'questa persona'))}<div class="lbl">Frequenza di ${esc(p.nome||'questa persona')}</div>${fslHtml(p.livello,`data-fs="p" data-pid="${p.id}"`,false)}`:''}
@@ -2122,7 +2125,7 @@ tab.addEventListener('focusin',e=>{const tr=e.target.closest('tr[data-id]');if(!
 tab.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||t.tagName==='SELECT')return;const tr=t.closest('tr[data-id]');const p0=S.byId.get(+tr.dataset.id);if(!p0)return;const f=campoInput(t,p0);
   if(hk(p0)===(S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null)){const i=$(`#detail-body [data-k="${t.dataset.k}"]${t.dataset.pid?`[data-pid="${t.dataset.pid}"]`:''}`);if(i&&i!==document.activeElement)i.value=t.value;const h=$('#detail-body h2');if(h)h.textContent=unitLabelF(f)}});
 tab.addEventListener('change',e=>{const t=e.target;if(t.id==='cm-ord'){vista.sort={k:t.value,d:1};salvaVista();rendiFratelli();return}const k=t.dataset.k;if(!k)return;const tr=t.closest('tr[data-id]');const p0=S.byId.get(+tr.dataset.id);if(!p0)return;const f=famDi(p0);
-  if(t.tagName==='SELECT'){if(k==='sesso'){const p=S.byId.get(+t.dataset.pid);if(p){if(!sessoOk(p,t.value)){t.value=p.sesso;toast('Una coppia è formata da un uomo e da una donna: il sesso non è stato modificato.');return}p[k]=t.value}}else if(k==='livello'){const rp=vistaEl==='per'?[p0]:f.ps;setLiv(rp,+t.value);rp.forEach(q=>filt.keep.add(q.id))}modificato(`Modifica ${COLM[k][1].toLowerCase()}: ${unitLabelF(f)}`);rendiFratelli();rendiDettaglio();return}
+  if(t.tagName==='SELECT'){if(k==='sesso'){const p=S.byId.get(+t.dataset.pid);if(p&&!impostaSesso(p,t.value)){t.value=p.sesso;return}}else if(k==='livello'){const rp=vistaEl==='per'?[p0]:f.ps;setLiv(rp,+t.value);rp.forEach(q=>filt.keep.add(q.id))}modificato(`Modifica ${COLM[k][1].toLowerCase()}: ${unitLabelF(f)}`);rendiFratelli();rendiDettaglio();return}
   if(k==='cognome'||k==='nome'){f.ps.forEach(()=>{});}
   rendiDettaglio()});
 let dragCol=null;
@@ -2133,7 +2136,7 @@ $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.
   if(t.dataset.pf){const p=S.byId.get(+t.dataset.pid);if(p){p[t.dataset.pf]=t.checked;modificato(`${(FLAGS.find(x=>x[0]===t.dataset.pf)||[0,t.dataset.pf])[1]} ${t.checked?'attivato':'disattivato'}: ${nomeC(p)}`);rendiFratelli()}return}
   if(t.dataset.cnota){const p=S.byId.get(+t.closest('.pers').dataset.pid);if(p){p.carismaNota=t.value;modificato('Nota del carisma: '+nomeC(p),'cn'+p.id);rendiFratelli()}return}
   if(t.dataset.f){const f=famDi(p0);setU(f,t.dataset.f,t.checked);modificato(`${(FLAGS.find(x=>x[0]===t.dataset.f)||[0,t.dataset.f])[1]} ${t.checked?'attivato':'disattivato'}: ${unitLabelF(f)}`);rendiFratelli();return}
-  if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(p){if(t.dataset.k==='sesso'&&!sessoOk(p,t.value)){t.value=p.sesso;toast('Una coppia è formata da un uomo e da una donna: il sesso non è stato modificato.');return}p[t.dataset.k]=t.dataset.k==='livello'?+t.value:t.value;if(t.dataset.k==='livello')filt.keep.add(p.id)}}else{if(t.value==='')return;setLiv(f.ps,+t.value);f.ps.forEach(q=>filt.keep.add(q.id))}modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();if(t.dataset.k==='livello')rendiDettaglio();return}
+  if(t.tagName==='SELECT'&&t.dataset.k){const f=famDi(p0);if(t.dataset.k==='sesso'||t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(p){if(t.dataset.k==='sesso'){if(!impostaSesso(p,t.value)){t.value=p.sesso;return}}else p[t.dataset.k]=t.dataset.k==='livello'?+t.value:t.value;if(t.dataset.k==='livello')filt.keep.add(p.id)}}else{if(t.value==='')return;setLiv(f.ps,+t.value);f.ps.forEach(q=>filt.keep.add(q.id))}modificato(`Modifica ${COLM[t.dataset.k].toString?COLM[t.dataset.k][1].toLowerCase():t.dataset.k}: ${unitLabelF(f)}`);rendiFratelli();if(t.dataset.k==='livello'||t.dataset.k==='sesso')rendiDettaglio();return}
   if(!t.dataset.k)return;const f=campoInput(t,p0);const h=$('#detail-body h2');if(h)h.textContent=unitLabelF(f);const av=$('#detail-body .av');if(av)av.textContent=iniz(f.ps[0]);rendiFratelli()});
 (()=>{const box=$('#detail-body');let dr=null;
   const idx=(el,x)=>{const r=$('.fsl-t',el).getBoundingClientRect();return LVO[Math.max(0,Math.min(5,Math.floor((x-r.left)/r.width*6)))]};
@@ -2160,7 +2163,7 @@ $('#detail-body').addEventListener('click',async e=>{
   if(a==='precomp'){apriPrecompilato(p0);return}
   if(a==='mappa'){S.mapSel=f.key;mostra('mappa')}
   else if(a==='sep'){f.ps.forEach(p=>{p.coppiaId=null});modificato('Coppia separata: '+unitLabelF(f));rendiFratelli();rendiDettaglio()}
-  else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;if(c.sesso===p0.sesso){toast('Una coppia è formata da un uomo e da una donna.');return}const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
+  else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;if(c.sesso&&c.sesso===p0.sesso){toast('Una coppia è formata da un uomo e da una donna.');return}const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
   else if(a==='coniuge'){const nv=await dlgPersona({tit:'Aggiungi il coniuge di '+nomeC(p0),cognome:p0.cognome,sesso:p0.sesso==='M'?'F':'M',ok:'Aggiungi'});if(!nv)return;const q=normP({id:nuovoId(),nome:nv.nome,cognome:nv.cognome,sesso:nv.sesso,indirizzo:p0.indirizzo,lat:p0.lat,lng:p0.lng,casa:p0.casa,auto:p0.auto,figli:p0.figli,livello:p0.livello});S.persone.push(q);riindicizza();const nc=nuovaCoppia();p0.coppiaId=nc;q.coppiaId=nc;sincronizzaCoppie();ordina();modificato('Aggiunto il coniuge di '+nomeC(p0));rendiFratelli();rendiDettaglio();const i=$(`#detail-body [data-k=tel][data-pid="${q.id}"]`);if(i)i.focus()}
   else if(a==='elimina'){const p=S.byId.get(+b.dataset.pid);if(!p)return;
     {const cg=partner(p);if(!await conferma('Elimina persona',`Eliminare <b>${esc(nomeC(p))}</b> dall'elenco?${cg?` La coppia viene sciolta: <b>${esc(nomeC(cg))}</b> resta nell'elenco come singolo.`:''} ${(S.board.sab||S.board.mar)?' I sorteggi in corso vengono azzerati.':''} L'eliminazione si può annullare con Annulla (Ctrl + Z).`,'Elimina'))return;if(!S.byId.has(p.id))return}
@@ -2214,7 +2217,7 @@ $('#f-nuovo').addEventListener('click',async()=>{
 const COMPL_LIV=[['grave','Grave'],['imp','Importante'],['utile','Utile'],['dubbi','Da verificare']];
 /* [id, livello, etichetta, campo della scheda, ambito: p = persona, f = famiglia] */
 const COMPL_CAMPI=[['nome','grave','Nome','nome','p'],['cognome','grave','Cognome','cognome','p'],
-  ['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','imp','Indirizzo non sulla mappa','indirizzo','f'],
+  ['sesso','imp','Sesso (singolo)','sesso','p'],['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','imp','Indirizzo non sulla mappa','indirizzo','f'],
   ['nasc','utile','Data di nascita','nasc','p'],['anno','utile','Anno di nascita','nasc','p'],['email','utile','Email','email','p'],
   ['telx','dubbi','Telefono non riconosciuto','tel','p'],['emailx','dubbi','Email non valida','email','p'],['figli','dubbi','Figli senza data di nascita','figli','f']];
 const COMPL_M=Object.fromEntries(COMPL_CAMPI.map(c=>[c[0],c]));
@@ -2227,7 +2230,7 @@ function completezza(persone,o){o=o||COMPL_DEF;const liv=Object.assign({},COMPL_
   g.forEach((ps,key)=>{const vive=o.inattivi?ps:ps.filter(p=>p.livello>=1);if(!vive.length)return;const v=[];
     const add=(id,p)=>{const c=COMPL_M[id];if(!liv[c[1]]||(id==='email'&&!o.email))return;v.push({id,liv:c[1],et:c[2],campo:c[3],pid:p?p.id:null,nome:p?String(p.nome||'').trim():''});conta[id]++};
     vive.forEach(p=>{const nm=String(p.nome||'').trim(),cg=String(p.cognome||'').trim(),tel=String(p.tel||'').trim(),em=String(p.email||'').trim(),d=String(p.nasc||'').trim();
-      if(!nm)add('nome',p);if(!cg)add('cognome',p);
+      if(!nm)add('nome',p);if(!cg)add('cognome',p);if(!p.sesso&&ps.length===1)add('sesso',p);
       if(!tel)add('tel',p);else if(!normNum(tel))add('telx',p);
       if(!d)add('nasc',p);else{const x=nascParse(d);if(x&&!x.a)add('anno',p)}
       if(!em)add('email',p);else if(!emailOk(em))add('emailx',p)});
@@ -2360,7 +2363,7 @@ function apriIncolla(){
     $('#in-ok',h).addEventListener('click',()=>{if(sezMode){salvaSez(h);return}const v={};$$('[data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.trim()});
       if(!v.nome||!v.cognome){toast('Nome e cognome sono entrambi obbligatori.');return}
       const m=$('#in-m',h),agg=ex&&(!m||m.value==='agg');let p;
-      if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'M',casa:true,auto:true});S.persone.push(p);riindicizza()}
+      if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'',casa:true,auto:true});S.persone.push(p);riindicizza()}
       ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});
       let cn=false;if(v.coniuge&&p.coppiaId==null){const q=cercaPersona(v.coniuge,p);if(q&&q.coppiaId==null){const nc=nuovaCoppia();p.coppiaId=nc;q.coppiaId=nc;cn=true}}
       {const fam=famDi(p).ps;if(v.indirizzo&&v.indirizzo!==p.indirizzo)fam.forEach(q=>{q.indirizzo=v.indirizzo;q.lat=null;q.lng=null});if(v.figli)fam.forEach(q=>{q.figli=v.figli});['casa','auto'].forEach(k=>{if(v[k])fam.forEach(q=>{q[k]=v[k]==='sì'})})}
@@ -2689,7 +2692,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&(t.dat
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||(t.dataset.k!=='nome'&&t.dataset.k!=='cognome'))return;
   if(t.value.trim()===''&&t.dataset.prev&&t.dataset.prev.trim()!==''){t.value=t.dataset.prev;t.dispatchEvent(new Event('input',{bubbles:true}));toast('Nome e cognome sono obbligatori: il valore precedente è stato ripristinato.')}},true);
 function dlgPersona(o){return new Promise(res=>{let dup=false;
-  modale(`<h2>${esc(o.tit)}</h2><div class="inl"><div class="fld in-c"><label for="np-n">Nome *</label><input type="text" id="np-n" value="${esc(o.nome||'')}" autocomplete="off" autofocus></div><div class="fld in-c"><label for="np-c">Cognome *</label><input type="text" id="np-c" value="${esc(o.cognome||'')}" autocomplete="off"></div></div>${o.sesso?'':`<div class="fld" style="max-width:10rem"><label for="np-s">Sesso</label><select id="np-s"><option value="M">Uomo</option><option value="F">Donna</option></select></div>`}<div class="note" id="np-e" hidden></div><div class="row" style="justify-content:flex-end;margin-top:.7rem"><button class="btn" id="np-x" type="button">Annulla</button><button class="btn pri" id="np-ok" type="button">${o.ok||'Aggiungi'}</button></div>`,h=>{
+  modale(`<h2>${esc(o.tit)}</h2><div class="inl"><div class="fld in-c"><label for="np-n">Nome *</label><input type="text" id="np-n" value="${esc(o.nome||'')}" autocomplete="off" autofocus></div><div class="fld in-c"><label for="np-c">Cognome *</label><input type="text" id="np-c" value="${esc(o.cognome||'')}" autocomplete="off"></div></div>${o.sesso?'':`<div class="fld" style="max-width:10rem"><label for="np-s">Sesso</label><select id="np-s"><option value="" selected>— scegli —</option><option value="M">Uomo</option><option value="F">Donna</option></select></div>`}<div class="note" id="np-e" hidden></div><div class="row" style="justify-content:flex-end;margin-top:.7rem"><button class="btn" id="np-x" type="button">Annulla</button><button class="btn pri" id="np-ok" type="button">${o.ok||'Aggiungi'}</button></div>`,h=>{
     const n=$('#np-n',h),c=$('#np-c',h),e=$('#np-e',h),ok=$('#np-ok',h);
     const msg=t=>{e.hidden=!t;e.textContent=t||''};
     [n,c].forEach(i=>i.addEventListener('input',()=>{if(dup){dup=false;ok.textContent=o.ok||'Aggiungi'}msg('')}));
@@ -2699,7 +2702,7 @@ function dlgPersona(o){return new Promise(res=>{let dup=false;
       if(!nv||!cv){msg('Nome e cognome sono entrambi obbligatori.');(!nv?n:c).focus();return}
       const ex=S.persone.find(q=>norm(q.nome)===norm(nv)&&norm(q.cognome)===norm(cv));
       if(ex&&!dup){dup=true;ok.textContent='Aggiungi comunque';msg('Esiste già una persona con questo nome e cognome: '+nomeC(ex)+'. Premere «Aggiungi comunque» per inserirlo ugualmente.');return}
-      const s=o.sesso||$('#np-s',h).value;chiudiHost();res({nome:nv,cognome:cv,sesso:s})})},true)})}
+      const s=o.sesso||$('#np-s',h).value;if(!s){msg('Indicare il sesso.');$('#np-s',h).focus();return}chiudiHost();res({nome:nv,cognome:cv,sesso:s})})},true)})}
 function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();if(set.has(S.selId))S.selId=null}
 async function controlloVuote(){const v=S.persone.filter(p=>!String(p.nome).trim()&&!String(p.cognome).trim());if(!v.length)return;
   const ok=await conferma('Righe senza nome',`Nell'elenco ${v.length===1?'è presente una riga priva':'sono presenti '+v.length+' righe prive'} di nome e cognome. ${v.length===1?'Eliminarla':'Eliminarle'}?`,v.length===1?'Elimina la riga':'Elimina le righe');
@@ -2845,12 +2848,12 @@ function csvLeggiRighe(righe){
       let s1=sessoDaNome(n1),s2=sessoDaNome(n2);if(s1===s2){s1='M';s2='F';doppi++}
       const k='__riga'+(ncp++);const a=normP(Object.assign({id:0,nome:n1,cognome:cg,sesso:s1},JSON.parse(JSON.stringify(base)))),b=normP(Object.assign({id:0,nome:n2,cognome:cg,sesso:s2},JSON.parse(JSON.stringify(base))));
       if(a.email)emSc++;a.nasc=b.nasc='';a.email=b.email='';a._c=b._c=k;coppie.set(k,[a,b]);out.push(a,b);return}
-    const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^f|donna|moglie/i.test(o.sesso||'')?'F':'M'},base));if(!emailOk(p.email))emErr.push(i+2);
+    const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^(f|donna|moglie)/i.test(o.sesso||'')?'F':/^(m|uomo|marito)/i.test(o.sesso||'')?'M':''},base));if(!emailOk(p.email))emErr.push(i+2);
     p._c=(o.coppia||'').trim();p._id=/^\d+$/.test(o.id||'')?+o.id:null;if(p._c){if(!coppie.has(p._c))coppie.set(p._c,[]);coppie.get(p._c).push(p)}out.push(p)});
   let nc=0;const ss=[];coppie.forEach((l,k)=>{
     if(l.length===1)avvisi.push(`Famiglia «${k}»: una sola riga, trattata come singolo.`);
     else if(l.length>2)avvisi.push(`Famiglia «${k}»: ${l.length} righe con lo stesso valore, abbinate a due a due nell'ordine del file${l.length%2?' (l\'ultima resta singola)':''}.`);
-    for(let i=0;i+1<l.length;i+=2){nc++;l[i].coppiaId=l[i+1].coppiaId=nc;if(l[i].sesso===l[i+1].sesso)ss.push(k)}});
+    for(let i=0;i+1<l.length;i+=2){nc++;l[i].coppiaId=l[i+1].coppiaId=nc;if(l[i].sesso&&l[i].sesso===l[i+1].sesso)ss.push(k)}});
   {if(ss.length)avvisi.push(`${ss.length} coppie con persone dello stesso sesso (${ss.slice(0,3).join('; ')}): verificare il sesso dopo l'importazione.`)}
   if(ncp)avvisi.unshift(`${ncp} righe con due nomi separati da «e» sono state trasformate in coppie (ruoli e dati comuni applicati a entrambi).`+(doppi?` In ${doppi} casi il sesso non era deducibile dai nomi: assunti marito e moglie.`:' Il sesso è dedotto dai nomi: da verificare.'));
   if(emErr.length)avvisi.push(`Email dal formato non valido (importate comunque, da verificare) alle righe ${emErr.slice(0,10).join(', ')}${emErr.length>10?'…':''}.`);
@@ -4683,7 +4686,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl};
+window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso};
 })();
 </script>
 </body>

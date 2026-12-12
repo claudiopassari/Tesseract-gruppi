@@ -1,44 +1,41 @@
 /* ================= Dati fittizi ================= */
-const NM=['Marco','Luca','Paolo','Giovanni','Andrea','Matteo','Stefano','Giorgio','Antonio','Franco','Roberto','Davide','Fabio','Emanuele','Pietro','Daniele','Alberto','Simone','Michele','Gabriele','Riccardo','Tommaso','Enrico','Massimo'];
-const NF=['Maria','Anna','Giulia','Francesca','Laura','Chiara','Elena','Paola','Sara','Silvia','Marta','Lucia','Rita','Teresa','Carla','Monica','Cristina','Barbara','Irene','Valentina','Roberta','Federica','Alessandra','Daniela'];
-const CG=['Rossi','Bianchi','Colombo','Ricci','Marino','Greco','Bruno','Gallo','Conti','De Luca','Costa','Giordano','Mancini','Rizzo','Lombardi','Moretti','Barbieri','Fontana','Santoro','Mariani','Rinaldi','Caruso','Ferrara','Galli','Martini','Leone','Longo','Gentile','Martinelli','Vitale','Serra','Coppola','De Santis','Marchetti','Parisi','Villa','Conte','Ferri','Fabbri','Marini','Grasso','Valentini','Sala','Gatti','Pellegrini','Monti'];
-const VIE=['Via Padova','Viale Monza','Corso Buenos Aires','Via Lorenteggio','Via Washington','Via Solari','Via Ripamonti','Via Forze Armate','Via Mac Mahon','Via Farini','Via Imbonati','Via Cenisio','Via Vigevano','Via Savona','Via Torino','Via Novara','Viale Certosa','Via Palmanova','Via Ornato','Via Gallarate','Viale Fulvio Testi','Via Salomone','Via Mecenate','Via Lorenzini'];
-const CAP=['20124','20125','20126','20127','20128','20129','20131','20132','20133','20134','20135','20136','20137','20139','20141','20142','20143','20144','20145','20146','20147','20148','20149','20151','20152','20153','20154','20155','20156','20157','20158','20159','20161','20162'];
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function genera(){
-  const f=rng(20261208),g2=rng(777),P=a=>a[Math.floor(f()*a.length)];
+  const f=rng(20261208);   /* casualità ripetibile, solo per la cronologia del calendario */
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const S_=sh(CG),mN=sh(NM),fN=sh(NF),out=[];
-  let id=1,cid=1,si=0;
-  const via=()=>`${P(VIE)} ${1+Math.floor(f()*180)}, ${P(CAP)} Milano`;
-  const pos=()=>({lat:45.425+f()*.085,lng:9.13+f()*.115});
-  const tel=()=>`+39 000 0000 ${100+Math.floor(f()*900)}`;
-  const flag=()=>({escludi:f()<.03,forza:f()<.03});
-  for(let i=0;i<11;i++){
-    const cg=S_[si++],cm=S_[si++],ind=via(),fl=flag(),po=pos(),coppia=cid++;
-    [['M',mN[i],cg],['F',fN[i],cm]].forEach(([s,n,c])=>out.push({id:id++,nome:n,cognome:c,sesso:s,coppiaId:coppia,tel:tel(),indirizzo:ind,lat:po.lat,lng:po.lng,casa:true,auto:true,...fl,ruoli:{}}));
-  }
-  {const sing=[];
-  for(let i=0;i<22;i++){
-    const s=f()<.5?'M':'F',po=pos(),p={id:id++,nome:P(s==='M'?NM:NF),cognome:S_[si++],sesso:s,coppiaId:null,tel:tel(),indirizzo:via(),lat:po.lat,lng:po.lng,casa:false,auto:false,...flag(),ruoli:{}};
-    sing.push(p);out.push(p)}
-  const q=sh(sing);q[0].casa=q[0].auto=true;q.slice(1,7).forEach(p=>{p.casa=true});q.slice(7,10).forEach(p=>{p.auto=true})}
-  const ids=out.map(p=>p.id),r6=sh(ids);
-  const resp=r6[0],vice=r6[1],cat=new Set(r6.slice(0,10)),corr=new Set(sh(ids).slice(0,4)),cant=new Set(sh(ids).slice(0,10)),did=new Set(sh(ids).slice(0,6));
-  out.forEach(p=>{p.ruoli={resp:p.id===resp,vice:p.id===vice,cat:cat.has(p.id),corr:corr.has(p.id),cant:cant.has(p.id),did:did.has(p.id),pres:false,carisma:false};if(p.ruoli.resp||p.ruoli.vice){p.escludi=false}});
-  sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach((p,i)=>{p.ruoli.carisma=true;p.carismaNota=i?'Missione in Asia':'Monastero'});
-  sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach(p=>{p.ruoli.pres=true});
-  sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.ruoli.resp&&!p.ruoli.vice)).slice(0,2).forEach((p,i)=>{p._f=i?0:-1});
-  {const lib=out.filter(p=>!p.ruoli.cant&&!p.ruoli.resp&&!p.ruoli.vice&&!p.ruoli.carisma);if(lib[0])lib[0].ruoli.capoc=true;lib.slice(1,4).forEach(p=>{p.ruoli.ost=true});lib.slice(4,8).forEach(p=>{p.ruoli.lett=true})}
-  sh(out.filter(p=>p.coppiaId!=null&&p.sesso==='M'&&!p.ruoli.carisma)).slice(0,4).forEach(p=>{p.idoneo=true});
-  sh(out.filter(p=>p.coppiaId==null&&p.sesso==='M'&&!p.ruoli.carisma&&!p.ruoli.pres)).slice(0,2).forEach(p=>{p.idoneo=true});
-  {const sg=sh(out.filter(p=>p.coppiaId==null&&!p.ruoli.carisma&&!p.ruoli.pres&&!p.escludi));if(sg[0])sg[0].dispS=false;if(sg[1])sg[1].dispM=false}
-  out.forEach(p=>{if(p.coppiaId!=null&&f()<.5)p.figli=sh(NM.concat(NF)).slice(0,1+Math.floor(f()*3)).map(n=>g2()<.6?`${n} (${z2(1+Math.floor(g2()*28))}/${z2(1+Math.floor(g2()*12))}/${2008+Math.floor(g2()*14)})`:n).join(', ')});
-  out.forEach(p=>{const r=f();p.livello=r<.35?4:r<.65?3:r<.88?2:1;if(p._f!=null){p.livello=p._f;delete p._f}});
+  /* Dati dimostrativi (v0.52): 5 famiglie e 10 singoli, elenco fisso e leggibile. Dati completi, salvo alcuni difetti voluti
+     (commentati «DIFETTO»), per provare «Completezza dei dati». Solo dati inventati: telefoni +39 000…, email @example.com. */
+  const out=[];let id=1;
+  const R=s=>Object.fromEntries((s?s.split(' '):[]).map(k=>[k,true]));
+  const per=(x,c)=>{const p=Object.assign({id:id++,coppiaId:c||null,casa:false,auto:false,escludi:false,forza:false,idoneo:false,dispS:true,dispM:true,livello:3,email:'',figli:'',carismaNota:''},x);p.ruoli=R(x.ruoli);out.push(p);return p};
+  const fam=(c,ind,ll,comuni,M,F)=>{[M,F].forEach(x=>per(Object.assign({indirizzo:ind,lat:ll&&ll[0],lng:ll&&ll[1]},comuni,x),c))};
+  fam(1,'Via Padova 112, 20127 Milano',[45.4985,9.2290],{casa:true,auto:true,figli:'Luca (12/03/2015), Sara (05/09/2018)',livello:4},
+    {nome:'Marco',cognome:'Rossi',sesso:'M',tel:'+39 000 0000 101',nasc:'14/02/1979',email:'marco.rossi@example.com',ruoli:'resp cat',idoneo:true},
+    {nome:'Giulia',cognome:'Bianchi',sesso:'F',tel:'+39 000 0000 102',nasc:'03/06/1981',email:'giulia.bianchi@example.com',ruoli:'cat cant'});
+  fam(2,'Viale Monza 45, 20125 Milano',[45.4945,9.2180],{casa:true,auto:true,figli:'Pietro (21/01/2012), Anna'},   /* DIFETTO: figlia senza data */
+    {nome:'Paolo',cognome:'Colombo',sesso:'M',tel:'+39 000 0000 103',nasc:'22/11/1975',email:'paolo.colombo@example.com',ruoli:'corr',idoneo:true},
+    {nome:'Chiara',cognome:'Colombo',sesso:'F',tel:'+39 000 0000 104',nasc:'09/09/1977',email:'chiara.colombo@example',ruoli:'lett'});   /* DIFETTO: email non valida */
+  fam(3,'',null,{auto:true,figli:'Tommaso (30/07/2020)'},   /* DIFETTO: indirizzo mancante */
+    {nome:'Stefano',cognome:'Ferrari',sesso:'M',tel:'+39 000 0000 105',nasc:'17/04/1984',email:'stefano.ferrari@example.com',ruoli:'vice'},
+    {nome:'Laura',cognome:'Greco',sesso:'F',tel:'+39 000 0000 106',nasc:'28/12/1986',email:'laura.greco@example.com',ruoli:'cant'});
+  fam(4,'Via Lorenteggio 210, 20147 Milano',[45.4508,9.1290],{casa:true,auto:true,figli:'Matilde (02/05/2010), Giovanni (19/10/2013), Irene (07/01/2017)',livello:4},
+    {nome:'Andrea',cognome:'Ricci',sesso:'M',tel:'+39 000 0000 107',nasc:'05/08/1972',email:'andrea.ricci@example.com',ruoli:'did',idoneo:true},
+    {nome:'Elena',cognome:'Ricci',sesso:'F',tel:'+39 000 0000 108',nasc:'14/03',email:'elena.ricci@example.com',ruoli:'did'});   /* DIFETTO: anno di nascita mancante */
+  fam(5,'Corso Buenos Aires 33, 20124 Milano',[45.4790,9.2080],{casa:true,livello:2},
+    {nome:'Davide',cognome:'Marino',sesso:'M',tel:'+39 000 0000 109',nasc:'11/11/1988',email:'davide.marino@example.com',ruoli:'ost',forza:true},
+    {nome:'Paola',cognome:'Conti',sesso:'F',tel:'+39 000 0000 110',nasc:'25/02/1990'});   /* email assente: facoltativa, non è un difetto */
+  per({nome:'Francesca',cognome:'Bruno',sesso:'F',tel:'+39 000 0000 111',nasc:'19/05/1983',email:'francesca.bruno@example.com',indirizzo:'Via Solari 15, 20144 Milano',lat:45.4560,lng:9.1680,casa:true,ruoli:'carisma',carismaNota:'Monastero'});
+  per({nome:'Matteo',cognome:'Gallo',sesso:'M',tel:'',nasc:'02/10/1992',email:'matteo.gallo@example.com',indirizzo:'Via Ripamonti 88, 20141 Milano',lat:45.4420,lng:9.2010,auto:true,ruoli:'cant',idoneo:true});   /* DIFETTO: telefono mancante */
+  per({nome:'Silvia',cognome:'Costa',sesso:'F',tel:'12 34',nasc:'30/01/1995',email:'silvia.costa@example.com',indirizzo:'Via Washington 70, 20146 Milano',lat:45.4640,lng:9.1530,ruoli:'cant',dispS:false});   /* DIFETTO: telefono non valido */
+  per({nome:'Giorgio',cognome:'Fontana',sesso:'M',tel:'+39 000 0000 114',nasc:'08/07/1969',email:'giorgio.fontana@example.com',indirizzo:'Via Farini 40, 20159 Milano',lat:null,lng:null,casa:true,auto:true,ruoli:'capoc',dispM:false});   /* DIFETTO: indirizzo non sulla mappa */
+  per({nome:'Teresa',cognome:'Moretti',sesso:'F',tel:'+39 000 0000 115',nasc:'',indirizzo:'Via Cenisio 22, 20154 Milano',lat:45.4870,lng:9.1640,ruoli:'lett',livello:1});   /* DIFETTO: data di nascita mancante */
+  per({nome:'Alex',cognome:'Santoro',sesso:'',tel:'+39 000 0000 116',nasc:'16/09/1998',email:'alex.santoro@example.com',indirizzo:'Via Vigevano 9, 20144 Milano',lat:45.4550,lng:9.1720,ruoli:'lett'});   /* DIFETTO: sesso non indicato */
+  per({nome:'Emanuele',cognome:'Barbieri',sesso:'M',tel:'+39 000 0000 117',nasc:'12/12/1965',email:'emanuele.barbieri@example.com',indirizzo:'Via Torino 51, 20123 Milano',lat:45.4600,lng:9.1850,ruoli:'pres'});
+  per({nome:'Marta',cognome:'Leone',sesso:'F',tel:'+39 000 0000 118',nasc:'04/04/1987',email:'marta.leone@example.com',indirizzo:'Via Novara 160, 20153 Milano',lat:45.4800,lng:9.1350,ruoli:'carisma',carismaNota:'Missione in Asia'});
+  per({nome:'Roberto',cognome:'Serra',sesso:'M',tel:'',nasc:'21/03/1970',indirizzo:'Viale Certosa 12, 20155 Milano',lat:45.4920,lng:9.1500,livello:-1});   /* non attivo (Ha lasciato): escluso dai controlli */
+  per({nome:'Rita',cognome:'Villa',sesso:'F',tel:'+39 000 0000 120',nasc:'10/10/1940',indirizzo:'Via Palmanova 7, 20132 Milano',lat:45.5050,lng:9.2370,livello:0});   /* Salita al Padre */
   out.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||(a.sesso<b.sesso?1:-1));
-  /* email dimostrative (solo @example.com), senza alterare la sequenza casuale */
-  out.forEach((p,i)=>{if(i%3===0){const s=x=>norm(x).replace(/[^a-z]/g,'');p.email=`${s(p.nome)}.${s(p.cognome)}@example.com`}});
   /* cronologia di esempio nel calendario */
   const byId=new Map(out.map(p=>[p.id,p]));
   const um=new Map();out.forEach(p=>{const k=p.coppiaId!=null?'c'+p.coppiaId:'s'+p.id;if(!um.has(k))um.set(k,[]);um.get(k).push(p.id)});

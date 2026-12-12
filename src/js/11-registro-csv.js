@@ -82,12 +82,12 @@ function csvLeggiRighe(righe){
       let s1=sessoDaNome(n1),s2=sessoDaNome(n2);if(s1===s2){s1='M';s2='F';doppi++}
       const k='__riga'+(ncp++);const a=normP(Object.assign({id:0,nome:n1,cognome:cg,sesso:s1},JSON.parse(JSON.stringify(base)))),b=normP(Object.assign({id:0,nome:n2,cognome:cg,sesso:s2},JSON.parse(JSON.stringify(base))));
       if(a.email)emSc++;a.nasc=b.nasc='';a.email=b.email='';a._c=b._c=k;coppie.set(k,[a,b]);out.push(a,b);return}
-    const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^f|donna|moglie/i.test(o.sesso||'')?'F':'M'},base));if(!emailOk(p.email))emErr.push(i+2);
+    const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^(f|donna|moglie)/i.test(o.sesso||'')?'F':/^(m|uomo|marito)/i.test(o.sesso||'')?'M':''},base));if(!emailOk(p.email))emErr.push(i+2);
     p._c=(o.coppia||'').trim();p._id=/^\d+$/.test(o.id||'')?+o.id:null;if(p._c){if(!coppie.has(p._c))coppie.set(p._c,[]);coppie.get(p._c).push(p)}out.push(p)});
   let nc=0;const ss=[];coppie.forEach((l,k)=>{
     if(l.length===1)avvisi.push(`Famiglia «${k}»: una sola riga, trattata come singolo.`);
     else if(l.length>2)avvisi.push(`Famiglia «${k}»: ${l.length} righe con lo stesso valore, abbinate a due a due nell'ordine del file${l.length%2?' (l\'ultima resta singola)':''}.`);
-    for(let i=0;i+1<l.length;i+=2){nc++;l[i].coppiaId=l[i+1].coppiaId=nc;if(l[i].sesso===l[i+1].sesso)ss.push(k)}});
+    for(let i=0;i+1<l.length;i+=2){nc++;l[i].coppiaId=l[i+1].coppiaId=nc;if(l[i].sesso&&l[i].sesso===l[i+1].sesso)ss.push(k)}});
   {if(ss.length)avvisi.push(`${ss.length} coppie con persone dello stesso sesso (${ss.slice(0,3).join('; ')}): verificare il sesso dopo l'importazione.`)}
   if(ncp)avvisi.unshift(`${ncp} righe con due nomi separati da «e» sono state trasformate in coppie (ruoli e dati comuni applicati a entrambi).`+(doppi?` In ${doppi} casi il sesso non era deducibile dai nomi: assunti marito e moglie.`:' Il sesso è dedotto dai nomi: da verificare.'));
   if(emErr.length)avvisi.push(`Email dal formato non valido (importate comunque, da verificare) alle righe ${emErr.slice(0,10).join(', ')}${emErr.length>10?'…':''}.`);

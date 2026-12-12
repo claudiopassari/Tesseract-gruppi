@@ -73,5 +73,12 @@ esegui(c, async browser => {
   await page.evaluate(() => window.__tesseract.apriCompletezza());
   await page.click('#host [data-crq]');
   ok(await page.locator('#host .modal').count() === 1 && await page.locator('#host [data-cpl]').count() === 0, 'richiesta di aggiornamento aperta');
+  // Dati dimostrativi (v0.52): ogni difetto voluto è riconosciuto, i dati completi no.
+  const dm = await page.evaluate(() => { const t = window.__tesseract; t.caricaDemo(true);
+    const r = t.completezza(t.S.persone, t.complOpz()), nome = k => t.S.persone.find(p => (p.coppiaId != null ? 'c' + p.coppiaId : 's' + p.id) === k).cognome;
+    return { n: r.schede.length, v: Object.fromEntries(r.schede.map(s => [nome(s.key), s.voci.map(v => v.id).sort().join(',')])) }; });
+  const atteso = { Colombo: 'emailx,figli', Ferrari: 'ind', Ricci: 'anno', Gallo: 'tel', Costa: 'telx', Fontana: 'geo', Moretti: 'nasc', Santoro: 'sesso' };
+  ok(JSON.stringify(dm.v, Object.keys(dm.v).sort()) === JSON.stringify(atteso, Object.keys(atteso).sort()), 'demo: difetti voluti riconosciuti ' + JSON.stringify(dm.v));
+  ok(dm.n === 8, 'demo: 8 schede da completare (Serra, non attivo, escluso) ' + dm.n);
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

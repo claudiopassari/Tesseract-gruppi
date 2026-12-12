@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.51** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.52** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.52
+
+- **Sesso nella coppia sempre coerente**: marito uomo, moglie donna. Cambiando il sesso di un coniuge (nella scheda o nell'elenco) l'altro si adegua; nella coppia non si può lasciare «non indicato». Quando una coppia arriva senza sesso (file, importazione, unione di due singoli), il coniuge che non lo ha prende quello opposto all'altro; se mancano entrambi, il primo inserito è il marito.
+- **Sesso del singolo da dichiarare**: in «Nuova persona» va scelto (non c'è più «Uomo» preselezionato); nella scheda e nell'elenco del singolo c'è anche «—» (non indicato). L'importazione CSV non assegna più «M» quando la colonna Sesso manca o è vuota. «Completezza dei dati» segnala i singoli senza sesso (livello «Importante»).
+- **Dati dimostrativi nuovi**: 5 famiglie e 10 singoli, con tutti i dati (date di nascita, email, figli con le date, coordinate) e alcuni difetti voluti per provare «Completezza dei dati»: un'email non valida, un figlio senza data, un indirizzo mancante, un anno di nascita mancante, un telefono mancante e uno non valido, un indirizzo non sulla mappa, una data di nascita mancante, un sesso non indicato. Una persona che ha lasciato la comunità e una salita al Padre mostrano l'esclusione dai controlli.
+- **Colonna Età più larga**: con due coniugi («42 · 39») il valore era troncato.
 
 ## Novità della v0.51
 

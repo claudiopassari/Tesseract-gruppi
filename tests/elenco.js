@@ -37,5 +37,19 @@ esegui(c, async browser => {
   // Annulla (Ctrl + Z): la persona torna.
   await page.evaluate(() => window.__tesseract.annullaDati());
   ok(await page.evaluate(a => window.__tesseract.S.byId.has(a), id), 'annullamento: persona ripristinata');
+  // Sesso (v0.52): nella coppia cambiarne uno adegua l'altro; «non indicato» solo per il singolo.
+  const s = await page.evaluate(() => { const t = window.__tesseract, f = t.famiglie().find(x => x.ps.length === 2), [a, b] = f.ps, sg = t.S.persone.find(p => p.coppiaId == null);
+    const r1 = t.impostaSesso(a, a.sesso === 'M' ? 'F' : 'M'), inv = a.sesso !== b.sesso;
+    const r2 = t.impostaSesso(a, ''), r3 = t.impostaSesso(sg, '');
+    return { r1, inv, r2, a: a.sesso, r3, sg: sg.sesso }; });
+  ok(s.r1 && s.inv, 'coppia: il coniuge si adegua');
+  ok(!s.r2 && s.a !== '', 'coppia: «non indicato» rifiutato');
+  ok(s.r3 && s.sg === '', 'singolo: «non indicato» ammesso');
+  // Nuova persona: il sesso va scelto.
+  const pr = page.evaluate(() => window.__tesseract.dlgPersona({ tit: 'Nuova persona', ok: 'Aggiungi' }));
+  await page.fill('#np-n', 'Nuova'); await page.fill('#np-c', 'Prova'); await page.click('#np-ok');
+  ok(await page.locator('#np-e', { hasText: 'Indicare il sesso' }).count() === 1, 'nuova persona: sesso obbligatorio');
+  await page.selectOption('#np-s', 'F'); await page.click('#np-ok');
+  ok((await pr).sesso === 'F', 'nuova persona: sesso scelto');
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

@@ -6,20 +6,20 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.52** | Descrizioni al passaggio in tutto il programma: pulsanti, comandi, etichette, icone e oggetti, dopo 0,6 s (specifica sotto). | basso-medio |
-| **v0.53** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
-| **v0.54** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
-| **v0.55** | Vista figli («famiglie, membri, figli»). Luoghi di celebrazione in nero con stella bianca. Testo degli eventi nel calendario: due soli layout (nomi a capo, nomi in linea), «[ref.]» dopo il primo nome; gli eventi già pubblicati su Google Calendar conservano il testo vecchio. | medio |
-| **v0.56** | Pannello «File e salvataggi»: ultimo backup automatico e manuale, nome del file e della cartella (non il percorso: il browser non lo vede). Poi, e solo dopo, eliminazione di «Ripristina dai gruppi». Glossario unico nell'interfaccia (membro, referente, marcatura, «Gruppo unico», «Sempre incluso/escluso»): si cambiano solo le etichette, mai i nomi interni (`forza`, `escludi`). | medio |
-| **v0.57** | Indirizzi: geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
-| **v0.58** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
-| **v0.59** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
-| **v0.60** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
-| **v0.61** | Portale dei membri. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
+| **v0.53** | Descrizioni al passaggio in tutto il programma: pulsanti, comandi, etichette, icone e oggetti, dopo 0,6 s (specifica sotto). | basso-medio |
+| **v0.54** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
+| **v0.55** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
+| **v0.56** | Vista figli («famiglie, membri, figli»). Luoghi di celebrazione in nero con stella bianca. Testo degli eventi nel calendario: due soli layout (nomi a capo, nomi in linea), «[ref.]» dopo il primo nome; gli eventi già pubblicati su Google Calendar conservano il testo vecchio. | medio |
+| **v0.57** | Pannello «File e salvataggi»: ultimo backup automatico e manuale, nome del file e della cartella (non il percorso: il browser non lo vede). Poi, e solo dopo, eliminazione di «Ripristina dai gruppi». Glossario unico nell'interfaccia (membro, referente, marcatura, «Gruppo unico», «Sempre incluso/escluso»): si cambiano solo le etichette, mai i nomi interni (`forza`, `escludi`). | medio |
+| **v0.58** | Indirizzi: geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
+| **v0.59** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
+| **v0.60** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
+| **v0.61** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
+| **v0.62** | Portale dei membri. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
-## Specifica: descrizioni al passaggio (v0.52)
+## Specifica: descrizioni al passaggio (v0.53)
 
 Modello: VALICO, `src/js/37-appearance.js` (riquadro `#tip`, attributo `data-tip`, comparsa dopo 0,6 s, scorciatoia in `kbd`, interruttore nelle preferenze).
 
@@ -31,16 +31,16 @@ Modello: VALICO, `src/js/37-appearance.js` (riquadro `#tip`, attributo `data-tip
 - **Aspetto**: regole CSS nuove in un file di componente (`10-finestre.css` o `11-varie.css`), leggibili in tutti e 6 i temi.
 - Test `tests/descrizioni.js`: comparsa dopo 0,6 s e non prima, scomparsa al clic e con Esc, nessun `title` nativo residuo sugli elementi convertiti, posizione sopra quando sotto non c'è spazio, interruttore che le disattiva.
 
-## Specifica: elenco come tabella a celle (v0.53 e v0.54)
+## Specifica: elenco come tabella a celle (v0.54 e v0.55)
 
 Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items-events.js`, `39-keyboard.js`, `37-appearance.js` per le descrizioni). Vale per la tabella dell'elenco su PC, in entrambe le viste (famiglie e persone); la vista a schede su telefono resta com'è. Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle, una per coniuge, attraversate dalle frecce come celle distinte.
 
-**v0.53, navigazione e modifica**
+**v0.54, navigazione e modifica**
 - **Cella attiva**: un clic su una cella la rende attiva (bordo evidenziato) e seleziona la riga, senza entrare in modifica. La scheda laterale segue la riga attiva, come oggi.
 - **Frecce**: spostano la cella attiva; ← e → non cambiano la scheda mostrata. In modifica le frecce muovono il cursore nel testo, come in VALICO.
 - **Modifica**: Invio, F2, doppio clic o il primo carattere digitato (che sostituisce il contenuto) aprono la modifica della cella attiva. Le celle sì/no (Casa, Auto, ...) si cambiano con Spazio o Invio; le celle con elenco (Sesso, Frequenza) aprono l'elenco.
 - **Conferma e uscita**: Invio conferma e passa alla riga sotto, Maiusc+Invio conferma e resta, Tab e Maiusc+Tab confermano e passano alla cella successiva o precedente, Esc annulla la modifica e ripristina il valore. Ogni conferma è una voce di Annulla (Ctrl+Z).
-- **Descrizioni**: ogni cella e ogni comando della tabella mostra la descrizione della v0.52 con la scorciatoia relativa.
+- **Descrizioni**: ogni cella e ogni comando della tabella mostra la descrizione della v0.53 con la scorciatoia relativa.
 - **Celle sì/no**: oltre a Spazio, «s» imposta sì e «n» imposta no (in VALICO un carattere apre sempre la modifica del testo).
 - **Tab a fine riga** passa alla prima cella modificabile della riga sotto; Maiusc+Tab all'inizio riga torna all'ultima della riga sopra.
 - **Salvataggio condiviso**: se mentre si modifica una cella arrivano modifiche da un altro utente (`integraRemoto`), la modifica in corso non si perde e la cella attiva resta la stessa; il valore remoto della stessa cella si applica solo dopo la conferma (oggi `renderSicuro` conserva il solo fuoco). VALICO lavora su un file locale e non ha questo caso.
@@ -48,7 +48,7 @@ Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items
 - **Guida dei tasti**: voce «Tasti dell'elenco» nel menu «Altri comandi» con l'elenco delle scorciatoie (in VALICO sono anche personalizzabili: qui non serve).
 - Test `tests/tabella.js`: percorso da tastiera completo su una coppia e su un singolo, Esc che ripristina, nessuna modifica senza conferma, Annulla.
 
-**v0.54, selezione e righe**
+**v0.55, selezione e righe**
 - **Selezione di righe**: colonna «#» stretta a sinistra con il numero di riga; clic seleziona la riga, Ctrl+clic aggiunge o toglie, Maiusc+clic (o Maiusc+frecce) seleziona l'intervallo, Alt+trascina seleziona ad area, Ctrl+A tutte le righe visibili, Esc deseleziona.
 - **Canc**: con righe selezionate elimina le persone, con una sola finestra di conferma che le elenca (la stessa della v0.50, al plurale; nella vista famiglie una riga sono entrambi i coniugi, detto esplicitamente). VALICO usa la finestra del browser (`window.confirm`) e chiede conferma solo per i gruppi: qui sempre, con la finestra del programma. Con una sola cella attiva svuota la cella, ma non nome e cognome (avviso). Un'unica voce di Annulla per tutta l'operazione.
 - **Copia e incolla di celle** (Ctrl+C, Ctrl+V), come in VALICO, anche da e verso Excel: una colonna di valori si incolla sulle righe selezionate o a partire dalla cella attiva. In più rispetto a VALICO: i valori passano dalla stessa normalizzazione della scrittura a mano (email, telefono, date) e un riepilogo indica le celle scartate e il motivo; un'unica voce di Annulla per tutto l'incolla.
@@ -58,7 +58,7 @@ Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items
 
 ## Specifica: completezza dei dati (v0.51, fatta)
 
-Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, per completare i dati a mano o chiedere un aggiornamento. Si fa prima dell'importazione completa e della prova con circa 60 persone della v0.57.
+Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, per completare i dati a mano o chiedere un aggiornamento. Si fa prima dell'importazione completa e della prova con circa 60 persone della v0.58.
 
 - **Avvio manuale, senza finestre automatiche.** Comando «Completezza dei dati…» in «Altri comandi» › Elenco. In più un indicatore discreto e sempre visibile, che non interrompe: un numero accanto al comando (es. «12 da completare»), aggiornato a ogni modifica, nascosto quando è zero. Nessun avviso all'apertura del file. Il controllo già esistente `controlloVuote` (righe senza nome né cognome, all'apertura) resta com'è.
 - **Tre livelli**, ciascuno attivabile o disattivabile nella finestra; la scelta resta sul dispositivo:
@@ -69,7 +69,7 @@ Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, p
 - **Chi si controlla**: per default solo le persone con frequenza ≥ 1 (si escludono «Ha lasciato» e «Salito al Padre»), con un'opzione per includerle. I campi personali (telefono, nascita, email) si controllano su ogni coniuge; quelli comuni (indirizzo) una volta per famiglia.
 - **Finestra dei risultati**: riepilogo per campo (es. «Telefono: 7 persone») che funziona da filtro, poi l'elenco per famiglia o singolo con le etichette dei campi mancanti. Clic su una voce: si chiude la finestra, si apre la scheda e il cursore va nel campo mancante. Per ogni famiglia, un pulsante «Richiedi aggiornamento» che usa la funzione esistente (testo e modulo precompilato invariati). Copia del riepilogo come testo (per l'uso personale; contiene nomi, non va salvato nel repository).
 - **Nell'elenco**: un filtro «Dati incompleti» nel pannello Filtri, per lavorare sulle schede direttamente nell'elenco.
-- **Limite noto**: il sesso non si può controllare, perché `normP` assegna «M» quando manca. Se serve distinguerlo, bisogna cambiare lo schema: valutarlo a parte, con conversione e test di compatibilità.
+- Sesso: controllato dalla v0.52 (solo per i singoli: nella coppia è sempre dedotto).
 - Nessun cambio ai dati salvati né alla sincronizzazione. Funzione pura (`completezza(persone, opzioni)`) esposta in `window.__tesseract`; test `tests/completezza.js` sui dati dimostrativi con campi svuotati: conteggi per livello, coniugi, indirizzo contato una volta per famiglia, esclusioni per frequenza, filtro dell'elenco, indicatore che si aggiorna dopo una modifica.
 
 ## Specifica: email per persona (v0.49, fatta)
@@ -94,6 +94,8 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 
 **v0.49**: email per persona (scheda, CSV/Excel, condivisione del contatto, dati dimostrativi); test in `tests/email.js`, `compatibilita.js`, `sincronizzazione.js`.
 
-**v0.50**: finestre che non si chiudono più quando una selezione iniziata dentro finisce fuori (`tests/finestre.js`); finestra di conferma per l'eliminazione (`tests/elenco.js`); rimossa l'importazione da Google Moduli. Le descrizioni dei comandi sono passate alla v0.52, estese a tutto il programma.
+**v0.50**: finestre che non si chiudono più quando una selezione iniziata dentro finisce fuori (`tests/finestre.js`); finestra di conferma per l'eliminazione (`tests/elenco.js`); rimossa l'importazione da Google Moduli. Le descrizioni dei comandi sono passate alla v0.53, estese a tutto il programma.
 
 **v0.51**: completezza dei dati (finestra, indicatore discreto sul pulsante «…», filtro «Dati incompleti»); test `tests/completezza.js`.
+
+**v0.52**: sesso (coppia: sempre marito uomo e moglie donna, cambiandone uno si adegua l'altro; singolo: va scelto, può restare «non indicato» ed è segnalato dalla completezza); dati dimostrativi riscritti (5 famiglie, 10 singoli, difetti voluti commentati in `src/js/02-dati-fittizi.js`); colonna Età più larga.

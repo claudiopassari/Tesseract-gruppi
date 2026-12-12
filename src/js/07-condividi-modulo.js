@@ -88,7 +88,7 @@ function apriIncolla(){
     $('#in-ok',h).addEventListener('click',()=>{if(sezMode){salvaSez(h);return}const v={};$$('[data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.trim()});
       if(!v.nome||!v.cognome){toast('Nome e cognome sono entrambi obbligatori.');return}
       const m=$('#in-m',h),agg=ex&&(!m||m.value==='agg');let p;
-      if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'M',casa:true,auto:true});S.persone.push(p);riindicizza()}
+      if(agg)p=ex;else{p=normP({id:nuovoId(),nome:v.nome,cognome:v.cognome,sesso:v.sesso||'',casa:true,auto:true});S.persone.push(p);riindicizza()}
       ['nome','cognome','sesso','tel','nasc'].forEach(k=>{if(v[k])p[k]=v[k]});
       let cn=false;if(v.coniuge&&p.coppiaId==null){const q=cercaPersona(v.coniuge,p);if(q&&q.coppiaId==null){const nc=nuovaCoppia();p.coppiaId=nc;q.coppiaId=nc;cn=true}}
       {const fam=famDi(p).ps;if(v.indirizzo&&v.indirizzo!==p.indirizzo)fam.forEach(q=>{q.indirizzo=v.indirizzo;q.lat=null;q.lng=null});if(v.figli)fam.forEach(q=>{q.figli=v.figli});['casa','auto'].forEach(k=>{if(v[k])fam.forEach(q=>{q[k]=v[k]==='sì'})})}
