@@ -6,7 +6,7 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.50** | Comandi dell'elenco sul modello del pannello Item di Valico: tooltip, conferma di eliminazione. Bug della finestra che non si chiude (prima va riprodotto, con un test che fallisce). | medio |
+| **v0.50** | Comandi dell'elenco sul modello del pannello Item di Valico: tooltip, conferma di eliminazione. Bug della finestra che non si chiude (prima va riprodotto, con un test che fallisce). Nelle note di rilascio anche la rimozione di «Importa le risposte di Google Moduli» (già fatta nel codice dopo la v0.49). | medio |
 | **v0.51** | Vista figli («famiglie, membri, figli»). Luoghi di celebrazione in nero con stella bianca. Testo degli eventi nel calendario: due soli layout (nomi a capo, nomi in linea), «[ref.]» dopo il primo nome; gli eventi già pubblicati su Google Calendar conservano il testo vecchio. | medio |
 | **v0.52** | Pannello «File e salvataggi»: ultimo backup automatico e manuale, nome del file e della cartella (non il percorso: il browser non lo vede). Poi, e solo dopo, eliminazione di «Ripristina dai gruppi». Glossario unico nell'interfaccia (membro, referente, marcatura, «Gruppo unico», «Sempre incluso/escluso»): si cambiano solo le etichette, mai i nomi interni (`forza`, `escludi`). | medio |
 | **v0.53** | Indirizzi: geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
@@ -31,7 +31,7 @@ Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi ci
 
 ## Rimandato
 
-Tutta la raccolta dati: importazione diretta da Tally, rimozione del modulo interno, notifica di nuove risposte, email del coniuge dal modulo. Per ora Tally si usa a mano. Restano invariati e da non toccare `modulo.html`, `Ricevitore_Tesseract.gs`, il testo per WhatsApp e `MODULO_VER`. Da verificare prima di riprenderla: sede e conservazione dei dati presso Tally (l'appartenenza a una comunità religiosa è dato sensibile, GDPR art. 9).
+Tutta la raccolta dati: importazione diretta da Tally, rimozione del modulo interno, notifica di nuove risposte, email del coniuge dal modulo. Per ora Tally si usa a mano; per la prima importazione c'è il convertitore provvisorio `tools/tally-csv.js` (esportazione CSV di Tally → CSV di Tesseract, test in `tests/tally.js`), da sostituire con l'importazione vera. Restano invariati e da non toccare `modulo.html`, `Ricevitore_Tesseract.gs`, il testo per WhatsApp e `MODULO_VER`. Da verificare prima di riprenderla: sede e conservazione dei dati presso Tally (l'appartenenza a una comunità religiosa è dato sensibile, GDPR art. 9).
 
 ## Fatto
 
