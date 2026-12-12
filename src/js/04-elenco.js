@@ -44,12 +44,13 @@ function passaCol(f,k,c){const t=COLM[k][3],v=valCol(f,k);
 function listaF(){const q=norm(filt.q);
   {const sig=JSON.stringify([filt.q,filt.tipo,filt.fmin,filt.fmax,[...filt.fl],[...filt.ruoli],filt.rmode,filt.col,vistaEl]);if(sig!==filt._sig){filt._sig=sig;filt.keep.clear()}}
   const base=vistaEl==='per'?famiglie().flatMap(f=>f.ps.map(p=>({key:f.key,ps:[p],fam:f}))):famiglie();
+  const inc=filt.fl.has('incompl')?new Set(completezza(S.persone,complOpz()).schede.map(x=>x.key)):null;
   const l=base.filter(f=>{const ps=f.ps;
     if(q&&!norm(ps.map(p=>`${p.nome} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
     if(filt.ruoli.size){const ks=[...filt.ruoli],h=k=>ps.some(p=>p.ruoli[k]);if(!(filt.rmode==='E'?ks.every(h):ks.some(h)))return false}
     const lv=Math.max(...ps.map(p=>p.livello));if((lv<filt.fmin||lv>filt.fmax)&&!ps.some(p=>filt.keep.has(p.id)))return false;
     const nfam=(f.fam||f).ps.length;if(filt.tipo==='coppie'&&nfam<2)return false;if(filt.tipo==='singoli'&&nfam>1)return false;
-    for(const k of filt.fl){if(k==='inatt')continue;if(!ps.some(p=>p[k]))return false}
+    for(const k of filt.fl){if(k==='inatt')continue;if(k==='incompl'){if(!inc.has(f.key))return false;continue}if(!ps.some(p=>p[k]))return false}
     for(const [k,c] of Object.entries(filt.col))if(!passaCol(f,k,c))return false;return true});
   const {k,d}=vista.sort;
   l.sort((a,b)=>{const x=k==='ruoli'?rangoRuolo(a.ps):valCol(a,k),y=k==='ruoli'?rangoRuolo(b.ps):valCol(b,k);let r=(typeof x==='number'||typeof x==='boolean')?(+x-+y):String(x).localeCompare(String(y),'it');
@@ -108,7 +109,7 @@ function rendiFratelli(){
   box.scrollLeft=sx;box.scrollTop=sy;
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';
-  rendiToolbar();requestAnimationFrame(updSB)}
+  rendiToolbar();aggiornaCompl();requestAnimationFrame(updSB)}
 /* ---- Intestazione e filtri ---- */
 function rendiToolbar(){
   $$('#f-mod button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='mod')===modTab));
@@ -125,7 +126,7 @@ function rendiToolbar(){
 function rendiChipFiltri(){const b=$('#f-chips');if(!b)return;const c=[];
   if(filt.tipo!=='tutti')c.push(['tipo','Tipo: '+(filt.tipo==='singoli'?'solo singoli':'solo coppie')]);
   filt.ruoli.forEach(k=>{const r=RUOLI.find(x=>x[0]===k);c.push(['r:'+k,'Ruolo: '+(r?r[2]:k)])});
-  filt.fl.forEach(k=>{const f=FLAGS.find(x=>x[0]===k);c.push(['f:'+k,f?f[1]:k])});
+  filt.fl.forEach(k=>{const f=FLAGS.find(x=>x[0]===k);c.push(['f:'+k,k==='incompl'?'Dati incompleti':f?f[1]:k])});
   if(filt.fmin!==1||filt.fmax!==4)c.push(['liv',filt.fmin<1?'Frequenza: anche non attivi':'Frequenza '+filt.fmin+'\u2013'+filt.fmax]);
   Object.keys(filt.col).forEach(k=>{if(COLM[k])c.push(['c:'+k,'Colonna: '+COLM[k][1]])});
   b.innerHTML=c.map(([k,t])=>`<button type="button" class="chip on fc" data-fc="${k}" title="Rimuovi il filtro">${esc(t)} <span aria-hidden="true">\u00d7</span></button>`).join('')+(c.length?'<button type="button" class="btn sm gh" data-fc="*">Azzera i filtri</button>':'')}

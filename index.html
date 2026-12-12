@@ -760,6 +760,19 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 }
 #m-luomod .modal{width:min(34rem,94vw)}
 .modal h3{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:.9rem 0 .35rem}
+/* Completezza dei dati (v0.51) */
+.cpl-o{gap:.35rem;margin-bottom:.6rem}
+.cpl-s{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.7rem;font-size:.86rem}
+.cpl-s .chip b{margin-left:.2rem}
+.cpl-l{max-height:min(52vh,30rem);overflow:auto;border-top:1px solid var(--bd);}
+.cpl-r{padding:.5rem 0;border-bottom:1px solid var(--bd)}
+.cpl-n{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.3rem}
+.cpl-v{display:flex;flex-wrap:wrap;gap:.3rem}
+.cpl-v .chip,.cpl-s .chip[data-cf]{border-left:3px solid var(--bd)}
+.chip.cl-grave{border-left-color:#c62828}.chip.cl-imp{border-left-color:#e08a00}.chip.cl-utile{border-left-color:#5b7fb8}.chip.cl-dubbi{border-left-color:#8a8a8a}
+#f-altro{position:relative}
+.nb.nbq{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:600}
+@media (max-width:760px){.cpl-l{max-height:none;overflow:visible}}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -1403,11 +1416,12 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
         <div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div>
         <button class="btn sm" id="f-filtri" type="button" aria-expanded="false" title="Filtri" aria-label="Filtri"><svg class="i s"><use href="#i-filter"/></svg><span class="bl">Filtri</span><span class="nb" id="f-nfilt" hidden></span></button>
         <button class="btn sm" id="f-nuovo" type="button" title="Nuova persona" aria-label="Nuova persona"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
-        <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg></button>
+        <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg><span class="nb nbq" id="f-ncompl" hidden></span></button>
         <div class="amenu" id="f-amenu" hidden role="menu">
           <div class="ah">Elenco</div>
           <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
           <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
+          <button class="btn sm" id="f-compl" type="button" title="Campi mancanti o da verificare, scheda per scheda"><svg class="i s"><use href="#i-search"/></svg><span class="bl">Completezza dei dati…</span><span class="nb nbq" id="f-ncompl-m" hidden></span></button>
           <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Importa ed esporta (CSV)</span></button>
           <div class="ah">Ciclo di preparazione</div>
           <button class="btn sm" id="f-azzciclo" type="button" title="Azzera il ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl">Azzera il ciclo di preparazione</span></button>
@@ -1437,7 +1451,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
         <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
-      </div>
+      <button class="chip" data-fl="incompl" type="button" title="Schede con dati mancanti o da verificare (vedi «Completezza dei dati…»)">Dati incompleti</button></div>
       </div>
       <div class="note" id="f-modnote" hidden><svg class="i s"><use href="#i-info"/></svg><span>Modifica attiva: i tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.</span></div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
@@ -1791,7 +1805,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.50',SW_DATA='12/12/2026';
+const SW_VER='0.51',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1885,12 +1899,13 @@ function passaCol(f,k,c){const t=COLM[k][3],v=valCol(f,k);
 function listaF(){const q=norm(filt.q);
   {const sig=JSON.stringify([filt.q,filt.tipo,filt.fmin,filt.fmax,[...filt.fl],[...filt.ruoli],filt.rmode,filt.col,vistaEl]);if(sig!==filt._sig){filt._sig=sig;filt.keep.clear()}}
   const base=vistaEl==='per'?famiglie().flatMap(f=>f.ps.map(p=>({key:f.key,ps:[p],fam:f}))):famiglie();
+  const inc=filt.fl.has('incompl')?new Set(completezza(S.persone,complOpz()).schede.map(x=>x.key)):null;
   const l=base.filter(f=>{const ps=f.ps;
     if(q&&!norm(ps.map(p=>`${p.nome} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
     if(filt.ruoli.size){const ks=[...filt.ruoli],h=k=>ps.some(p=>p.ruoli[k]);if(!(filt.rmode==='E'?ks.every(h):ks.some(h)))return false}
     const lv=Math.max(...ps.map(p=>p.livello));if((lv<filt.fmin||lv>filt.fmax)&&!ps.some(p=>filt.keep.has(p.id)))return false;
     const nfam=(f.fam||f).ps.length;if(filt.tipo==='coppie'&&nfam<2)return false;if(filt.tipo==='singoli'&&nfam>1)return false;
-    for(const k of filt.fl){if(k==='inatt')continue;if(!ps.some(p=>p[k]))return false}
+    for(const k of filt.fl){if(k==='inatt')continue;if(k==='incompl'){if(!inc.has(f.key))return false;continue}if(!ps.some(p=>p[k]))return false}
     for(const [k,c] of Object.entries(filt.col))if(!passaCol(f,k,c))return false;return true});
   const {k,d}=vista.sort;
   l.sort((a,b)=>{const x=k==='ruoli'?rangoRuolo(a.ps):valCol(a,k),y=k==='ruoli'?rangoRuolo(b.ps):valCol(b,k);let r=(typeof x==='number'||typeof x==='boolean')?(+x-+y):String(x).localeCompare(String(y),'it');
@@ -1949,7 +1964,7 @@ function rendiFratelli(){
   box.scrollLeft=sx;box.scrollTop=sy;
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';
-  rendiToolbar();requestAnimationFrame(updSB)}
+  rendiToolbar();aggiornaCompl();requestAnimationFrame(updSB)}
 /* ---- Intestazione e filtri ---- */
 function rendiToolbar(){
   $$('#f-mod button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='mod')===modTab));
@@ -1966,7 +1981,7 @@ function rendiToolbar(){
 function rendiChipFiltri(){const b=$('#f-chips');if(!b)return;const c=[];
   if(filt.tipo!=='tutti')c.push(['tipo','Tipo: '+(filt.tipo==='singoli'?'solo singoli':'solo coppie')]);
   filt.ruoli.forEach(k=>{const r=RUOLI.find(x=>x[0]===k);c.push(['r:'+k,'Ruolo: '+(r?r[2]:k)])});
-  filt.fl.forEach(k=>{const f=FLAGS.find(x=>x[0]===k);c.push(['f:'+k,f?f[1]:k])});
+  filt.fl.forEach(k=>{const f=FLAGS.find(x=>x[0]===k);c.push(['f:'+k,k==='incompl'?'Dati incompleti':f?f[1]:k])});
   if(filt.fmin!==1||filt.fmax!==4)c.push(['liv',filt.fmin<1?'Frequenza: anche non attivi':'Frequenza '+filt.fmin+'\u2013'+filt.fmax]);
   Object.keys(filt.col).forEach(k=>{if(COLM[k])c.push(['c:'+k,'Colonna: '+COLM[k][1]])});
   b.innerHTML=c.map(([k,t])=>`<button type="button" class="chip on fc" data-fc="${k}" title="Rimuovi il filtro">${esc(t)} <span aria-hidden="true">\u00d7</span></button>`).join('')+(c.length?'<button type="button" class="btn sm gh" data-fc="*">Azzera i filtri</button>':'')}
@@ -2194,6 +2209,67 @@ $('#f-nuovo').addEventListener('click',async()=>{
   azzeraFiltri();const p=normP({id:nuovoId(),nome:nv.nome,cognome:nv.cognome,sesso:nv.sesso,casa:true,auto:true});S.persone.push(p);riindicizza();ordina();modificato('Nuova persona inserito');S.selId=p.id;rendiFratelli();rendiDettaglio();
   const r=$(`#f-tab tr[data-id="${p.id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false);const i=$('#detail-body [data-k=tel]');if(i)i.focus()});
 
+
+/* ---- Completezza dei dati (v0.51): campi mancanti o da verificare, scheda per scheda. Avvio manuale, nessuna finestra automatica. ---- */
+const COMPL_LIV=[['grave','Grave'],['imp','Importante'],['utile','Utile'],['dubbi','Da verificare']];
+/* [id, livello, etichetta, campo della scheda, ambito: p = persona, f = famiglia] */
+const COMPL_CAMPI=[['nome','grave','Nome','nome','p'],['cognome','grave','Cognome','cognome','p'],
+  ['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','imp','Indirizzo non sulla mappa','indirizzo','f'],
+  ['nasc','utile','Data di nascita','nasc','p'],['anno','utile','Anno di nascita','nasc','p'],['email','utile','Email','email','p'],
+  ['telx','dubbi','Telefono non riconosciuto','tel','p'],['emailx','dubbi','Email non valida','email','p'],['figli','dubbi','Figli senza data di nascita','figli','f']];
+const COMPL_M=Object.fromEntries(COMPL_CAMPI.map(c=>[c[0],c]));
+const COMPL_DEF={liv:{grave:true,imp:true,utile:true,dubbi:true},email:false,inattivi:false};
+function complOpz(){const o=LS.g('completezza',{})||{};return {liv:Object.assign({},COMPL_DEF.liv,o.liv||{}),email:o.email===true,inattivi:o.inattivi===true}}
+/* Funzione pura: nessun effetto sui dati. Restituisce le schede (famiglia o singolo) con almeno una voce e il conteggio per campo. */
+function completezza(persone,o){o=o||COMPL_DEF;const liv=Object.assign({},COMPL_DEF.liv,o.liv||{});
+  const g=new Map();persone.forEach(p=>{const k=hk(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p)});
+  const schede=[],conta={};COMPL_CAMPI.forEach(c=>{conta[c[0]]=0});
+  g.forEach((ps,key)=>{const vive=o.inattivi?ps:ps.filter(p=>p.livello>=1);if(!vive.length)return;const v=[];
+    const add=(id,p)=>{const c=COMPL_M[id];if(!liv[c[1]]||(id==='email'&&!o.email))return;v.push({id,liv:c[1],et:c[2],campo:c[3],pid:p?p.id:null,nome:p?String(p.nome||'').trim():''});conta[id]++};
+    vive.forEach(p=>{const nm=String(p.nome||'').trim(),cg=String(p.cognome||'').trim(),tel=String(p.tel||'').trim(),em=String(p.email||'').trim(),d=String(p.nasc||'').trim();
+      if(!nm)add('nome',p);if(!cg)add('cognome',p);
+      if(!tel)add('tel',p);else if(!normNum(tel))add('telx',p);
+      if(!d)add('nasc',p);else{const x=nascParse(d);if(x&&!x.a)add('anno',p)}
+      if(!em)add('email',p);else if(!emailOk(em))add('emailx',p)});
+    const ind=ps.map(p=>String(p.indirizzo||'').trim()).find(Boolean);
+    if(!ind)add('ind',null);else if(!ps.some(p=>p.lat!=null&&p.lng!=null))add('geo',null);
+    if(parseFigli(ps[0].figli).some(x=>!x.d))add('figli',null);
+    if(v.length)schede.push({key,ps,voci:v})});
+  schede.sort((a,b)=>{const r=x=>Math.min(...x.voci.map(v=>COMPL_LIV.findIndex(l=>l[0]===v.liv)));return r(a)-r(b)||String(a.ps[0].cognome).localeCompare(String(b.ps[0].cognome),'it')});
+  return {schede,conta}}
+function aggiornaCompl(){const n=completezza(S.persone,complOpz()).schede.length,t=n===1?'1 scheda da completare':n+' schede da completare';
+  const a=$('#f-ncompl'),m=$('#f-ncompl-m');[a,m].forEach(e=>{if(!e)return;e.hidden=!n;e.textContent=n});
+  const b=$('#f-altro');if(b){b.title=n?'Altri comandi · '+t:'Altri comandi';b.setAttribute('aria-label',n?'Altri comandi, '+t:'Altri comandi')}}
+const nomeScheda=ps=>{const l=unitLabel(ps.map(p=>p.id)).trim();return l||'(senza nome)'};
+function complVai(pid,key,campo){const ps=S.persone.filter(p=>hk(p)===key);const p=S.byId.get(pid)||ps[0];if(!p)return;
+  chiudiHost();mostra('fratelli');S.selId=p.id;rendiFratelli();rendiDettaglio();
+  const r=$(`#f-tab tr[data-id="${p.id}"]`);if(r)r.scrollIntoView({block:'center'});
+  if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false);
+  const i=$(`#detail-body [data-k="${campo}"]${pid&&campo!=='indirizzo'&&campo!=='figli'?`[data-pid="${pid}"]`:''}`);if(i){i.focus();try{i.select()}catch(e){}}}
+function complTesto(r){const righe=[`Completezza dei dati: ${r.schede.length} ${r.schede.length===1?'scheda':'schede'} da completare`,''];
+  COMPL_CAMPI.forEach(c=>{if(r.conta[c[0]])righe.push(`${c[2]}: ${r.conta[c[0]]}`)});righe.push('');
+  r.schede.forEach(s=>righe.push(`${nomeScheda(s.ps)}: ${s.voci.map(v=>v.et+(v.pid&&s.ps.length>1&&v.nome?' ('+v.nome+')':'')).join(', ')}`));return righe.join('\n')}
+function apriCompletezza(){let sel='';
+  const corpo=()=>{const o=complOpz(),r=completezza(S.persone,o),sch=sel?r.schede.filter(s=>s.voci.some(v=>v.id===sel)):r.schede;
+    const opz=COMPL_LIV.map(([k,t])=>`<button type="button" class="chip${o.liv[k]?' on':''}" data-cl="${k}" aria-pressed="${o.liv[k]}">${t}</button>`).join('')
+      +`<button type="button" class="chip${o.email?' on':''}" data-co="email" aria-pressed="${o.email}" title="L'email è facoltativa: di norma non si conta">Email</button>`
+      +`<button type="button" class="chip${o.inattivi?' on':''}" data-co="inattivi" aria-pressed="${o.inattivi}" title="Includi chi ha frequenza «Ha lasciato» o «Salito al Padre»">Anche non attivi</button>`;
+    const ries=COMPL_CAMPI.filter(c=>r.conta[c[0]]).map(c=>`<button type="button" class="chip cl-${c[1]}${sel===c[0]?' on':''}" data-cf="${c[0]}" aria-pressed="${sel===c[0]}" title="${sel===c[0]?'Mostra tutte le schede':'Mostra solo le schede con questa voce'}">${esc(c[2])} <b>${r.conta[c[0]]}</b></button>`).join('');
+    const lista=sch.map(s=>`<div class="cpl-r"><div class="cpl-n"><b>${esc(nomeScheda(s.ps))}</b><button type="button" class="btn sm" data-crq="${s.ps[0].id}" title="Prepara il messaggio per chiedere i dati mancanti">Richiedi aggiornamento</button></div><div class="cpl-v">${s.voci.map(v=>`<button type="button" class="chip cl-${v.liv}" data-cv="${v.campo}" data-ck="${esc(s.key)}" data-cp="${v.pid==null?'':v.pid}" title="Apri la scheda e vai al campo">${esc(v.et)}${v.pid&&s.ps.length>1&&v.nome?' · '+esc(v.nome):''}</button>`).join('')}</div></div>`).join('');
+    return `<h2>Completezza dei dati</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.2rem 0 .7rem">Campi mancanti o da verificare, scheda per scheda. Un clic su una voce apre la scheda nel campo da completare. Il controllo non modifica i dati.</div>
+      <div class="row cpl-o" id="cpl-o">${opz}</div>
+      <div class="cpl-s" id="cpl-s">${r.schede.length?`<span class="mut">${r.schede.length} ${r.schede.length===1?'scheda':'schede'} da completare:</span> ${ries}`:'<span>Nessun dato mancante con i controlli scelti.</span>'}</div>
+      <div class="cpl-l">${lista}</div>
+      <div class="row" style="justify-content:space-between;margin-top:.8rem;flex-wrap:wrap;gap:.4rem"><div class="row" style="gap:.4rem"><button class="btn sm" id="cpl-el" type="button"${r.schede.length?'':' disabled'} title="Filtra l'elenco sulle schede incomplete">Mostra nell'elenco</button><button class="btn sm" id="cpl-cp" type="button"${r.schede.length?'':' disabled'} title="Copia il riepilogo negli appunti (contiene nomi: non salvarlo in luoghi pubblici)">Copia il riepilogo</button></div><button class="btn" data-x="1" type="button">Chiudi</button></div>`};
+  const disegna=h=>{$('.modal',h).innerHTML=corpo()};
+  modale(corpo(),h=>{$('.modal',h).addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.cl||t.dataset.co){const o=complOpz();if(t.dataset.cl)o.liv[t.dataset.cl]=!o.liv[t.dataset.cl];else o[t.dataset.co]=!o[t.dataset.co];LS.s('completezza',o);sel='';disegna(h);rendiFratelli();return}
+    if(t.dataset.cf){sel=sel===t.dataset.cf?'':t.dataset.cf;disegna(h);return}
+    if(t.dataset.cv){complVai(t.dataset.cp?+t.dataset.cp:null,t.dataset.ck,t.dataset.cv);return}
+    if(t.dataset.crq){const p=S.byId.get(+t.dataset.crq);chiudiHost();if(p)apriRichiesta(p);return}
+    if(t.id==='cpl-el'){chiudiHost();mostra('fratelli');filt.fl.add('incompl');rendiFratelli();return}
+    if(t.id==='cpl-cp'){copiaTesto(complTesto(completezza(S.persone,complOpz())),'Riepilogo copiato negli appunti.')}})})}
+$('#f-compl').addEventListener('click',apriCompletezza);
 /* ---- Condividi contatto, richiesta dati, incolla risposta ---- */
 const ruoliTxt=p=>RUOLI.filter(r=>p.ruoli[r[0]]).map(r=>r[2]).join(', ');
 function testoContatto(f){const ps=f.ps.slice().sort((a,b)=>a.sesso===b.sesso?0:a.sesso==='M'?-1:1),a=ps[0],L=[];
@@ -4607,7 +4683,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto};
+window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl};
 })();
 </script>
 </body>

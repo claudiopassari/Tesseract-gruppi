@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.50** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.51** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.51
+
+- **Completezza dei dati** («Altri comandi» › «Completezza dei dati…»): elenca, scheda per scheda, i campi mancanti o da verificare. Si avvia a mano; nessuna finestra compare da sola.
+  - *Grave*: nome o cognome mancante. *Importante*: telefono (per persona), indirizzo (una volta per famiglia), indirizzo non ancora collocato sulla mappa. *Utile*: data di nascita, anno di nascita, email (facoltativa: non contata, salvo attivare «Email»). *Da verificare*: telefono non riconosciuto, email dal formato non valido, figli senza data di nascita.
+  - Di norma si controllano solo le persone attive; «Anche non attivi» include chi ha lasciato o è salito al Padre. Le scelte restano sul dispositivo.
+  - Il riepilogo per campo (es. «Telefono 7») filtra le schede; un clic su una voce apre la scheda con il cursore nel campo da completare; «Richiedi aggiornamento» prepara il messaggio per la famiglia; «Copia il riepilogo» copia il testo negli appunti.
+- **Indicatore discreto**: sul pulsante «…» dell'elenco un numero grigio indica quante schede sono da completare (secondo i controlli scelti); si aggiorna a ogni modifica e sparisce a zero.
+- **Filtro «Dati incompleti»** nel pannello Filtri (anche da «Mostra nell'elenco»): per completare le schede direttamente nell'elenco.
+- Il controllo non modifica i dati. Il sesso non è controllabile: quando manca, il programma assegna «M». I dati dimostrativi non hanno date di nascita, quindi lì l'indicatore è alto.
 
 ## Novità della v0.50
 

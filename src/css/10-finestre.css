@@ -27,3 +27,16 @@
 }
 #m-luomod .modal{width:min(34rem,94vw)}
 .modal h3{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:.9rem 0 .35rem}
+/* Completezza dei dati (v0.51) */
+.cpl-o{gap:.35rem;margin-bottom:.6rem}
+.cpl-s{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.7rem;font-size:.86rem}
+.cpl-s .chip b{margin-left:.2rem}
+.cpl-l{max-height:min(52vh,30rem);overflow:auto;border-top:1px solid var(--bd);}
+.cpl-r{padding:.5rem 0;border-bottom:1px solid var(--bd)}
+.cpl-n{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.3rem}
+.cpl-v{display:flex;flex-wrap:wrap;gap:.3rem}
+.cpl-v .chip,.cpl-s .chip[data-cf]{border-left:3px solid var(--bd)}
+.chip.cl-grave{border-left-color:#c62828}.chip.cl-imp{border-left-color:#e08a00}.chip.cl-utile{border-left-color:#5b7fb8}.chip.cl-dubbi{border-left-color:#8a8a8a}
+#f-altro{position:relative}
+.nb.nbq{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:600}
+@media (max-width:760px){.cpl-l{max-height:none;overflow:visible}}

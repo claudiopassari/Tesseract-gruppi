@@ -6,7 +6,6 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.51** | Completezza dei dati: verifica dei campi mancanti o dubbi, avviata a mano, con un contatore discreto (specifica sotto). | basso-medio |
 | **v0.52** | Descrizioni al passaggio in tutto il programma: pulsanti, comandi, etichette, icone e oggetti, dopo 0,6 s (specifica sotto). | basso-medio |
 | **v0.53** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.54** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
@@ -57,7 +56,7 @@ Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items
 - **Filtri e ordinamento**: la selezione sopravvive al riordino e ai filtri; le righe nascoste dai filtri escono dalla selezione.
 - Test: selezioni Ctrl/Maiusc/Alt, Canc su più righe con conferma e annullamento, riga «Aggiungi» confermata e scartata.
 
-## Specifica: completezza dei dati (v0.51)
+## Specifica: completezza dei dati (v0.51, fatta)
 
 Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, per completare i dati a mano o chiedere un aggiornamento. Si fa prima dell'importazione completa e della prova con circa 60 persone della v0.57.
 
@@ -96,3 +95,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.49**: email per persona (scheda, CSV/Excel, condivisione del contatto, dati dimostrativi); test in `tests/email.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.50**: finestre che non si chiudono più quando una selezione iniziata dentro finisce fuori (`tests/finestre.js`); finestra di conferma per l'eliminazione (`tests/elenco.js`); rimossa l'importazione da Google Moduli. Le descrizioni dei comandi sono passate alla v0.52, estese a tutto il programma.
+
+**v0.51**: completezza dei dati (finestra, indicatore discreto sul pulsante «…», filtro «Dati incompleti»); test `tests/completezza.js`.

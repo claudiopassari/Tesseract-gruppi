@@ -108,11 +108,12 @@
         <div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div>
         <button class="btn sm" id="f-filtri" type="button" aria-expanded="false" title="Filtri" aria-label="Filtri"><svg class="i s"><use href="#i-filter"/></svg><span class="bl">Filtri</span><span class="nb" id="f-nfilt" hidden></span></button>
         <button class="btn sm" id="f-nuovo" type="button" title="Nuova persona" aria-label="Nuova persona"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
-        <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg></button>
+        <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg><span class="nb nbq" id="f-ncompl" hidden></span></button>
         <div class="amenu" id="f-amenu" hidden role="menu">
           <div class="ah">Elenco</div>
           <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
           <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
+          <button class="btn sm" id="f-compl" type="button" title="Campi mancanti o da verificare, scheda per scheda"><svg class="i s"><use href="#i-search"/></svg><span class="bl">Completezza dei dati…</span><span class="nb nbq" id="f-ncompl-m" hidden></span></button>
           <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Importa ed esporta (CSV)</span></button>
           <div class="ah">Ciclo di preparazione</div>
           <button class="btn sm" id="f-azzciclo" type="button" title="Azzera il ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl">Azzera il ciclo di preparazione</span></button>
@@ -142,7 +143,7 @@
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
         <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
-      </div>
+      <button class="chip" data-fl="incompl" type="button" title="Schede con dati mancanti o da verificare (vedi «Completezza dei dati…»)">Dati incompleti</button></div>
       </div>
       <div class="note" id="f-modnote" hidden><svg class="i s"><use href="#i-info"/></svg><span>Modifica attiva: i tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.</span></div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
