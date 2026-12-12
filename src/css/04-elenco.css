@@ -78,3 +78,26 @@ body.compatta .ft td{padding:.05rem .4rem}
 .ft.fig{width:100%;min-width:34rem}
 .ft.fig td{padding:.45rem .7rem}
 .ft.fig tbody tr{cursor:pointer}
+/* v0.60: tabella a celle. Cella attiva con bordo evidenziato (pieno con la tabella a fuoco), sottocelle delle coppie, campo di modifica, elenco dei valori. */
+.ft.gr{outline:none}
+.ft.gr td.ca{outline:2px solid var(--acc);outline-offset:-2px}
+.ft.gr td.ca.cs{outline:1px dashed var(--acc);outline-offset:-1px}
+.ft.gr .sc.cas{outline:2px solid var(--acc);outline-offset:1px;border-radius:3px}
+.ft.gr:not(:focus-within) td.ca,.ft.gr:not(:focus-within) .sc.cas{outline-color:var(--mut)}
+.ft .sc{display:inline-block;min-width:1.4rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.ft .sc.b{display:block}
+.ft.gr td.ed,.ft.gr td.ed .rd{overflow:visible}
+.ft.gr td.ed .rd{white-space:normal}
+.ft.gr input.ced{width:100%;min-width:5rem;border:1px solid var(--acc);background:var(--surf);color:var(--ink);padding:.2rem .35rem;border-radius:5px;font-size:.9rem}
+.ft.gr .sc.ed{overflow:visible;max-width:none}
+.ft.gr .sc input.ced{width:8rem}
+.ft.gr tr.rsel td{background:var(--accs)}
+.pop.tbpop{min-width:10rem}
+.pop .tbl{display:flex;flex-direction:column;gap:.1rem}
+.pop .tbo{text-align:left;border:0;background:none;color:var(--ink);padding:.35rem .6rem;border-radius:6px;font:inherit;cursor:pointer}
+.pop .tbo:hover,.pop .tbo:focus{background:var(--accs);outline:none}
+.pop .tbo.cur{font-weight:600}
+.tbk h3{font-size:.9rem;margin:.7rem 0 .3rem}
+.tbk dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;margin:0;font-size:.86rem;line-height:1.4}
+.tbk dt{white-space:nowrap}
+.tbk dd{margin:0}

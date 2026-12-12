@@ -111,6 +111,7 @@
         <div class="amenu" id="f-amenu" hidden role="menu">
           <div class="ah">Elenco</div>
           <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
+          <button class="btn sm" id="f-tasti" type="button" title="Scorciatoie da tastiera della tabella: cella attiva, modifica, selezione"><svg class="i s"><use href="#i-grid"/></svg><span class="bl">Tasti dell'elenco</span></button>
           <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
           <button class="btn sm" id="f-compl" type="button" title="Campi mancanti o da verificare, scheda per scheda"><svg class="i s"><use href="#i-search"/></svg><span class="bl">Completezza dei dati…</span><span class="nb nbq" id="f-ncompl-m" hidden></span></button>
           <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Importa ed esporta (CSV)</span></button>
@@ -126,7 +127,7 @@
         <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
         <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco"><button data-v="fam" type="button" title="Una riga per famiglia: le coppie sono in una sola riga">Famiglie</button><button data-v="per" type="button" title="Una riga per ogni membro della comunità">Membri</button><button data-v="fig" type="button" title="Una riga per ogni figlio, con nascita, età e genitori">Figli</button></div>
         <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
-        <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
+        <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: tabella in sola lettura, il clic su una riga apre la scheda. Modifica: le celle si modificano con Invio, F2, doppio clic o scrivendo."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
       </div>
       <div class="tools r3" id="f-r3">
         <span class="mut" id="f-conta" style="font-size:.8rem"></span>

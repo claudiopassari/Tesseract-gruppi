@@ -65,7 +65,7 @@ async function integraRemoto(m){
   if(cambiato)resetDH();
   return cambiato}
 function renderSicuro(){const a=document.activeElement;let k=null;
-  if(a&&a.dataset&&a.dataset.k)k={k:a.dataset.k,pid:a.dataset.pid,s:a.selectionStart,e:a.selectionEnd};
+  if(a&&a.dataset&&a.dataset.k&&!a.dataset.ed)k={k:a.dataset.k,pid:a.dataset.pid,s:a.selectionStart,e:a.selectionEnd};
   renderTutto();
   if(k){const q=document.querySelector(`[data-k="${k.k}"]`+(k.pid?`[data-pid="${k.pid}"]`:''));if(q){q.focus();try{q.setSelectionRange(k.s,k.e)}catch(e){}}}}
 /* Controllo periodico (30 s e al ritorno sulla pagina): le modifiche degli altri utenti vengono integrate senza domande. */

@@ -63,19 +63,24 @@ function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin!==1||filt.fmax!==4?1:0)+filt.fl.size+Object.keys(filt.col).length;
 let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per'&&vistaEl!=='fig')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
+/* v0.60: stato della tabella a celle (funzioni in 33-tabella.js). cur: cella attiva {r: riga, k: colonna, s: sottocella}; ed: modifica in corso. */
+const TB={cur:null,ed:null,sel:new Set(),anc:null};
+const SUBK=['nome','sesso','tel','nasc'],TB_TIPO={txt:'testo',nm:'testo',tel:'testo',nasc:'testo',num:'testo',bool:'si',ses:'lista',freq:'lista',ruoli:'ruoli'};
 const symS=p=>!p.sesso?`<b class="ri sx" role="img" aria-label="Sesso non indicato" title="Sesso non indicato">?</b>`:`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
 function etaP(p){const d=nascParse(p.nasc);if(!d||!d.a)return null;const n=new Date();let e=n.getFullYear()-d.a;if(n.getMonth()+1<d.m||(n.getMonth()+1===d.m&&n.getDate()<d.g))e--;return e>=0&&e<130?e:null}
 const fqHtml=(v,t)=>v>=1?`<span class="fq" role="img" title="Frequenza: ${t}" aria-label="Frequenza: ${t}">${[1,2,3,4].map(n=>`<i${n<=v?' class="on"':''}></i>`).join('')}</span>`:`<span class="fq lvx${v===0?'':' lvd'}" role="img" title="${t}" aria-label="${t}">${v===0?'†':'<i></i>'}</span>`;
 function setLiv(ps,v){const vivi=ps.filter(p=>p.livello>=1);(vivi.length&&ps.length>1?vivi:ps).forEach(p=>{p.livello=v})}
+/* v0.60: sottocella di una coppia (una per coniuge), attraversata dalle frecce come una cella distinta. */
+const scH=(i,h,b)=>`<span class="sc${b?' b':''}" data-s="${i}">${h||'&nbsp;'}</span>`;
 function celleSola(f,k){const ps=f.ps,a=ps[0],t=COLM[k][3],v=valCol(f,k);
   switch(t){
     case 'txt':return `<span class="rd">${esc(a[k])}</span>`;
-    case 'nm':return `<span class="rd">${ps.map(p=>esc(p.nome)).join(' <span class="mut">e</span> ')}</span>`;
-    case 'nasc':return `<span class="rd">${ps.map(p=>esc(p.nasc)).join('<br>')}</span>`;
-    case 'tel':return `<span class="rd">${ps.map(p=>esc(p.tel)).filter(Boolean).join('<br>')}</span>`;
+    case 'nm':return `<span class="rd">${ps.length>1?ps.map((p,i)=>scH(i,esc(p.nome))).join(' <span class="mut">e</span> '):esc(a.nome)}</span>`;
+    case 'nasc':return `<span class="rd">${ps.length>1?ps.map((p,i)=>scH(i,esc(p.nasc),1)).join(''):esc(a.nasc)}</span>`;
+    case 'tel':return `<span class="rd">${ps.length>1?ps.map((p,i)=>scH(i,esc(p.tel),1)).join(''):esc(a.tel)}</span>`;
     case 'eta':{const es=ps.map(etaP);return `<span class="rd">${es.some(e=>e!=null)?es.map(e=>e==null?'—':e).join(' · '):'<span class="mut">—</span>'}</span>`}
-    case 'ses':return `<span class="rd">${ps.map(p=>p.sesso||'—').join(' · ')}</span>`;
+    case 'ses':return `<span class="rd">${ps.length>1?ps.map((p,i)=>scH(i,p.sesso||'—')).join(' · '):a.sesso||'—'}</span>`;
     case 'freq':{const tl=(LIV.find(l=>l[0]===v)||[0,''])[1];return `<span class="rd fqr">${fqHtml(v,tl)}${tl}</span>`}
     case 'bool':return `<span class="tgl ${k}${v?' on':''}" title="${COLT[k]||COLM[k][1]}: ${v?'sì':'no'}">${ic(ICB[k])}</span>`;
     case 'num':return `<span class="rd">${v}</span>`;
@@ -110,17 +115,19 @@ function figliDi(l){const out=[];l.forEach(f=>{const fam=f.fam||f;if(out._k&&out
   return out.sort((a,b)=>String(a.f.ps[0].cognome).localeCompare(String(b.f.ps[0].cognome),'it')||(a.d&&a.d.a||9999)-(b.d&&b.d.a||9999)||a.i-b.i)}
 function figliHtml(l){const fl=figliDi(l),sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const dt=d=>d?[d.g&&z2(d.g),d.m&&z2(d.m),d.a].filter(Boolean).join('/'):'';
-  const rows=fl.map(x=>`<tr data-id="${x.f.ps[0].id}" class="${x.f.key===sk?'sel':''}"><td class="stk"><b>${esc(x.nome)}</b></td><td>${esc(x.f.ps[0].cognome)}</td><td>${x.d?esc(dt(x.d)):'<span class="mut" data-tip="Data di nascita non indicata">—</span>'}</td><td class="rd">${x.e==null?'<span class="mut">—</span>':x.e}</td><td>${esc(x.f.ps.map(p=>p.nome).join(' e '))}</td></tr>`).join('');
-  return `<table class="ft fig"><thead><tr><th class="stk"><span data-tip="Nome del figlio">Nome</span></th><th><span data-tip="Cognome della famiglia">Cognome</span></th><th><span data-tip="Data di nascita">Nascita</span></th><th><span data-tip="Età calcolata dalla data di nascita">Età</span></th><th><span data-tip="Genitori">Genitori</span></th></tr></thead><tbody>${rows||`<tr><td colspan="5"><div class="vuoto">${S.persone.length?'Nessun figlio nelle famiglie mostrate.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
+  const tp=' Sola lettura: i figli si modificano nella scheda dei genitori (Invio la apre).',td=(ri,i,h,c)=>`<td class="${c||''}" role="gridcell" id="gc${ri}-${i}" data-c="${['fnome','cognome','nasc','eta','genitori'][i]}" data-tip="${['Nome del figlio','Cognome della famiglia','Data di nascita','Età calcolata dalla data di nascita','Genitori'][i]+'.'+tp}">${h}</td>`;
+  const rows=fl.map((x,ri)=>`<tr data-id="${x.f.ps[0].id}" data-r="x${x.f.key}-${x.i}" role="row" aria-selected="${x.f.key===sk}" class="${x.f.key===sk?'sel':''}">${td(ri,0,`<b>${esc(x.nome)}</b>`,'stk')}${td(ri,1,esc(x.f.ps[0].cognome))}${td(ri,2,x.d?esc(dt(x.d)):'<span class="mut">—</span>')}${td(ri,3,x.e==null?'<span class="mut">—</span>':x.e,'rd')}${td(ri,4,esc(x.f.ps.map(p=>p.nome).join(' e ')))}</tr>`).join('');
+  return `<table class="ft fig gr" role="grid" tabindex="0" aria-label="Figli (sola lettura)" aria-readonly="true"><thead><tr role="row"><th role="columnheader" class="stk"><span data-tip="Nome del figlio">Nome</span></th><th role="columnheader"><span data-tip="Cognome della famiglia">Cognome</span></th><th role="columnheader"><span data-tip="Data di nascita">Nascita</span></th><th role="columnheader"><span data-tip="Età calcolata dalla data di nascita">Età</span></th><th role="columnheader"><span data-tip="Genitori">Genitori</span></th></tr></thead><tbody>${rows||`<tr><td colspan="5"><div class="vuoto">${S.persone.length?'Nessun figlio nelle famiglie mostrate.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
-  const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
-  const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
-  const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop;
+  const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
+  const tips=Object.fromEntries(cols.map(k=>[k,esc(tbTip(k))]));
+  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>`).join('');
+  const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop,tbS=tbPrima();
   if(vistaEl==='fig')box.innerHTML=figliHtml(l);else
   if(modoCard())box.innerHTML=cardHtml(l);else
-  box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${larg(k)}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
-  box.scrollLeft=sx;box.scrollTop=sy;
+  box.innerHTML=`<table class="ft gr" role="grid" tabindex="0" aria-label="Elenco${modTab?'':' (sola lettura)'}"${modTab?'':' aria-readonly="true"'} style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${larg(k)}">`).join('')}</colgroup><thead><tr role="row">${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
+  box.scrollLeft=sx;box.scrollTop=sy;tbDopo(tbS);
   if(vistaEl==='fig'){const fl=figliDi(l),tot=figliDi(famiglie()).length;$('#f-conta').innerHTML=`${fl.length} di ${tot} figli · ${new Set(fl.map(x=>x.f.key)).size} famiglie`}else
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, «Sempre escluso» (mai sorteggiato), «Sempre incluso» (in ogni sorteggio). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';

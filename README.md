@@ -4,11 +4,11 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.59** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.60** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
-- **Elenco**: tabella modificabile direttamente, una riga per famiglia (le coppie condividono casa, auto, indirizzo, figli, frequenza). Filtri per colonna, ordinamento, colonne spostabili e visibili a scelta, filtri per ruolo e frequenza, selettore singoli/tutti/coppie, scheda laterale comprimibile, annulla e ripeti, registro di sistema. Importazione ed esportazione CSV dall'icona del file. L'interruttore **Dettaglio / Modifica** sceglie se il tocco su una riga apre la scheda (predefinito su telefono) o se i campi si modificano nella tabella (predefinito su PC); su telefono i filtri si aprono dal pulsante «Filtri».
+- **Elenco**: tabella modificabile direttamente, una riga per famiglia (le coppie condividono casa, auto, indirizzo, figli, frequenza). Filtri per colonna, ordinamento, colonne spostabili e visibili a scelta, filtri per ruolo e frequenza, selettore singoli/tutti/coppie, scheda laterale comprimibile, annulla e ripeti, registro di sistema. Importazione ed esportazione CSV dall'icona del file. Su PC e tablet la tabella funziona a celle, come un foglio di calcolo: cella attiva, frecce, modifica con Invio, F2, doppio clic o scrivendo (guida in «Altri comandi», «Tasti dell'elenco»). L'interruttore **Dettaglio / Modifica** sceglie se la tabella è in sola lettura e il tocco su una riga apre la scheda (predefinito su telefono) o se le celle si modificano (predefinito su PC); su telefono i filtri si aprono dal pulsante «Filtri».
 - **Frequenza**: Assiduo, Regolare, Saltuario, Occasionale (poi Salito al Padre e Ha lasciato, esclusi dal sorteggio). Dalla v0.29 «Regolare» è il livello intermedio e «Lontano» è stato sostituito da «Occasionale»: i valori interni non cambiano, solo le etichette. Gli Occasionali sono sempre inseriti nei gruppi; l'opzione li sposta a riempimento per una struttura più solida.
 - **Coppie**: una coppia è formata da un uomo e da una donna (vincolo applicato a «Forma coppia» e al cambio di sesso; le coppie esistenti dello stesso sesso sono segnalate, non modificate).
 - **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (preparazione e celebrazione, sabato) e «Parola» (distribuzione, martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.60
+
+- **Elenco come tabella a celle** (viste «Famiglie» e «Membri»), sul modello della tabella di VALICO. Un clic rende **attiva** una cella (bordo evidenziato) e seleziona la riga, senza entrare in modifica; la scheda laterale segue la riga attiva.
+- **Frecce** per spostare la cella attiva (← e → restano nella riga e non cambiano la scheda), Home e Fine, Ctrl+Home e Ctrl+Fine, Pag↑ e Pag↓. Nelle coppie nome, sesso, telefono e nascita hanno due **sottocelle**, una per coniuge, attraversate dalle frecce come celle distinte.
+- **Modifica** con Invio, F2, doppio clic, un secondo clic sulla cella attiva, oppure scrivendo direttamente (il primo carattere sostituisce il contenuto). Invio conferma e passa alla riga sotto, Maiusc+Invio conferma e resta, Tab e Maiusc+Tab confermano e passano alla cella modificabile successiva o precedente (a fine riga, la riga sotto), Esc annulla e ripristina il valore. I dati cambiano solo alla conferma e ogni conferma è una voce di Annulla (Ctrl+Z). Le date scritte a mano si normalizzano come nella scheda; nome e cognome restano obbligatori.
+- **Celle sì/no** (Casa, Auto, «Sempre incluso», «Sempre escluso», …): Spazio o Invio le cambiano, S imposta sì, N imposta no. **Sesso** e **Frequenza** aprono l'elenco dei valori (frecce e Invio per scegliere, una lettera salta al valore); **Ruoli** apre la scelta dei ruoli.
+- **F2**: con una cella attiva nella tabella apre la modifica di quella cella; altrove resta la scorciatoia della pagina Elenco.
+- **Modalità «Dettaglio» e vista «Figli»**: solo cella attiva e frecce, senza modifica; Invio apre la scheda. Le celle calcolate (Età, Tipo, N. figli) non si modificano.
+- **Salvataggio condiviso**: se durante la modifica di una cella arrivano le modifiche di un altro utente, il testo che si sta scrivendo e la cella attiva restano; alla conferma prevale il valore scritto, con Esc resta quello arrivato.
+- **Accessibilità e guida**: la tabella è una griglia per i lettori di schermo (`role="grid"`, riga selezionata, cella attiva con riga, colonna e valore); ogni cella ha la descrizione al passaggio con la scorciatoia; nuova voce **«Tasti dell'elenco»** nel menu «Altri comandi». L'elenco a schede su telefono resta com'è. Il file dati non cambia.
 
 ## Novità della v0.59
 

@@ -53,7 +53,7 @@ function campoInput(t,p0){const k=t.dataset.k,f=famDi(p0);
   if(k==='figli'){$$('[data-v=nfigli]').forEach(()=>{});const c=$(`#f-tab tr[data-id="${f.ps[0].id}"] [data-v=nfigli]`);if(c)c.textContent=nFigli(t.value);const d=$('#d-nf');if(d)d.textContent=nFigli(t.value)}
   modificato(`Modifica ${COLM[k]?COLM[k][1].toLowerCase():k}: ${unitLabelF(f)}`,'t'+f.key+k+(t.dataset.pid||''));return f}
 const setU=(f,k,v)=>f.ps.forEach(p=>{p[k]=v});
-function seleziona(id,apri){S.selId=id;const key=hk(S.byId.get(id));$$('#f-tab tbody tr').forEach(r=>{const q=S.byId.get(+r.dataset.id);r.classList.toggle('sel',!!q&&hk(q)===key)});rendiDettaglio();if(apri&&innerWidth<=1000)pannelloOv(true)}
+function seleziona(id,apri){S.selId=id;const key=hk(S.byId.get(id));$$('#f-tab tbody tr').forEach(r=>{const q=S.byId.get(+r.dataset.id);r.classList.toggle('sel',!!q&&hk(q)===key)});tbMarca();rendiDettaglio();if(apri&&innerWidth<=1000)pannelloOv(true)}
 function pannelloOv(on){$('#detail').classList.toggle('ov',on);$('#det-scrim').hidden=!on}
 $('#det-scrim').addEventListener('click',()=>pannelloOv(false));
 function comprimi(v){const c=v==null?!$('#split-fr').classList.contains('coll'):v;if(innerWidth<=1000){pannelloOv(false);return}$('#split-fr').classList.toggle('coll',c);LS.s('pannelloCompresso',c);$('#d-coll').title=c?'Espandi la scheda':'Comprimi la scheda';requestAnimationFrame(()=>{updSB();Mappa.ridim()})}
@@ -64,14 +64,15 @@ tab.addEventListener('click',e=>{
   const sd=e.target.closest('[data-sortdir]');if(sd){vista.sort={k:vista.sort.k,d:-vista.sort.d};salvaVista();rendiFratelli();return}
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;vista.sort=vista.sort.k===k?{k,d:-vista.sort.d}:{k,d:1};salvaVista();rendiFratelli();return}
   const fb=e.target.closest('[data-filt]');if(fb){e.stopPropagation();apriFiltroCol(fb.dataset.filt,fb);return}
+  if(e.target.closest('table.gr'))return;/* v0.60: la tabella a celle si gestisce in 33-tabella.js */
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const p=S.byId.get(+tr.dataset.id);if(!p)return;const f=famDi(p);
   const tg=e.target.closest('[data-b]');if(tg){const k=tg.dataset.b,rp=(vistaEl==='per'&&PF.includes(k))?[p]:f.ps,v=!((k==='dispS'||k==='dispM')?rp.every(q=>q[k]):rp.some(q=>q[k]));rp.forEach(q=>{q[k]=v});modificato(`${COLM[k][1]} ${v?'attivato':'disattivato'}: ${rp.length===1?nomeC(rp[0]):unitLabelF(f)}`);seleziona(p.id,false);rendiFratelli();return}
   const rb=e.target.closest('[data-ruoli]');if(rb){seleziona(p.id,false);apriPopRuoli(f,rb);return}
   seleziona(p.id,!e.target.closest('input,select'));if(!modTab&&innerWidth>1000&&$('#split-fr').classList.contains('coll'))comprimi()});
 tab.addEventListener('focusin',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||!e.target.closest('input,select'))return;const p=S.byId.get(+tr.dataset.id);if(p&&hk(p)!==(S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null))seleziona(p.id,false)});
-tab.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||t.tagName==='SELECT')return;const tr=t.closest('tr[data-id]');const p0=S.byId.get(+tr.dataset.id);if(!p0)return;const f=campoInput(t,p0);
+tab.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||t.tagName==='SELECT'||t.dataset.ed)return;const tr=t.closest('tr[data-id]');const p0=S.byId.get(+tr.dataset.id);if(!p0)return;const f=campoInput(t,p0);
   if(hk(p0)===(S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null)){const i=$(`#detail-body [data-k="${t.dataset.k}"]${t.dataset.pid?`[data-pid="${t.dataset.pid}"]`:''}`);if(i&&i!==document.activeElement)i.value=t.value;const h=$('#detail-body h2');if(h)h.textContent=unitLabelF(f)}});
-tab.addEventListener('change',e=>{const t=e.target;if(t.id==='cm-ord'){vista.sort={k:t.value,d:1};salvaVista();rendiFratelli();return}const k=t.dataset.k;if(!k)return;const tr=t.closest('tr[data-id]');const p0=S.byId.get(+tr.dataset.id);if(!p0)return;const f=famDi(p0);
+tab.addEventListener('change',e=>{const t=e.target;if(t.id==='cm-ord'){vista.sort={k:t.value,d:1};salvaVista();rendiFratelli();return}const k=t.dataset.k;if(!k||t.dataset.ed)return;const tr=t.closest('tr[data-id]');const p0=S.byId.get(+tr.dataset.id);if(!p0)return;const f=famDi(p0);
   if(t.tagName==='SELECT'){if(k==='sesso'){const p=S.byId.get(+t.dataset.pid);if(p&&!impostaSesso(p,t.value)){t.value=p.sesso;return}}else if(k==='livello'){const rp=vistaEl==='per'?[p0]:f.ps;setLiv(rp,+t.value);rp.forEach(q=>filt.keep.add(q.id))}modificato(`Modifica ${COLM[k][1].toLowerCase()}: ${unitLabelF(f)}`);rendiFratelli();rendiDettaglio();return}
   if(k==='cognome'||k==='nome'){f.ps.forEach(()=>{});}
   rendiDettaglio()});

@@ -6,7 +6,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.60** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.61** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
 | **v0.62** | Indirizzi: geocodifica automatica in sottofondo per ogni indirizzo nuovo o modificato (specifica sotto), geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
 | **v0.63** | Unione dei contatti simili: il programma propone, l'utente decide; confronto campo per campo e scelta del valore da tenere (specifica sotto). | alto |
@@ -88,11 +87,11 @@ Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (per
 - **Fusione a tre vie**: unione su un dispositivo mentre l'altro modifica una delle due persone; la modifica non deve andare persa né resuscitare la persona eliminata (`sincronizzazione.js`).
 - Test `tests/unione.js`: candidati attesi sui dati dimostrativi (aggiungere un doppione voluto, segnato «DIFETTO»), nessuna proposta tra coniugi, rimappatura degli identificativi negli eventi, annullamento, proposta respinta che non ritorna.
 
-## Specifica: elenco come tabella a celle (v0.60 e v0.61)
+## Specifica: elenco come tabella a celle (v0.60, fatta; v0.61)
 
 Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items-events.js`, `39-keyboard.js`, `37-appearance.js` per le descrizioni). Vale per la tabella dell'elenco su PC, nelle viste «Famiglie» e «Membri»; nella vista «Figli» (v0.58, dati ricavati dal campo Figli dei genitori) solo cella attiva e frecce, senza modifica, che si fa nella scheda dei genitori. La vista a schede su telefono resta com'è. Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle, una per coniuge, attraversate dalle frecce come celle distinte.
 
-**v0.60, navigazione e modifica**
+**v0.60, navigazione e modifica** (fatta)
 - **Cella attiva**: un clic su una cella la rende attiva (bordo evidenziato) e seleziona la riga, senza entrare in modifica. La scheda laterale segue la riga attiva, come oggi.
 - **Frecce**: spostano la cella attiva; ← e → non cambiano la scheda mostrata. In modifica le frecce muovono il cursore nel testo, come in VALICO.
 - **Modifica**: Invio, F2, doppio clic o il primo carattere digitato (che sostituisce il contenuto) aprono la modifica della cella attiva. Le celle sì/no (Casa, Auto, ...) si cambiano con Spazio o Invio; le celle con elenco (Sesso, Frequenza) aprono l'elenco.
@@ -188,3 +187,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.58**: vista Figli nell'elenco («Famiglie», «Membri», «Figli»); luoghi di celebrazione sulla mappa in nero con stella bianca; testo degli eventi in due formati, «Nomi a capo» e «Nomi in linea», con «[ref.]» dopo il primo nome e senza maiuscolo (il testo vecchio resta riconosciuto); test `tests/formati.js`.
 
 **v0.59**: «File e salvataggi» con riepilogo (file dati, cartella, ultimo salvataggio, ultimo backup automatico, manuale e di sicurezza, ultima copia sul dispositivo; registro `ultBackup` sul dispositivo, aggiornato dall'elenco dei backup su Drive); eliminato «Ripristina dai gruppi» (il formato attivo, premuto di nuovo, riscrive il testo); glossario unico (`GLOSSARIO` in `src/js/26-navigazione.js`, mostrato in Informazioni) applicato alle etichette: «Sempre incluso», «Sempre escluso», «Gruppo unico», «Idoneo come referente», «Membri»; l'importazione riconosce le intestazioni vecchie e nuove; test `tests/salvataggi.js`.
+
+**v0.60**: elenco come tabella a celle, parte 1 (`src/js/33-tabella.js`: cella attiva, sottocelle delle coppie, frecce, modifica con Invio, F2, doppio clic o scrittura diretta, conferma con Invio, Maiusc+Invio e Tab, Esc, celle sì/no con Spazio, S e N, elenchi di Sesso e Frequenza, F2 solo nella tabella, Dettaglio e Figli in sola lettura, modifica che resta durante l'integrazione delle modifiche di un altro utente, griglia accessibile, guida «Tasti dell'elenco»); test `tests/tabella.js`.
