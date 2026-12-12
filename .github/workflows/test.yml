@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -29,4 +29,4 @@ jobs:
         run: node -e "new Function(require('fs').readFileSync('Ricevitore_Tesseract.gs','utf8'))"
 
       - name: Test di regressione
-        run: node tests/smoke.js
+        run: bash tests/runall.sh
