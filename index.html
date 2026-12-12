@@ -773,6 +773,10 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 #f-altro{position:relative}
 .nb.nbq{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:600}
 @media (max-width:760px){.cpl-l{max-height:none;overflow:visible}}
+/* v0.53: descrizioni al passaggio */
+#tip{position:fixed;z-index:1000;max-width:min(22rem,calc(100vw - 12px));padding:.32rem .6rem;border-radius:7px;background:var(--ink);color:var(--surf);font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;white-space:normal;overflow-wrap:anywhere}
+#tip[hidden]{display:none}
+#tip kbd{font:inherit;font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 .28rem;margin-left:.3rem;opacity:.8;white-space:nowrap}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -1076,7 +1080,6 @@ body.stp #stampa{display:block;color:#000;background:#fff;font:10pt Arial,sans-s
 .rdh{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:.8rem 0 .35rem;font-weight:700}
 .rdi{display:flex;flex-direction:column;align-items:flex-start;gap:.12rem;text-align:left;width:100%;padding:.5rem .75rem;border:1px solid var(--bd);border-radius:10px;background:var(--surf);color:var(--ink);cursor:pointer;font:inherit}
 .rdi small{color:var(--mut);font-size:.78rem;line-height:1.35;font-weight:400}
-.lptip{position:fixed;z-index:900;background:#222;color:#fff;font-size:.78rem;padding:.3rem .55rem;border-radius:8px;max-width:16rem;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .rich-t{width:100%;font:inherit;font-size:.9rem;line-height:1.45;border:1px solid var(--bd);border-radius:10px;padding:.5rem .6rem;background:var(--surf);color:var(--ink)}
 .in-c small{display:block;font-size:.74rem;color:var(--mut);margin-top:.15rem}
 @media (max-width:1000px){
@@ -1616,6 +1619,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
     <div class="card"><h2>Aspetto</h2>
       <div class="fld"><label for="i-tema">Tema</label><select id="i-tema"></select></div>
       <div class="fld"><label for="i-font">Carattere</label><select id="i-font"></select></div>
+      <label class="tg"><input type="checkbox" id="i-tip" checked><span>Descrizioni al passaggio<small>Dopo una breve sosta del mouse su un comando, un'etichetta o un'icona compare una descrizione di ciò che fa; con la tastiera al fuoco, su telefono con la pressione prolungata.</small></span></label>
       <label class="tg"><input type="checkbox" id="i-tex"><span>Texture decorative<small>Motivi ornamentali di sfondo: damasco dorato nel tema Pergamena, rami con foglie nello Scriptorium. Non incide sugli altri temi.</small></span></label>
       <div class="fld"><label>Dimensione e disposizione</label>
         <div class="vlist" id="menu-vista">
@@ -1808,7 +1812,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.52',SW_DATA='12/12/2026';
+const SW_VER='0.53',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1864,6 +1868,9 @@ const COLT={dispS:'Disponibile il sabato',dispM:'Disponibile il martedì',idoneo
 const AVANZ=false;
 const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','6.2rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
+/* v0.53: significato delle colonne, mostrato al passaggio sull'intestazione. */
+const COLD={cognome:'Cognome; per le coppie quello del marito',nome:'Nome, o i due nomi della coppia',sesso:'Sesso: nella coppia è automatico, per i singoli va indicato',tel:'Numero di telefono',nasc:'Data di nascita',eta:'Età calcolata dalla data di nascita',indirizzo:'Indirizzo di casa: serve per la mappa',tipo:'Coppia o singolo',ruoli:'Ruoli nella comunità',carismaNota:'Nota sul carisma (monastero, missione…)',livello:'Frequenza agli incontri: decide la priorità nel sorteggio',casa:'Mette a disposizione la casa per preparare',auto:'Ha l\'auto',escludi:'Escluso dai sorteggi',forza:'Incluso sempre nei sorteggi',idoneo:'Idoneo a fare da capogruppo',ciclo:'Ha già preparato nel ciclo corrente',figli:'Figli con la data di nascita',nfigli:'Numero dei figli',prec:'Preparazioni precedenti',cont:'Contatore delle preparazioni'};
+const colTip=k=>(k==='dispS'||k==='dispM'?COLT[k]:COLD[k]||COLM[k][1])+'. Clic per ordinare; trascina per spostare la colonna.';
 const PR_BASE=['cognome','nome','livello','ruoli','casa','auto','forza','escludi'],PR_EST=['cognome','nome','eta','livello','ruoli','indirizzo','casa','auto','forza','escludi','idoneo','dispS','dispM','ciclo','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
 const vista=Object.assign({ord:COLS.map(c=>c[0]),vis:COLV0.slice(),sort:{k:'cognome',d:1}},LS.g('colonne5',{}));
@@ -1959,7 +1966,7 @@ function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
-  const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
+  const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
   const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop;
   if(modoCard())box.innerHTML=cardHtml(l);else
@@ -2146,7 +2153,7 @@ $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.
   box.addEventListener('keydown',e=>{const b=e.target.closest('.fsl-s');if(!b)return;const el=b.closest('.fsl'),i=LVO.indexOf(+b.dataset.lv);let j=null;
     if(e.key==='ArrowRight'||e.key==='ArrowUp')j=Math.min(5,i+1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')j=Math.max(0,i-1);else if(e.key==='Home')j=0;else if(e.key==='End')j=5;
     if(j==null)return;e.preventDefault();fslApply(el,LVO[j]);const nb=$(`.fsl-s[data-lv="${LVO[j]}"]`,el);if(nb)nb.focus()});
-  const cap=(e,on)=>{const t=e.target.closest&&e.target.closest('.tg2');if(!t)return;const c=t.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=on?t.title:c.dataset.def};
+  const cap=(e,on)=>{const t=e.target.closest&&e.target.closest('.tg2');if(!t)return;const c=t.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=on?(t.dataset.tip||t.title):c.dataset.def};
   box.addEventListener('mouseover',e=>cap(e,true));box.addEventListener('mouseout',e=>cap(e,false));box.addEventListener('focusin',e=>cap(e,true));box.addEventListener('focusout',e=>cap(e,false))})();
 $('#detail-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='nome'||t.dataset.k==='cognome'){ordina();rendiFratelli()}
   if(t.dataset.k==='email'){t.value=normEmail(t.value);if(!emailOk(t.value))toast('Il formato dell\'email non sembra valido: il valore è stato salvato comunque, verificarlo.')}});
@@ -2182,16 +2189,6 @@ $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]')
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ch()});
   addEventListener('resize',()=>{if(!m.hidden)pos()});
   document.addEventListener('scroll',e=>{if(!m.hidden&&!m.contains(e.target))ch()},true)})();
-/* Pressione prolungata (dito): mostra l'etichetta dei pulsanti che sono solo icone. */
-(()=>{const SEL='.btn[title],.ib[title],.ib2[title],.tg2[title]';let t=null,tip=null,bloc=false,bt=null;
-  const nascondi=()=>{if(tip){tip.remove();tip=null}};
-  const mostra=el=>{const x=el.getAttribute('title')||el.getAttribute('aria-label');if(!x)return;nascondi();tip=document.createElement('div');tip.className='lptip';tip.textContent=x;document.body.appendChild(tip);
-    const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest(SEL);if(!el)return;clearTimeout(t);t=setTimeout(()=>{mostra(el);bloc=true},420)},true);
-  const fine=()=>{clearTimeout(t);if(tip){clearTimeout(bt);bt=setTimeout(()=>{nascondi();bloc=false},1500)}else bloc=false};
-  document.addEventListener('pointerup',fine,true);document.addEventListener('pointercancel',()=>{clearTimeout(t);nascondi();bloc=false},true);
-  document.addEventListener('click',e=>{if(bloc){e.preventDefault();e.stopPropagation();bloc=false}},true);
-  document.addEventListener('contextmenu',e=>{if(e.target.closest(SEL)&&matchMedia('(pointer:coarse)').matches)e.preventDefault()})})();
 $$('.par>h2').forEach(h=>h.addEventListener('click',()=>{if(innerWidth<=760)h.parentElement.classList.toggle('coll')}));
 if(innerWidth<=760)$$('.par').forEach(p=>p.classList.add('coll'));
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});
@@ -4687,6 +4684,97 @@ aggInc();
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
 window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso};
+/* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
+   Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
+   dal codice, diventano data-tip appena compaiono (MutationObserver), così il browser
+   non mostra la propria descrizione sopra quella del programma. La descrizione compare
+   dopo TIP_MS di sosta del mouse, al fuoco da tastiera e, su telefono, con la pressione
+   prolungata (senza attivare il comando). Una scorciatoia finale fra parentesi,
+   «(Ctrl+Z)», o l'attributo data-tipk, compare in <kbd>. */
+const TIP_MS=600;
+function tipAttivo(){return LS.g('descrizioni',true)!==false}
+/* title → data-tip; se l'elemento non ha testo né etichetta, la descrizione diventa anche il suo nome accessibile. */
+function tipConverti(el){const t=el.getAttribute('title');if(t==null)return;el.removeAttribute('title');if(!t.trim())return;el.setAttribute('data-tip',t);
+  if(el.namespaceURI!=='http://www.w3.org/1999/xhtml')return;
+  if(!el.hasAttribute('aria-label')&&!el.hasAttribute('aria-labelledby')&&!(el.textContent||'').trim()&&!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))el.setAttribute('aria-label',t);
+  else if(el.getAttribute('aria-label')!==t)el.setAttribute('aria-description',t)}
+function tipConvertiTutti(r){if(r.nodeType!==1)return;if(r.hasAttribute('title'))tipConverti(r);r.querySelectorAll('[title]').forEach(tipConverti)}
+/* Testo e scorciatoia di un elemento. */
+function tipTesto(el){const t=el.getAttribute('data-tip')||'';let k=el.getAttribute('data-tipk')||'';let x=t;
+  const m=!k&&t.match(/\s*\(((?:Ctrl|Alt|Maiusc|Shift|Esc|Canc|Invio|Tab|F\d{1,2})\b[^()]*)\)$/);if(m){k=m[1];x=t.slice(0,m.index)}
+  return {x,k}}
+/* Posizione: sotto l'elemento; sopra se sotto manca lo spazio; sempre dentro lo schermo. */
+function tipPosiziona(tip,r){const m=6,w=tip.offsetWidth,h=tip.offsetHeight,W=innerWidth,H=innerHeight;
+  let top=r.bottom+m,sopra=false;if(top+h>H-m&&r.top-m-h>=m){top=r.top-m-h;sopra=true}else if(top+h>H-m)top=Math.max(m,H-m-h);
+  const left=Math.max(m,Math.min(W-w-m,r.left+r.width/2-w/2));tip.style.left=left+'px';tip.style.top=top+'px';tip.classList.toggle('sopra',sopra);return sopra}
+/* Descrizioni aggiunte agli elementi che non ne avevano (completate una per una; elenco verificato da tests/descrizioni.js). */
+const TIP_MAPPA=[
+  ['.nv[data-tab="fratelli"]','Elenco delle persone e delle famiglie','F2'],['.nv[data-tab="mappa"]','Mappa delle case e dei luoghi della celebrazione','F3'],
+  ['.nv[data-tab="sorteggio"]','Sorteggio dei gruppi','F4'],['.nv[data-tab="calendario"]','Calendario degli incontri','F6'],
+  ['.nv[data-tab="abbinamenti"]','Quante volte le persone hanno preparato insieme','F10'],['.nv[data-tab="impostazioni"]','Account, salvataggi, aspetto e incontri','F8'],
+  ['[data-showin]','Mostra anche chi ha frequenza «Ha lasciato» o «Salito al Padre»'],
+  ['#demo-x','Esce dai dati dimostrativi e torna ai dati salvati'],
+  ['#f-q','Filtra l\'elenco mentre si scrive: nome, cognome, via o figli'],['#m-q','Filtra le famiglie della mappa per nome o via'],
+  ['#m-luobtn','Elenco e posizione dei luoghi in cui si celebra'],['#m-geo','Cerca sulla mappa gli indirizzi non ancora posizionati; al servizio si invia solo l\'indirizzo'],
+  ['#m-vis [data-vis="fr"]','Mostra o nasconde le case delle persone'],['#m-vis [data-vis="lu"]','Mostra o nasconde i luoghi della celebrazione'],
+  ['#m-flags .chip','Mostra solo chi ha questa caratteristica'],['#m-ruoli .chip','Mostra solo chi ha questo ruolo'],
+  ['#m-stile [data-v="standard"]','Mappa con tutti i dettagli'],['#m-stile [data-v="scuro"]','Mappa con colori scuri'],
+  ['[data-mall]','Mostra sulla mappa tutte le famiglie dell\'elenco'],['[data-mnone]','Toglie dalla mappa tutte le famiglie dell\'elenco'],
+  ['#srt-mode [data-m="sab"]','Sorteggio di un solo gruppo per l\'incontro singolo'],['#srt-mode [data-m="mar"]','Distribuzione di tutti in più gruppi, uno per casa'],
+  ['#s-ciclo [data-v="ciclo"]','Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'],['#s-ciclo [data-v="libero"]','Sorteggio senza tenere conto del ciclo di preparazione'],
+  ['#s-dim','Numero di persone per gruppo'],['#s-nser','Numero di sorteggi consecutivi da preparare insieme'],
+  ['#b-go','Esegue il sorteggio con le opzioni scelte','F9'],['#b-cal','Crea gli eventi del calendario con i gruppi sorteggiati'],
+  ['#c-prev','Mese precedente'],['#c-oggi','Torna al mese corrente'],['#c-next','Mese successivo'],
+  ['#c-vista [data-v="mese"]','Vista a griglia del mese'],['#c-vista [data-v="agenda"]','Elenco degli eventi in ordine di data'],
+  ['#c-sel','Seleziona più eventi per spostarli, copiarli o eliminarli insieme'],['#c-nuovo','Crea un nuovo evento nel calendario'],
+  ['#ab-tipo [data-v="sabato"]','Conta solo gli incontri singoli'],['#ab-tipo [data-v="martedi"]','Conta solo le distribuzioni'],['#ab-tipo [data-v="tutti"]','Conta tutti gli incontri'],
+  ['#ab-modo [data-v="fam"]','Righe e colonne per famiglia'],['#ab-modo [data-v="per"]','Righe e colonne per persona'],
+  ['#ab-vista [data-v="matrice"]','Tabella di tutti con tutti'],['#ab-vista [data-v="fratello"]','Abbinamenti di una sola persona'],
+  ['#ab-per','Periodo considerato per contare gli abbinamenti'],['#ab-ord','Ordine delle righe'],
+  ['#g-accedi','Accede con Google per salvare su Drive e usare il calendario condiviso'],['#i-com','Nome mostrato nei titoli, nei file e nei messaggi'],
+  ['[data-fa="sov"],[data-fc="sov"]','Salva subito i dati su Drive'],['[data-fa="bk"],[data-fc="bk"]','Crea una copia datata nella cartella Backup'],
+  ['[data-fa="drive"],[data-fc="drive"]','Apre un file dati dalla cartella dei dati su Drive'],['[data-fa="recupera"],[data-fc="recupera"]','Sostituisce i dati con un backup scelto dall\'elenco'],
+  ['[data-fa="loc"],[data-fc="loc"]','Apre un file dati salvato sul dispositivo'],['[data-fa="copia"],[data-fc="copia"]','Scarica una copia del file dati sul dispositivo'],
+  ['[data-fa="demo"]','Carica dati fittizi per provare il programma; non vengono salvati'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
+  ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con una riga per persona'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con una riga per gruppo'],
+  ['#x-ics','Esporta gli eventi in un file .ics, leggibile da qualsiasi calendario'],['#x-json','Esporta gli eventi in un file .json'],['#x-imp','Importa eventi da un file .ics o .json'],
+  ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],
+  ['[data-cmd="zoom0"]','Riporta lo zoom al 100%'],['[data-cmd="densita"]','Alterna righe dell\'elenco comode e compatte'],
+  ['[data-cmd="dettaglio"]','Alterna la scheda laterale espansa e compressa'],['[data-cmd="barra"]','Alterna la barra di navigazione estesa e ridotta'],
+  ['#i-reg [data-v="sempre"]','Dopo il sorteggio il gruppo è registrato nel ciclo senza chiedere'],['#i-reg [data-v="chiedi"]','Dopo il sorteggio chiede se registrare il gruppo nel ciclo'],['#i-reg [data-v="no"]','Il gruppo sorteggiato non è registrato nel ciclo'],
+  ['#i-ns','Nome dell\'incontro singolo (es. Eucaristia)'],['#i-nmar','Nome dell\'incontro con distribuzione (es. Parola)'],
+  ['#i-ds','Giorno della settimana dell\'incontro singolo'],['#i-dm','Giorno della settimana della distribuzione'],
+  ['#i-os','Ora predefinita degli eventi dell\'incontro singolo'],['#i-om','Ora predefinita degli eventi della distribuzione']];
+function tipMappa(){for(const [sel,t,k] of TIP_MAPPA)document.querySelectorAll(sel).forEach(e=>{if(e.hasAttribute('data-tip')||e.hasAttribute('title'))return;e.setAttribute('data-tip',t);if(k)e.setAttribute('data-tipk',k)})}
+const Tip=(()=>{let tip=null,cur=null,spento=null,tm=0,caldo=0,blocca=false,lp=0,lpXY=null;
+  const box=()=>{if(!tip){tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip)}return tip};
+  const nascondi=(fredda)=>{clearTimeout(tm);if(tip&&!tip.hidden){tip.hidden=true;if(!fredda)caldo=Date.now()}if(cur){cur.removeAttribute('aria-describedby');cur=null}};
+  const mostra=el=>{if(!tipAttivo()||!el.isConnected)return;const {x,k}=tipTesto(el);if(!x&&!k)return;const b=box();
+    b.innerHTML=esc(x)+(k?' <kbd>'+esc(k)+'</kbd>':'');b.hidden=false;tipPosiziona(b,el.getBoundingClientRect());cur=el;el.setAttribute('aria-describedby','tip')};
+  const pianifica=el=>{clearTimeout(tm);if(!tipAttivo())return;const subito=tip&&!tip.hidden||Date.now()-caldo<400;if(tip&&!tip.hidden)nascondi(true);cur=el;
+    if(subito){mostra(el);return}tm=setTimeout(()=>{if(cur===el)mostra(el)},TIP_MS)};
+  const bersaglio=n=>n&&n.closest?n.closest('[data-tip]'):null;
+  return {mostra,nascondi,pianifica,bersaglio,
+    init(){tipConvertiTutti(document.body);tipMappa();let pm=false;
+      new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){if(m.target.hasAttribute('title'))tipConverti(m.target)}else m.addedNodes.forEach(tipConvertiTutti)}if(!pm){pm=true;queueMicrotask(()=>{pm=false;tipMappa()})}})
+        .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
+      document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=bersaglio(e.target);if(el===cur)return;if(el!==spento)spento=null;if(el&&el===spento)return;if(!el){nascondi();return}pianifica(el)},true);
+      document.addEventListener('pointerout',e=>{if(e.pointerType==='touch'||!cur)return;const v=e.relatedTarget;if(v&&cur.contains(v))return;if(!bersaglio(v))nascondi()},true);
+      document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'){spento=bersaglio(e.target);nascondi(true);return}
+        const el=bersaglio(e.target);nascondi(true);if(!el||!tipAttivo())return;lpXY=[e.clientX,e.clientY];clearTimeout(lp);lp=setTimeout(()=>{mostra(el);blocca=true},TIP_MS)},true);
+      document.addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10){clearTimeout(lp);lpXY=null}},true);
+      const fineTocco=()=>{clearTimeout(lp);lpXY=null;if(blocca)setTimeout(()=>nascondi(true),1500)};
+      document.addEventListener('pointerup',fineTocco,true);document.addEventListener('pointercancel',()=>{clearTimeout(lp);lpXY=null;blocca=false;nascondi(true)},true);
+      document.addEventListener('click',e=>{if(blocca){e.preventDefault();e.stopPropagation();blocca=false}},true);
+      document.addEventListener('contextmenu',e=>{if((blocca||lpXY)&&bersaglio(e.target))e.preventDefault()},true);
+      document.addEventListener('focusin',e=>{const el=bersaglio(e.target);if(!el){nascondi(true);return}let fv=false;try{fv=e.target.matches(':focus-visible')}catch(_){}if(fv)pianifica(el)},true);
+      document.addEventListener('focusout',e=>{if(cur&&cur===bersaglio(e.target))nascondi(true)},true);
+      document.addEventListener('keydown',e=>{if(e.key!=='Tab')nascondi(true)},true);
+      addEventListener('scroll',()=>nascondi(true),true);addEventListener('wheel',()=>nascondi(true),{capture:true,passive:true});addEventListener('resize',()=>nascondi(true));addEventListener('blur',()=>nascondi(true));
+      const c=$('#i-tip');if(c){c.checked=tipAttivo();c.addEventListener('change',()=>{LS.s('descrizioni',c.checked);if(!c.checked)nascondi(true)})}}}})();
+Tip.init();
+/* Agganci per i test (questo modulo è caricato dopo 30-finale). */
+Object.assign(window.__tesseract,{tipTesto,tipPosiziona,tipAttivo,TIP_MAPPA,TIP_MS});
 })();
 </script>
 </body>

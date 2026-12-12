@@ -11,16 +11,6 @@ $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]')
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ch()});
   addEventListener('resize',()=>{if(!m.hidden)pos()});
   document.addEventListener('scroll',e=>{if(!m.hidden&&!m.contains(e.target))ch()},true)})();
-/* Pressione prolungata (dito): mostra l'etichetta dei pulsanti che sono solo icone. */
-(()=>{const SEL='.btn[title],.ib[title],.ib2[title],.tg2[title]';let t=null,tip=null,bloc=false,bt=null;
-  const nascondi=()=>{if(tip){tip.remove();tip=null}};
-  const mostra=el=>{const x=el.getAttribute('title')||el.getAttribute('aria-label');if(!x)return;nascondi();tip=document.createElement('div');tip.className='lptip';tip.textContent=x;document.body.appendChild(tip);
-    const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest(SEL);if(!el)return;clearTimeout(t);t=setTimeout(()=>{mostra(el);bloc=true},420)},true);
-  const fine=()=>{clearTimeout(t);if(tip){clearTimeout(bt);bt=setTimeout(()=>{nascondi();bloc=false},1500)}else bloc=false};
-  document.addEventListener('pointerup',fine,true);document.addEventListener('pointercancel',()=>{clearTimeout(t);nascondi();bloc=false},true);
-  document.addEventListener('click',e=>{if(bloc){e.preventDefault();e.stopPropagation();bloc=false}},true);
-  document.addEventListener('contextmenu',e=>{if(e.target.closest(SEL)&&matchMedia('(pointer:coarse)').matches)e.preventDefault()})})();
 $$('.par>h2').forEach(h=>h.addEventListener('click',()=>{if(innerWidth<=760)h.parentElement.classList.toggle('coll')}));
 if(innerWidth<=760)$$('.par').forEach(p=>p.classList.add('coll'));
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});

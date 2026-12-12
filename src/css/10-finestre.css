@@ -40,3 +40,7 @@
 #f-altro{position:relative}
 .nb.nbq{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:600}
 @media (max-width:760px){.cpl-l{max-height:none;overflow:visible}}
+/* v0.53: descrizioni al passaggio */
+#tip{position:fixed;z-index:1000;max-width:min(22rem,calc(100vw - 12px));padding:.32rem .6rem;border-radius:7px;background:var(--ink);color:var(--surf);font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;white-space:normal;overflow-wrap:anywhere}
+#tip[hidden]{display:none}
+#tip kbd{font:inherit;font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 .28rem;margin-left:.3rem;opacity:.8;white-space:nowrap}

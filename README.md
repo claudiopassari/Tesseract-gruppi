@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.52** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.53** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.53
+
+- **Descrizioni al passaggio in tutto il programma.** Fermando il mouse per 0,6 s su un pulsante, un comando, un'intestazione di colonna, un'icona o una voce compare una descrizione di ciò che fa, con la scorciatoia da tastiera se esiste (per esempio «Sorteggio dei gruppi F4»). Passando subito a un elemento vicino la nuova descrizione compare senza attendere di nuovo; scompare spostando il mouse, con un clic, scorrendo, scrivendo o con Esc.
+- La descrizione compare sotto l'elemento e, se sotto non c'è spazio, sopra; resta sempre dentro lo schermo.
+- Con la tastiera compare anche quando un comando riceve il fuoco; su telefono con la pressione prolungata, che mostra la descrizione senza eseguire il comando.
+- Sostituisce le descrizioni del browser, che comparivano in ritardo e con un aspetto diverso; i pulsanti con la sola icona mantengono il nome per i lettori di schermo.
+- Completate le descrizioni che mancavano: schede di navigazione, intestazioni e filtri delle colonne dell'elenco, comandi della mappa, del sorteggio, del calendario, degli abbinamenti e delle Impostazioni.
+- Interruttore «Descrizioni al passaggio» in Impostazioni › Aspetto, attivo di default, ricordato sul dispositivo.
 
 ## Novità della v0.52
 

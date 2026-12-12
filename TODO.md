@@ -6,7 +6,6 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.53** | Descrizioni al passaggio in tutto il programma: pulsanti, comandi, etichette, icone e oggetti, dopo 0,6 s (specifica sotto). | basso-medio |
 | **v0.54** | Avvisi e note informative in basso: barra di stato su PC e tablet, icona flottante su telefono, nessun avviso tra i comandi e i dati (specifica sotto). | medio |
 | **v0.55** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.56** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
@@ -20,7 +19,7 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
-## Specifica: descrizioni al passaggio (v0.53)
+## Specifica: descrizioni al passaggio (v0.53, fatta)
 
 Modello: VALICO, `src/js/37-appearance.js` (riquadro `#tip`, attributo `data-tip`, comparsa dopo 0,6 s, scorciatoia in `kbd`, interruttore nelle preferenze).
 
@@ -118,3 +117,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.51**: completezza dei dati (finestra, indicatore discreto sul pulsante «…», filtro «Dati incompleti»); test `tests/completezza.js`.
 
 **v0.52**: sesso (coppia: sempre marito uomo e moglie donna, cambiandone uno si adegua l'altro; singolo: va scelto, può restare «non indicato» ed è segnalato dalla completezza); dati dimostrativi riscritti (5 famiglie, 10 singoli, difetti voluti commentati in `src/js/02-dati-fittizi.js`); colonna Età più larga.
+
+**v0.53**: descrizioni al passaggio (`src/js/31-descrizioni.js`: un solo gestore, title convertiti in data-tip, elenco `TIP_MAPPA` delle descrizioni completate, tastiera e pressione prolungata, posizione sopra se manca spazio, interruttore in Impostazioni); test `tests/descrizioni.js`.
