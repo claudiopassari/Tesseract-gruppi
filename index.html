@@ -1752,7 +1752,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-avvb]');if
 /* ================= Dati fittizi ================= */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-function genera(){
+function genera(n){
   const f=rng(20261208);   /* casualità ripetibile, solo per la cronologia del calendario */
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   /* Dati dimostrativi (v0.52): 5 famiglie e 10 singoli, elenco fisso e leggibile. Dati completi, salvo alcuni difetti voluti
@@ -1786,6 +1786,7 @@ function genera(){
   per({nome:'Marta',cognome:'Leone',sesso:'F',tel:'+39 000 0000 118',nasc:'04/04/1987',email:'marta.leone@example.com',indirizzo:'Via Novara 160, 20153 Milano',lat:45.4800,lng:9.1350,ruoli:'carisma',carismaNota:'Missione in Asia'});
   per({nome:'Roberto',cognome:'Serra',sesso:'M',tel:'',nasc:'21/03/1970',indirizzo:'Viale Certosa 12, 20155 Milano',lat:45.4920,lng:9.1500,livello:-1});   /* non attivo (Ha lasciato): escluso dai controlli */
   per({nome:'Rita',cognome:'Villa',sesso:'F',tel:'+39 000 0000 120',nasc:'10/10/1940',indirizzo:'Via Palmanova 7, 20132 Milano',lat:45.5050,lng:9.2370,livello:0});   /* Salita al Padre */
+  if(n>out.length)aggiuntive(n,out,per,fam);
   out.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||(a.sesso<b.sesso?1:-1));
   /* cronologia di esempio nel calendario */
   const byId=new Map(out.map(p=>[p.id,p]));
@@ -1803,6 +1804,37 @@ function genera(){
   return {persone:out,eventi};
 }
 
+
+/* v0.56: variante con più persone (?demo=60), per provare il programma alla scala reale (60-70 persone).
+   Famiglie e singoli generati con una casualità ripetibile e separata da quella del calendario, così i primi
+   20 restano identici. Solo dati inventati: telefoni +39 000…, email @example.com, numeri civici casuali.
+   Pochi difetti voluti (commentati «DIFETTO»), in proporzione a quelli dei primi 20. */
+function aggiuntive(n,out,per,fam){
+  const g=rng(60060),pick=a=>a[Math.floor(g()*a.length)],tra=(a,b)=>a+Math.floor(g()*(b-a+1)),sì=p=>g()<p;
+  const NM=['Luca','Giovanni','Alessandro','Federico','Simone','Riccardo','Lorenzo','Filippo','Nicola','Enrico','Michele','Fabio','Claudio','Massimo','Antonio','Daniele','Tommaso','Pietro','Giacomo','Alberto'];
+  const NF=['Sara','Valentina','Federica','Alessia','Martina','Ilaria','Roberta','Cristina','Monica','Barbara','Silvia','Lucia','Francesca','Elisa','Beatrice','Camilla','Giorgia','Anna','Caterina','Veronica'];
+  const CG=['Rinaldi','Caruso','Ferri','Galli','Martini','Lombardi','Testa','Mariani','Pellegrini','Palumbo','Sala','Fabbri','Bellini','Benedetti','Guerra','Monti','Parisi','Cattaneo','Sartori','Longo','Vitale','Gentile','Morelli','Ferraro','D\'Amico','Bernardi','Rizzo','Grassi','Marchetti','Orlando','Villani','Neri'];
+  const VIE=['Via Mecenate','Viale Lombardia','Via Inganni','Via Washington','Via Novara','Viale Fulvio Testi','Via Ornato','Via Tortona','Via Bergognone','Via Plana','Via Ripamonti','Viale Corsica','Via Stradivari','Via Gallarate','Via Comasina','Via dei Missaglia','Via Rubattino','Via Mac Mahon','Via Lorenteggio','Via Padova'];
+  const RUOLI=['cant','lett','ost','cat','did','cant lett','',''];
+  const usati=new Set(out.map(p=>p.cognome));const cogn=()=>{let c,t=0;do c=pick(CG);while(usati.has(c)&&++t<40);usati.add(c);return c};   /* esaurita la lista, i cognomi si ripetono */
+  const data=(a,b)=>`${String(tra(1,28)).padStart(2,'0')}/${String(tra(1,12)).padStart(2,'0')}/${tra(a,b)}`;
+  const posto=()=>({indirizzo:`${pick(VIE)} ${tra(1,180)}, 201${String(tra(21,62)).padStart(2,'0')} Milano`,lat:+(45.44+g()*0.08).toFixed(4),lng:+(9.12+g()*0.13).toFixed(4)});
+  const liv=()=>pick([4,4,3,3,3,3,2,2,1]);
+  let tel=200,c=100,k=0;const T=()=>'+39 000 0000 '+(tel++);
+  const em=(no,co)=>(no+'.'+co).toLowerCase().replace(/[^a-z.]/g,'')+'@example.com';
+  while(out.length<n){k++;
+    if(n-out.length>=2&&k%5!==0&&k%5!==3){   /* famiglie e singoli alternati, circa 3 famiglie ogni 2 singoli */
+      const co=cogn(),m=pick(NM),f=pick(NF),an=tra(1958,1992),nf=tra(0,4),fig=Array.from({length:nf},()=>pick(NM.concat(NF))+' ('+data(Math.max(an+24,2000),2022)+')').join(', ');
+      const pp=posto(),dif=k===7?'ind':k===16?'email':'';
+      if(dif==='ind'){pp.indirizzo='';pp.lat=null;pp.lng=null}   /* DIFETTO (famiglia n. 7): indirizzo mancante */
+      fam(++c,pp.indirizzo,pp.lat==null?null:[pp.lat,pp.lng],{casa:sì(.5),auto:sì(.8),figli:fig,livello:liv(),dispS:sì(.9),dispM:sì(.9)},
+        {nome:m,cognome:co,sesso:'M',tel:T(),nasc:data(an,an),email:dif==='email'?m.toLowerCase()+'@example':em(m,co),ruoli:pick(RUOLI),idoneo:sì(.3)},   /* DIFETTO (famiglia n. 16): email non valida */
+        {nome:f,cognome:sì(.4)?co:cogn(),sesso:'F',tel:T(),nasc:data(an+tra(-3,3),an+tra(-3,3)),email:sì(.7)?em(f,co):'',ruoli:pick(RUOLI)});
+    }else{
+      const s=sì(.5)?'M':'F',no=pick(s==='M'?NM:NF),co=cogn(),pp=posto();
+      per(Object.assign(pp,{nome:no,cognome:co,sesso:s,tel:k===10?'':T(),nasc:data(1950,2002),email:sì(.8)?em(no,co):'',auto:sì(.5),casa:sì(.2),ruoli:pick(RUOLI),livello:liv(),idoneo:sì(.15),dispS:sì(.9),dispM:sì(.9)}));   /* DIFETTO (singolo n. 10): telefono mancante */
+    }}
+}
 /* ================= Stato ================= */
 const CLIENT_ID_FISSO='724989840732-ji76qebfifufk1le0t9a6rn2cem9iuoc.apps.googleusercontent.com';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
@@ -1887,7 +1919,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.55',SW_DATA='12/12/2026';
+const SW_VER='0.56',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1910,7 +1942,7 @@ function caricaDati(j){
   {const ss=coppieStessoSesso();if(ss.length){const t=`${ss.length} ${ss.length===1?'coppia è formata':'coppie sono formate'} da due persone dello stesso sesso (${ss.slice(0,3).map(unitLabelF).join('; ')}${ss.length>3?'…':''}). Verificare il sesso nell\'Elenco oppure separare la coppia.`;registra('sistema',t);setTimeout(()=>toast(t),900)}}
   if(MIGR.perso||MIGR.padre){const t=`Conversione dello Stato in Frequenza: ${MIGR.perso} «persi» diventano «Ha lasciato», ${MIGR.padre} «saliti al Padre» diventano «Salito al Padre». Verificare nell'Elenco e salvare.`;registra('sistema',t);setTimeout(()=>toast(t),600)}}
 function init(demo){
-  if(demo){const d=genera();S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)})}
+  if(demo){const d=genera(typeof demo==='number'?demo:20);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)})}
   else{S.persone=[];S.luoghi=[];S.registro=[];riindicizza();S.eventi=[]}
   Object.assign(G,{fileId:null,fileName:'',fileMod:null,origine:null,rev:1,ora:'',fitt:!!demo});resetDH();G.snap=contenuto()}
 /* ---- Registro e cronologia delle modifiche ---- */
@@ -3981,10 +4013,10 @@ async function backupMensile(){
   const n=`TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_automatico.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup automatico mensile creato: '+n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
 setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMensile().catch(()=>{})},6*36e5);
 /* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
-async function caricaDemo(silent){
+async function caricaDemo(silent,n){
   if(G.stato==='google'){toast('Con l\'account Google collegato i dati dimostrativi non sono disponibili.');return false}
   if(!silent&&(S.persone.length||G.sporco)){if(!await conferma('Carica dati dimostrativi','I dati attualmente in memoria saranno sostituiti da dati fittizi, che non vengono mai salvati. Il file originale non viene modificato. Continuare?','Carica'))return false}
-  init(true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast('Dati dimostrativi caricati: non vengono salvati.');return true}
+  init(n>20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} persone): non vengono salvati.`);return true}
 /* ---- Avvio e uscita ---- */
 async function avviaGoogle(){
   let lista=await fileDati();let nuovo=false,vuoto=false;
@@ -4288,11 +4320,11 @@ function rendiFileImp(){
     <div class="note" style="margin-bottom:.8rem"><span class="dot ${G.sporco?'sg-ko':'sg-ok'}" style="margin-top:.2rem"></span><span>${G.fileName?`File corrente: <b style="color:var(--ink)">${esc(G.fileName)}</b> (${G.origine==='drive'?'su Drive':'dal dispositivo'}).`:'Nessun file associato: il primo salvataggio crea il file dati.'} ${G.sporco?'Ci sono modifiche non salvate.':'Nessuna modifica da salvare.'}</span></div>
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg?'':' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
-    <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
+    <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo60" type="button"${gg?' disabled':''}>Versione con 60 persone</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
     <h3>Cartelle su Drive</h3>${riga('dati','File dati',DEF_CART.dati)}${riga('backup','Backup (mensili, manuali, di sicurezza)',DEF_CART.backup)}${riga('export','Esportazioni del calendario',DEF_CART.export)}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Più persone possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due persone cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='bk')backupManuale();else salva('sov');return}
+  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='demo60')caricaDemo(false,60);else if(a==='bk')backupManuale();else salva('sov');return}
   const k=b.dataset.pc||b.dataset.pd;if(!k)return;
   try{
     if(b.dataset.pd){S.impost.drive[k]=null;salvaImp(false);rendiFileImp();return}
@@ -4636,9 +4668,9 @@ S.impost.mappa={fornitore:'osm',chiave:''};
 renderTutto();mostra('fratelli');
 /* v0.55: prova rapida. Con «?demo» (o «#demo») nell'indirizzo il programma si apre direttamente con i dati
    dimostrativi, senza schermata iniziale e senza collegarsi a Google: il file su Drive non viene toccato. */
-const AVVIO_DEMO=new URLSearchParams(location.search).has('demo')||location.hash==='#demo';
+const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return v>20?Math.min(v,200):20})();
 (async()=>{
-  if(AVVIO_DEMO){await caricaDemo(true);mostra('fratelli');toast('Dati dimostrativi aperti dall\'indirizzo (?demo): non vengono salvati.');return}
+  if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('fratelli');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} persone): non vengono salvati.`);return}
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
   modaleAccesso();
 })();
@@ -4819,7 +4851,7 @@ const TIP_MAPPA=[
   ['[data-fa="sov"],[data-fc="sov"]','Salva subito i dati su Drive'],['[data-fa="bk"],[data-fc="bk"]','Crea una copia datata nella cartella Backup'],
   ['[data-fa="drive"],[data-fc="drive"]','Apre un file dati dalla cartella dei dati su Drive'],['[data-fa="recupera"],[data-fc="recupera"]','Sostituisce i dati con un backup scelto dall\'elenco'],
   ['[data-fa="loc"],[data-fc="loc"]','Apre un file dati salvato sul dispositivo'],['[data-fa="copia"],[data-fc="copia"]','Scarica una copia del file dati sul dispositivo'],
-  ['[data-fa="demo"]','Carica dati fittizi per provare il programma; non vengono salvati'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
+  ['[data-fa="demo"]','Carica circa 20 persone fittizie per provare il programma; non vengono salvate'],['[data-fa="demo60"]','Carica 60 persone fittizie, per provare il programma alla scala reale; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
   ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con una riga per persona'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con una riga per gruppo'],
   ['#x-ics','Esporta gli eventi in un file .ics, leggibile da qualsiasi calendario'],['#x-json','Esporta gli eventi in un file .json'],['#x-imp','Importa eventi da un file .ics o .json'],
   ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],

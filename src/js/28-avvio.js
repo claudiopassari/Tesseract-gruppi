@@ -27,9 +27,9 @@ S.impost.mappa={fornitore:'osm',chiave:''};
 renderTutto();mostra('fratelli');
 /* v0.55: prova rapida. Con «?demo» (o «#demo») nell'indirizzo il programma si apre direttamente con i dati
    dimostrativi, senza schermata iniziale e senza collegarsi a Google: il file su Drive non viene toccato. */
-const AVVIO_DEMO=new URLSearchParams(location.search).has('demo')||location.hash==='#demo';
+const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return v>20?Math.min(v,200):20})();
 (async()=>{
-  if(AVVIO_DEMO){await caricaDemo(true);mostra('fratelli');toast('Dati dimostrativi aperti dall\'indirizzo (?demo): non vengono salvati.');return}
+  if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('fratelli');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} persone): non vengono salvati.`);return}
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
   modaleAccesso();
 })();

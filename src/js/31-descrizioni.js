@@ -49,7 +49,7 @@ const TIP_MAPPA=[
   ['[data-fa="sov"],[data-fc="sov"]','Salva subito i dati su Drive'],['[data-fa="bk"],[data-fc="bk"]','Crea una copia datata nella cartella Backup'],
   ['[data-fa="drive"],[data-fc="drive"]','Apre un file dati dalla cartella dei dati su Drive'],['[data-fa="recupera"],[data-fc="recupera"]','Sostituisce i dati con un backup scelto dall\'elenco'],
   ['[data-fa="loc"],[data-fc="loc"]','Apre un file dati salvato sul dispositivo'],['[data-fa="copia"],[data-fc="copia"]','Scarica una copia del file dati sul dispositivo'],
-  ['[data-fa="demo"]','Carica dati fittizi per provare il programma; non vengono salvati'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
+  ['[data-fa="demo"]','Carica circa 20 persone fittizie per provare il programma; non vengono salvate'],['[data-fa="demo60"]','Carica 60 persone fittizie, per provare il programma alla scala reale; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
   ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con una riga per persona'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con una riga per gruppo'],
   ['#x-ics','Esporta gli eventi in un file .ics, leggibile da qualsiasi calendario'],['#x-json','Esporta gli eventi in un file .json'],['#x-imp','Importa eventi da un file .ics o .json'],
   ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],

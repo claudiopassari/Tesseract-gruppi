@@ -40,6 +40,18 @@ esegui(c, async browser => {
     await d.page.close();
   }
   {
+    const d = await apri(browser, 'index.html?demo=60');
+    await d.page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+    const r = await d.page.evaluate(() => { const T = window.__tesseract, P = T.S.persone, cp = T.completezza(P, T.complOpz());
+      return { n: P.length, coppie: P.filter(p => p.coppiaId != null).length / 2, schede: cp.schede.length, cogn: cp.schede.map(s => s.ps[0].cognome).sort().join(','),
+        ver: ['sab', 'mar'].map(m => { const v = T.verifica(m, 30); return v.omessi + v.dup; }) }; });
+    ok(r.n === 60 && r.coppie >= 15, '?demo=60: 60 persone, con coppie ' + JSON.stringify([r.n, r.coppie]));
+    ok(r.schede === 11 && /Morelli/.test(r.cogn) && /Orlando/.test(r.cogn) && /Vitale/.test(r.cogn), '?demo=60: difetti voluti dei primi 20 più 3 nuovi: ' + r.cogn);
+    ok(r.ver.every(x => x === 0), '?demo=60: integrità dei sorteggi');
+    ok(d.errori.length === 0, '?demo=60: senza errori ' + d.errori.join(' | '));
+    await d.page.close();
+  }
+  {
     const d = await apri(browser, 'index.html');
     await d.page.waitForFunction(() => document.querySelector('#ma-d'));
     await d.page.click('#ma-d'); await d.page.waitForTimeout(200);
