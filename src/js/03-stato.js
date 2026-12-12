@@ -8,7 +8,7 @@ const FATT={4:1,3:.55,2:.2,1:.04};
 const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',lat:45.4685,lng:9.1824},{id:2,nome:'Luogo B (esempio)',ind:'Via Esempio 2, 20100 Milano',lat:45.4521,lng:9.2034},{id:3,nome:'Luogo C (esempio)',ind:'Via Esempio 3, 20100 Milano',lat:45.4803,lng:9.1702}];
 const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},racc:{url:'',chiave:'',codice:'',aperta:null,scade:'',scaduta:false,inAttesa:null},tema:'scuro',font:'sistema',regCiclo:'chiedi',descFmt:'esteso'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
-const S={persone:[],byId:new Map(),eventi:[],luoghi:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
+const S={persone:[],byId:new Map(),eventi:[],luoghi:[],unite:[],respinti:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},serie:{b:[],i:0},serieM:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
   cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapR:new Set(),mapRM:'O',mapVis:{fr:true,lu:true}};
 const MAPH=new Set();let MAPANC=null;
@@ -54,7 +54,7 @@ function testoStruttura(e,fmt){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';c
 }
 const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
 const ordina=()=>{S.persone.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it')||(a.sesso<b.sesso?1:-1))};
-const nuovoId=()=>S.persone.reduce((m,p)=>Math.max(m,p.id),0)+1;
+const nuovoId=()=>Math.max(S.persone.reduce((m,p)=>Math.max(m,p.id),0),...(S.unite||[]).map(r=>+r.da||0))+1;  /* un identificativo unito non si riusa */
 const nuovaCoppia=()=>S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0)+1;
 /* Email della singola persona (v0.49): spazi tolti, minuscole. Il controllo del formato avvisa ma non blocca. Non è un dato comune ai coniugi. */
 const normEmail=s=>String(s==null?'':s).replace(/\s+/g,'').toLowerCase();
@@ -82,15 +82,19 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)});
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
-const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.62',SW_DATA='12/12/2026';
-const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
+const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
+const SW_VER='0.63',SW_DATA='12/12/2026';
+const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
+/* v0.63: persone unite (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
+function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
+function normRespinti(a){return [...new Set((Array.isArray(a)?a:[]).map(k=>{const m=/^(\d+)-(\d+)$/.exec(String(k));return m&&m[1]!==m[2]?Math.min(+m[1],+m[2])+'-'+Math.max(+m[1],+m[2]):null}).filter(Boolean))]}
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
   const vecchio=(+j.versione||1)<3;let riall=0;
   S.persone=(j.persone||[]).map(p=>{if(vecchio&&p&&!p.stato&&(+p.livello===0||+p.livello===-1)){p.livello=-1-(+p.livello);riall++}return normP(p)});
   const lu=j.luoghi||(j.impost&&j.impost.luoghi)||[];
   S.luoghi=lu.map((l,i)=>({id:+l.id||i+1,nome:String(l.nome||''),ind:String(l.ind||''),lat:typeof l.lat==='number'?l.lat:null,lng:typeof l.lng==='number'?l.lng:null}));
+  S.unite=normUnite(j.unite);S.respinti=normRespinti(j.respinti);
   const im=j.impost||{};
   if(im.orari)S.impost.orari=Object.assign({},S.impost.orari,im.orari);
   if(im.regCiclo)S.impost.regCiclo=im.regCiclo;
@@ -106,21 +110,21 @@ function caricaDati(j){
   {const ss=coppieStessoSesso();if(ss.length){const t=`${ss.length} ${ss.length===1?'coppia è formata':'coppie sono formate'} da due persone dello stesso sesso (${ss.slice(0,3).map(unitLabelF).join('; ')}${ss.length>3?'…':''}). Verificare il sesso nell\'Elenco oppure separare la coppia.`;registra('sistema',t);setTimeout(()=>toast(t),900)}}
   if(MIGR.perso||MIGR.padre){const t=`Conversione dello Stato in Frequenza: ${MIGR.perso} «persi» diventano «Ha lasciato», ${MIGR.padre} «saliti al Padre» diventano «Salito al Padre». Verificare nell'Elenco e salvare.`;registra('sistema',t);setTimeout(()=>toast(t),600)}}
 function init(demo){
-  if(demo){const d=genera(typeof demo==='number'?demo:20);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)})}
-  else{S.persone=[];S.luoghi=[];S.registro=[];riindicizza();S.eventi=[]}
+  if(demo){const d=genera(typeof demo==='number'?demo:20);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.unite=[];S.respinti=[];S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)})}
+  else{S.persone=[];S.luoghi=[];S.unite=[];S.respinti=[];S.registro=[];riindicizza();S.eventi=[]}
   Object.assign(G,{fileId:null,fileName:'',fileMod:null,origine:null,rev:1,ora:'',fitt:!!demo});resetDH();G.snap=contenuto()}
 /* ---- Registro e cronologia delle modifiche ---- */
 let DH={u:[],r:[],cur:'',ch:null,t:0};
-const statoDati=()=>JSON.stringify({p:S.persone,l:S.luoghi});
-function resetDH(){DH={u:[],r:[],cur:statoDati(),ch:null,t:0};aggiornaUndo();try{geoBase()}catch(e){}}
+const statoDati=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,r:S.respinti});
+function resetDH(){DH={u:[],r:[],cur:statoDati(),ch:null,t:0};aggiornaUndo();try{geoBase()}catch(e){}try{unBase()}catch(e){}}
 function registra(tipo,m){S.registro.push({t:new Date().toISOString(),tipo,m});if(S.registro.length>1000)S.registro.splice(0,S.registro.length-1000)}
 function modificato(desc,chiave){Mappa.sporca=true;const n=statoDati();
   if(n!==DH.cur){const t=Date.now();
     if(!(chiave&&DH.ch===chiave&&t-DH.t<2500)){DH.u.push({s:DH.cur,d:desc||'Modifica'});if(DH.u.length>100)DH.u.shift();registra('dati',desc||'Modifica')}
     DH.r=[];DH.cur=n;DH.ch=chiave||null;DH.t=t}
-  aggiornaIndicatore();aggiornaUndo();try{geoOsserva()}catch(e){}}
+  aggiornaIndicatore();aggiornaUndo();try{geoOsserva()}catch(e){}try{unOsserva()}catch(e){}}
 function applicaStato(s){const o=JSON.parse(s),ids=new Set(S.persone.map(p=>p.id));
-  S.persone=o.p;S.luoghi=o.l;riindicizza();try{geoBase()}catch(e){}
+  S.persone=o.p;S.luoghi=o.l;S.unite=o.u||[];S.respinti=o.r||[];riindicizza();try{geoBase()}catch(e){}try{unBase();unRimappaTutti();unAvviso()}catch(e){}
   if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
   if(!S.byId.has(S.selId))S.selId=null;Mappa.sporca=true;
   rendiFratelli();rendiDettaglio();rendiLuoghi();rendiMapLista();rendiBoard('sab');rendiBoard('mar')}

@@ -66,6 +66,16 @@ esegui(c, async browser => {
   ok(sx[2] === 'F' && sx[3] === 'M', 'sesso: coniuge dedotto');
   ok(sx[4] === 'M' && sx[5] === 'F', 'sesso: coppia senza valori, marito e moglie per ordine di inserimento');
 
+  // Unione dei contatti (v0.63): i file precedenti non hanno «unite» né «respinti» e si aprono con elenchi vuoti; i nuovi campi si conservano e si normalizzano.
+  const un = await page.evaluate(f => { const { S, caricaDati, datiFile } = window.__tesseract;
+    caricaDati(JSON.parse(JSON.stringify(f))); const vuoti = [S.unite.length, S.respinti.length];
+    const g = JSON.parse(JSON.stringify(f)); g.unite = [{ da: 90, a: 1 }, { da: 90, a: 1 }, { da: 'x', a: 2 }, { da: 3, a: 3 }, null]; g.respinti = ['5-2', '2-5', 'abc', '4-4', '1-3'];
+    caricaDati(g); const letti = [JSON.stringify(S.unite), JSON.stringify(S.respinti)]; const w = datiFile();
+    return { vuoti, letti, scritti: [JSON.stringify(w.unite), JSON.stringify(w.respinti)], versione: w.versione }; }, FILE_V1);
+  ok(un.vuoti[0] === 0 && un.vuoti[1] === 0, 'unione: file senza i nuovi campi, elenchi vuoti');
+  ok(un.letti[0] === JSON.stringify([{ da: 90, a: 1 }]) && un.letti[1] === JSON.stringify(['2-5', '1-3']), 'unione: valori non validi o ripetuti scartati ' + un.letti.join(' '));
+  ok(un.scritti[0] === un.letti[0] && un.scritti[1] === un.letti[1] && un.versione === 3, 'unione: i nuovi campi si scrivono nel file senza cambiare la versione dello schema');
+
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });

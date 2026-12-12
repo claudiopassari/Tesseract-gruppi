@@ -127,3 +127,17 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .glos dl{margin:.5rem 0 .2rem;display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem}
 .glos dt{font-weight:600}.glos dd{margin:0;line-height:1.45}
 @media (max-width:560px){.glos dl{grid-template-columns:1fr;gap:0}.glos dd{margin-bottom:.4rem}}
+/* v0.63: confronto per l'unione dei contatti */
+.un-sc{max-height:46vh;overflow:auto;border:1px solid var(--bd);border-radius:.5rem}
+.unt{width:100%;border-collapse:collapse;font-size:.86rem}
+.unt th,.unt td{padding:.35rem .55rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--bd)}
+.unt thead th{position:sticky;top:0;background:var(--bg2,var(--bg));font-size:.74rem;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.unt tbody th{font-weight:600;white-space:nowrap;color:var(--mut)}
+.unt tr.und td,.unt tr.und th{background:color-mix(in srgb,var(--acc,#d4a72c) 12%,transparent)}
+.unr{display:flex;gap:.4rem;align-items:flex-start;cursor:pointer}
+.unr input{margin-top:.15rem}
+.un-ug{margin-top:.5rem;font-size:.84rem}
+.un-ug summary{cursor:pointer;color:var(--mut)}
+.modal:has(.un-w){width:min(58rem,96vw);max-width:min(58rem,96vw)}
+.unt td:nth-child(2),.unt td:nth-child(3){width:34%}
+.unt td:nth-child(4){width:7rem}

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.62** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.63** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.63
+
+- **Unione dei contatti simili**: il programma propone, decidi tu. Dopo ogni aggiunta o importazione (nuova persona, riga «Aggiungi», CSV/Excel, moduli applicati) le persone nuove sono confrontate con quelle esistenti. Indizio **forte**: stesso telefono o stessa email; **medio**: stesso cognome e nome simile (accenti, iniziale, nome incompleto, refuso di una lettera) oppure nome e cognome invertiti; **debole**: stesso indirizzo o stesse coordinate, che conta solo insieme a un altro indizio. Mai proposte tra i due coniugi della stessa coppia, né tra persone di sesso diverso, né per schede senza nome.
+- La proposta compare nella barra di stato e in Avvisi e notifiche («Da fare»), con «Esamina»; non si apre nessuna finestra da sola. Il comando **«Cerca doppioni…»** nel menu dell'elenco (accanto a «Completezza dei dati…») ripete il confronto su tutte le schede.
+- **Confronto campo per campo**: i valori diversi sono evidenziati e per ciascuno si sceglie quale tenere; per figli, ruoli e preparazioni precedenti anche l'unione dei due. La scheda tenuta è proposta in base ai dati compilati (a parità, agli eventi nel calendario, poi alla più vecchia) e si può invertire. «Unisci» oppure «Non sono la stessa persona»: la proposta respinta non ritorna e il rifiuto è salvato nel file dati, quindi vale su tutti i dispositivi.
+- **Riferimenti**: l'identificativo della persona eliminata resta registrato nel file dati («unite») e viene sostituito con quello conservato negli eventi del calendario (unità e referenti dei gruppi), nei gruppi in corso e nelle coppie, senza riscrivere gli eventi su Google: così non si perdono preparazioni, contatori e storico. L'identificativo eliminato non viene mai riassegnato.
+- **Famiglia**: se la scheda tenuta è singola e l'altra è in una coppia, prende il suo posto nella coppia (nessun coniuge perso); se sono in coppie diverse, il coniuge dell'altra coppia resta singolo, con un avviso.
+- **Sicurezza**: con Google collegato, backup di sicurezza prima di unire; una sola voce nel registro; annullabile e ripetibile con Ctrl+Z (anche gli eventi tornano com'erano).
+- **Fusione tra dispositivi**: unioni e rifiuti si fondono a tre vie. Se un dispositivo unisce due persone mentre un altro modifica quella eliminata, la modifica passa alla persona conservata e la persona eliminata non risorge.
+- Nuovi campi facoltativi nel file dati: `unite` e `respinti` (vuoti nei file precedenti, che si aprono senza perdite; versione dello schema invariata).
 
 ## Novità della v0.62
 

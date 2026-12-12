@@ -43,7 +43,7 @@ esegui(c, async browser => {
 
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
-    return JSON.parse(JSON.stringify({ versione: 3, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi,
+    return JSON.parse(JSON.stringify({ versione: 3, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti,
       impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt }, registro: S.registro })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
@@ -123,5 +123,48 @@ esegui(c, async browser => {
   await page.waitForTimeout(900);
   const gq = await page.evaluate(() => { const T = window.__tesseract; T.modificato('Modifica qualsiasi'); return new Promise(r => setTimeout(() => r(T.GQ.q.length + (T.GQ.on ? 1 : 0)), 900)); });
   ok(gq === 0, 'indirizzo arrivato con la sincronizzazione: non accodato qui (' + gq + ')');
+
+  // Unione dei contatti (v0.63). A) un altro dispositivo unisce due persone mentre qui si modifica quella eliminata:
+  // la modifica passa alla persona conservata e la persona eliminata non risorge.
+  await page.evaluate(() => { window.__tesseract.G.fitt = true; });
+  remoto = await file();
+  await page.evaluate(() => window.__tesseract.integraRemoto('u0'));
+  const sing = remoto.persone.filter(p => p.coppiaId == null).map(p => p.id), [s1, s2, s3, s4] = sing;
+  remoto = JSON.parse(JSON.stringify(remoto));
+  remoto.persone = remoto.persone.filter(p => p.id !== s2);
+  remoto.unite = [{ da: s2, a: s1 }];
+  await page.evaluate(id => { window.__tesseract.S.byId.get(id).tel = '3339998877'; }, s2);
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('u1')) === true, 'unione remota: integrata');
+  const ua = await page.evaluate(([k, d]) => { const { S } = window.__tesseract; return { gone: !S.byId.has(d), tel: S.byId.get(k).tel, unite: JSON.stringify(S.unite) }; }, [s1, s2]);
+  ok(ua.gone, 'unione remota e modifica locale: la persona eliminata non risorge');
+  ok(ua.tel === '3339998877', 'unione remota e modifica locale: la modifica non va persa (passa alla persona conservata): ' + ua.tel);
+  ok(ua.unite === JSON.stringify([{ da: s2, a: s1 }]), 'unione remota: registrata anche qui');
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('u2')) === false, 'unione remota: stato stabile');
+
+  // B) qui si unisce, l'altro dispositivo modifica la persona eliminata nello stesso intervallo.
+  remoto = await file();
+  await page.evaluate(() => window.__tesseract.integraRemoto('u3'));
+  remoto = JSON.parse(JSON.stringify(remoto));
+  remoto.persone.find(p => p.id === s4).email = 'modifica.remota@example.com';
+  ok(await page.evaluate(([k, d]) => window.__tesseract.unUnisci(k, d, {}), [s3, s4]), 'unione locale eseguita');
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('u4')) === true, 'unione locale e modifica remota: integrazione con cambiamenti');
+  const ub = await page.evaluate(([k, d]) => { const { S } = window.__tesseract; return { gone: !S.byId.has(d), email: S.byId.get(k).email, unite: JSON.stringify(S.unite.filter(r => r.da === d)) }; }, [s3, s4]);
+  ok(ub.gone, 'unione locale e modifica remota: la persona eliminata non risorge');
+  ok(ub.email === 'modifica.remota@example.com', 'unione locale e modifica remota: la modifica non va persa: ' + ub.email);
+  ok(ub.unite === JSON.stringify([{ da: s4, a: s3 }]), 'unione locale: registrazione conservata');
+  // Dopo il salvataggio dell'altro dispositivo la situazione è stabile.
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('u5')) === false, 'unione locale: stato stabile');
+
+  // C) rifiuti: due dispositivi respingono coppie diverse, entrambe si conservano; un annullamento locale toglie solo il proprio.
+  remoto = await file();
+  await page.evaluate(() => window.__tesseract.integraRemoto('u6'));
+  remoto = JSON.parse(JSON.stringify(remoto));
+  remoto.respinti = ['5-6'];
+  await page.evaluate(() => { window.__tesseract.S.respinti.push('7-8'); });
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('u7')) === true, 'rifiuti: integrazione');
+  ok(await page.evaluate(() => JSON.stringify([...window.__tesseract.S.respinti].sort())) === JSON.stringify(['5-6', '7-8']), 'rifiuti di due dispositivi uniti');
+  ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

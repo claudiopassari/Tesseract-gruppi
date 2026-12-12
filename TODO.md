@@ -6,7 +6,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.63** | Unione dei contatti simili: il programma propone, l'utente decide; confronto campo per campo e scelta del valore da tenere (specifica sotto). | alto |
 | **v0.64** | Elenco e glossario: maschera di inserimento rapido in serie con «Salva e nuovo»; interruttore «Con i figli» nella vista dei fratelli e correzioni della vista Figli; «membro» diventa «fratello» in tutta l'interfaccia (specifiche sotto). | basso-medio |
 | **v0.65** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
 | **v0.66** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
@@ -21,7 +20,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 1 (fatto) | v0.58 (vista Figli, luoghi, testo degli eventi), v0.59 (File e salvataggi, glossario) | — |
 | 2 (fatto) | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
 | 3 (fatto) | v0.62 (indirizzi e georeferenziazione automatica) | prova a mano con circa 60 persone; v0.62 **stabile** |
-| **4** | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
+| **4** | v0.63 (unione dei contatti, fatta) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
 | 5 | v0.65 (marcatura e storico) e v0.66 (serie e mese) | prova a mano; v0.65 **stabile** |
 | da soli | v0.67 revisione grafica (prima si sceglie tra bozze), v0.68 cruscotto, v0.69 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
@@ -76,7 +75,7 @@ Una sezione unica in cui l'utente trova tutto ciò che il programma gli ha segna
 - **Proposte** (da realizzare con la v0.63, quando esistono le proposte): il programma non decide mai al posto dell'utente; una proposta respinta («Non sono la stessa persona») non si ripropone e il rifiuto si salva nel file dati, perché valga per tutti i dispositivi (nuovo campo con valore predefinito, `compatibilita.js` e `sincronizzazione.js`).
 - Test `tests/notifiche.js`: voce «Da fare» che compare e sparisce con il dato corretto; cronologia che conserva i messaggi dopo il riavvio e non entra nel file dati; contatore azzerato all'apertura; comandi delle voci che aprono la finestra giusta.
 
-## Specifica: unione dei contatti simili (v0.63)
+## Specifica: unione dei contatti simili (v0.63, fatta)
 
 Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (persona già in elenco che compila il modulo, importazione ripetuta, nome scritto diversamente). Oggi nessun controllo dei doppioni.
 
@@ -85,7 +84,7 @@ Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (per
 - **Rischio principale: i riferimenti.** Contatori, ciclo, abbinamenti e storico derivano dagli identificativi salvati negli eventi del calendario. Unendo due persone l'identificativo eliminato va rimappato su quello conservato ovunque compaia (eventi, ciclo, gruppi, coppie), altrimenti si perdono preparazioni. Prima del codice: inventario di tutti i punti in cui si salva un identificativo di persona.
 - **Annullabile** con Ctrl+Z e registrata nel registro delle modifiche; backup di sicurezza prima di unire.
 - **Fusione a tre vie**: unione su un dispositivo mentre l'altro modifica una delle due persone; la modifica non deve andare persa né resuscitare la persona eliminata (`sincronizzazione.js`).
-- **Persone di famiglie diverse** (da decidere prima del codice): se i due doppioni stanno in famiglie diverse (per esempio uno coniuge in una coppia, l'altro singolo), si sceglie quale famiglia resta; il controllo all'aggiunta lo rende raro, perché il nominativo nuovo non ha ancora storia.
+- **Persone di famiglie diverse** (deciso): la scheda tenuta è quella con più dati compilati (a parità più eventi nel calendario, poi la più vecchia), invertibile dall'utente; se è singola e l'altra è in una coppia ne prende il posto nella coppia, se sono in coppie diverse il coniuge dell'altra resta singolo con un avviso; il controllo all'aggiunta lo rende raro, perché il nominativo nuovo non ha ancora storia.
 - Test `tests/unione.js`: candidati attesi sui dati dimostrativi (aggiungere un doppione voluto, segnato «DIFETTO»), nessuna proposta tra coniugi, rimappatura degli identificativi negli eventi, annullamento, proposta respinta che non ritorna.
 
 ## Specifica: maschera di inserimento rapido (v0.64)
@@ -230,3 +229,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.61**: elenco come tabella a celle, parte 2 (colonna «#», selezione di righe con clic, Ctrl, Maiusc, Alt+trascina e Ctrl+A, che resta al riordino e perde le righe filtrate; Canc che elimina le righe selezionate con una conferma o svuota la cella; copia e incolla di celle anche con Excel, con la normalizzazione della scrittura a mano e il riepilogo degli scarti; riga «Aggiungi» e Alt+Invio con il controllo dei doppioni; una voce di Annulla per operazione); test in `tests/tabella.js`.
 
 **v0.62**: georeferenziazione automatica in sottofondo (`src/js/14-luoghi-geocodifica.js`: coda unica `GQ`, indirizzi osservati a ogni `modificato`, esclusi dati dimostrativi e indirizzi arrivati con la sincronizzazione; nessun filtro di area, Italia preferita; cascata e stima del civico dai civici vicini con Photon; testo dell'indirizzo mai modificato, civico conservato nel completamento; coda ferma senza rete con «Riprova» in barra e in «Da fare»; completezza `geo` «Da verificare»; interruttore in Impostazioni → Mappa); test in `tests/geocodifica.js` e `tests/sincronizzazione.js`. Da provare con il servizio vero e circa 60 persone prima di dichiararla **stabile**.
+
+**v0.63**: unione dei contatti simili (`src/js/34-unione.js`: rilevamento forte, medio e debole sulle sole persone nuove, comando «Cerca doppioni…» nel menu dell'elenco, finestra di confronto campo per campo, rimappatura degli identificativi con la tabella `unite` nel file dati e `e.orig` negli eventi, rifiuti in `respinti`, fusione a tre vie con `unisciChiavi` e `fondiUnite`); test in `tests/unione.js`, `tests/sincronizzazione.js` e `tests/compatibilita.js`.

@@ -12,6 +12,7 @@ function daG(ev){
   const e={id:ev.id,tipo:pr.tess&&(pr.tipo==='sabato'||pr.tipo==='martedi')?pr.tipo:'altro',titolo:ev.summary||'(senza titolo)',inizio,fine,luogo:ev.location||'',descrizione:daHtml(ev.description||''),tuttoGiorno:tg,membri:[]};
   if(pr.tess&&e.tipo!=='altro'){let s='';const n=+pr.n||0;for(let i=0;i<n;i++)s+=pr['s'+i]||'';
     try{const j=JSON.parse(s);if(j.u){e.unita=j.u;e.membri=j.u.flat()}else if(j.g){e.gruppi=j.g.map(g=>({unita:g.u,resp:g.r}));e.membri=e.gruppi.flatMap(g=>g.unita).flat()}}catch(x){}}
+  try{unRimappaEv(e)}catch(x){}
   return e}
 function perG(o,agg){
   const pr={tess:'1',tipo:o.tipo},st=o.unita?{u:o.unita}:o.gruppi?{g:o.gruppi.map(g=>({u:g.unita,r:g.resp}))}:null;let n=0;

@@ -24,6 +24,7 @@ function daFare(){const v=[];let G0,ok=true;try{G0=G;S.persone}catch(e){ok=false
     const n={};r.schede.forEach(s=>{const lv=s.voci.reduce((m,x)=>COMPL_LIV.findIndex(l=>l[0]===x.liv)<COMPL_LIV.findIndex(l=>l[0]===m)?x.liv:m,'dubbi');n[lv]=(n[lv]||0)+1});
     const PL={grave:['grave','gravi'],imp:['importante','importanti'],utile:['utile','utili'],dubbi:['da verificare','da verificare']},d=COMPL_LIV.filter(l=>n[l[0]]).map(l=>n[l[0]]+' '+PL[l[0]][n[l[0]]===1?0:1]).join(', ');
     v.push({id:'compl',liv:n.grave||n.imp?'avv':'info',t:r.schede.length===1?'Dati incompleti: 1 scheda':'Dati incompleti: '+r.schede.length+' schede',d:'Per gravità: '+d+'.',b:'Apri',fn:apriCompletezza})}}
+  try{const n=unValide().length;if(n)v.push({id:'unioni',liv:'avv',t:n===1?'Possibile doppione tra i contatti':n+' possibili doppioni tra i contatti',d:'Il programma propone, decidi tu: confronta i dati e scegli se unire le schede.',b:'Esamina',fn:unApri})}catch(e){}
   try{if(GQ.ferma&&GQ.q.length){const n=GQ.q.length;v.push({id:'geo',liv:'avv',t:GEO_TIT[GQ.ferma]||GEO_TIT.rete,d:`${n} ${n===1?'indirizzo':'indirizzi'} in attesa di una posizione sulla mappa.`,b:'Riprova',fn:geoRiprendi})}}catch(e){}
   return v}
 const NOTIF_LIV={info:0,avv:1,err:2};
