@@ -206,6 +206,12 @@ Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, p
 
 ## Rimandato
 
+Decisioni dell'utente (dicembre 2026): prova della v0.62 con circa 60 persone rimandata; riga di intestazione con le sigle degli stati nella vista Compatta e ruoli troncati a schermo stretto rimandati; pagina «salita» dopo le Impostazioni da telefono: non più ricapitata, resta la protezione di v0.65.1.
+
+Conversioni (eventuale, a parte): i testi già scritti negli eventi di Google Calendar con le parole vecchie («persone», «membri») e il foglio Excel «Persone» (elenco dei fratelli, con il foglio «Istruzioni») non si toccano; una conversione riscriverebbe gli eventi con anteprima e conferma e rinominerebbe il foglio facendo leggere entrambi i nomi.
+
+Alias dei fratelli uniti (v0.63): gli eventi su Google conservano gli identificativi vecchi, tradotti in memoria da `unAlias`. Nessuna riscrittura su Google; lo storico delle pubblicazioni della v0.66 deve passare dalla stessa traduzione.
+
 Icona dell'applicazione (bassa priorità): l'attuale è poco curata. Alcune bozze a confronto, poi la scelta definitiva; sostituirla in tutte le dimensioni (scheda del browser, schermata iniziale del telefono).
 
 Tutta la raccolta dati: importazione diretta da Tally, rimozione del modulo interno, notifica di nuove risposte, email del coniuge dal modulo. Per ora Tally si usa a mano; per la prima importazione c'è il convertitore provvisorio `tools/tally-csv.js` (esportazione CSV di Tally → CSV di Tesseract, test in `tests/tally.js`), da sostituire con l'importazione vera. Restano invariati e da non toccare `modulo.html`, `Ricevitore_Tesseract.gs`, il testo per WhatsApp e `MODULO_VER`. Da verificare prima di riprenderla: sede e conservazione dei dati presso Tally (l'appartenenza a una comunità religiosa è dato sensibile, GDPR art. 9).
@@ -253,3 +259,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.65.2**: densità «Compatta» tra Base ed Estesa (`PR_COMP`, `modoComp`, `cptRiga`, `cptStato` in `04-elenco.js`; stili `.compm` in `15-sovrapposizioni.css`), sola lettura, stati dei coniugi a icona unica o doppia; test in `tests/formati.js`.
 
 **v0.65.3**: vista Compatta con colonne fluide a due righe (`cptRiga` in `04-elenco.js`, stili `.mk` in `15-sovrapposizioni.css`), predefinita su smartphone per chi non ha una scelta salvata.
+
+**v0.65.4**: «Unisci come famiglia» con elenco e ricerca (`dlgFamiglia`, `unisciFamiglia` in `10-date.js`), «Salva e unisci come famiglia…» nella maschera per il singolo, segnale forte dei doppioni non più sufficiente da solo; test in `tests/inserimento.js` e `tests/unione.js`.

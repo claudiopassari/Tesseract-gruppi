@@ -43,7 +43,7 @@ function unConfronta(p,q){if(!p||!q||p.id===q.id)return null;if(p.coppiaId!=null
   if(p.email&&q.email&&normEmail(p.email)===normEmail(q.email)){forte=true;mot.push('stessa email')}
   if(unCogEq(p.cognome,q.cognome)){const s=unNomeSim(p.nome,q.nome);if(s){media=true;mot.push(s==='uguale'?'stesso nome e cognome':'stesso cognome e nome simile ('+(s==='iniziale'?'iniziale':s==='parziale'?'nome incompleto':'scritto in modo diverso')+')')}}
   else if(unNomeSim(p.nome,q.cognome)&&unNomeSim(p.cognome,q.nome)&&unN(p.nome)!==unN(p.cognome)){media=true;mot.push('nome e cognome invertiti')}
-  if(!forte&&!media)return null;
+  if(!media)return null; /* v0.65.4: telefono o email uguali non bastano da soli (genitori e figli adulti, numeri condivisi): serve anche un nome simile */
   let deb=false;const ia=unN(p.indirizzo),ib=unN(q.indirizzo);
   if(ia&&ia===ib){deb=true;mot.push('stesso indirizzo')}else if(p.lat!=null&&q.lat!=null&&Math.abs(p.lat-q.lat)<1e-5&&Math.abs(p.lng-q.lng)<1e-5){deb=true;mot.push('stesse coordinate')}
   return {liv:forte?'forte':'media',deb,motivi:mot}}

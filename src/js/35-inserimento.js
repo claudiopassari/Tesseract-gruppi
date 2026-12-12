@@ -43,7 +43,7 @@ function insDisegna(h){const k=INS.passo,fam=INS.tipo==='fam',ps=INS_PASSI[INS.t
     foot=`<button class="btn" id="ins-x" type="button" title="Chiude la maschera (Esc)">Chiudi</button>`}
   else{
     if(k==='fine'){b.innerHTML=insRiepilogo();
-      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn" data-a="altro" type="button" title="Salva e torna alla scelta Famiglia o Singolo (Ctrl+Invio)">Salva e aggiungi un altro</button><button class="btn pri" data-a="salva" type="button" title="Salva e chiude la maschera">Salva</button>`}
+      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button>${INS.tipo==='sing'?'<button class="btn" data-a="famiglia" type="button" title="Salva e apre l\'elenco dei fratelli con cui formare una famiglia">Salva e unisci come famiglia…</button>':''}<button class="btn" data-a="altro" type="button" title="Salva e torna alla scelta Famiglia o Singolo (Ctrl+Invio)">Salva e aggiungi un altro</button><button class="btn pri" data-a="salva" type="button" title="Salva e chiude la maschera">Salva</button>`}
     else if(k==='figli'&&INS.sub==='chiedi'){const n=INS.figli.length;
       b.innerHTML=`<div class="ins-s"><h3>I figli</h3><div class="ins-fl">${n?`<b>Già indicati:</b> ${esc(insFigliTxt())}`:'<span class="mut">Nessun figlio indicato.</span>'}</div><p style="margin:.5rem 0 0">${n?'Vuoi aggiungerne un altro?':'Ci sono figli da aggiungere?'}</p></div>`;
       foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn" data-a="figlio" type="button">Aggiungi un figlio</button><button class="btn pri" data-a="avanti" type="button">Avanti</button>`}
@@ -77,6 +77,8 @@ function insIndietro(h){const ps=INS_PASSI[INS.tipo],i=ps.indexOf(INS.passo);if(
   if(i<=0){INS.tipo=null;INS.passo='tipo'}else INS.passo=ps[i-1];insDisegna(h)}
 function insScegli(h,t){INS.tipo=t;LS.s('insTipo',t);INS.passo=INS_PASSI[t][0];INS.sub='chiedi';insDisegna(h)}
 function insAzzera(){INS.tipo=null;INS.passo='tipo';INS.sub='chiedi';INS.v={};INS.figli=[];INS.geo=null;INS.chiedi=false}
+/* Singolo appena salvato: elenco dei fratelli con cui formare una famiglia. */
+async function insUnisci(p0){const c=await dlgFamiglia(p0);if(!c||c.coppiaId!=null||p0.coppiaId!=null)return;unisciFamiglia(p0,c);rendiFratelli();rendiDettaglio();toast(`Famiglia formata: ${nomeC(p0)} e ${nomeC(c)}.`)}
 /* Dopo l'ultimo salvataggio o alla chiusura: la lista mostra l'ultimo inserito. */
 function insFine(){const h=$('#host');h.onkeydown=null;chiudiHost();
   if(!INS.ids.length)return;const id=INS.ids[INS.ids.length-1];INS.ids=[];INS.n=0;INS.ultimo='';INS.lista=[];
@@ -111,7 +113,7 @@ function apriInserimento(){insAzzera();INS.n=0;INS.ultimo='';INS.ids=[];INS.list
       const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
       if(k==='avanti')insAvanti(h);else if(k==='indietro')insIndietro(h);
       else if(k==='figlio'){INS.sub='scrivi';insDisegna(h)}else if(k==='fsalva')insFiglioSalva(h);else if(k==='fanulla'){INS.sub='chiedi';insDisegna(h)}
-      else if(k==='salva'){if(insSalva(h,false))insFine()}else if(k==='altro')insSalva(h,true)});
+      else if(k==='salva'){if(insSalva(h,false))insFine()}else if(k==='famiglia'){if(insSalva(h,false)){const p0=S.byId.get(INS.ids[INS.ids.length-1]);insFine();if(p0)insUnisci(p0)}}else if(k==='altro')insSalva(h,true)});
     h.onkeydown=e=>{if(!$('#ins-w',h)){h.onkeydown=null;return}
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();insAnnulla(h);return}
       const tx=e.target.closest('input,select,textarea');

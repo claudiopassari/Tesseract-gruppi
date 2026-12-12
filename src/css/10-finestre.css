@@ -161,3 +161,11 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .ins-fl{font-size:.84rem;margin:.1rem 0 .4rem}
 .ins-r{display:grid;grid-template-columns:7rem 1fr;gap:.25rem .8rem;margin:.2rem 0;font-size:.9rem}
 .ins-r dt{color:var(--mut)}.ins-r dd{margin:0}
+/* v0.65.4: elenco per «Unisci come famiglia» */
+.modal:has(.fam-w){width:min(30rem,96vw)}
+.fm-l{max-height:50vh;overflow-y:auto;border:1px solid var(--bd);border-radius:10px}
+.fm-r{display:flex;align-items:baseline;gap:.4rem;width:100%;text-align:left;padding:.5rem .7rem;border:0;border-bottom:1px solid var(--bd);background:transparent;color:inherit;font:inherit;cursor:pointer;flex-wrap:wrap}
+.fm-r[hidden]{display:none}
+.fm-r small{margin-left:auto;font-size:.78rem}
+.fm-r:hover{background:var(--hov,rgba(128,128,128,.12))}
+.fm-r.on{background:var(--acc-bg,rgba(200,150,40,.22));outline:2px solid var(--acc,currentColor);outline-offset:-2px}

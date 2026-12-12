@@ -26,11 +26,12 @@ esegui(c, async browser => {
   // ---- Criteri di confronto ----
   const cr = await ev(() => { const T = window.__tesseract, mk = o => T.normP(Object.assign({ id: 900, nome: 'Mario', cognome: 'Rossi', sesso: 'M' }, o)), a = mk({ tel: '333 1234567', indirizzo: 'Via A 1' });
     const r = (o) => { const x = T.unConfronta(a, mk(Object.assign({ id: 901 }, o))); return x ? x.liv + (x.deb ? '+' : '') : null; };
-    return { tel: r({ nome: 'Altro', cognome: 'Nome', tel: '+39 333 1234567' }), mail: (() => { const b = mk({ id: 902, email: 'a@example.com' }), x = mk({ id: 903, nome: 'Zeta', cognome: 'Beta', email: 'A@Example.com' }); const y = T.unConfronta(b, x); return y && y.liv; })(),
+    return { tel: r({ nome: 'Altro', cognome: 'Nome', tel: '+39 333 1234567' }), telNome: r({ nome: 'M.', tel: '+39 333 1234567' }), telCog: r({ nome: 'Altro', tel: '+39 333 1234567' }), mail: (() => { const b = mk({ id: 902, email: 'a@example.com' }), x = mk({ id: 903, nome: 'Mario', email: 'A@Example.com' }); const y = T.unConfronta(b, x); return y && y.liv; })(), mailSola: (() => { const b = mk({ id: 902, email: 'a@example.com' }), x = mk({ id: 903, nome: 'Zeta', cognome: 'Beta', email: 'A@Example.com' }); return T.unConfronta(b, x); })(),
       accenti: r({ nome: 'Mário' }), iniz: r({ nome: 'M.' }), inv: r({ nome: 'Rossi', cognome: 'Mario' }), refuso: r({ nome: 'Marioo' }),
       solo: r({ nome: 'Luigi', indirizzo: 'Via A 1' }), sessoDiv: r({ sesso: 'F', nome: 'Maria' }), media: r({ nome: 'Mario', indirizzo: 'via a  1' }), vuoto: r({ nome: '', cognome: '' }) }; });
-  c.ok(cr.tel === 'forte', 'stesso telefono (formato diverso): forte ' + cr.tel);
-  c.ok(cr.mail === 'forte', 'stessa email (maiuscole diverse): forte ' + cr.mail);
+  c.ok(cr.tel === null && cr.telCog === null, 'stesso telefono con nome diverso: non basta da solo (genitori e figli adulti con un numero condiviso) ' + cr.tel + '/' + cr.telCog);
+  c.ok(cr.telNome === 'forte', 'stesso telefono (formato diverso) e nome simile: forte ' + cr.telNome);
+  c.ok(cr.mail === 'forte' && cr.mailSola === null, 'stessa email (maiuscole diverse) con nome simile: forte; da sola non basta ' + cr.mail);
   c.ok(cr.accenti === 'media', 'accenti: medio ' + cr.accenti);
   c.ok(cr.iniz === 'media', 'iniziale: medio ' + cr.iniz);
   c.ok(cr.inv === 'media', 'nome e cognome invertiti: medio ' + cr.inv);

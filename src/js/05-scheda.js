@@ -42,7 +42,7 @@ function rendiDettaglio(){
       <div class="mut adv" style="font-size:.84rem;margin-top:.3rem">Contatore: <b style="color:var(--ink)">${cont(p)}</b> (ultimi ${mesiTxt}, più le preparazioni precedenti)</div></div>`).join('')}
     <details class="mn2"><summary>${ic('more','s')}Altre azioni</summary><div class="mn2-b">
       <button class="btn sm" data-act="precomp" type="button" title="Link del modulo con i dati già registrati, da inviare al fratello per conferma o correzione">${ic('share','s')}Modulo precompilato…</button>
-      ${cp?`<button class="btn sm" data-act="sep" type="button">Separa la coppia</button>`:`<div class="row"><select id="d-part" style="flex:1">${singoli.length?singoli.map(q=>`<option value="${q.id}">${esc(nomeC(q))}</option>`).join(''):'<option value="">Nessun singolo di sesso opposto</option>'}</select><button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'}>Forma coppia</button></div><button class="btn sm" data-act="coniuge" type="button">Aggiungi il coniuge</button>`}
+      ${cp?`<button class="btn sm" data-act="sep" type="button">Separa la famiglia</button>`:`<button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'} title="${singoli.length?'Apre l\'elenco dei fratelli con cui formare una famiglia':'Nessun fratello disponibile (non in famiglia e di sesso opposto)'}">Unisci come famiglia…</button><button class="btn sm" data-act="coniuge" type="button">Aggiungi il coniuge</button>`}
       ${ps.map(p=>`<button class="btn sm dg" data-act="elimina" data-pid="${p.id}" type="button">${ic('trash','s')}Elimina ${esc(p.nome||'fratello')}</button>`).join('')}
     </div></details>`;
 }
@@ -109,8 +109,8 @@ $('#detail-body').addEventListener('click',async e=>{
   if(a==='richiedi'){apriRichiesta(p0);return}
   if(a==='precomp'){apriPrecompilato(p0);return}
   if(a==='mappa'){S.mapSel=f.key;mostra('mappa')}
-  else if(a==='sep'){f.ps.forEach(p=>{p.coppiaId=null});modificato('Coppia separata: '+unitLabelF(f));rendiFratelli();rendiDettaglio()}
-  else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;if(c.sesso&&c.sesso===p0.sesso){toast('Una coppia è formata da un uomo e da una donna.');return}const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
+  else if(a==='sep'){f.ps.forEach(p=>{p.coppiaId=null});modificato('Famiglia separata: '+unitLabelF(f));rendiFratelli();rendiDettaglio()}
+  else if(a==='unisci'){const c=await dlgFamiglia(p0);if(!c||c.coppiaId!=null||p0.coppiaId!=null)return;unisciFamiglia(p0,c);rendiFratelli();rendiDettaglio()}
   else if(a==='coniuge'){const nv=await dlgPersona({tit:'Aggiungi il coniuge di '+nomeC(p0),cognome:p0.cognome,sesso:p0.sesso==='M'?'F':'M',ok:'Aggiungi'});if(!nv)return;const q=normP({id:nuovoId(),nome:nv.nome,cognome:nv.cognome,sesso:nv.sesso,indirizzo:p0.indirizzo,lat:p0.lat,lng:p0.lng,casa:p0.casa,auto:p0.auto,figli:p0.figli,livello:p0.livello});S.persone.push(q);riindicizza();const nc=nuovaCoppia();p0.coppiaId=nc;q.coppiaId=nc;sincronizzaCoppie();ordina();modificato('Aggiunto il coniuge di '+nomeC(p0));rendiFratelli();rendiDettaglio();const i=$(`#detail-body [data-k=tel][data-pid="${q.id}"]`);if(i)i.focus()}
   else if(a==='elimina'){const p=S.byId.get(+b.dataset.pid);if(!p)return;
     {const cg=partner(p);if(!await conferma('Elimina fratello',`Eliminare <b>${esc(nomeC(p))}</b> dall'elenco?${cg?` La coppia viene sciolta: <b>${esc(nomeC(cg))}</b> resta nell'elenco come singolo.`:''} ${(S.board.sab||S.board.mar)?' I sorteggi in corso vengono azzerati.':''} L'eliminazione si può annullare con Annulla (Ctrl + Z).`,'Elimina'))return;if(!S.byId.has(p.id))return}

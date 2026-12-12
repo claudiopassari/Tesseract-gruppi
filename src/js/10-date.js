@@ -78,6 +78,25 @@ function dlgPersona(o){return new Promise(res=>{let dup=false;
       const ex=S.persone.find(q=>norm(q.nome)===norm(nv)&&norm(q.cognome)===norm(cv));
       if(ex&&!dup){dup=true;ok.textContent='Aggiungi comunque';msg('Esiste già un fratello con questo nome e cognome: '+nomeC(ex)+'. Premere «Aggiungi comunque» per inserirlo ugualmente.');return}
       const s=o.sesso||$('#np-s',h).value;if(!s){msg('Indicare il sesso.');$('#np-s',h).focus();return}chiudiHost();res({nome:nv,cognome:cv,sesso:s})})},true)})}
+/* v0.65.4: scelta del fratello con cui formare una famiglia: elenco visibile con ricerca, al posto della tendina. Restituisce il fratello scelto o null. */
+function dlgFamiglia(p0){return new Promise(res=>{
+  const ok0=q=>q.coppiaId==null&&q.id!==p0.id&&!(q.sesso&&q.sesso===p0.sesso)&&(String(q.nome).trim()||String(q.cognome).trim());
+  const cand=S.persone.filter(ok0).sort((a,b)=>((norm(b.cognome)===norm(p0.cognome))-(norm(a.cognome)===norm(p0.cognome)))||String(a.cognome).localeCompare(String(b.cognome),'it')||String(a.nome).localeCompare(String(b.nome),'it'));
+  let sel=null;
+  modale(`<div class="fam-w"><h2>Unisci come famiglia</h2><p class="mut" style="font-size:.86rem;margin:.2rem 0 .6rem">Scegli con chi forma una famiglia <b>${esc(nomeC(p0))}</b>. Sono elencati i fratelli non ancora in una famiglia, di sesso opposto o non indicato.</p>
+  <input type="text" id="fm-q" placeholder="Cerca per nome, cognome o indirizzo" autocomplete="off" aria-label="Cerca" style="width:100%;margin-bottom:.5rem">
+  <div id="fm-l" class="fm-l" role="listbox" aria-label="Fratelli">${cand.map(q=>`<button type="button" class="fm-r" role="option" aria-selected="false" data-id="${q.id}" data-s="${esc(norm([q.nome,q.cognome,q.indirizzo].join(' ')))}"><b>${esc(q.cognome)}</b> ${esc(q.nome)}${q.sesso?` <span class="mut">${q.sesso==='F'?'♀':'♂'}</span>`:''}<small class="mut">${esc(q.indirizzo||'')}</small></button>`).join('')||'<div class="vuoto">Nessun fratello disponibile.</div>'}</div>
+  <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" id="fm-x" type="button">Annulla</button><button class="btn pri" id="fm-ok" type="button" disabled>Unisci come famiglia</button></div></div>`,h=>{
+    const l=$('#fm-l',h),ok=$('#fm-ok',h),q=$('#fm-q',h);q.focus();
+    const scegli=r=>{sel=r?+r.dataset.id:null;$$('.fm-r',h).forEach(x=>{const on=x===r;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});ok.disabled=!r};
+    const fine=()=>{if(sel==null)return;const c=S.byId.get(sel);chiudiHost();res(c||null)};
+    l.addEventListener('click',e=>{const r=e.target.closest('.fm-r');if(r)scegli(r)});
+    l.addEventListener('dblclick',e=>{if(e.target.closest('.fm-r'))fine()});
+    q.addEventListener('input',()=>{const t=norm(q.value);$$('.fm-r',h).forEach(x=>{x.hidden=!(!t||x.dataset.s.includes(t))});if(sel!=null&&$(`.fm-r[data-id="${sel}"]`,h).hidden)scegli(null)});
+    h.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(sel==null){const p=$$('.fm-r',h).find(x=>!x.hidden);if(p)scegli(p);return}fine()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const v=$$('.fm-r',h).filter(x=>!x.hidden),i=v.findIndex(x=>x.dataset.id==sel);if(!v.length)return;e.preventDefault();const n=v[Math.max(0,Math.min(v.length-1,i+(e.key==='ArrowDown'?1:-1)))];scegli(n);n.scrollIntoView({block:'nearest'})}});
+    $('#fm-x',h).addEventListener('click',()=>{chiudiHost();res(null)});ok.addEventListener('click',fine)},true)})}
+/* Forma la famiglia tra due singoli; una voce annullabile. */
+function unisciFamiglia(p,c){const nc=nuovaCoppia();p.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Famiglia formata: ${nomeC(p)} e ${nomeC(c)}`)}
 function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();if(set.has(S.selId))S.selId=null}
 async function controlloVuote(){const v=S.persone.filter(p=>!String(p.nome).trim()&&!String(p.cognome).trim());if(!v.length)return;
   const ok=await conferma('Righe senza nome',`Nell'elenco ${v.length===1?'è presente una riga priva':'sono presenti '+v.length+' righe prive'} di nome e cognome. ${v.length===1?'Eliminarla':'Eliminarle'}?`,v.length===1?'Elimina la riga':'Elimina le righe');

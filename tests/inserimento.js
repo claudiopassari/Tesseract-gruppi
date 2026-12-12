@@ -132,6 +132,30 @@ esegui(c, async browser => {
   await page.keyboard.press('Escape');
   c.ok(await ev(() => !document.getElementById('ins-w')), 'Esc senza dati: chiude subito');
 
+  // ---- v0.65.4: singolo e «Salva e unisci come famiglia…» (elenco con ricerca, non una tendina) ----
+  await page.click('#f-nuovo'); await page.click('#ins-body [data-s="sing"]');
+  await riempi({ s_nome: 'Dario', s_cognome: 'Provola' });
+  await page.selectOption('#ins-w [data-c="s_sesso"]', 'M');
+  await avanti(); await avanti();
+  c.ok(await ev(() => !!document.querySelector('#ins-w [data-a="famiglia"]') && /unisci come famiglia/i.test(document.querySelector('[data-a="famiglia"]').textContent)), 'singolo: nel riepilogo c\'è «Salva e unisci come famiglia…»');
+  await page.click('#ins-w [data-a="famiglia"]');
+  c.ok(await ev(() => !!document.querySelector('.fam-w') && document.querySelectorAll('.fam-r, .fm-r').length > 1 && !document.querySelector('.fam-w select')), 'si apre l\'elenco dei fratelli disponibili, visibile per intero e senza tendina');
+  c.ok(await ev(() => { const T = window.__tesseract; return [...document.querySelectorAll('.fm-r')].every(r => { const q = T.S.byId.get(+r.dataset.id); return q.coppiaId == null && q.sesso !== 'M'; }); }), 'elenco: solo fratelli non in famiglia e di sesso opposto o non indicato');
+  c.ok(await ev(() => document.getElementById('fm-ok').disabled), '«Unisci come famiglia» disattivo finché non si sceglie');
+  await page.fill('#fm-q', 'costa');
+  c.ok(await ev(() => [...document.querySelectorAll('.fm-r')].filter(r => !r.hidden).length === 1), 'la ricerca restringe l\'elenco');
+  await page.click('.fm-r:not([hidden])');
+  await page.click('#fm-ok');
+  await page.waitForTimeout(150);
+  c.ok(await ev(() => { const T = window.__tesseract, d = T.S.persone.find(x => x.nome === 'Dario'), p = T.S.persone.find(x => x.cognome === 'Costa'); return !!d && !!p && d.coppiaId != null && d.coppiaId === p.coppiaId; }), 'famiglia formata con la persona scelta');
+  c.ok(await ev(() => window.__tesseract.S.registro.some(r => /Famiglia formata: /.test(r.m))), 'voce di registro «Famiglia formata»');
+  await ev(() => window.__tesseract.annullaDati());
+  c.ok(await ev(() => { const d = window.__tesseract.S.persone.find(x => x.nome === 'Dario'); return !!d && d.coppiaId == null; }), 'Ctrl+Z toglie la famiglia ma lascia il singolo inserito');
+  // Dalla scheda: lo stesso elenco.
+  await ev(() => { const T = window.__tesseract, d = T.S.persone.find(x => x.nome === 'Dario'); T.S.selId = d.id; T.rendiDettaglio && T.rendiDettaglio(); });
+  const bt = await page.locator('[data-act="unisci"]').count();
+  c.ok(bt >= 1 && await page.locator('#d-part').count() === 0, 'scheda: «Unisci come famiglia…» al posto della tendina ' + bt);
+
   // ---- Il completamento dell'indirizzo non tocca la persona selezionata ----
   const sel = await ev(() => { const T = window.__tesseract, p = T.S.persone[0]; T.S.selId = p.id; return [p.id, p.lat, p.lng, p.indirizzo]; });
   await page.click('#f-nuovo'); await page.click('#ins-body [data-s="sing"]');

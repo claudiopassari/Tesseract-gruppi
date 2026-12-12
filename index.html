@@ -943,6 +943,14 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .ins-fl{font-size:.84rem;margin:.1rem 0 .4rem}
 .ins-r{display:grid;grid-template-columns:7rem 1fr;gap:.25rem .8rem;margin:.2rem 0;font-size:.9rem}
 .ins-r dt{color:var(--mut)}.ins-r dd{margin:0}
+/* v0.65.4: elenco per «Unisci come famiglia» */
+.modal:has(.fam-w){width:min(30rem,96vw)}
+.fm-l{max-height:50vh;overflow-y:auto;border:1px solid var(--bd);border-radius:10px}
+.fm-r{display:flex;align-items:baseline;gap:.4rem;width:100%;text-align:left;padding:.5rem .7rem;border:0;border-bottom:1px solid var(--bd);background:transparent;color:inherit;font:inherit;cursor:pointer;flex-wrap:wrap}
+.fm-r[hidden]{display:none}
+.fm-r small{margin-left:auto;font-size:.78rem}
+.fm-r:hover{background:var(--hov,rgba(128,128,128,.12))}
+.fm-r.on{background:var(--acc-bg,rgba(200,150,40,.22));outline:2px solid var(--acc,currentColor);outline-offset:-2px}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -2090,7 +2098,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.65.3',SW_DATA='12/12/2026';
+const SW_VER='0.65.4',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -2444,7 +2452,7 @@ function rendiDettaglio(){
       <div class="mut adv" style="font-size:.84rem;margin-top:.3rem">Contatore: <b style="color:var(--ink)">${cont(p)}</b> (ultimi ${mesiTxt}, più le preparazioni precedenti)</div></div>`).join('')}
     <details class="mn2"><summary>${ic('more','s')}Altre azioni</summary><div class="mn2-b">
       <button class="btn sm" data-act="precomp" type="button" title="Link del modulo con i dati già registrati, da inviare al fratello per conferma o correzione">${ic('share','s')}Modulo precompilato…</button>
-      ${cp?`<button class="btn sm" data-act="sep" type="button">Separa la coppia</button>`:`<div class="row"><select id="d-part" style="flex:1">${singoli.length?singoli.map(q=>`<option value="${q.id}">${esc(nomeC(q))}</option>`).join(''):'<option value="">Nessun singolo di sesso opposto</option>'}</select><button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'}>Forma coppia</button></div><button class="btn sm" data-act="coniuge" type="button">Aggiungi il coniuge</button>`}
+      ${cp?`<button class="btn sm" data-act="sep" type="button">Separa la famiglia</button>`:`<button class="btn sm" data-act="unisci" type="button"${singoli.length?'':' disabled'} title="${singoli.length?'Apre l\'elenco dei fratelli con cui formare una famiglia':'Nessun fratello disponibile (non in famiglia e di sesso opposto)'}">Unisci come famiglia…</button><button class="btn sm" data-act="coniuge" type="button">Aggiungi il coniuge</button>`}
       ${ps.map(p=>`<button class="btn sm dg" data-act="elimina" data-pid="${p.id}" type="button">${ic('trash','s')}Elimina ${esc(p.nome||'fratello')}</button>`).join('')}
     </div></details>`;
 }
@@ -2511,8 +2519,8 @@ $('#detail-body').addEventListener('click',async e=>{
   if(a==='richiedi'){apriRichiesta(p0);return}
   if(a==='precomp'){apriPrecompilato(p0);return}
   if(a==='mappa'){S.mapSel=f.key;mostra('mappa')}
-  else if(a==='sep'){f.ps.forEach(p=>{p.coppiaId=null});modificato('Coppia separata: '+unitLabelF(f));rendiFratelli();rendiDettaglio()}
-  else if(a==='unisci'){const c=S.byId.get(+$('#d-part').value);if(!c)return;if(c.sesso&&c.sesso===p0.sesso){toast('Una coppia è formata da un uomo e da una donna.');return}const nc=nuovaCoppia();p0.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Coppia formata: ${nomeC(p0)} e ${nomeC(c)}`);rendiFratelli();rendiDettaglio()}
+  else if(a==='sep'){f.ps.forEach(p=>{p.coppiaId=null});modificato('Famiglia separata: '+unitLabelF(f));rendiFratelli();rendiDettaglio()}
+  else if(a==='unisci'){const c=await dlgFamiglia(p0);if(!c||c.coppiaId!=null||p0.coppiaId!=null)return;unisciFamiglia(p0,c);rendiFratelli();rendiDettaglio()}
   else if(a==='coniuge'){const nv=await dlgPersona({tit:'Aggiungi il coniuge di '+nomeC(p0),cognome:p0.cognome,sesso:p0.sesso==='M'?'F':'M',ok:'Aggiungi'});if(!nv)return;const q=normP({id:nuovoId(),nome:nv.nome,cognome:nv.cognome,sesso:nv.sesso,indirizzo:p0.indirizzo,lat:p0.lat,lng:p0.lng,casa:p0.casa,auto:p0.auto,figli:p0.figli,livello:p0.livello});S.persone.push(q);riindicizza();const nc=nuovaCoppia();p0.coppiaId=nc;q.coppiaId=nc;sincronizzaCoppie();ordina();modificato('Aggiunto il coniuge di '+nomeC(p0));rendiFratelli();rendiDettaglio();const i=$(`#detail-body [data-k=tel][data-pid="${q.id}"]`);if(i)i.focus()}
   else if(a==='elimina'){const p=S.byId.get(+b.dataset.pid);if(!p)return;
     {const cg=partner(p);if(!await conferma('Elimina fratello',`Eliminare <b>${esc(nomeC(p))}</b> dall'elenco?${cg?` La coppia viene sciolta: <b>${esc(nomeC(cg))}</b> resta nell'elenco come singolo.`:''} ${(S.board.sab||S.board.mar)?' I sorteggi in corso vengono azzerati.':''} L'eliminazione si può annullare con Annulla (Ctrl + Z).`,'Elimina'))return;if(!S.byId.has(p.id))return}
@@ -3040,6 +3048,25 @@ function dlgPersona(o){return new Promise(res=>{let dup=false;
       const ex=S.persone.find(q=>norm(q.nome)===norm(nv)&&norm(q.cognome)===norm(cv));
       if(ex&&!dup){dup=true;ok.textContent='Aggiungi comunque';msg('Esiste già un fratello con questo nome e cognome: '+nomeC(ex)+'. Premere «Aggiungi comunque» per inserirlo ugualmente.');return}
       const s=o.sesso||$('#np-s',h).value;if(!s){msg('Indicare il sesso.');$('#np-s',h).focus();return}chiudiHost();res({nome:nv,cognome:cv,sesso:s})})},true)})}
+/* v0.65.4: scelta del fratello con cui formare una famiglia: elenco visibile con ricerca, al posto della tendina. Restituisce il fratello scelto o null. */
+function dlgFamiglia(p0){return new Promise(res=>{
+  const ok0=q=>q.coppiaId==null&&q.id!==p0.id&&!(q.sesso&&q.sesso===p0.sesso)&&(String(q.nome).trim()||String(q.cognome).trim());
+  const cand=S.persone.filter(ok0).sort((a,b)=>((norm(b.cognome)===norm(p0.cognome))-(norm(a.cognome)===norm(p0.cognome)))||String(a.cognome).localeCompare(String(b.cognome),'it')||String(a.nome).localeCompare(String(b.nome),'it'));
+  let sel=null;
+  modale(`<div class="fam-w"><h2>Unisci come famiglia</h2><p class="mut" style="font-size:.86rem;margin:.2rem 0 .6rem">Scegli con chi forma una famiglia <b>${esc(nomeC(p0))}</b>. Sono elencati i fratelli non ancora in una famiglia, di sesso opposto o non indicato.</p>
+  <input type="text" id="fm-q" placeholder="Cerca per nome, cognome o indirizzo" autocomplete="off" aria-label="Cerca" style="width:100%;margin-bottom:.5rem">
+  <div id="fm-l" class="fm-l" role="listbox" aria-label="Fratelli">${cand.map(q=>`<button type="button" class="fm-r" role="option" aria-selected="false" data-id="${q.id}" data-s="${esc(norm([q.nome,q.cognome,q.indirizzo].join(' ')))}"><b>${esc(q.cognome)}</b> ${esc(q.nome)}${q.sesso?` <span class="mut">${q.sesso==='F'?'♀':'♂'}</span>`:''}<small class="mut">${esc(q.indirizzo||'')}</small></button>`).join('')||'<div class="vuoto">Nessun fratello disponibile.</div>'}</div>
+  <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" id="fm-x" type="button">Annulla</button><button class="btn pri" id="fm-ok" type="button" disabled>Unisci come famiglia</button></div></div>`,h=>{
+    const l=$('#fm-l',h),ok=$('#fm-ok',h),q=$('#fm-q',h);q.focus();
+    const scegli=r=>{sel=r?+r.dataset.id:null;$$('.fm-r',h).forEach(x=>{const on=x===r;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});ok.disabled=!r};
+    const fine=()=>{if(sel==null)return;const c=S.byId.get(sel);chiudiHost();res(c||null)};
+    l.addEventListener('click',e=>{const r=e.target.closest('.fm-r');if(r)scegli(r)});
+    l.addEventListener('dblclick',e=>{if(e.target.closest('.fm-r'))fine()});
+    q.addEventListener('input',()=>{const t=norm(q.value);$$('.fm-r',h).forEach(x=>{x.hidden=!(!t||x.dataset.s.includes(t))});if(sel!=null&&$(`.fm-r[data-id="${sel}"]`,h).hidden)scegli(null)});
+    h.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(sel==null){const p=$$('.fm-r',h).find(x=>!x.hidden);if(p)scegli(p);return}fine()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const v=$$('.fm-r',h).filter(x=>!x.hidden),i=v.findIndex(x=>x.dataset.id==sel);if(!v.length)return;e.preventDefault();const n=v[Math.max(0,Math.min(v.length-1,i+(e.key==='ArrowDown'?1:-1)))];scegli(n);n.scrollIntoView({block:'nearest'})}});
+    $('#fm-x',h).addEventListener('click',()=>{chiudiHost();res(null)});ok.addEventListener('click',fine)},true)})}
+/* Forma la famiglia tra due singoli; una voce annullabile. */
+function unisciFamiglia(p,c){const nc=nuovaCoppia();p.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Famiglia formata: ${nomeC(p)} e ${nomeC(c)}`)}
 function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();if(set.has(S.selId))S.selId=null}
 async function controlloVuote(){const v=S.persone.filter(p=>!String(p.nome).trim()&&!String(p.cognome).trim());if(!v.length)return;
   const ok=await conferma('Righe senza nome',`Nell'elenco ${v.length===1?'è presente una riga priva':'sono presenti '+v.length+' righe prive'} di nome e cognome. ${v.length===1?'Eliminarla':'Eliminarle'}?`,v.length===1?'Elimina la riga':'Elimina le righe');
@@ -5749,7 +5776,7 @@ function unConfronta(p,q){if(!p||!q||p.id===q.id)return null;if(p.coppiaId!=null
   if(p.email&&q.email&&normEmail(p.email)===normEmail(q.email)){forte=true;mot.push('stessa email')}
   if(unCogEq(p.cognome,q.cognome)){const s=unNomeSim(p.nome,q.nome);if(s){media=true;mot.push(s==='uguale'?'stesso nome e cognome':'stesso cognome e nome simile ('+(s==='iniziale'?'iniziale':s==='parziale'?'nome incompleto':'scritto in modo diverso')+')')}}
   else if(unNomeSim(p.nome,q.cognome)&&unNomeSim(p.cognome,q.nome)&&unN(p.nome)!==unN(p.cognome)){media=true;mot.push('nome e cognome invertiti')}
-  if(!forte&&!media)return null;
+  if(!media)return null; /* v0.65.4: telefono o email uguali non bastano da soli (genitori e figli adulti, numeri condivisi): serve anche un nome simile */
   let deb=false;const ia=unN(p.indirizzo),ib=unN(q.indirizzo);
   if(ia&&ia===ib){deb=true;mot.push('stesso indirizzo')}else if(p.lat!=null&&q.lat!=null&&Math.abs(p.lat-q.lat)<1e-5&&Math.abs(p.lng-q.lng)<1e-5){deb=true;mot.push('stesse coordinate')}
   return {liv:forte?'forte':'media',deb,motivi:mot}}
@@ -5892,7 +5919,7 @@ function insDisegna(h){const k=INS.passo,fam=INS.tipo==='fam',ps=INS_PASSI[INS.t
     foot=`<button class="btn" id="ins-x" type="button" title="Chiude la maschera (Esc)">Chiudi</button>`}
   else{
     if(k==='fine'){b.innerHTML=insRiepilogo();
-      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn" data-a="altro" type="button" title="Salva e torna alla scelta Famiglia o Singolo (Ctrl+Invio)">Salva e aggiungi un altro</button><button class="btn pri" data-a="salva" type="button" title="Salva e chiude la maschera">Salva</button>`}
+      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button>${INS.tipo==='sing'?'<button class="btn" data-a="famiglia" type="button" title="Salva e apre l\'elenco dei fratelli con cui formare una famiglia">Salva e unisci come famiglia…</button>':''}<button class="btn" data-a="altro" type="button" title="Salva e torna alla scelta Famiglia o Singolo (Ctrl+Invio)">Salva e aggiungi un altro</button><button class="btn pri" data-a="salva" type="button" title="Salva e chiude la maschera">Salva</button>`}
     else if(k==='figli'&&INS.sub==='chiedi'){const n=INS.figli.length;
       b.innerHTML=`<div class="ins-s"><h3>I figli</h3><div class="ins-fl">${n?`<b>Già indicati:</b> ${esc(insFigliTxt())}`:'<span class="mut">Nessun figlio indicato.</span>'}</div><p style="margin:.5rem 0 0">${n?'Vuoi aggiungerne un altro?':'Ci sono figli da aggiungere?'}</p></div>`;
       foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn" data-a="figlio" type="button">Aggiungi un figlio</button><button class="btn pri" data-a="avanti" type="button">Avanti</button>`}
@@ -5926,6 +5953,8 @@ function insIndietro(h){const ps=INS_PASSI[INS.tipo],i=ps.indexOf(INS.passo);if(
   if(i<=0){INS.tipo=null;INS.passo='tipo'}else INS.passo=ps[i-1];insDisegna(h)}
 function insScegli(h,t){INS.tipo=t;LS.s('insTipo',t);INS.passo=INS_PASSI[t][0];INS.sub='chiedi';insDisegna(h)}
 function insAzzera(){INS.tipo=null;INS.passo='tipo';INS.sub='chiedi';INS.v={};INS.figli=[];INS.geo=null;INS.chiedi=false}
+/* Singolo appena salvato: elenco dei fratelli con cui formare una famiglia. */
+async function insUnisci(p0){const c=await dlgFamiglia(p0);if(!c||c.coppiaId!=null||p0.coppiaId!=null)return;unisciFamiglia(p0,c);rendiFratelli();rendiDettaglio();toast(`Famiglia formata: ${nomeC(p0)} e ${nomeC(c)}.`)}
 /* Dopo l'ultimo salvataggio o alla chiusura: la lista mostra l'ultimo inserito. */
 function insFine(){const h=$('#host');h.onkeydown=null;chiudiHost();
   if(!INS.ids.length)return;const id=INS.ids[INS.ids.length-1];INS.ids=[];INS.n=0;INS.ultimo='';INS.lista=[];
@@ -5960,7 +5989,7 @@ function apriInserimento(){insAzzera();INS.n=0;INS.ultimo='';INS.ids=[];INS.list
       const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
       if(k==='avanti')insAvanti(h);else if(k==='indietro')insIndietro(h);
       else if(k==='figlio'){INS.sub='scrivi';insDisegna(h)}else if(k==='fsalva')insFiglioSalva(h);else if(k==='fanulla'){INS.sub='chiedi';insDisegna(h)}
-      else if(k==='salva'){if(insSalva(h,false))insFine()}else if(k==='altro')insSalva(h,true)});
+      else if(k==='salva'){if(insSalva(h,false))insFine()}else if(k==='famiglia'){if(insSalva(h,false)){const p0=S.byId.get(INS.ids[INS.ids.length-1]);insFine();if(p0)insUnisci(p0)}}else if(k==='altro')insSalva(h,true)});
     h.onkeydown=e=>{if(!$('#ins-w',h)){h.onkeydown=null;return}
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();insAnnulla(h);return}
       const tx=e.target.closest('input,select,textarea');
