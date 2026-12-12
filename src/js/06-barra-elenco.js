@@ -59,7 +59,7 @@ function completezza(persone,o){o=o||COMPL_DEF;const liv=Object.assign({},COMPL_
     if(v.length)schede.push({key,ps,voci:v})});
   schede.sort((a,b)=>{const r=x=>Math.min(...x.voci.map(v=>COMPL_LIV.findIndex(l=>l[0]===v.liv)));return r(a)-r(b)||String(a.ps[0].cognome).localeCompare(String(b.ps[0].cognome),'it')});
   return {schede,conta}}
-function aggiornaCompl(){const n=completezza(S.persone,complOpz()).schede.length,t=n===1?'1 scheda da completare':n+' schede da completare';
+function aggiornaCompl(){aggNotifiche();const n=completezza(S.persone,complOpz()).schede.length,t=n===1?'1 scheda da completare':n+' schede da completare';
   const a=$('#f-ncompl'),m=$('#f-ncompl-m');[a,m].forEach(e=>{if(!e)return;e.hidden=!n;e.textContent=n});
   const b=$('#f-altro');if(b){b.title=n?'Altri comandi · '+t:'Altri comandi';b.setAttribute('aria-label',n?'Altri comandi, '+t:'Altri comandi')}}
 const nomeScheda=ps=>{const l=unitLabel(ps.map(p=>p.id)).trim();return l||'(senza nome)'};

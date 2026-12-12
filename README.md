@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.56** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.57** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.57
+
+- **Avvisi e notifiche.** Nuovo pulsante con la campanella nell'intestazione (anche con Alt+N, e dal riquadro dell'icona degli avvisi su telefono). Apre una sezione con due parti:
+  - **Da fare**: ciò che richiede un intervento, ricalcolato dai dati e con il comando per risolverlo. Per ora: dati incompleti (con il numero di schede per gravità e «Apri» verso la finestra Completezza), sessione Google scaduta («Riconnetti»), salvataggio sospeso o non riuscito («Riprendi», «Riprova»). Una voce sparisce quando il problema è risolto e torna nuova se il problema si ripresenta.
+  - **Messaggi**: la cronologia di tutto ciò che il programma ha comunicato (messaggi temporanei, avvisi e errori), con ora e pagina, dal più recente. Resta solo su questo dispositivo, non entra mai nel file dati né su Drive; al massimo 200 messaggi, con «Svuota».
+- Sulla campanella un numero indica le voci nuove dall'ultima apertura, grigio, arancione o rosso secondo la gravità; aprendo la sezione si azzera. Nessuna finestra si apre da sola.
+- Con una finestra aperta, i messaggi temporanei compaiono in alto, per non coprirne i pulsanti.
 
 ## Novità della v0.56
 

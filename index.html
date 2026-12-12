@@ -823,6 +823,37 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 }
 @keyframes avv-pulsa{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent),0 4px 14px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 14px transparent,0 4px 14px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.avv-fab.pulsa,.tst{animation:none}}
+/* v0.57: Avvisi e notifiche */
+.ntf-b{position:relative;opacity:.8}
+.ntf-b:hover,.ntf-b:focus-visible{opacity:1}
+.ntf-n{position:absolute;top:-.3rem;right:-.45rem;font-size:.64rem;min-width:1.05rem;height:1.05rem;padding:0 .22rem;pointer-events:none}
+.ntf-n.l-info{background:var(--mut);color:#fff}
+.ntf-n.l-avv{background:#c26a12;color:#fff}
+.ntf-n.l-err{background:var(--acc);color:#fff}
+.modal.ntf{max-width:min(38rem,96vw)}
+.ntf-h{display:flex;align-items:center;gap:.5rem;margin:.9rem 0 .4rem;font-size:.95rem}
+.ntf-h .btn{margin-left:auto}
+.ntf-df{display:flex;flex-direction:column;gap:.45rem}
+.ntf-v{display:flex;align-items:center;gap:.8rem;padding:.55rem .7rem;border:1px solid var(--bd);border-left:4px solid var(--mut);border-radius:9px;background:var(--surf2)}
+.ntf-v.l-avv{border-left-color:#c26a12}
+.ntf-v.l-err{border-left-color:var(--acc)}
+.ntf-v>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.ntf-v small{color:var(--mut);font-size:.8rem;line-height:1.4}
+.ntf-v .btn{flex:none}
+.ntf-nota{font-size:.78rem;margin:-.2rem 0 .4rem}
+.ntf-ms{list-style:none;margin:0;padding:0;max-height:min(22rem,40vh);overflow:auto;border:1px solid var(--bd);border-radius:9px}
+.ntf-m{display:grid;grid-template-columns:3.4rem 1fr auto;gap:.15rem .6rem;align-items:baseline;padding:.4rem .65rem;font-size:.84rem;line-height:1.4}
+.ntf-m+.ntf-m{border-top:1px solid var(--bd)}
+.ntf-m time{color:var(--mut);font-size:.74rem;font-variant-numeric:tabular-nums}
+.ntf-m small{color:var(--mut);font-size:.72rem}
+.ntf-m.l-err span{color:var(--acc);font-weight:600}
+.ntf-m.l-avv span{color:#b4610e}
+.ntf-m.nuovo,.ntf-v.nuovo{box-shadow:inset 3px 0 0 var(--oro)}
+.ntf-ms .vuoto{padding:.6rem;font-size:.84rem}
+.avv-tutte{align-self:flex-start;font-size:.8rem}
+@media (max-width:760px){.ntf-m{grid-template-columns:3.4rem 1fr}.ntf-m small{grid-column:2}}
+/* con una finestra aperta i messaggi vanno in alto, per non coprirne i pulsanti */
+body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -1398,7 +1429,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l1 13h9l1-13"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.3 12 4l8.5 7.3M5.8 9.6V20h12.4V9.6M9.8 20v-5.4h4.4V20"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15.2v-2.6c0-.6.2-1.100.6-1.600l1.900-2.500a2 2 0 0 1 1.600-.8h7.400c.6 0 1.100.3 1.500.7l2.700 2.600c.8.6 1.300 1.300 1.300 2.200v2h-2.200M3 15.200h1.800M9 16h6.200M5.800 11h12.400"/><circle cx="7.200" cy="16" r="1.900"/><circle cx="17" cy="16" r="1.900"/></symbol>
-<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.1"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.1"/></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.600"/><circle cx="15" cy="6" r="1.600"/><circle cx="9" cy="12" r="1.600"/><circle cx="15" cy="12" r="1.600"/><circle cx="9" cy="18" r="1.600"/><circle cx="15" cy="18" r="1.600"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="19" cy="12" r="1.700"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10.500v11H9zM5 15V4h10.500"/></symbol>
@@ -1435,6 +1466,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 <header class="bar">
     <div><h1 id="titolo">Elenco</h1><div class="sub" id="sottotitolo"></div></div>
     <div class="hdr">
+      <button class="ib ntf-b" id="btn-notif" type="button" aria-label="Avvisi e notifiche" data-tip="Avvisi e notifiche (Alt+N)"><svg class="i"><use href="#i-bell"/></svg><span class="nb ntf-n" id="notif-n" hidden></span></button>
       <button class="ib" id="btn-info" type="button" title="Informazioni su Tesseract" aria-label="Informazioni"><svg class="i"><use href="#i-info"/></svg></button>
       <button class="ind ok" id="ind" type="button"><span class="dot sg-ok"></span><span class="it">Salvato</span></button>
       <div class="vm spl">
@@ -1724,7 +1756,7 @@ const z2=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())}`;
 /* ---- v0.54: messaggi temporanei impilati. Gli errori ({err:true}) restano finché non si chiudono. ---- */
 const TOAST_MS=3200,TOAST_MAX=4;
-function toast(t,o){const box=$('#toasts');if(!box)return;const err=!!(o&&o.err);
+function toast(t,o){const box=$('#toasts');if(!box)return;const err=!!(o&&o.err);notifRegistra(t,err?'err':'info');
   const ult=box.lastElementChild;if(ult&&ult.dataset.t===String(t)&&!ult.classList.contains('esce')){clearTimeout(ult._t);if(!err)ult._t=setTimeout(()=>toastVia(ult),TOAST_MS);return}
   const e=document.createElement('div');e.className='tst'+(err?' err':'');e.dataset.t=String(t);e.setAttribute('role',err?'alert':'status');
   e.innerHTML=`<span>${esc(t)}</span>`+(err?`<button type="button" class="tst-x" aria-label="Chiudi il messaggio" data-tip="Chiudi il messaggio">${ic('x','s')}</button>`:'');
@@ -1734,7 +1766,7 @@ function toastVia(e){if(!e.isConnected)return;clearTimeout(e._t);e.classList.add
 /* ---- v0.54: avvisi. Un avviso ha un livello (info, avv, err), un testo, un pulsante facoltativo e, se riguarda
    una sola pagina, la pagina. Su PC e tablet stanno nella barra di stato, su telefono nell'icona flottante. ---- */
 const AVV=new Map(),AVV_LIV={info:0,avv:1,err:2};
-function avviso(id,o){const p=AVV.get(id);if(o){if(p&&p.t===o.t&&p.d===o.d&&p.liv===o.liv&&p.pag===o.pag){p.fn=o.fn;return}AVV.set(id,Object.assign({liv:'info'},o,{nuovo:!p}))}else{if(!p)return;AVV.delete(id)}rendiAvvisi()}
+function avviso(id,o){const p=AVV.get(id);if(o){if(p&&p.t===o.t&&p.d===o.d&&p.liv===o.liv&&p.pag===o.pag){p.fn=o.fn;return}AVV.set(id,Object.assign({liv:'info'},o,{nuovo:!p}));if(!p&&o.liv&&o.liv!=='info')notifRegistra(o.t+(o.d?' '+o.d:''),o.liv)}else{if(!p)return;AVV.delete(id)}rendiAvvisi()}
 function avvisiPagina(){const t=S.tab;return [...AVV.entries()].filter(([,a])=>!a.pag||a.pag===t).sort((x,y)=>(AVV_LIV[y[1].liv]||0)-(AVV_LIV[x[1].liv]||0))}
 function avvTesto(id,a){return `<span class="avs l-${a.liv}" data-avv="${id}">${a.liv==='info'?'':ic('info','s')}<span class="avv-t" data-tip="${esc(a.d||a.t)}">${esc(a.t)}</span>${a.d?`<small class="avv-d">${esc(a.d)}</small>`:''}${a.b?`<button type="button" class="btn sm" data-avvb="${id}">${esc(a.b)}</button>`:''}</span>`}
 function rendiAvvisi(){const l=avvisiPagina(),bx=$('#ib-avv'),fab=$('#avv-fab'),pan=$('#avv-pan');
@@ -1743,9 +1775,11 @@ function rendiAvvisi(){const l=avvisiPagina(),bx=$('#ib-avv'),fab=$('#avv-fab'),
   fab.hidden=!l.length;const mn=fab.parentElement;if(mn)mn.classList.toggle('con-fab',!!l.length);['info','avv','err'].forEach(x=>fab.classList.toggle('l-'+x,x===nome));$('#avv-n').textContent=l.length;
   const d=l.length===1?'1 avviso':l.length+' avvisi';fab.setAttribute('aria-label',d);fab.setAttribute('data-tip',d+': tocca per leggere');
   if(l.some(([,a])=>a.nuovo)){l.forEach(([,a])=>{a.nuovo=false});fab.classList.remove('pulsa');void fab.offsetWidth;fab.classList.add('pulsa');clearTimeout(fab._p);fab._p=setTimeout(()=>fab.classList.remove('pulsa'),1000)}
-  if(pan){if(!l.length)pan.hidden=true;const h=l.map(([id,a])=>avvTesto(id,a)).join('');if(pan._h!==h){pan._h=h;pan.innerHTML=h}}}
+  aggNotifiche();
+  if(pan){if(!l.length)pan.hidden=true;const h=l.map(([id,a])=>avvTesto(id,a)).join('')+'<button type="button" class="lk avv-tutte" data-notif="1">Tutti gli avvisi e le notifiche…</button>';if(pan._h!==h){pan._h=h;pan.innerHTML=h}}}
 function avvApri(on){const pan=$('#avv-pan'),fab=$('#avv-fab');if(!pan)return;pan.hidden=!on;fab.setAttribute('aria-expanded',String(on))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-avvb]');if(b){const a=AVV.get(b.dataset.avvb);if(a&&a.fn)a.fn();avvApri(false);return}
+  if(e.target.closest('[data-notif]')){avvApri(false);apriNotifiche();return}
   if(e.target.closest('#avv-fab')){avvApri($('#avv-pan').hidden);return}
   if(!e.target.closest('#avv-pan'))avvApri(false)});
 
@@ -1919,7 +1953,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.56',SW_DATA='12/12/2026';
+const SW_VER='0.57',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2343,7 +2377,7 @@ function completezza(persone,o){o=o||COMPL_DEF;const liv=Object.assign({},COMPL_
     if(v.length)schede.push({key,ps,voci:v})});
   schede.sort((a,b)=>{const r=x=>Math.min(...x.voci.map(v=>COMPL_LIV.findIndex(l=>l[0]===v.liv)));return r(a)-r(b)||String(a.ps[0].cognome).localeCompare(String(b.ps[0].cognome),'it')});
   return {schede,conta}}
-function aggiornaCompl(){const n=completezza(S.persone,complOpz()).schede.length,t=n===1?'1 scheda da completare':n+' schede da completare';
+function aggiornaCompl(){aggNotifiche();const n=completezza(S.persone,complOpz()).schede.length,t=n===1?'1 scheda da completare':n+' schede da completare';
   const a=$('#f-ncompl'),m=$('#f-ncompl-m');[a,m].forEach(e=>{if(!e)return;e.hidden=!n;e.textContent=n});
   const b=$('#f-altro');if(b){b.title=n?'Altri comandi · '+t:'Altri comandi';b.setAttribute('aria-label',n?'Altri comandi, '+t:'Altri comandi')}}
 const nomeScheda=ps=>{const l=unitLabel(ps.map(p=>p.id)).trim();return l||'(senza nome)'};
@@ -3817,7 +3851,7 @@ function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;piani
   b.className='ind '+(G.sporco||G.incorso?'ko':'ok');
   b.innerHTML=`<span class="dot ${G.sporco||G.incorso?'sg-ko':'sg-ok'}"></span><span class="it">${t}</span>`;
   b.title=(G.sporco?(G.pausa&&!G.errSalva?'Salvataggio sospeso: clic per riprendere. ':'Ci sono modifiche non salvate. '):'Nessuna modifica dall\'ultimo salvataggio'+(G.ora?' (alle '+G.ora+')':'')+'. ')+(G.fileName?'File: '+G.fileName+'. ':'Nessun file associato. ')+(G.stato==='google'?'Le modifiche sono salvate automaticamente su Drive. Clic per salvare subito (Ctrl+S).':'Clic per salvare (Ctrl+S).');
-  aggiornaAccount()}
+  aggiornaAccount();aggNotifiche()}
 function segnaSalvato(c){G.snap=c!==undefined?c:contenuto();const d=new Date();G.ora=z2(d.getHours())+':'+z2(d.getMinutes());aggiornaIndicatore()}
 const chiediTesto=(tit,testo,val,ok)=>new Promise(r=>{modale(`<h2>${tit}</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 .8rem">${testo}</p><div class="fld"><input type="text" id="ct-v" value="${esc(val)}" autocomplete="off"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="ct-n" type="button">Annulla</button><button class="btn pri" id="ct-y" type="button">${ok||'Conferma'}</button></div>`,h=>{
   const v=$('#ct-v',h),f=()=>{const x=v.value.trim();chiudiHost();r(x||null)};v.focus();v.select();v.addEventListener('keydown',e=>{if(e.key==='Enter')f()});$('#ct-y',h).addEventListener('click',f);$('#ct-n',h).addEventListener('click',()=>{chiudiHost();r(null)})},true)});
@@ -4891,6 +4925,64 @@ const Tip=(()=>{let tip=null,cur=null,spento=null,tm=0,caldo=0,blocca=false,lp=0
 Tip.init();
 /* Agganci per i test (questo modulo è caricato dopo 30-finale). */
 Object.assign(window.__tesseract,{tipTesto,tipPosiziona,tipAttivo,TIP_MAPPA,TIP_MS,avviso,toast,mostraBanner,AVV});
+/* ---- v0.57: Avvisi e notifiche ----
+   Una sezione unica con due parti:
+   - «Da fare»: voci ricalcolate dai dati (completezza, sessione, salvataggio; in seguito georeferenziazione
+     e proposte di unione), ognuna con il suo comando; spariscono quando il problema è risolto.
+   - «Messaggi»: cronologia dei messaggi temporanei e degli avvisi, solo sul dispositivo (localStorage, mai nel
+     file dati: può contenere nomi), al massimo NOTIF_MAX voci.
+   Il pulsante nell'intestazione riporta il numero delle voci nuove, colorato per gravità; l'apertura lo azzera.
+   Nessuna finestra si apre da sola. Lo stato è in variabili «var»: toast() e avviso() (01-base) possono
+   chiamare questo modulo prima che sia stato eseguito. */
+var NOTIF_MAX=200,NOTIF_T=0;
+function notifLeggi(){const l=LS.g('notifiche',[]);return Array.isArray(l)?l:[]}
+function notifVisto(){const v=LS.g('notificheViste',null);return v&&typeof v==='object'?{ora:v.ora||'',chiavi:Array.isArray(v.chiavi)?v.chiavi:[]}:{ora:'',chiavi:[]}}
+/* Registra un messaggio nella cronologia; un messaggio identico entro 3 s non si ripete. */
+function notifRegistra(t,liv){t=String(t||'').trim();if(!t)return;const l=notifLeggi(),u=l[l.length-1],ora=new Date();
+  if(u&&u.t===t&&ora-new Date(u.o)<3000)return;
+  let pag='';try{pag=S.tab||''}catch(e){}
+  l.push({o:ora.toISOString(),t,liv:liv||'info',pag});while(l.length>NOTIF_MAX)l.shift();LS.s('notifiche',l);aggNotifiche()}
+/* Voci «Da fare», ricalcolate dai dati. */
+function daFare(){const v=[];let G0,ok=true;try{G0=G;S.persone}catch(e){ok=false}if(!ok)return v;
+  if(AVV.has('sess'))v.push({id:'sess',liv:'err',t:'Sessione Google scaduta',d:'Le modifiche restano nella pagina: riconnettersi per salvarle su Drive.',b:'Riconnetti',fn:riconnetti});
+  if(G0.sporco&&G0.errSalva)v.push({id:'salva',liv:'err',t:'Salvataggio non riuscito',d:'Le modifiche non sono ancora su Drive.',b:'Riprova',fn:()=>salva('sov')});
+  else if(G0.sporco&&G0.pausa)v.push({id:'salva',liv:'avv',t:'Salvataggio sospeso',d:'Il salvataggio automatico è fermo: riprenderlo per non perdere le modifiche.',b:'Riprendi',fn:()=>salva('sov')});
+  if(S.persone.length){const r=completezza(S.persone,complOpz());if(r.schede.length){
+    const n={};r.schede.forEach(s=>{const lv=s.voci.reduce((m,x)=>COMPL_LIV.findIndex(l=>l[0]===x.liv)<COMPL_LIV.findIndex(l=>l[0]===m)?x.liv:m,'dubbi');n[lv]=(n[lv]||0)+1});
+    const PL={grave:['grave','gravi'],imp:['importante','importanti'],utile:['utile','utili'],dubbi:['da verificare','da verificare']},d=COMPL_LIV.filter(l=>n[l[0]]).map(l=>n[l[0]]+' '+PL[l[0]][n[l[0]]===1?0:1]).join(', ');
+    v.push({id:'compl',liv:n.grave||n.imp?'avv':'info',t:r.schede.length===1?'Dati incompleti: 1 scheda':'Dati incompleti: '+r.schede.length+' schede',d:'Per gravità: '+d+'.',b:'Apri',fn:apriCompletezza})}}
+  return v}
+const NOTIF_LIV={info:0,avv:1,err:2};
+/* Voci nuove: «Da fare» non ancora viste e messaggi successivi all'ultima apertura. */
+function notifNuove(){const vs=notifVisto(),df=daFare(),ch=new Set(vs.chiavi);
+  return [...df.filter(x=>!ch.has(x.id)),...notifLeggi().filter(m=>!vs.ora||m.o>vs.ora)]}
+/* Le chiavi viste che non sono più «da fare» si dimenticano: se il problema ritorna, la voce torna nuova. */
+function notifPulisci(){const vs=notifVisto(),ids=new Set(daFare().map(x=>x.id)),k=vs.chiavi.filter(c=>ids.has(c));if(k.length!==vs.chiavi.length)LS.s('notificheViste',{ora:vs.ora,chiavi:k})}
+function aggNotifiche(){if(NOTIF_T)return;NOTIF_T=setTimeout(()=>{NOTIF_T=0;const b=document.getElementById('btn-notif');if(!b)return;notifPulisci();
+  const nu=notifNuove(),n=nu.length,liv=['info','avv','err'][nu.reduce((m,x)=>Math.max(m,NOTIF_LIV[x.liv]||0),0)],c=document.getElementById('notif-n');
+  c.hidden=!n;c.textContent=n>99?'99+':n;['info','avv','err'].forEach(x=>c.classList.toggle('l-'+x,x===liv));
+  const d=n?`Avvisi e notifiche: ${n===1?'1 voce nuova':n+' voci nuove'}`:'Avvisi e notifiche';b.setAttribute('aria-label',d);b.setAttribute('data-tip',d+' (Alt+N)')},250)}
+const NOTIF_PAG={fratelli:'Elenco',mappa:'Mappa',sorteggio:'Sorteggio',calendario:'Calendario',abbinamenti:'Abbinamenti',impostazioni:'Impostazioni'};
+function notifOra(iso){const d=new Date(iso),o=new Date();const h=z2(d.getHours())+':'+z2(d.getMinutes());return d.toDateString()===o.toDateString()?h:z2(d.getDate())+'/'+z2(d.getMonth()+1)+' '+h}
+function apriNotifiche(){avvApri(false);
+  const df=daFare(),ms=notifLeggi().slice().reverse(),vs=notifVisto(),nuoveCh=new Set(df.filter(x=>!vs.chiavi.includes(x.id)).map(x=>x.id));
+  const voce=x=>`<div class="ntf-v l-${x.liv}${nuoveCh.has(x.id)?' nuovo':''}"><div><b>${esc(x.t)}</b><small>${esc(x.d||'')}</small></div><button class="btn sm${x.liv==='err'?' pri':''}" type="button" data-nf="${x.id}">${esc(x.b)}</button></div>`;
+  const msg=m=>`<li class="ntf-m l-${esc(m.liv)}${!vs.ora||m.o>vs.ora?' nuovo':''}"><time datetime="${esc(m.o)}">${notifOra(m.o)}</time><span>${esc(m.t)}</span>${m.pag&&NOTIF_PAG[m.pag]?`<small>${NOTIF_PAG[m.pag]}</small>`:''}</li>`;
+  modale(`<h2>Avvisi e notifiche</h2>
+    <h3 class="ntf-h">Da fare <span class="mut">${df.length||''}</span></h3>
+    <div class="ntf-df">${df.length?df.map(voce).join(''):'<div class="vuoto">Niente da fare.</div>'}</div>
+    <h3 class="ntf-h">Messaggi <span class="mut">${ms.length||''}</span>${ms.length?'<button class="btn sm gh" type="button" id="ntf-svuota" data-tip="Cancella la cronologia dei messaggi da questo dispositivo">Svuota</button>':''}</h3>
+    <div class="mut ntf-nota">Cronologia dei messaggi del programma, conservata solo su questo dispositivo (al massimo ${NOTIF_MAX}).</div>
+    <ul class="ntf-ms">${ms.length?ms.map(msg).join(''):'<li class="vuoto">Nessun messaggio.</li>'}</ul>
+    <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" type="button" data-x>Chiudi</button></div>`,h=>{
+    h.querySelector('.modal').classList.add('ntf');
+    h.querySelectorAll('[data-nf]').forEach(b=>b.addEventListener('click',()=>{const x=df.find(y=>y.id===b.dataset.nf);chiudiHost();if(x&&x.fn)x.fn()}));
+    const sv=$('#ntf-svuota',h);if(sv)sv.addEventListener('click',()=>{LS.s('notifiche',[]);apriNotifiche()})});
+  LS.s('notificheViste',{ora:new Date().toISOString(),chiavi:df.map(x=>x.id)});aggNotifiche()}
+$('#btn-notif').addEventListener('click',apriNotifiche);
+document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.code==='KeyN'||e.key.toLowerCase()==='n')){e.preventDefault();apriNotifiche()}});
+aggNotifiche();
+Object.assign(window.__tesseract,{daFare,notifLeggi,notifNuove,apriNotifiche,aggNotifiche,NOTIF_MAX});
 })();
 </script>
 </body>

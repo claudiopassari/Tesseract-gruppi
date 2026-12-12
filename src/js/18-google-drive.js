@@ -71,7 +71,7 @@ function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;piani
   b.className='ind '+(G.sporco||G.incorso?'ko':'ok');
   b.innerHTML=`<span class="dot ${G.sporco||G.incorso?'sg-ko':'sg-ok'}"></span><span class="it">${t}</span>`;
   b.title=(G.sporco?(G.pausa&&!G.errSalva?'Salvataggio sospeso: clic per riprendere. ':'Ci sono modifiche non salvate. '):'Nessuna modifica dall\'ultimo salvataggio'+(G.ora?' (alle '+G.ora+')':'')+'. ')+(G.fileName?'File: '+G.fileName+'. ':'Nessun file associato. ')+(G.stato==='google'?'Le modifiche sono salvate automaticamente su Drive. Clic per salvare subito (Ctrl+S).':'Clic per salvare (Ctrl+S).');
-  aggiornaAccount()}
+  aggiornaAccount();aggNotifiche()}
 function segnaSalvato(c){G.snap=c!==undefined?c:contenuto();const d=new Date();G.ora=z2(d.getHours())+':'+z2(d.getMinutes());aggiornaIndicatore()}
 const chiediTesto=(tit,testo,val,ok)=>new Promise(r=>{modale(`<h2>${tit}</h2><p class="mut" style="font-size:.88rem;line-height:1.5;margin:.3rem 0 .8rem">${testo}</p><div class="fld"><input type="text" id="ct-v" value="${esc(val)}" autocomplete="off"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="ct-n" type="button">Annulla</button><button class="btn pri" id="ct-y" type="button">${ok||'Conferma'}</button></div>`,h=>{
   const v=$('#ct-v',h),f=()=>{const x=v.value.trim();chiudiHost();r(x||null)};v.focus();v.select();v.addEventListener('keydown',e=>{if(e.key==='Enter')f()});$('#ct-y',h).addEventListener('click',f);$('#ct-n',h).addEventListener('click',()=>{chiudiHost();r(null)})},true)});

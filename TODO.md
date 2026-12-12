@@ -6,7 +6,6 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.57** | Avvisi e notifiche: sezione unica che raccoglie le cose da fare (dati mancanti, georeferenziazione interrotta o in attesa, proposte di unione dei contatti) e la cronologia dei messaggi del programma (specifica sotto). | medio |
 | **v0.58** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.59** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
 | **v0.60** | Vista figli («famiglie, membri, figli»). Luoghi di celebrazione in nero con stella bianca. Testo degli eventi nel calendario: due soli layout (nomi a capo, nomi in linea), «[ref.]» dopo il primo nome; gli eventi già pubblicati su Google Calendar conservano il testo vecchio. | medio |
@@ -60,14 +59,14 @@ Dopo «Serie e mese» (v0.65), che cambia la pagina dei Sorteggi: rivederla prim
 - **Metodo**: schermate prima e dopo a 390, 800, 1280 e 1920 px nei 6 temi; si cambia di proposito solo l'aspetto dei comandi, nessuna funzione. `confronta-stili` sulle pagine non toccate (atteso «0 differenze»).
 - Prima del codice: alcune bozze a confronto da scegliere, come per l'icona.
 
-## Specifica: avvisi e notifiche (v0.57)
+## Specifica: avvisi e notifiche (v0.57, fatta)
 
 Una sezione unica in cui l'utente trova tutto ciò che il programma gli ha segnalato e tutto ciò che resta da fare. Si apre dalla barra di stato (PC e tablet) e dall'icona flottante (telefono) della v0.54, e da un comando con scorciatoia.
 
 - **Da fare** (si ricalcola dai dati, sparisce quando il problema è risolto): dati incompleti per livello, con apertura della finestra Completezza; georeferenziazione interrotta o indirizzi in attesa, con «Riprova» (v0.62); proposte di unione dei contatti, con «Esamina» (v0.63); connessione persa o salvataggio sospeso, con «Riconnetti». Ogni voce ha il suo comando: la sezione porta all'azione, non la descrive soltanto.
 - **Messaggi**: cronologia dei messaggi temporanei e degli avvisi, con ora e pagina d'origine, dal più recente. Conservata solo sul dispositivo (può contenere nomi: mai nel file dati né su Drive), al massimo 200 voci, con «Svuota».
 - **Evidenza senza disturbo**: contatore delle voci nuove sulla barra o sull'icona, colorato per gravità; si azzera all'apertura della sezione. Nessuna finestra che si apre da sola.
-- **Proposte**: il programma non decide mai al posto dell'utente; una proposta respinta («Non sono la stessa persona») non si ripropone e il rifiuto si salva nel file dati, perché valga per tutti i dispositivi (nuovo campo con valore predefinito, `compatibilita.js` e `sincronizzazione.js`).
+- **Proposte** (da realizzare con la v0.63, quando esistono le proposte): il programma non decide mai al posto dell'utente; una proposta respinta («Non sono la stessa persona») non si ripropone e il rifiuto si salva nel file dati, perché valga per tutti i dispositivi (nuovo campo con valore predefinito, `compatibilita.js` e `sincronizzazione.js`).
 - Test `tests/notifiche.js`: voce «Da fare» che compare e sparisce con il dato corretto; cronologia che conserva i messaggi dopo il riavvio e non entra nel file dati; contatore azzerato all'apertura; comandi delle voci che aprono la finestra giusta.
 
 ## Specifica: unione dei contatti simili (v0.63)
@@ -174,3 +173,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.55**: prova rapida con i dati dimostrativi (pulsante nella schermata iniziale, `?demo` nell'indirizzo); test in `tests/smoke.js`.
 
 **v0.56**: dati dimostrativi con 60 persone (`?demo=60`, pulsante in Impostazioni; generatore ripetibile `aggiuntive` in `src/js/02-dati-fittizi.js`); test in `tests/smoke.js`.
+
+**v0.57**: Avvisi e notifiche (`src/js/32-notifiche.js`: «Da fare» con dati incompleti, sessione e salvataggio; cronologia dei messaggi sul dispositivo; campanella con contatore, Alt+N); test `tests/notifiche.js`. Il rifiuto delle proposte, salvato nel file dati, arriva con la v0.63.

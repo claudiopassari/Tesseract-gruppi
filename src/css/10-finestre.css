@@ -90,3 +90,34 @@
 }
 @keyframes avv-pulsa{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent),0 4px 14px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 14px transparent,0 4px 14px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.avv-fab.pulsa,.tst{animation:none}}
+/* v0.57: Avvisi e notifiche */
+.ntf-b{position:relative;opacity:.8}
+.ntf-b:hover,.ntf-b:focus-visible{opacity:1}
+.ntf-n{position:absolute;top:-.3rem;right:-.45rem;font-size:.64rem;min-width:1.05rem;height:1.05rem;padding:0 .22rem;pointer-events:none}
+.ntf-n.l-info{background:var(--mut);color:#fff}
+.ntf-n.l-avv{background:#c26a12;color:#fff}
+.ntf-n.l-err{background:var(--acc);color:#fff}
+.modal.ntf{max-width:min(38rem,96vw)}
+.ntf-h{display:flex;align-items:center;gap:.5rem;margin:.9rem 0 .4rem;font-size:.95rem}
+.ntf-h .btn{margin-left:auto}
+.ntf-df{display:flex;flex-direction:column;gap:.45rem}
+.ntf-v{display:flex;align-items:center;gap:.8rem;padding:.55rem .7rem;border:1px solid var(--bd);border-left:4px solid var(--mut);border-radius:9px;background:var(--surf2)}
+.ntf-v.l-avv{border-left-color:#c26a12}
+.ntf-v.l-err{border-left-color:var(--acc)}
+.ntf-v>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.ntf-v small{color:var(--mut);font-size:.8rem;line-height:1.4}
+.ntf-v .btn{flex:none}
+.ntf-nota{font-size:.78rem;margin:-.2rem 0 .4rem}
+.ntf-ms{list-style:none;margin:0;padding:0;max-height:min(22rem,40vh);overflow:auto;border:1px solid var(--bd);border-radius:9px}
+.ntf-m{display:grid;grid-template-columns:3.4rem 1fr auto;gap:.15rem .6rem;align-items:baseline;padding:.4rem .65rem;font-size:.84rem;line-height:1.4}
+.ntf-m+.ntf-m{border-top:1px solid var(--bd)}
+.ntf-m time{color:var(--mut);font-size:.74rem;font-variant-numeric:tabular-nums}
+.ntf-m small{color:var(--mut);font-size:.72rem}
+.ntf-m.l-err span{color:var(--acc);font-weight:600}
+.ntf-m.l-avv span{color:#b4610e}
+.ntf-m.nuovo,.ntf-v.nuovo{box-shadow:inset 3px 0 0 var(--oro)}
+.ntf-ms .vuoto{padding:.6rem;font-size:.84rem}
+.avv-tutte{align-self:flex-start;font-size:.8rem}
+@media (max-width:760px){.ntf-m{grid-template-columns:3.4rem 1fr}.ntf-m small{grid-column:2}}
+/* con una finestra aperta i messaggi vanno in alto, per non coprirne i pulsanti */
+body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
