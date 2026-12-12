@@ -83,7 +83,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.61',SW_DATA='12/12/2026';
+const SW_VER='0.62',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -112,15 +112,15 @@ function init(demo){
 /* ---- Registro e cronologia delle modifiche ---- */
 let DH={u:[],r:[],cur:'',ch:null,t:0};
 const statoDati=()=>JSON.stringify({p:S.persone,l:S.luoghi});
-function resetDH(){DH={u:[],r:[],cur:statoDati(),ch:null,t:0};aggiornaUndo()}
+function resetDH(){DH={u:[],r:[],cur:statoDati(),ch:null,t:0};aggiornaUndo();try{geoBase()}catch(e){}}
 function registra(tipo,m){S.registro.push({t:new Date().toISOString(),tipo,m});if(S.registro.length>1000)S.registro.splice(0,S.registro.length-1000)}
 function modificato(desc,chiave){Mappa.sporca=true;const n=statoDati();
   if(n!==DH.cur){const t=Date.now();
     if(!(chiave&&DH.ch===chiave&&t-DH.t<2500)){DH.u.push({s:DH.cur,d:desc||'Modifica'});if(DH.u.length>100)DH.u.shift();registra('dati',desc||'Modifica')}
     DH.r=[];DH.cur=n;DH.ch=chiave||null;DH.t=t}
-  aggiornaIndicatore();aggiornaUndo()}
+  aggiornaIndicatore();aggiornaUndo();try{geoOsserva()}catch(e){}}
 function applicaStato(s){const o=JSON.parse(s),ids=new Set(S.persone.map(p=>p.id));
-  S.persone=o.p;S.luoghi=o.l;riindicizza();
+  S.persone=o.p;S.luoghi=o.l;riindicizza();try{geoBase()}catch(e){}
   if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
   if(!S.byId.has(S.selId))S.selId=null;Mappa.sporca=true;
   rendiFratelli();rendiDettaglio();rendiLuoghi();rendiMapLista();rendiBoard('sab');rendiBoard('mar')}

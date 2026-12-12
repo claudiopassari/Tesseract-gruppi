@@ -159,7 +159,7 @@
       <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi della celebrazione</button>
       <div class="card">
         <div class="tools" style="margin-bottom:.5rem"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="m-q" placeholder="Cerca famiglia o via"></div></div>
-        <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Geocodifica indirizzi</button>
+        <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Georeferenzia indirizzi</button>
         <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
         <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Persone</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
         <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
@@ -319,7 +319,9 @@
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
     </div>
     <div class="card"><h2>Mappa</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
+      <label class="tg"><input type="checkbox" id="i-geo" checked><span>Georeferenzia automaticamente i nuovi indirizzi<small>Gli indirizzi aggiunti o modificati su questo dispositivo sono posizionati sulla mappa in sottofondo. Il testo dell'indirizzo, civico compreso, non viene mai modificato. Impostazione salvata su questo dispositivo.</small></span></label>
+      <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati delle persone.</div>
     </div>
     <div class="card"><h2>Ciclo di preparazione</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Quando il gruppo di preparazione e celebrazione è considerato «preparato» e il contatore del ciclo aumenta.</div>

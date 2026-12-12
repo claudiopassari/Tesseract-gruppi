@@ -36,7 +36,7 @@ $('#f-nuovo').addEventListener('click',async()=>{
 const COMPL_LIV=[['grave','Grave'],['imp','Importante'],['utile','Utile'],['dubbi','Da verificare']];
 /* [id, livello, etichetta, campo della scheda, ambito: p = persona, f = famiglia] */
 const COMPL_CAMPI=[['nome','grave','Nome','nome','p'],['cognome','grave','Cognome','cognome','p'],
-  ['sesso','imp','Sesso (singolo)','sesso','p'],['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','imp','Indirizzo non sulla mappa','indirizzo','f'],
+  ['sesso','imp','Sesso (singolo)','sesso','p'],['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','dubbi','Indirizzo non ancora sulla mappa','indirizzo','f'],
   ['nasc','utile','Data di nascita','nasc','p'],['anno','utile','Anno di nascita','nasc','p'],['email','utile','Email','email','p'],
   ['telx','dubbi','Telefono non riconosciuto','tel','p'],['emailx','dubbi','Email non valida','email','p'],['figli','dubbi','Figli senza data di nascita','figli','f']];
 const COMPL_M=Object.fromEntries(COMPL_CAMPI.map(c=>[c[0],c]));

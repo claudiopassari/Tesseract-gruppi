@@ -29,7 +29,7 @@ const TIP_MAPPA=[
   ['[data-showin]','Mostra anche chi ha frequenza «Ha lasciato» o «Salito al Padre»'],
   ['#demo-x','Esce dai dati dimostrativi e torna ai dati salvati'],
   ['#f-q','Filtra l\'elenco mentre si scrive: nome, cognome, via o figli'],['#m-q','Filtra le famiglie della mappa per nome o via'],
-  ['#m-luobtn','Elenco e posizione dei luoghi in cui si celebra'],['#m-geo','Cerca sulla mappa gli indirizzi non ancora posizionati; al servizio si invia solo l\'indirizzo'],
+  ['#m-luobtn','Elenco e posizione dei luoghi in cui si celebra'],['#m-geo','Posiziona sulla mappa gli indirizzi che non hanno ancora una posizione, anche quelli non trovati prima, e riprende la georeferenziazione interrotta; al servizio si invia solo l\'indirizzo'],
   ['#m-vis [data-vis="fr"]','Mostra o nasconde le case delle persone'],['#m-vis [data-vis="lu"]','Mostra o nasconde i luoghi della celebrazione'],
   ['#m-flags .chip','Mostra solo chi ha questa caratteristica'],['#m-ruoli .chip','Mostra solo chi ha questo ruolo'],
   ['#m-stile [data-v="standard"]','Mappa con tutti i dettagli'],['#m-stile [data-v="scuro"]','Mappa con colori scuri'],

@@ -6,13 +6,13 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.62** | Indirizzi: geocodifica automatica in sottofondo per ogni indirizzo nuovo o modificato (specifica sotto), geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
 | **v0.63** | Unione dei contatti simili: il programma propone, l'utente decide; confronto campo per campo e scelta del valore da tenere (specifica sotto). | alto |
-| **v0.64** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
-| **v0.65** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
-| **v0.66** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
-| **v0.67** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
-| **v0.68** | Portale dei membri. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
+| **v0.64** | Maschera di inserimento rapido: il pulsante «+» dell'elenco apre una maschera con i campi uno sotto l'altro, nell'ordine del modulo (prima «Famiglia» o «Singolo»), con «Salva» e «Salva e nuovo»; al salvataggio il controllo dei doppioni della v0.63 (specifica sotto). | basso-medio |
+| **v0.65** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
+| **v0.66** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
+| **v0.67** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
+| **v0.68** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
+| **v0.69** | Portale dei membri. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
 ## Lotti
 
@@ -20,9 +20,10 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 |---|---|---|
 | 1 (fatto) | v0.58 (vista Figli, luoghi, testo degli eventi), v0.59 (File e salvataggi, glossario) | — |
 | 2 (fatto) | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
-| **3** | v0.62 (indirizzi e geocodifica automatica) e v0.63 (unione dei contatti) | prova a mano con circa 60 persone; v0.62 **stabile** |
-| 4 | v0.64 (marcatura e storico) e v0.65 (serie e mese) | prova a mano; v0.64 **stabile** |
-| da soli | v0.66 revisione grafica (prima si sceglie tra bozze), v0.67 cruscotto, v0.68 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
+| 3 (fatto) | v0.62 (indirizzi e georeferenziazione automatica) | prova a mano con circa 60 persone; v0.62 **stabile** |
+| **4** | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido) | prova a mano |
+| 5 | v0.65 (marcatura e storico) e v0.66 (serie e mese) | prova a mano; v0.65 **stabile** |
+| da soli | v0.67 revisione grafica (prima si sceglie tra bozze), v0.68 cruscotto, v0.69 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
@@ -56,9 +57,9 @@ Problema: avvisi e note compaiono tra i comandi e i dati e spezzano la continuit
 - Aspetto: il CSS cambia di proposito. `confronta-stili` serve solo a verificare che le altre pagine non cambino: le differenze attese sono limitate alla barra, alle fasce rimosse e ai messaggi.
 - Test `tests/avvisi.js`: a 390, 800 e 1280 px nessuna nota tra la barra dell'elenco e la tabella con «Modifica» attiva; a 390 px icona flottante presente solo con avvisi, riquadro che si apre e si chiude, «Riconnetti» raggiungibile; a 1280 px avviso di connessione persa nella barra con il pulsante; messaggi impilati; demo chiudibile.
 
-## Specifica: revisione grafica (v0.66)
+## Specifica: revisione grafica (v0.67)
 
-Dopo «Serie e mese» (v0.65), che cambia la pagina dei Sorteggi: rivederla prima vorrebbe dire rifarla.
+Dopo «Serie e mese» (v0.66), che cambia la pagina dei Sorteggi: rivederla prima vorrebbe dire rifarla.
 
 - **Sorteggi** (osservato nelle schermate della v0.54): a 1280 px i comandi della lavagna vanno su tre righe («Sorteggia», «i», annulla, ripeti, «Sostituisci» / «Registra nel ciclo», «Copia testo» / «Inserisci nel calendario»); su telefono il pulsante di registrazione resta isolato a destra e «Copia» va a capo da solo. Obiettivo: una riga per i comandi principali, raggruppati per funzione (sorteggio, modifica, uscita verso calendario e testo), con le etichette lunghe ridotte a icona più descrizione dove manca spazio.
 - **Tutte le pagine**: stessa altezza e spaziatura delle barre dei comandi, stesso ordine (azione principale a sinistra, annulla e ripeti nella stessa posizione), pulsanti segmentati della stessa misura, allineamento dei titoli dei riquadri.
@@ -79,12 +80,24 @@ Una sezione unica in cui l'utente trova tutto ciò che il programma gli ha segna
 
 Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (persona già in elenco che compila il modulo, importazione ripetuta, nome scritto diversamente). Oggi nessun controllo dei doppioni.
 
-- **Rilevamento**: dopo ogni aggiunta e importazione, e a richiesta. Candidati: stesso telefono o stessa email (forte); stesso cognome e nome simile, anche con accenti, iniziali o nomi invertiti (medio); stesso indirizzo normalizzato o stesse coordinate (debole, conta solo insieme a un altro indizio). Mai proposte tra marito e moglie della stessa coppia.
+- **Rilevamento**: soprattutto in automatico, dopo ogni aggiunta e importazione (nuova persona, maschera di inserimento, riga «Aggiungi», CSV/Excel, moduli applicati): il confronto si fa solo tra i nominativi appena aggiunti e quelli esistenti, così i doppioni si risolvono subito e non si accumulano. A richiesta resta un comando dedicato nella barra degli strumenti dell'elenco, accanto a quello della verifica dei dati mancanti; l'obiettivo è non doverlo usare. Candidati: stesso telefono o stessa email (forte); stesso cognome e nome simile, anche con accenti, iniziali o nomi invertiti (medio); stesso indirizzo normalizzato o stesse coordinate (debole, conta solo insieme a un altro indizio). Mai proposte tra marito e moglie della stessa coppia.
 - **Proposta, non decisione**: le coppie candidate vanno in Avvisi e notifiche (v0.57). «Esamina» apre un confronto campo per campo, con i valori diversi evidenziati e la scelta di quale tenere (per i figli e i ruoli anche l'unione dei due). «Unisci» oppure «Non sono la stessa persona».
 - **Rischio principale: i riferimenti.** Contatori, ciclo, abbinamenti e storico derivano dagli identificativi salvati negli eventi del calendario. Unendo due persone l'identificativo eliminato va rimappato su quello conservato ovunque compaia (eventi, ciclo, gruppi, coppie), altrimenti si perdono preparazioni. Prima del codice: inventario di tutti i punti in cui si salva un identificativo di persona.
 - **Annullabile** con Ctrl+Z e registrata nel registro delle modifiche; backup di sicurezza prima di unire.
 - **Fusione a tre vie**: unione su un dispositivo mentre l'altro modifica una delle due persone; la modifica non deve andare persa né resuscitare la persona eliminata (`sincronizzazione.js`).
+- **Persone di famiglie diverse** (da decidere prima del codice): se i due doppioni stanno in famiglie diverse (per esempio uno coniuge in una coppia, l'altro singolo), si sceglie quale famiglia resta; il controllo all'aggiunta lo rende raro, perché il nominativo nuovo non ha ancora storia.
 - Test `tests/unione.js`: candidati attesi sui dati dimostrativi (aggiungere un doppione voluto, segnato «DIFETTO»), nessuna proposta tra coniugi, rimappatura degli identificativi negli eventi, annullamento, proposta respinta che non ritorna.
+
+## Specifica: maschera di inserimento rapido (v0.64)
+
+Per inserire a mano molti contatti di seguito (da fogli, da messaggi), senza la tabella, che su telefono non è comoda.
+
+- Il pulsante «+» dell'elenco apre una maschera con i campi uno sotto l'altro, nell'ordine del modulo di raccolta anagrafica: prima la scelta «Famiglia» o «Singolo», poi i dati del marito e della moglie (o del singolo), poi quelli comuni (indirizzo, figli, ecc.). Invio passa al campo successivo.
+- Comandi: «Salva», «Salva e nuovo» (salva, svuota la maschera e torna al primo campo, conservando la scelta Famiglia/Singolo), «Annulla». Obbligatori solo nome e cognome; gli altri dati mancanti finiscono nella verifica della completezza.
+- Al salvataggio: controllo dei doppioni della v0.63 sul nominativo nuovo e georeferenziazione automatica dell'indirizzo (v0.62).
+- Ogni salvataggio è una modifica annullabile con Ctrl+Z e una voce nel registro.
+- La riga «Aggiungi» della tabella resta per chi inserisce dal PC con la tastiera.
+- Test in `tests/elenco.js`: «Salva e nuovo» due volte crea due voci; famiglia con coppia collegata; nome mancante che blocca il salvataggio.
 
 ## Specifica: elenco come tabella a celle (v0.60 e v0.61, fatta)
 
@@ -112,20 +125,25 @@ Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items
 - **Filtri e ordinamento**: la selezione sopravvive al riordino e ai filtri; le righe nascoste dai filtri escono dalla selezione.
 - Test: selezioni Ctrl/Maiusc/Alt, Canc su più righe con conferma e annullamento, riga «Aggiungi» confermata e scartata.
 
-## Specifica: geocodifica automatica (v0.62)
+## Specifica: geocodifica automatica (v0.62, fatta)
 
-Richiesta: ogni indirizzo nuovo va posizionato sulla mappa da solo, anche 70 in una volta dopo un'importazione, senza bloccare il programma. Oggi esiste solo il pulsante «Geocodifica indirizzi» della mappa (`geocodificaMancanti`, `src/js/14-luoghi-geocodifica.js`), che già non blocca: richieste una alla volta, 1,1 s di pausa con Nominatim, risultati accettati solo dentro Milano (`dentroMilano`). La modifica dell'indirizzo azzera già le coordinate (scheda, moduli compilati).
+Richiesta: ogni indirizzo nuovo va posizionato sulla mappa da solo, anche 70 in una volta dopo un'importazione, senza bloccare il programma. Oggi esiste solo il pulsante «Geocodifica indirizzi» della mappa (`geocodificaMancanti`, `src/js/14-luoghi-geocodifica.js`), che già non blocca: richieste una alla volta, 1,1 s di pausa con Nominatim, risultati accettati solo dentro Milano (`dentroMilano`), ricerca limitata all'Italia. La modifica dell'indirizzo azzera già le coordinate (scheda, moduli compilati).
+
+- **Nessun filtro di area**: si toglie il limite a Milano; i membri possono abitare in altri comuni. La ricerca preferisce l'Italia e, se non trova nulla, riprova senza limiti di Paese. Il completamento degli indirizzi non scarta più i risultati esteri e privilegia la zona dei contatti già sulla mappa, non Milano.
+- **Civico sempre conservato**: la georeferenziazione scrive solo le coordinate, mai il testo dell'indirizzo, che resta quello fornito dalla persona. Nel completamento, se il suggerimento scelto non ha il civico e il testo digitato sì, il civico digitato si conserva nel testo.
+- **Cascata**: (1) indirizzo completo, Italia; (2) indirizzo completo, ovunque; (3) indirizzo senza civico. Se il servizio trova la via ma non il civico (con OpenStreetMap succede in vari comuni), la posizione si stima dai civici vicini della stessa via, sullo stesso lato (pari o dispari), interpolando tra il precedente e il successivo; senza civici vicini resta la posizione della via. Il testo non cambia in nessun caso. La precisione (civico, stima, via) compare nel riepilogo e nel registro, non si salva nel file dati.
+- **Servizi**: senza chiave si usano Nominatim (ricerca) e Photon (completamento e civici vicini), entrambi su dati OpenStreetMap e gratuiti. I servizi con chiave e quota gratuita (Geoapify, MapTiler, LocationIQ, OpenCage) hanno spesso più civici; il codice per Geoapify e MapTiler esiste già ma non è raggiungibile dalle Impostazioni: valutarlo dopo la prova manuale.
 
 - **Quando parte**: ogni volta che su questo dispositivo un indirizzo è aggiunto o cambiato e resta senza coordinate: nuova persona, scheda e tabella (al termine della modifica del campo, non a ogni tasto), importazione CSV/Excel, risposte del modulo applicate. Non con i dati dimostrativi. Non per gli indirizzi arrivati da un altro dispositivo con la sincronizzazione (li posiziona chi li ha scritti; per gli altri resta il pulsante), così due dispositivi non scrivono insieme le stesse coordinate.
 - **Coda in sottofondo**: una sola coda per tutto il programma, un indirizzo alla volta, stesso ritmo del pulsante (Nominatim chiede al massimo una richiesta al secondo). Il programma resta utilizzabile. Avanzamento nella barra di stato della v0.54 («Georeferenziazione dei contatti 12/70»), non in una finestra.
 - **Risultato**: si applica solo se l'indirizzo è ancora quello inviato (se nel frattempo è cambiato, il risultato si scarta e l'indirizzo nuovo torna in coda). Una sola voce nel registro e un solo salvataggio per gruppo di risultati, non 70.
-- **Non trovato o fuori Milano**: l'indirizzo non è più riprovato in automatico finché non cambia; resta il pulsante manuale.
+- **Non trovato**: l'indirizzo non è più riprovato in automatico finché non cambia; resta il pulsante manuale.
 - **Senza connessione** (`navigator.onLine` falso o servizio non raggiungibile): la coda si ferma, piccolo avviso nella barra di stato (icona flottante su telefono): «Georeferenziazione dei contatti interrotta per mancanza di rete. N indirizzi in attesa», con «Riprova»; l'avviso resta anche nella sezione Avvisi e notifiche (v0.57) finché la coda non è vuota. Si riprende solo a mano, con «Riprova» o con il pulsante della mappa. Stesso comportamento per troppe richieste (429) e chiave non valida, con il messaggio corrispondente.
 - **Termini**: nell'interfaccia si usa «georeferenziazione» (anche il pulsante della mappa, oggi «Geocodifica indirizzi»); «geocodifica» resta solo nei nomi interni.
 - **Completezza**: la voce `geo` passa da «Importante» a «Da verificare», con testo «Indirizzo non ancora sulla mappa». L'indirizzo mancante resta «Importante».
 - **Impostazione**: interruttore «Georeferenzia automaticamente i nuovi indirizzi», attivo di default, salvato sul dispositivo. Il completamento degli indirizzi invia già al servizio il testo digitato; la nota sulla riservatezza in Impostazioni va aggiornata: si invia solo l'indirizzo, mai i nomi.
 - **Fusione**: verificare con `integraRemoto`/`mergeVal` che le coordinate scritte da un dispositivo mentre l'altro modifica altri campi della stessa famiglia si fondano senza conflitto (`tests/sincronizzazione.js`).
-- Test `tests/geocodifica.js`, con risposte simulate intercettando le richieste: importazione di 5 indirizzi posizionati tutti mentre si usa l'elenco; indirizzo cambiato durante la richiesta (risultato scartato); rete assente (coda ferma, avviso, voce «Da verificare», «Riprova» che riparte); fuori Milano non riprovato; nessuna richiesta con i dati dimostrativi né con l'interruttore spento.
+- Test `tests/geocodifica.js`, con risposte simulate intercettando le richieste: importazione di 5 indirizzi posizionati tutti mentre si usa l'elenco; indirizzo cambiato durante la richiesta (risultato scartato); rete assente (coda ferma, avviso, voce «Da verificare», «Riprova» che riparte); indirizzo non trovato non riprovato; indirizzo fuori Milano e all'estero accettato; civico stimato dai vicini; testo dell'indirizzo mai modificato; nessuna richiesta con i dati dimostrativi né con l'interruttore spento.
 
 ## Specifica: completezza dei dati (v0.51, fatta)
 
@@ -190,3 +208,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.60**: elenco come tabella a celle, parte 1 (`src/js/33-tabella.js`: cella attiva, sottocelle delle coppie, frecce, modifica con Invio, F2, doppio clic o scrittura diretta, conferma con Invio, Maiusc+Invio e Tab, Esc, celle sì/no con Spazio, S e N, elenchi di Sesso e Frequenza, F2 solo nella tabella, Dettaglio e Figli in sola lettura, modifica che resta durante l'integrazione delle modifiche di un altro utente, griglia accessibile, guida «Tasti dell'elenco»); test `tests/tabella.js`.
 
 **v0.61**: elenco come tabella a celle, parte 2 (colonna «#», selezione di righe con clic, Ctrl, Maiusc, Alt+trascina e Ctrl+A, che resta al riordino e perde le righe filtrate; Canc che elimina le righe selezionate con una conferma o svuota la cella; copia e incolla di celle anche con Excel, con la normalizzazione della scrittura a mano e il riepilogo degli scarti; riga «Aggiungi» e Alt+Invio con il controllo dei doppioni; una voce di Annulla per operazione); test in `tests/tabella.js`.
+
+**v0.62**: georeferenziazione automatica in sottofondo (`src/js/14-luoghi-geocodifica.js`: coda unica `GQ`, indirizzi osservati a ogni `modificato`, esclusi dati dimostrativi e indirizzi arrivati con la sincronizzazione; nessun filtro di area, Italia preferita; cascata e stima del civico dai civici vicini con Photon; testo dell'indirizzo mai modificato, civico conservato nel completamento; coda ferma senza rete con «Riprova» in barra e in «Da fare»; completezza `geo` «Da verificare»; interruttore in Impostazioni → Mappa); test in `tests/geocodifica.js` e `tests/sincronizzazione.js`. Da provare con il servizio vero e circa 60 persone prima di dichiararla **stabile**.

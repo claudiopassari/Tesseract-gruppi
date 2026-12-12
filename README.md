@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.61** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.62** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -14,7 +14,7 @@ Versione del software: **v0.61** (visibile nella finestra Informazioni, icona «
 - **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (preparazione e celebrazione, sabato) e «Parola» (distribuzione, martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
 - **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
 - **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Cantore, Didascalo, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
-- **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema. Stile selezionabile: Standard (OpenStreetMap), Sobrio (pochi dettagli) e Scuro (entrambi OpenFreeMap, gratuito e senza chiave), Auto (segue il tema).
+- **Mappa**: fratelli e luoghi di celebrazione, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema. Stile selezionabile: Standard (OpenStreetMap), Sobrio (pochi dettagli) e Scuro (entrambi OpenFreeMap, gratuito e senza chiave), Auto (segue il tema). Gli indirizzi nuovi o modificati si posizionano da soli in sottofondo (georeferenziazione automatica, v0.62), in Italia e all'estero, senza mai cambiare il testo dell'indirizzo.
 - **Sorteggio**: due schede, «Singolo» (un solo gruppo, Eucaristia) e «Distribuzione» (gruppi delle case, Parola), con modifica manuale. I parametri comuni (Composizione, Vincoli, Abbinamenti) hanno lo stesso ordine nelle due schede; seguono le sezioni specifiche. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri di «Singolo».
 - **Abbinamenti**: la matrice si adatta alla larghezza disponibile e ha uno zoom proprio (pulsanti, Ctrl + rotella, pizzico su telefono) con barre di scorrimento a maniglie: il corpo scorre, le estremità ingrandiscono o riducono. «Adatta» mostra l'intera matrice, la percentuale ripristina la dimensione automatica.
 - **Calendario**: vista mese e agenda sul calendario predefinito dell'account Google.
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.62
+
+- **Georeferenziazione automatica**: ogni indirizzo aggiunto o modificato su questo dispositivo (nuova persona, scheda, tabella al termine della modifica, importazione CSV/Excel, moduli applicati, luoghi di celebrazione) si posiziona sulla mappa da solo, in sottofondo, un indirizzo alla volta al ritmo richiesto dal servizio. Il programma resta utilizzabile; l'avanzamento compare nella barra di stato («Georeferenziazione dei contatti 3/70»). Non parte con i dati dimostrativi né per gli indirizzi arrivati da un altro dispositivo con la sincronizzazione: li posiziona chi li ha scritti.
+- **Nessun filtro di area**: tolto il limite a Milano. La ricerca preferisce l'Italia e, se non trova nulla, cerca ovunque; anche i suggerimenti mentre si scrive l'indirizzo non scartano più i risultati esteri e privilegiano la zona dei contatti già sulla mappa.
+- **Civico sempre conservato**: la georeferenziazione scrive solo le coordinate, mai il testo dell'indirizzo. Scegliendo un suggerimento senza civico, il civico digitato si conserva nel testo.
+- **Cascata e stima del civico**: indirizzo completo in Italia, poi ovunque, poi senza civico. Se il servizio trova la via ma non il civico (con OpenStreetMap accade in vari comuni), la posizione si stima dai civici vicini della stessa via, sullo stesso lato (pari o dispari), interpolando tra il precedente e il successivo; senza civici vicini resta la posizione della via. Il riepilogo e il registro dicono quante posizioni sono stimate o solo sulla via.
+- Un risultato si applica solo se l'indirizzo è ancora quello inviato; altrimenti si scarta e si cerca il nuovo. Una sola voce nel registro (e una sola modifica annullabile con Ctrl+Z) per gruppo di risultati. Un indirizzo non trovato non è riprovato in automatico finché non cambia.
+- **Senza rete**, con troppe richieste o con chiave non valida la coda si ferma: avviso nella barra di stato con «Riprova», che resta anche in Avvisi e notifiche («Da fare») finché ci sono indirizzi in attesa. Si riprende solo a mano, con «Riprova» o con il pulsante della mappa.
+- Il pulsante della mappa si chiama **«Georeferenzia indirizzi»**: accoda tutti gli indirizzi senza posizione, anche quelli non trovati prima. Nella completezza l'indirizzo non ancora sulla mappa passa da «Importante» a «Da verificare».
+- **Impostazioni → Mappa**: interruttore «Georeferenzia automaticamente i nuovi indirizzi» (attivo, salvato sul dispositivo) e nota sulla riservatezza: al servizio si invia solo il testo dell'indirizzo, mai i nomi. Il file dati non cambia.
 
 ## Novità della v0.61
 

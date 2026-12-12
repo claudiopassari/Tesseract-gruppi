@@ -99,5 +99,29 @@ esegui(c, async browser => {
   ok(em[1] === 'moglie.locale@example.com', 'email della moglie (modifica locale) conservata: ' + em[1]);
   remoto = await file();
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m4')) === false, 'email dei coniugi: stato stabile');
+
+  // Coordinate (v0.62): l'altro dispositivo georeferenzia una famiglia mentre qui si modifica il telefono della stessa famiglia.
+  // Le due modifiche si fondono senza conflitto. Un indirizzo arrivato con la sincronizzazione non entra nella coda di questo dispositivo.
+  remoto = JSON.parse(JSON.stringify(await file()));
+  const cop = remoto.persone.filter(p => p.coppiaId === cid);
+  cop.forEach(p => { p.indirizzo = 'Via Remota 5, 20100 Milano'; p.lat = null; p.lng = null; });
+  await page.evaluate(([ids, ind]) => { const { S } = window.__tesseract; ids.forEach(id => { const p = S.byId.get(id); p.indirizzo = ind; p.lat = null; p.lng = null; }); }, [cop.map(p => p.id), 'Via Remota 5, 20100 Milano']);
+  await page.evaluate(() => window.__tesseract.integraRemoto('m5'));  // stato di partenza comune
+  remoto = JSON.parse(JSON.stringify(await file()));
+  remoto.persone.filter(p => p.coppiaId === cid).forEach(p => { p.lat = 45.47; p.lng = 9.18; });
+  await page.evaluate(id => { window.__tesseract.S.byId.get(id).tel = '3331112222'; }, mar);
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('m6')) === true, 'coordinate: integrazione con cambiamenti');
+  const co = await page.evaluate(([m, f]) => { const { S } = window.__tesseract; return [S.byId.get(m), S.byId.get(f)].map(p => [p.lat, p.lng, p.tel]); }, [mar, mog]);
+  ok(co[0][0] === 45.47 && co[1][1] === 9.18, 'coordinate remote accolte per entrambi i coniugi: ' + JSON.stringify(co));
+  ok(co[0][2] === '3331112222', 'telefono modificato qui conservato: ' + co[0][2]);
+  // Indirizzo cambiato da un altro dispositivo, senza coordinate: nessuna richiesta da qui, anche con dati non dimostrativi.
+  remoto = JSON.parse(JSON.stringify(await file()));
+  const sg = remoto.persone.find(p => p.coppiaId == null);
+  sg.indirizzo = 'Via Arrivata 9, 20100 Milano'; sg.lat = null; sg.lng = null;
+  await page.evaluate(() => { window.__tesseract.G.fitt = false; });
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('m7')) === true, 'indirizzo remoto: integrato');
+  await page.waitForTimeout(900);
+  const gq = await page.evaluate(() => { const T = window.__tesseract; T.modificato('Modifica qualsiasi'); return new Promise(r => setTimeout(() => r(T.GQ.q.length + (T.GQ.on ? 1 : 0)), 900)); });
+  ok(gq === 0, 'indirizzo arrivato con la sincronizzazione: non accodato qui (' + gq + ')');
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

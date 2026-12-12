@@ -52,6 +52,7 @@ function applicaUnione(u){
   sanaCoppie(S.persone);ordina();riindicizza();unicitaRuoli();sincronizzaCoppie();LS.s('impost',S.impost);aggInc()}
 /* Legge il file su Drive e lo integra con i dati locali; restituisce true se i dati locali sono cambiati. */
 async function integraRemoto(m){
+  try{geoScan(true)}catch(e){}  /* v0.62: gli indirizzi cambiati qui si accodano prima di fondere; quelli arrivati da altri non si accodano */
   const j=await conTimeout(driveLeggi(G.fileId)),rem=daFile(j),loc=datiBase();let base=null;
   try{base=G.base?JSON.parse(G.base):null}catch(e){}
   if(!base)base=clonaJ(rem);
