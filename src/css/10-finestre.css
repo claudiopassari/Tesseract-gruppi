@@ -121,3 +121,9 @@
 @media (max-width:760px){.ntf-m{grid-template-columns:3.4rem 1fr}.ntf-m small{grid-column:2}}
 /* con una finestra aperta i messaggi vanno in alto, per non coprirne i pulsanti */
 body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
+/* v0.59: glossario nella finestra Informazioni */
+.glos{margin:.2rem 0 .9rem;border:1px solid var(--bd);border-radius:10px;padding:.45rem .75rem;font-size:.84rem}
+.glos summary{cursor:pointer;font-weight:600}
+.glos dl{margin:.5rem 0 .2rem;display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem}
+.glos dt{font-weight:600}.glos dd{margin:0;line-height:1.45}
+@media (max-width:560px){.glos dl{grid-template-columns:1fr;gap:0}.glos dd{margin-bottom:.4rem}}

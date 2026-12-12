@@ -14,7 +14,14 @@ async function riconciliaFile(lista){
     $('#rf-ok',h).addEventListener('click',async()=>{const k=+(($('input[name=rf]:checked',h)||{}).value||0),tieni=info[k];chiudiHost();
       for(const f of info){if(f===tieni)continue;try{await spostaInBackup(f)}catch(e){errore(e)}}
       registra('file','File dati unico: tenuto '+tieni.name);res(tieni)})},true)})}
-async function backupLista(){const bk=await cartella('backup'),l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`,'id,name,modifiedTime,size');return l.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
+/* v0.59: ultimi backup per tipo, mostrati in «File e salvataggi». Restano sul dispositivo (LS 'ultBackup') e sono aggiornati dall'elenco dei backup su Drive quando lo si legge. */
+const BK_TIPI=['automatico','manuale','sicurezza','dispositivo'];
+const bkChiave=n=>{const t=tipoBk(n);return t==='automatico mensile'?'automatico':t==='manuale'?'manuale':t==='automatico di sicurezza'?'sicurezza':null};
+const bkOra=n=>{const m=/_Backup_(\d{4})-(\d\d)-(\d\d)(?:_(\d\d)(\d\d)(\d\d))?/.exec(n||'');return m?new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime():0};
+function notaBackup(k,n,t){if(!BK_TIPI.includes(k)||!n)return;const u=LS.g('ultBackup',{})||{};t=t||Date.now();if(u[k]&&u[k].t>=t&&u[k].n!==n)return;u[k]={n,t};LS.s('ultBackup',u);aggStatoFile()}
+function bkDaLista(l){const m={};(l||[]).forEach(f=>{const k=bkChiave(f.name);if(!k)return;const t=bkOra(f.name)||Date.parse(f.modifiedTime)||0;if(!m[k]||t>m[k].t)m[k]={n:f.name,t}});
+  const u=LS.g('ultBackup',{})||{};let cam=false;['automatico','manuale','sicurezza'].forEach(k=>{if(m[k]&&(!u[k]||u[k].n!==m[k].n&&m[k].t>=u[k].t)){u[k]=m[k];cam=true}});if(cam){LS.s('ultBackup',u);aggStatoFile()}return u}
+async function backupLista(){const bk=await cartella('backup'),l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`,'id,name,modifiedTime,size');bkDaLista(l);return l.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
 async function ripristinaBackup(f,j){
   try{if(!j)j=await driveLeggi(f.id)}catch(e){errore(e);return}
   if(!j||!Array.isArray(j.persone)){toast('Il backup non contiene un elenco di persone di Tesseract.');return}
@@ -56,7 +63,7 @@ async function apriLocale(file){
 /* ---- Backup: uno al mese (primo accesso del mese), a richiesta e di sicurezza prima delle sostituzioni ---- */
 const RE_BKM=/_Backup_(\d{4}-\d{2})-\d{2}(?:_\d{6})?(?:_(?:mensile|automatico))?\.json$/;
 async function backupCrea(sfx){const bk=await cartella('backup'),d=new Date(),n=`TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
-  await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup creato: '+n);return n}
+  await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup creato: '+n);notaBackup(sfx,n);return n}
 async function backupSicurezza(mot){const n=await backupCrea('sicurezza');registra('sistema','Backup di sicurezza '+mot);return n}
 async function backupManuale(){
   if(G.stato!=='google'||G.fitt){toast('Il backup su Drive richiede l\'accesso con Google: usare «Salva con nome sul dispositivo».');return}
@@ -65,8 +72,8 @@ async function backupMensile(){
   if(!S.persone.length)return;
   const oggi=new Date(),mese=oggi.getFullYear()+'-'+z2(oggi.getMonth()+1),bk=await cartella('backup');
   const l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`);
-  if(l.some(f=>{const m=RE_BKM.exec(f.name);return m&&m[1]===mese}))return;
-  const n=`TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_automatico.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup automatico mensile creato: '+n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
+  bkDaLista(l);if(l.some(f=>{const m=RE_BKM.exec(f.name);return m&&m[1]===mese}))return;
+  const n=`TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_automatico.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup automatico mensile creato: '+n);notaBackup('automatico',n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
 setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMensile().catch(()=>{})},6*36e5);
 /* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
 async function caricaDemo(silent,n){

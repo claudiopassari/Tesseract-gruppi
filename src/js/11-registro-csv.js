@@ -20,10 +20,10 @@ const XCOLS=[
  {k:'ruoli',h:'Ruoli',w:38},
  {k:'casa',h:'Casa',w:8,al:'c',sn:1},
  {k:'auto',h:'Auto',w:8,al:'c',sn:1},
- {k:'escludi',h:'Escludi',w:9,al:'c',sn:1},
- {k:'forza',h:'Forza',w:8,al:'c',sn:1},
- {k:'idoneo',h:'Idoneo',w:9,al:'c',sn:1},
- {k:'dispS',h:'Disponibile Singolo',w:14,al:'c',sn:1},
+ {k:'escludi',h:'Sempre escluso',w:15,al:'c',sn:1},
+ {k:'forza',h:'Sempre incluso',w:15,al:'c',sn:1},
+ {k:'idoneo',h:'Idoneo come referente',w:12,al:'c',sn:1},
+ {k:'dispS',h:'Disponibile Gruppo unico',w:14,al:'c',sn:1},
  {k:'dispM',h:'Disponibile Distribuzione',w:16,al:'c',sn:1},
  {k:'ciclo',h:'Preparato nel ciclo',w:12,al:'c',sn:1},
  {k:'carismaNota',h:'Nota carisma',w:30},
@@ -38,9 +38,9 @@ const hintCol=c=>({
  livello:'Scegliere dall\'elenco: '+LIV.map(l=>l[1]).join(', ')+'.',
  ruoli:'Uno o più ruoli separati da «+». Ruoli: '+RUOLI.map(r=>r[2]).join(', ')+'.',
  casa:'sì se mette a disposizione la casa. Vuoto = no.',auto:'sì se dispone di un\'automobile. Vuoto = no.',
- escludi:'sì per escludere la persona dai sorteggi. Vuoto = no.',forza:'sì per includerlo obbligatoriamente nei sorteggi. Vuoto = no.',
- idoneo:'sì se può essere scelto come capogruppo. Vuoto = no.',
- dispS:'Disponibile per il sorteggio Singolo ('+incNome('sab')+'): sì o no. Vuoto = sì.',
+ escludi:'Sempre escluso: sì perché la persona non sia mai sorteggiata. Vuoto = no.',forza:'Sempre incluso: sì perché la persona entri in ogni sorteggio. Vuoto = no.',
+ idoneo:'sì se può fare da referente di un gruppo. Vuoto = no.',
+ dispS:'Disponibile per il sorteggio Gruppo unico ('+incNome('sab')+'): sì o no. Vuoto = sì.',
  dispM:'Disponibile per il sorteggio Distribuzione ('+incNome('mar')+'): sì o no. Vuoto = sì.',
  ciclo:'sì se ha già preparato nel ciclo in corso. Per i coniugi lo stesso valore. Vuoto = no.',
  carismaNota:'Nota libera sul carisma (facoltativa).',figli:'Nomi separati da virgola; per il compleanno: «Anna (12/03/2015)».',
@@ -64,9 +64,9 @@ const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|c
 function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(ha lasc|lasc|usc|pers)/.test(s))return -1;if(/^(salit|al padre|padre|def|mort)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^reg/.test(s))return 3;if(/^salt/.test(s))return 2;if(/^(occ|lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];
 const sessoDaNome=n=>{const s=norm(n).split(/\s+/)[0];return /a$/.test(s)&&!ECC.includes(s)?'F':'M'};
-const SIN={id:'id',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',email:'email',e_mail:'email',mail:'email',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
+const SIN={id:'id',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_gruppo_unico:'dispS',sempre_escluso:'escludi',sempre_incluso:'forza',idoneo_come_referente:'idoneo',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',email:'email',e_mail:'email',mail:'email',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
 const slug=h=>norm(h).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
-function colDa(h){const s=slug(h);if(SIN[s])return SIN[s];if(/^disp/.test(s)){const a=slug(incNome('sab')),b=slug(incNome('mar'));if(/singol|sab|euc/.test(s)||(a.length>2&&s.includes(a)))return 'dispS';if(/distrib|mart|paro/.test(s)||(b.length>2&&s.includes(b)))return 'dispM'}return null}
+function colDa(h){const s=slug(h);if(SIN[s])return SIN[s];if(/^disp/.test(s)){const a=slug(incNome('sab')),b=slug(incNome('mar'));if(/singol|unico|sab|euc/.test(s)||(a.length>2&&s.includes(a)))return 'dispS';if(/distrib|mart|paro/.test(s)||(b.length>2&&s.includes(b)))return 'dispM'}return null}
 const csvLeggi=testo=>csvLeggiRighe(csvParse(testo));
 function csvLeggiRighe(righe){
   righe=righe.map(r=>r.map(v=>String(v==null?'':v))).filter(x=>x.some(v=>v.trim()!==''));if(righe.length<2)return {errore:'Il file non contiene righe di dati.'};

@@ -107,7 +107,7 @@ function apriEvento(id,def,agg){
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
     <div class="fld" id="ev-alt-w" ${inList?'hidden':''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList?'':esc(val.luogo)}"></div>
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
-    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga">Nomi in linea</button></span><button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
+    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
@@ -115,10 +115,9 @@ function apriEvento(id,def,agg){
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
   let cf=S.impost.descFmt||'esteso';const fm=$('#ev-fmt');
   if(fm){const aggF=()=>$$('#ev-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===cf));aggF();
-    fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.v===cf)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);
+    fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);if(b.dataset.v===cf&&cur===gen)return;
       if(cur!==gen&&!fm.dataset.arm){fm.dataset.arm='1';toast('Il testo è stato modificato a mano: premere di nuovo per sostituirlo.');setTimeout(()=>{delete fm.dataset.arm},4000);return}
       delete fm.dataset.arm;cf=b.dataset.v;aggF();$('#ev-desc').value=testoStruttura(Object.assign({tipo},st),cf)})}
-  const rig=$('#ev-rig');if(rig)rig.addEventListener('click',()=>{const gen=testoStruttura(Object.assign({tipo},st),cf),cur=$('#ev-desc').value;if(cur!==gen&&!rig.dataset.arm){rig.dataset.arm='1';rig.textContent='Confermi? Il testo modificato sarà perso';setTimeout(()=>{if(rig.isConnected){delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi'}},4000);return}delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi';$('#ev-desc').value=gen;toast('Testo ripristinato dai gruppi.')});
   $('#ev-copia').addEventListener('click',()=>copiaTesto($('#ev-desc').value));
   const mod=$('#ev-mod');if(mod)mod.addEventListener('click',()=>{caricaEvento(e)});
   $('#ev-ok').addEventListener('click',async()=>{

@@ -66,7 +66,7 @@ async function fileDati(){const base=await cartella('dati'),l=await driveLista(`
   return ordinaFile(mappaFile(l))}
 /* ---- Indicatore di salvataggio (verde = nessuna modifica, rosso = modifiche da salvare) ---- */
 function pianificaAuto(){if(!G.sporco||G.stato!=='google'||G.fitt||G.incorso||G.pausa||G.tAuto||G.tRit)return;G.tAuto=setTimeout(()=>{G.tAuto=null;salva('auto')},300)}
-function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;pianificaAuto();const b=$('#ind');if(!b)return;
+function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;pianificaAuto();aggStatoFile();const b=$('#ind');if(!b)return;
   const t=G.incorso?'Salvataggio…':G.sporco?(G.errSalva?'Non salvato':G.pausa?'Sospeso':'Da salvare'):'Salvato';
   b.className='ind '+(G.sporco||G.incorso?'ko':'ok');
   b.innerHTML=`<span class="dot ${G.sporco||G.incorso?'sg-ko':'sg-ok'}"></span><span class="it">${t}</span>`;

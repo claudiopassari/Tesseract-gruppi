@@ -858,6 +858,12 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 @media (max-width:760px){.ntf-m{grid-template-columns:3.4rem 1fr}.ntf-m small{grid-column:2}}
 /* con una finestra aperta i messaggi vanno in alto, per non coprirne i pulsanti */
 body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
+/* v0.59: glossario nella finestra Informazioni */
+.glos{margin:.2rem 0 .9rem;border:1px solid var(--bd);border-radius:10px;padding:.45rem .75rem;font-size:.84rem}
+.glos summary{cursor:pointer;font-weight:600}
+.glos dl{margin:.5rem 0 .2rem;display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem}
+.glos dt{font-weight:600}.glos dd{margin:0;line-height:1.45}
+@media (max-width:560px){.glos dl{grid-template-columns:1fr;gap:0}.glos dd{margin-bottom:.4rem}}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -947,6 +953,13 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 @media (min-width:761px){
 #f-conta{display:none!important}
 }
+/* v0.59: riepilogo di «File e salvataggi» */
+.sf{display:grid;gap:.25rem;margin:.2rem 0 .9rem;padding:.6rem .75rem;border:1px solid var(--bd);border-radius:10px;font-size:.84rem}
+.sf-r{display:grid;grid-template-columns:minmax(9rem,40%) 1fr;gap:.6rem;align-items:baseline}
+.sf-r>span:last-child{min-width:0;overflow-wrap:anywhere}
+.sf-n{display:block;font-size:.74rem}
+.sf-ko{color:var(--sgko);font-weight:600}
+@media (max-width:560px){.sf-r{grid-template-columns:1fr;gap:0}.sf-r+.sf-r{margin-top:.3rem}}
 html[data-tema="scuro"]{
   --bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;
   --acc:#a03545;--acc2:#b84758;--accs:#3a2226;--accink:#fff;--oro:#d4af37;--ok:#6fae80;--respc:#e0c25a;
@@ -1540,7 +1553,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       <div class="tools" id="f-tiporow"><span class="lbl">Tipo</span><div class="seg sm" id="f-tipo" role="group" aria-label="Tutti, singoli o coppie"><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="singoli" type="button">Solo singoli</button><button data-v="coppie" type="button">Solo coppie</button></div></div>
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
-        <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
+        <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Sempre escluso</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Sempre incluso</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo come referente</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
       <button class="chip" data-fl="incompl" type="button" title="Schede con dati mancanti o da verificare (vedi «Completezza dei dati…»)">Dati incompleti</button></div>
       </div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
@@ -1581,7 +1594,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Singolo<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -1590,7 +1603,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
       <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
-      <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo<small id="s-casa-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo<small id="s-cant-n"></small></span></label>
@@ -1602,7 +1615,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
-      <h3>Singolo</h3>
+      <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
       <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
@@ -1618,7 +1631,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
       <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
-      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo<small id="m-casa-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
@@ -1675,7 +1688,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 <section class="pane" id="p-abbinamenti" hidden>
   <div class="abh">
     <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Sabato</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Martedì</span></button><button data-v="tutti" type="button">Entrambi</button></div>
-    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Persone</button></div>
+    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Membri</button></div>
     <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per persona</button></div>
     <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
@@ -1726,11 +1739,11 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
     </div>
     <div class="card"><h2>Incontri</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Nome e giorno della settimana dei due tipi di incontro. Il nome compare nelle etichette, nei filtri e nei testi; la sigla negli interruttori è la sua iniziale.</div>
-      <div class="inl"><div class="fld"><label for="i-ns">Singolo</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
+      <div class="inl"><div class="fld"><label for="i-ns">Gruppo unico</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
       <div class="inl"><div class="fld"><label for="i-nmar">Distribuzione</label><input type="text" id="i-nmar" maxlength="24"></div><div class="fld"><label for="i-dm">Giorno</label><select id="i-dm"></select></div></div>
     </div>
     <div class="card"><h2>Orari predefiniti</h2>
-      <div class="inl"><div class="fld"><label for="i-os">Singolo</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
+      <div class="inl"><div class="fld"><label for="i-os">Gruppo unico</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
   </div>
 </section>
@@ -1958,7 +1971,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.58',SW_DATA='12/12/2026';
+const SW_VER='0.59',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2007,15 +2020,15 @@ const salvaImp=c=>{LS.s('impost',S.impost);if(c!==false)modificato('Impostazioni
 const famiglieAttive=()=>famiglie().filter(f=>f.ps.some(attiva));
 
 /* ================= Elenco ================= */
-const FLAGS=[['casa','Casa'],['auto','Auto'],['escludi','Escludi'],['forza','Forza'],['idoneo','Idoneo capogruppo'],['dispS','Disponibile il sabato'],['dispM','Disponibile il martedì'],['ciclo','Preparato nel ciclo']];
+const FLAGS=[['casa','Casa'],['auto','Auto'],['escludi','Sempre escluso'],['forza','Sempre incluso'],['idoneo','Idoneo come referente'],['dispS','Disponibile il sabato'],['dispM','Disponibile il martedì'],['ciclo','Preparato nel ciclo']];
 const PF=['escludi','forza','idoneo','dispS','dispM','ciclo'];
 const ICB={casa:'home',auto:'car',escludi:'x',forza:'star',idoneo:'idon',dispS:'dS',dispM:'dM',ciclo:'ck'};
-const COLT={dispS:'Disponibile il sabato',dispM:'Disponibile il martedì',idoneo:'Idoneo capogruppo',ciclo:'Preparato nel ciclo'};
+const COLT={dispS:'Disponibile il sabato',dispM:'Disponibile il martedì',idoneo:'Idoneo come referente',ciclo:'Preparato nel ciclo'};
 const AVANZ=false;
-const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','6.2rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Escludi','4.8rem','bool'],['forza','Forza','4.4rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
+const COLS=[['cognome','Cognome','10rem','txt'],['nome','Nome','12rem','nm'],['sesso','Sesso','6rem','ses'],['tel','Telefono','10rem','tel'],['nasc','Nascita','9.8rem','nasc'],['eta','Età','6.2rem','eta'],['indirizzo','Indirizzo','16rem','txt'],['tipo','Tipo','5.5rem','ro'],['ruoli','Ruoli','10rem','ruoli'],['carismaNota','Nota carisma','10rem','ro'],['livello','Frequenza','10.5rem','freq'],['casa','Casa','4.2rem','bool'],['auto','Auto','4.2rem','bool'],['escludi','Sempre escluso','6.6rem','bool'],['forza','Sempre incluso','6.6rem','bool'],['idoneo','Idoneo','4.4rem','bool'],['dispS','Sab.','3.6rem','bool'],['dispM','Mar.','3.6rem','bool'],['ciclo','Ciclo','4rem','bool'],['figli','Figli','14rem','txt'],['nfigli','N. figli','4.8rem','ro'],['prec','Prec.','4.6rem','num'],['cont','Cont.','4.2rem','ro']];
 const COLM=Object.fromEntries(COLS.map(c=>[c[0],c]));
 /* v0.53: significato delle colonne, mostrato al passaggio sull'intestazione. */
-const COLD={cognome:'Cognome; per le coppie quello del marito',nome:'Nome, o i due nomi della coppia',sesso:'Sesso: nella coppia è automatico, per i singoli va indicato',tel:'Numero di telefono',nasc:'Data di nascita',eta:'Età calcolata dalla data di nascita',indirizzo:'Indirizzo di casa: serve per la mappa',tipo:'Coppia o singolo',ruoli:'Ruoli nella comunità',carismaNota:'Nota sul carisma (monastero, missione…)',livello:'Frequenza agli incontri: decide la priorità nel sorteggio',casa:'Mette a disposizione la casa per preparare',auto:'Ha l\'auto',escludi:'Escluso dai sorteggi',forza:'Incluso sempre nei sorteggi',idoneo:'Idoneo a fare da capogruppo',ciclo:'Ha già preparato nel ciclo corrente',figli:'Figli con la data di nascita',nfigli:'Numero dei figli',prec:'Preparazioni precedenti',cont:'Contatore delle preparazioni'};
+const COLD={cognome:'Cognome; per le coppie quello del marito',nome:'Nome, o i due nomi della coppia',sesso:'Sesso: nella coppia è automatico, per i singoli va indicato',tel:'Numero di telefono',nasc:'Data di nascita',eta:'Età calcolata dalla data di nascita',indirizzo:'Indirizzo di casa: serve per la mappa',tipo:'Coppia o singolo',ruoli:'Ruoli nella comunità',carismaNota:'Nota sul carisma (monastero, missione…)',livello:'Frequenza agli incontri: decide la priorità nel sorteggio',casa:'Mette a disposizione la casa per preparare',auto:'Ha l\'auto',escludi:'Sempre escluso: mai sorteggiato',forza:'Sempre incluso: entra in ogni sorteggio',idoneo:'Idoneo a fare da referente di un gruppo',ciclo:'Ha già preparato nel ciclo corrente',figli:'Figli con la data di nascita',nfigli:'Numero dei figli',prec:'Preparazioni precedenti',cont:'Contatore delle preparazioni'};
 const colTip=k=>(k==='dispS'||k==='dispM'?COLT[k]:COLD[k]||COLM[k][1])+'. Clic per ordinare; trascina per spostare la colonna.';
 const PR_BASE=['cognome','nome','livello','ruoli','casa','auto','forza','escludi'],PR_EST=['cognome','nome','eta','livello','ruoli','indirizzo','casa','auto','forza','escludi','idoneo','dispS','dispM','ciclo','figli','nfigli','cont'];
 const COLV0=PR_EST.slice();
@@ -2131,7 +2144,7 @@ function rendiFratelli(){
   box.scrollLeft=sx;box.scrollTop=sy;
   if(vistaEl==='fig'){const fl=figliDi(l),tot=figliDi(famiglie()).length;$('#f-conta').innerHTML=`${fl.length} di ${tot} figli · ${new Set(fl.map(x=>x.f.key)).size} famiglie`}else
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
-  $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';
+  $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, «Sempre escluso» (mai sorteggiato), «Sempre incluso» (in ogni sorteggio). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';
   rendiToolbar();aggiornaCompl();requestAnimationFrame(updSB)}
 /* ---- Intestazione e filtri ---- */
 function rendiToolbar(){
@@ -2940,10 +2953,10 @@ const XCOLS=[
  {k:'ruoli',h:'Ruoli',w:38},
  {k:'casa',h:'Casa',w:8,al:'c',sn:1},
  {k:'auto',h:'Auto',w:8,al:'c',sn:1},
- {k:'escludi',h:'Escludi',w:9,al:'c',sn:1},
- {k:'forza',h:'Forza',w:8,al:'c',sn:1},
- {k:'idoneo',h:'Idoneo',w:9,al:'c',sn:1},
- {k:'dispS',h:'Disponibile Singolo',w:14,al:'c',sn:1},
+ {k:'escludi',h:'Sempre escluso',w:15,al:'c',sn:1},
+ {k:'forza',h:'Sempre incluso',w:15,al:'c',sn:1},
+ {k:'idoneo',h:'Idoneo come referente',w:12,al:'c',sn:1},
+ {k:'dispS',h:'Disponibile Gruppo unico',w:14,al:'c',sn:1},
  {k:'dispM',h:'Disponibile Distribuzione',w:16,al:'c',sn:1},
  {k:'ciclo',h:'Preparato nel ciclo',w:12,al:'c',sn:1},
  {k:'carismaNota',h:'Nota carisma',w:30},
@@ -2958,9 +2971,9 @@ const hintCol=c=>({
  livello:'Scegliere dall\'elenco: '+LIV.map(l=>l[1]).join(', ')+'.',
  ruoli:'Uno o più ruoli separati da «+». Ruoli: '+RUOLI.map(r=>r[2]).join(', ')+'.',
  casa:'sì se mette a disposizione la casa. Vuoto = no.',auto:'sì se dispone di un\'automobile. Vuoto = no.',
- escludi:'sì per escludere la persona dai sorteggi. Vuoto = no.',forza:'sì per includerlo obbligatoriamente nei sorteggi. Vuoto = no.',
- idoneo:'sì se può essere scelto come capogruppo. Vuoto = no.',
- dispS:'Disponibile per il sorteggio Singolo ('+incNome('sab')+'): sì o no. Vuoto = sì.',
+ escludi:'Sempre escluso: sì perché la persona non sia mai sorteggiata. Vuoto = no.',forza:'Sempre incluso: sì perché la persona entri in ogni sorteggio. Vuoto = no.',
+ idoneo:'sì se può fare da referente di un gruppo. Vuoto = no.',
+ dispS:'Disponibile per il sorteggio Gruppo unico ('+incNome('sab')+'): sì o no. Vuoto = sì.',
  dispM:'Disponibile per il sorteggio Distribuzione ('+incNome('mar')+'): sì o no. Vuoto = sì.',
  ciclo:'sì se ha già preparato nel ciclo in corso. Per i coniugi lo stesso valore. Vuoto = no.',
  carismaNota:'Nota libera sul carisma (facoltativa).',figli:'Nomi separati da virgola; per il compleanno: «Anna (12/03/2015)».',
@@ -2984,9 +2997,9 @@ const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|c
 function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(ha lasc|lasc|usc|pers)/.test(s))return -1;if(/^(salit|al padre|padre|def|mort)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^reg/.test(s))return 3;if(/^salt/.test(s))return 2;if(/^(occ|lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];
 const sessoDaNome=n=>{const s=norm(n).split(/\s+/)[0];return /a$/.test(s)&&!ECC.includes(s)?'F':'M'};
-const SIN={id:'id',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',email:'email',e_mail:'email',mail:'email',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
+const SIN={id:'id',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_gruppo_unico:'dispS',sempre_escluso:'escludi',sempre_incluso:'forza',idoneo_come_referente:'idoneo',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',email:'email',e_mail:'email',mail:'email',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
 const slug=h=>norm(h).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
-function colDa(h){const s=slug(h);if(SIN[s])return SIN[s];if(/^disp/.test(s)){const a=slug(incNome('sab')),b=slug(incNome('mar'));if(/singol|sab|euc/.test(s)||(a.length>2&&s.includes(a)))return 'dispS';if(/distrib|mart|paro/.test(s)||(b.length>2&&s.includes(b)))return 'dispM'}return null}
+function colDa(h){const s=slug(h);if(SIN[s])return SIN[s];if(/^disp/.test(s)){const a=slug(incNome('sab')),b=slug(incNome('mar'));if(/singol|unico|sab|euc/.test(s)||(a.length>2&&s.includes(a)))return 'dispS';if(/distrib|mart|paro/.test(s)||(b.length>2&&s.includes(b)))return 'dispM'}return null}
 const csvLeggi=testo=>csvLeggiRighe(csvParse(testo));
 function csvLeggiRighe(righe){
   righe=righe.map(r=>r.map(v=>String(v==null?'':v))).filter(x=>x.some(v=>v.trim()!==''));if(righe.length<2)return {errore:'Il file non contiene righe di dati.'};
@@ -3067,7 +3080,7 @@ function xlsxElenco(vuoto){
    ['Le colonne con elenco a discesa (Sesso, Frequenza e i campi sì/no) mostrano i valori ammessi. Quando si seleziona una cella compare un breve suggerimento. Nei campi sì/no una cella vuota significa «no», salvo per le due disponibilità, dove vuoto significa «sì».',null,null,6],
    ['Frequenza: '+LIV.map(l=>l[1]+' ('+l[2]+')').join('; ')+'.',null,null,6],
    ['Ruoli: uno o più, separati da «+» (esempio: «Cantore + Lettore»). Valori: '+RUOLI.map(r=>r[2]).join(', ')+'.',null,null,6],
-   ['Disponibile Singolo riguarda il sorteggio del gruppo unico ('+incNome('sab')+'); Disponibile Distribuzione quello dei gruppi delle case ('+incNome('mar')+').',null,null,6],
+   ['Disponibile Gruppo unico riguarda il sorteggio del gruppo unico ('+incNome('sab')+'); Disponibile Distribuzione quello dei gruppi delle case ('+incNome('mar')+').',null,null,6],
    ['ID: numero progressivo assegnato da Tesseract, utile per ordinare; per le nuove persone resta vuoto. File generato da Tesseract v'+SW_VER+' il '+new Date().toLocaleDateString('it-IT')+'.',null,null,6],
    ['',null,null,0],
    ['Colonna','Che cosa inserire','Valori ammessi',1],
@@ -3522,7 +3535,7 @@ async function sorteggia(){
     try{
       if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepPesi(o.fonte||'tutti',o.orz||36)):null;
         for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true,abb}));applicaReg(st,bd);if(abb)cpAggiungi(abb,bd.cont[0].unita.flat());
-          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`Flag «Forza»: ${rip.map(unitLabel).join(', ')} già incluso in un sorteggio precedente della serie.`)}
+          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`«Sempre incluso»: ${rip.map(unitLabel).join(', ')} già incluso in un sorteggio precedente della serie.`)}
           bd.cont[0].unita.flat().forEach(id=>vist.add(id));
           b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
         S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}
@@ -3557,11 +3570,11 @@ function riepilogo(m){
   const incoer=famiglie().filter(f=>f.ps.length>1&&f.ps.some(p=>p.ciclo)&&!f.ps.every(p=>p.ciclo)).length;
   const rows=[['Persone attive',attivi.length],['Disponibili',nOk],['Non disponibili o esclusi',attivi.length-nOk]];
   if(cOn)rows.push(['Già preparati nel ciclo',nOk-nDa],['Ancora da preparare',nDa]);
-  rows.push(['Coppie',par(i=>i.coppia)],['Case',par(i=>i.casa)],['Auto',par(i=>i.auto)],['Cantori',par(i=>i.cant)],['Idonei capogruppo',par(i=>i.idon)]);
+  rows.push(['Coppie',par(i=>i.coppia)],['Case',par(i=>i.casa)],['Auto',par(i=>i.auto)],['Cantori',par(i=>i.cant)],['Idonei come referenti',par(i=>i.idon)]);
   const avv=[];let G=1;
   if(m==='mar'){const t=ok.flat().length;G=Math.max(1,Math.min(o.modo==='n'?o.n:Math.round(t/Math.max(1,o.n)),ok.length||1))}
   const chk=(att,nome,f)=>{if(att){const n=cn(ok,f);if(n<G)avv.push(m==='mar'?`${nome} ${n} per ${G} gruppi`:`Nessun candidato per «${nome}»`)}};
-  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);chk(o.cant,'Cantori',i=>i.cant);chk(o.idon,'Idonei capogruppo',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
+  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);chk(o.cant,'Cantori',i=>i.cant);chk(o.idon,'Idonei come referenti',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
   if(cOn&&nDa<o.dim)avv.push(`Restano ${nDa} da preparare: il ciclo si concluderà con il prossimo gruppo`);
   if(incoer)avv.push({t:`${incoer} ${incoer===1?'coppia con dati':'coppie con dati'} del ciclo discordanti`,act:'ciclo'});
   return {rows,avv,txt:{casa:`Case ${par(i=>i.casa)} · Auto ${par(i=>i.auto)}`,cant:`Cantori ${par(i=>i.cant)}`,idon:`Idonei ${par(i=>i.idon)}`}}}
@@ -3581,8 +3594,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-avv="ciclo"]'))
 function aggRiep(){
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
-    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);h(p+'-cant-n',r.txt.cant);h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo capogruppo» nell\'Elenco')})}
-function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei capogruppo'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
+    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);h(p+'-cant-n',r.txt.cant);h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
+function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
 /* Simulazione della casualità e verifica */
 function simula(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),tutte=costruisciUnita(o.unite,o.flag),okU=tutte.filter(u=>!motivoNo(u,o,m)),lab=new Map(tutte.map(u=>[uk(u),unitLabel(u)]));
   const cnt=new Map(),pair=new Map();let somma=0;
@@ -3636,7 +3649,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   L.push(['Chi non partecipa',`Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. Le persone con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratte.`]);
   L.push(['Casualità','Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.']);
   L.push(['Controlli','Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni persona compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.']);
-  modale(`<h2>Come funziona il sorteggio</h2><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">${m==='sab'?'Singolo':'Distribuzione'} · descrizione aggiornata alle opzioni attive</div><div class="infoex">${L.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
+  modale(`<h2>Come funziona il sorteggio</h2><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">${m==='sab'?'Gruppo unico':'Distribuzione'} · descrizione aggiornata alle opzioni attive</div><div class="infoex">${L.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
 
 /* ---- Lavagna: rendering ---- */
 const bEl=m=>$(m==='sab'?'#b-sab':'#b-mar');
@@ -3863,7 +3876,7 @@ async function fileDati(){const base=await cartella('dati'),l=await driveLista(`
   return ordinaFile(mappaFile(l))}
 /* ---- Indicatore di salvataggio (verde = nessuna modifica, rosso = modifiche da salvare) ---- */
 function pianificaAuto(){if(!G.sporco||G.stato!=='google'||G.fitt||G.incorso||G.pausa||G.tAuto||G.tRit)return;G.tAuto=setTimeout(()=>{G.tAuto=null;salva('auto')},300)}
-function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;pianificaAuto();const b=$('#ind');if(!b)return;
+function aggiornaIndicatore(){G.sporco=contenuto()!==G.snap||!!G.migraPend;pianificaAuto();aggStatoFile();const b=$('#ind');if(!b)return;
   const t=G.incorso?'Salvataggio…':G.sporco?(G.errSalva?'Non salvato':G.pausa?'Sospeso':'Da salvare'):'Salvato';
   b.className='ind '+(G.sporco||G.incorso?'ko':'ok');
   b.innerHTML=`<span class="dot ${G.sporco||G.incorso?'sg-ko':'sg-ok'}"></span><span class="it">${t}</span>`;
@@ -4009,7 +4022,14 @@ async function riconciliaFile(lista){
     $('#rf-ok',h).addEventListener('click',async()=>{const k=+(($('input[name=rf]:checked',h)||{}).value||0),tieni=info[k];chiudiHost();
       for(const f of info){if(f===tieni)continue;try{await spostaInBackup(f)}catch(e){errore(e)}}
       registra('file','File dati unico: tenuto '+tieni.name);res(tieni)})},true)})}
-async function backupLista(){const bk=await cartella('backup'),l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`,'id,name,modifiedTime,size');return l.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
+/* v0.59: ultimi backup per tipo, mostrati in «File e salvataggi». Restano sul dispositivo (LS 'ultBackup') e sono aggiornati dall'elenco dei backup su Drive quando lo si legge. */
+const BK_TIPI=['automatico','manuale','sicurezza','dispositivo'];
+const bkChiave=n=>{const t=tipoBk(n);return t==='automatico mensile'?'automatico':t==='manuale'?'manuale':t==='automatico di sicurezza'?'sicurezza':null};
+const bkOra=n=>{const m=/_Backup_(\d{4})-(\d\d)-(\d\d)(?:_(\d\d)(\d\d)(\d\d))?/.exec(n||'');return m?new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime():0};
+function notaBackup(k,n,t){if(!BK_TIPI.includes(k)||!n)return;const u=LS.g('ultBackup',{})||{};t=t||Date.now();if(u[k]&&u[k].t>=t&&u[k].n!==n)return;u[k]={n,t};LS.s('ultBackup',u);aggStatoFile()}
+function bkDaLista(l){const m={};(l||[]).forEach(f=>{const k=bkChiave(f.name);if(!k)return;const t=bkOra(f.name)||Date.parse(f.modifiedTime)||0;if(!m[k]||t>m[k].t)m[k]={n:f.name,t}});
+  const u=LS.g('ultBackup',{})||{};let cam=false;['automatico','manuale','sicurezza'].forEach(k=>{if(m[k]&&(!u[k]||u[k].n!==m[k].n&&m[k].t>=u[k].t)){u[k]=m[k];cam=true}});if(cam){LS.s('ultBackup',u);aggStatoFile()}return u}
+async function backupLista(){const bk=await cartella('backup'),l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`,'id,name,modifiedTime,size');bkDaLista(l);return l.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
 async function ripristinaBackup(f,j){
   try{if(!j)j=await driveLeggi(f.id)}catch(e){errore(e);return}
   if(!j||!Array.isArray(j.persone)){toast('Il backup non contiene un elenco di persone di Tesseract.');return}
@@ -4051,7 +4071,7 @@ async function apriLocale(file){
 /* ---- Backup: uno al mese (primo accesso del mese), a richiesta e di sicurezza prima delle sostituzioni ---- */
 const RE_BKM=/_Backup_(\d{4}-\d{2})-\d{2}(?:_\d{6})?(?:_(?:mensile|automatico))?\.json$/;
 async function backupCrea(sfx){const bk=await cartella('backup'),d=new Date(),n=`TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
-  await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup creato: '+n);return n}
+  await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup creato: '+n);notaBackup(sfx,n);return n}
 async function backupSicurezza(mot){const n=await backupCrea('sicurezza');registra('sistema','Backup di sicurezza '+mot);return n}
 async function backupManuale(){
   if(G.stato!=='google'||G.fitt){toast('Il backup su Drive richiede l\'accesso con Google: usare «Salva con nome sul dispositivo».');return}
@@ -4060,8 +4080,8 @@ async function backupMensile(){
   if(!S.persone.length)return;
   const oggi=new Date(),mese=oggi.getFullYear()+'-'+z2(oggi.getMonth()+1),bk=await cartella('backup');
   const l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`);
-  if(l.some(f=>{const m=RE_BKM.exec(f.name);return m&&m[1]===mese}))return;
-  const n=`TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_automatico.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup automatico mensile creato: '+n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
+  bkDaLista(l);if(l.some(f=>{const m=RE_BKM.exec(f.name);return m&&m[1]===mese}))return;
+  const n=`TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_automatico.json`;await driveCrea(n,JSON.stringify(datiFile()),bk);registra('file','Backup automatico mensile creato: '+n);notaBackup('automatico',n);aggiornaIndicatore();toast('Backup mensile creato: '+n)}
 setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMensile().catch(()=>{})},6*36e5);
 /* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
 async function caricaDemo(silent,n){
@@ -4240,7 +4260,7 @@ function apriEvento(id,def,agg){
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
     <div class="fld" id="ev-alt-w" ${inList?'hidden':''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList?'':esc(val.luogo)}"></div>
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
-    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga">Nomi in linea</button></span><button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
+    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
@@ -4248,10 +4268,9 @@ function apriEvento(id,def,agg){
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
   let cf=S.impost.descFmt||'esteso';const fm=$('#ev-fmt');
   if(fm){const aggF=()=>$$('#ev-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===cf));aggF();
-    fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.v===cf)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);
+    fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);if(b.dataset.v===cf&&cur===gen)return;
       if(cur!==gen&&!fm.dataset.arm){fm.dataset.arm='1';toast('Il testo è stato modificato a mano: premere di nuovo per sostituirlo.');setTimeout(()=>{delete fm.dataset.arm},4000);return}
       delete fm.dataset.arm;cf=b.dataset.v;aggF();$('#ev-desc').value=testoStruttura(Object.assign({tipo},st),cf)})}
-  const rig=$('#ev-rig');if(rig)rig.addEventListener('click',()=>{const gen=testoStruttura(Object.assign({tipo},st),cf),cur=$('#ev-desc').value;if(cur!==gen&&!rig.dataset.arm){rig.dataset.arm='1';rig.textContent='Confermi? Il testo modificato sarà perso';setTimeout(()=>{if(rig.isConnected){delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi'}},4000);return}delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi';$('#ev-desc').value=gen;toast('Testo ripristinato dai gruppi.')});
   $('#ev-copia').addEventListener('click',()=>copiaTesto($('#ev-desc').value));
   const mod=$('#ev-mod');if(mod)mod.addEventListener('click',()=>{caricaEvento(e)});
   $('#ev-ok').addEventListener('click',async()=>{
@@ -4363,12 +4382,24 @@ $('#i-account').addEventListener('click',async e=>{const b=e.target.closest('but
   if(b.id==='g-accedi'){b.disabled=true;await accedi();b.disabled=false;rendiAccountImp()}
   else if(b.id==='g-esci')esci()});
 /* ---- File e salvataggi ---- */
+/* v0.59: riepilogo del file e dei salvataggi. Il browser non vede il percorso del file sul dispositivo: si mostrano solo il nome del file e della cartella. */
+function quando(t){if(!t)return '';const d=new Date(t),o=new Date(),h=z2(d.getHours())+':'+z2(d.getMinutes());if(ymd(d)===ymd(o))return 'oggi alle '+h;const ie=new Date(o);ie.setDate(o.getDate()-1);if(ymd(d)===ymd(ie))return 'ieri alle '+h;return `${z2(d.getDate())}/${z2(d.getMonth()+1)}/${d.getFullYear()} alle ${h}`}
+function statoFile(){const gg=G.stato==='google'&&!G.fitt,d=S.impost.drive,u=LS.g('ultBackup',{})||{};
+  const r=(t,v,tip)=>`<div class="sf-r"><span class="mut">${t}</span><span${tip?` title="${esc(tip)}"`:''}>${v}</span></div>`,nv='<span class="mut">nessuno</span>';
+  const bk=k=>u[k]?`${quando(u[k].t)}<small class="mut sf-n">${esc(u[k].n)}</small>`:nv;
+  const file=G.fitt?'Dati dimostrativi (non salvati)':G.fileName?esc(G.fileName):'<span class="mut">nessun file</span>';
+  const cart=G.fitt?'—':G.origine==='drive'||gg?esc(d.dati?d.dati.nome:DEF_CART.dati)+' (Drive)':G.fileName?'sul dispositivo (il browser non indica la cartella)':'—';
+  const salv=G.fitt?'—':G.sporco?'<span class="sf-ko">modifiche non salvate</span>':G.ora?'oggi alle '+G.ora:'<span class="mut">non ancora in questa sessione</span>';
+  return `<div class="sf" id="i-stato">${r('File dati',file)}${r('Cartella',cart)}${r('Ultimo salvataggio',salv)}${gg||u.automatico||u.manuale?r('Ultimo backup automatico',bk('automatico'),'Uno al mese, al primo accesso del mese')+r('Ultimo backup manuale',bk('manuale'),'Creato con «Crea backup ora»'):''}${u.sicurezza?r('Ultimo backup di sicurezza',bk('sicurezza'),'Creato prima di sostituire i dati'):''}${r('Ultima copia sul dispositivo',bk('dispositivo'),'Creata con «Salva con nome sul dispositivo»')}</div>`}
+function aggStatoFile(){const st=$('#i-stato');if(st)st.outerHTML=statoFile()}
+let bkLetto=0;
 function rendiFileImp(){
+  if(G.stato==='google'&&!G.fitt&&Date.now()-bkLetto>6e5){bkLetto=Date.now();backupLista().catch(()=>{})}
   const b=$('#i-file');if(!b)return;const gg=G.stato==='google',d=S.impost.drive;
   const riga=(k,t,def)=>`<div class="cartella"><div><b>${t}</b><small class="mut">${d[k]?esc(d[k].nome):def}</small></div><div class="row"><button class="btn sm" data-pc="${k}" type="button"${gg?'':' disabled'}>Modifica percorso…</button>${d[k]?`<button class="btn sm gh" data-pd="${k}" type="button">Predefinita</button>`:''}</div></div>`;
   b.innerHTML=`<h2>File e salvataggi</h2>
     <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Etichetta salvata nel file dati e quindi comune a tutti i dispositivi. Non influisce sul nome né sulla ricerca del file dati, che è unico: <code>${esc(nomeFile())}</code></div></div>
-    <div class="note" style="margin-bottom:.8rem"><span class="dot ${G.sporco?'sg-ko':'sg-ok'}" style="margin-top:.2rem"></span><span>${G.fileName?`File corrente: <b style="color:var(--ink)">${esc(G.fileName)}</b> (${G.origine==='drive'?'su Drive':'dal dispositivo'}).`:'Nessun file associato: il primo salvataggio crea il file dati.'} ${G.sporco?'Ci sono modifiche non salvate.':'Nessuna modifica da salvare.'}</span></div>
+    ${statoFile()}
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg?'':' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo60" type="button"${gg?' disabled':''}>Versione con 60 persone</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
@@ -4387,7 +4418,7 @@ async function salvaConNome(){
   if(G.fitt){toast('Dati dimostrativi: non vengono salvati.');return}
   let n=await chiediTesto('Salva con nome sul dispositivo','Il file viene scaricato sul dispositivo. Il file su Drive e il salvataggio automatico non vengono modificati.',`TesserACT_${comSan()}_${ymd(new Date())}.json`,'Salva');
   if(!n)return;n=n.replace(/[\\/:*?"<>|]+/g,'-').trim();if(!n)return;if(!/\.json$/i.test(n))n+='.json';
-  registra('file','Salvato sul dispositivo: '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');LS.s('copiaRif',Date.now());toast('File salvato sul dispositivo: '+n);aggiornaIndicatore()}
+  registra('file','Salvato sul dispositivo: '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');LS.s('copiaRif',Date.now());notaBackup('dispositivo',n);toast('File salvato sul dispositivo: '+n);aggiornaIndicatore()}
 function scaricaCopia(){return salvaConNome()}
 /* ---- Calendario: esportazione e importazione ---- */
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
@@ -4594,9 +4625,23 @@ $('#ind').addEventListener('click',()=>salva('sov'));
   [$('#rail'),$('.bar')].forEach(n=>{n.addEventListener('pointerdown',giu);n.addEventListener('pointerup',su);n.addEventListener('pointercancel',()=>{att=false})});
   document.addEventListener('click',e=>{if(sw){e.stopPropagation();e.preventDefault();sw=false}},true)})();
 /* ---- Informazioni: revisione del software ---- */
+/* v0.59: glossario unico. Le etichette dell'interfaccia usano questi termini; i nomi interni (forza, escludi, dispS, ...) non cambiano. */
+const GLOSSARIO=[
+  ['Membro','Ogni persona dell\'elenco della comunità.'],
+  ['Famiglia','Un membro singolo oppure una coppia: nell\'elenco è una riga, nei sorteggi un\'unità che non si separa.'],
+  ['Referente','Il membro che guida un gruppo. Nel testo degli eventi è il primo nome del gruppo, seguito da «[ref.]».'],
+  ['Idoneo come referente','Membro che può fare da referente di un gruppo.'],
+  ['Gruppo unico','Sorteggio di un solo gruppo, ad esempio per una preparazione.'],
+  ['Distribuzione','Sorteggio che divide i membri in più gruppi, uno per casa.'],
+  ['Sempre incluso','Il membro entra in ogni sorteggio, se rispetta gli altri vincoli.'],
+  ['Sempre escluso','Il membro non viene mai sorteggiato.'],
+  ['Ciclo di preparazione','Periodo in cui i membri preparano a turno: chi ha già preparato è «Preparato nel ciclo»; quando tutti hanno preparato, il ciclo ricomincia.'],
+  ['Marcatura','Segnare come «Preparato nel ciclo» i membri di un gruppo che ha preparato.'],
+  ['Frequenza','Quanto spesso il membro partecipa: assiduo, regolare, saltuario, occasionale; «Ha lasciato» e «Salito al Padre» lo escludono dai sorteggi.']];
 $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Versione ${SW_VER} · ${SW_DATA}</div></div></div>
   <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione delle persone della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>
   <p style="margin:.3rem 0 .7rem;line-height:1.5"><b>Autore:</b> Claudio Passari</p>
+  <details class="glos" id="inf-glos"><summary>Glossario</summary><dl>${GLOSSARIO.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>
   <p class="mut" style="margin:.3rem 0 1rem;font-size:.8rem;line-height:1.5"><b>Riservatezza e diritti.</b> © 2026 Claudio Passari. Tutti i diritti riservati. Il codice è visibile perché pubblicato, ma non è concesso in licenza: copia, modifica e ridistribuzione sono vietate senza autorizzazione dell'autore. L'uso è gratuito e revocabile. I dati restano nel Drive di chi accede: l'autore non li raccoglie e non vi ha accesso; chi usa il programma è responsabile dei dati che vi inserisce. Il programma è fornito «così com'è».</p>
   <div class="row" style="justify-content:flex-end"><button class="btn pri" id="inf-ok" type="button">Chiudi</button></div>`,h=>{$('#inf-ok',h).addEventListener('click',chiudiHost)}));
 /* ---- Barra di scorrimento con maniglie (scorrimento + zoom) ---- */
@@ -4850,7 +4895,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso};
+window.__tesseract={normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,registraCiclo,annullaCiclo,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
    dal codice, diventano data-tip appena compaiono (MutationObserver), così il browser

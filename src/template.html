@@ -141,7 +141,7 @@
       <div class="tools" id="f-tiporow"><span class="lbl">Tipo</span><div class="seg sm" id="f-tipo" role="group" aria-label="Tutti, singoli o coppie"><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="singoli" type="button">Solo singoli</button><button data-v="coppie" type="button">Solo coppie</button></div></div>
       <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></div><span class="row" id="f-ruoli-chips"></span></div>
       <div class="tools" id="f-flags">
-        <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
+        <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Sempre escluso</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Sempre incluso</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo come referente</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
       <button class="chip" data-fl="incompl" type="button" title="Schede con dati mancanti o da verificare (vedi «Completezza dei dati…»)">Dati incompleti</button></div>
       </div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
@@ -182,7 +182,7 @@
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Singolo<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -191,7 +191,7 @@
       <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
       <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
-      <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo<small id="s-casa-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo<small id="s-cant-n"></small></span></label>
@@ -203,7 +203,7 @@
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
-      <h3>Singolo</h3>
+      <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
       <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
@@ -219,7 +219,7 @@
       <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
       <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
-      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo<small id="m-casa-n"></small></span></label>
       <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
@@ -276,7 +276,7 @@
 <section class="pane" id="p-abbinamenti" hidden>
   <div class="abh">
     <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Sabato</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Martedì</span></button><button data-v="tutti" type="button">Entrambi</button></div>
-    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Persone</button></div>
+    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Membri</button></div>
     <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per persona</button></div>
     <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
@@ -327,11 +327,11 @@
     </div>
     <div class="card"><h2>Incontri</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Nome e giorno della settimana dei due tipi di incontro. Il nome compare nelle etichette, nei filtri e nei testi; la sigla negli interruttori è la sua iniziale.</div>
-      <div class="inl"><div class="fld"><label for="i-ns">Singolo</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
+      <div class="inl"><div class="fld"><label for="i-ns">Gruppo unico</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
       <div class="inl"><div class="fld"><label for="i-nmar">Distribuzione</label><input type="text" id="i-nmar" maxlength="24"></div><div class="fld"><label for="i-dm">Giorno</label><select id="i-dm"></select></div></div>
     </div>
     <div class="card"><h2>Orari predefiniti</h2>
-      <div class="inl"><div class="fld"><label for="i-os">Singolo</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
+      <div class="inl"><div class="fld"><label for="i-os">Gruppo unico</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
   </div>
 </section>

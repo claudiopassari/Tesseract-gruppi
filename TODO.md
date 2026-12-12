@@ -6,7 +6,6 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.59** | Pannello «File e salvataggi»: ultimo backup automatico e manuale, nome del file e della cartella (non il percorso: il browser non lo vede). Poi, e solo dopo, eliminazione di «Ripristina dai gruppi». Glossario unico nell'interfaccia (membro, referente, marcatura, «Gruppo unico», «Sempre incluso/escluso»): si cambiano solo le etichette, mai i nomi interni (`forza`, `escludi`). | medio |
 | **v0.60** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.61** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
 | **v0.62** | Indirizzi: geocodifica automatica in sottofondo per ogni indirizzo nuovo o modificato (specifica sotto), geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
@@ -176,3 +175,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.57**: Avvisi e notifiche (`src/js/32-notifiche.js`: «Da fare» con dati incompleti, sessione e salvataggio; cronologia dei messaggi sul dispositivo; campanella con contatore, Alt+N); test `tests/notifiche.js`. Il rifiuto delle proposte, salvato nel file dati, arriva con la v0.63.
 
 **v0.58**: vista Figli nell'elenco («Famiglie», «Membri», «Figli»); luoghi di celebrazione sulla mappa in nero con stella bianca; testo degli eventi in due formati, «Nomi a capo» e «Nomi in linea», con «[ref.]» dopo il primo nome e senza maiuscolo (il testo vecchio resta riconosciuto); test `tests/formati.js`.
+
+**v0.59**: «File e salvataggi» con riepilogo (file dati, cartella, ultimo salvataggio, ultimo backup automatico, manuale e di sicurezza, ultima copia sul dispositivo; registro `ultBackup` sul dispositivo, aggiornato dall'elenco dei backup su Drive); eliminato «Ripristina dai gruppi» (il formato attivo, premuto di nuovo, riscrive il testo); glossario unico (`GLOSSARIO` in `src/js/26-navigazione.js`, mostrato in Informazioni) applicato alle etichette: «Sempre incluso», «Sempre escluso», «Gruppo unico», «Idoneo come referente», «Membri»; l'importazione riconosce le intestazioni vecchie e nuove; test `tests/salvataggi.js`.

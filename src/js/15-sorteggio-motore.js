@@ -143,7 +143,7 @@ async function sorteggia(){
     try{
       if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepPesi(o.fonte||'tutti',o.orz||36)):null;
         for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true,abb}));applicaReg(st,bd);if(abb)cpAggiungi(abb,bd.cont[0].unita.flat());
-          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`Flag «Forza»: ${rip.map(unitLabel).join(', ')} già incluso in un sorteggio precedente della serie.`)}
+          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`«Sempre incluso»: ${rip.map(unitLabel).join(', ')} già incluso in un sorteggio precedente della serie.`)}
           bd.cont[0].unita.flat().forEach(id=>vist.add(id));
           b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
         S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}

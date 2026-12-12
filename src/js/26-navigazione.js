@@ -64,9 +64,23 @@ $('#ind').addEventListener('click',()=>salva('sov'));
   [$('#rail'),$('.bar')].forEach(n=>{n.addEventListener('pointerdown',giu);n.addEventListener('pointerup',su);n.addEventListener('pointercancel',()=>{att=false})});
   document.addEventListener('click',e=>{if(sw){e.stopPropagation();e.preventDefault();sw=false}},true)})();
 /* ---- Informazioni: revisione del software ---- */
+/* v0.59: glossario unico. Le etichette dell'interfaccia usano questi termini; i nomi interni (forza, escludi, dispS, ...) non cambiano. */
+const GLOSSARIO=[
+  ['Membro','Ogni persona dell\'elenco della comunità.'],
+  ['Famiglia','Un membro singolo oppure una coppia: nell\'elenco è una riga, nei sorteggi un\'unità che non si separa.'],
+  ['Referente','Il membro che guida un gruppo. Nel testo degli eventi è il primo nome del gruppo, seguito da «[ref.]».'],
+  ['Idoneo come referente','Membro che può fare da referente di un gruppo.'],
+  ['Gruppo unico','Sorteggio di un solo gruppo, ad esempio per una preparazione.'],
+  ['Distribuzione','Sorteggio che divide i membri in più gruppi, uno per casa.'],
+  ['Sempre incluso','Il membro entra in ogni sorteggio, se rispetta gli altri vincoli.'],
+  ['Sempre escluso','Il membro non viene mai sorteggiato.'],
+  ['Ciclo di preparazione','Periodo in cui i membri preparano a turno: chi ha già preparato è «Preparato nel ciclo»; quando tutti hanno preparato, il ciclo ricomincia.'],
+  ['Marcatura','Segnare come «Preparato nel ciclo» i membri di un gruppo che ha preparato.'],
+  ['Frequenza','Quanto spesso il membro partecipa: assiduo, regolare, saltuario, occasionale; «Ha lasciato» e «Salito al Padre» lo escludono dai sorteggi.']];
 $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Versione ${SW_VER} · ${SW_DATA}</div></div></div>
   <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione delle persone della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>
   <p style="margin:.3rem 0 .7rem;line-height:1.5"><b>Autore:</b> Claudio Passari</p>
+  <details class="glos" id="inf-glos"><summary>Glossario</summary><dl>${GLOSSARIO.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>
   <p class="mut" style="margin:.3rem 0 1rem;font-size:.8rem;line-height:1.5"><b>Riservatezza e diritti.</b> © 2026 Claudio Passari. Tutti i diritti riservati. Il codice è visibile perché pubblicato, ma non è concesso in licenza: copia, modifica e ridistribuzione sono vietate senza autorizzazione dell'autore. L'uso è gratuito e revocabile. I dati restano nel Drive di chi accede: l'autore non li raccoglie e non vi ha accesso; chi usa il programma è responsabile dei dati che vi inserisce. Il programma è fornito «così com'è».</p>
   <div class="row" style="justify-content:flex-end"><button class="btn pri" id="inf-ok" type="button">Chiudi</button></div>`,h=>{$('#inf-ok',h).addEventListener('click',chiudiHost)}));
 /* ---- Barra di scorrimento con maniglie (scorrimento + zoom) ---- */

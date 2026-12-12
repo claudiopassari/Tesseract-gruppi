@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.58** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.59** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.59
+
+- **File e salvataggi** (Impostazioni) si apre con un riepilogo: file dati, cartella, ultimo salvataggio, ultimo backup automatico, manuale e di sicurezza (con data e nome del file) e ultima copia salvata sul dispositivo. Del file aperto dal dispositivo si mostra solo il nome: il browser non rivela la cartella. Le date dei backup sono ricordate su questo dispositivo e aggiornate dall'elenco dei backup su Drive.
+- **Eliminato «Ripristina dai gruppi»** nella finestra dell'evento: premendo di nuovo il formato già scelto («Nomi a capo» o «Nomi in linea») il testo si riscrive dai gruppi, con la stessa conferma se è stato modificato a mano.
+- **Glossario unico.** Nella finestra Informazioni c'è il glossario dei termini del programma (membro, famiglia, referente, gruppo unico, distribuzione, sempre incluso, sempre escluso, ciclo di preparazione, marcatura, frequenza) e le etichette lo seguono ovunque:
+  - «Escludi» e «Forza» diventano **«Sempre escluso»** e **«Sempre incluso»**;
+  - il sorteggio «Singolo» diventa **«Gruppo unico»** (la parola «singolo» resta solo per chi non è in coppia);
+  - «Idoneo capogruppo» diventa **«Idoneo come referente»**;
+  - negli Abbinamenti «Persone» diventa **«Membri»**.
+- Il CSV e l'Excel esportati usano le nuove intestazioni; l'importazione riconosce sia le nuove sia le vecchie, quindi i file preparati in precedenza si importano come prima. Il file dati non cambia.
 
 ## Novità della v0.58
 

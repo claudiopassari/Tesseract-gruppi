@@ -87,3 +87,10 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 @media (min-width:761px){
 #f-conta{display:none!important}
 }
+/* v0.59: riepilogo di «File e salvataggi» */
+.sf{display:grid;gap:.25rem;margin:.2rem 0 .9rem;padding:.6rem .75rem;border:1px solid var(--bd);border-radius:10px;font-size:.84rem}
+.sf-r{display:grid;grid-template-columns:minmax(9rem,40%) 1fr;gap:.6rem;align-items:baseline}
+.sf-r>span:last-child{min-width:0;overflow-wrap:anywhere}
+.sf-n{display:block;font-size:.74rem}
+.sf-ko{color:var(--sgko);font-weight:600}
+@media (max-width:560px){.sf-r{grid-template-columns:1fr;gap:0}.sf-r+.sf-r{margin-top:.3rem}}

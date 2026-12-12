@@ -34,7 +34,7 @@ function xlsxElenco(vuoto){
    ['Le colonne con elenco a discesa (Sesso, Frequenza e i campi sì/no) mostrano i valori ammessi. Quando si seleziona una cella compare un breve suggerimento. Nei campi sì/no una cella vuota significa «no», salvo per le due disponibilità, dove vuoto significa «sì».',null,null,6],
    ['Frequenza: '+LIV.map(l=>l[1]+' ('+l[2]+')').join('; ')+'.',null,null,6],
    ['Ruoli: uno o più, separati da «+» (esempio: «Cantore + Lettore»). Valori: '+RUOLI.map(r=>r[2]).join(', ')+'.',null,null,6],
-   ['Disponibile Singolo riguarda il sorteggio del gruppo unico ('+incNome('sab')+'); Disponibile Distribuzione quello dei gruppi delle case ('+incNome('mar')+').',null,null,6],
+   ['Disponibile Gruppo unico riguarda il sorteggio del gruppo unico ('+incNome('sab')+'); Disponibile Distribuzione quello dei gruppi delle case ('+incNome('mar')+').',null,null,6],
    ['ID: numero progressivo assegnato da Tesseract, utile per ordinare; per le nuove persone resta vuoto. File generato da Tesseract v'+SW_VER+' il '+new Date().toLocaleDateString('it-IT')+'.',null,null,6],
    ['',null,null,0],
    ['Colonna','Che cosa inserire','Valori ammessi',1],

@@ -6,11 +6,11 @@ function riepilogo(m){
   const incoer=famiglie().filter(f=>f.ps.length>1&&f.ps.some(p=>p.ciclo)&&!f.ps.every(p=>p.ciclo)).length;
   const rows=[['Persone attive',attivi.length],['Disponibili',nOk],['Non disponibili o esclusi',attivi.length-nOk]];
   if(cOn)rows.push(['Già preparati nel ciclo',nOk-nDa],['Ancora da preparare',nDa]);
-  rows.push(['Coppie',par(i=>i.coppia)],['Case',par(i=>i.casa)],['Auto',par(i=>i.auto)],['Cantori',par(i=>i.cant)],['Idonei capogruppo',par(i=>i.idon)]);
+  rows.push(['Coppie',par(i=>i.coppia)],['Case',par(i=>i.casa)],['Auto',par(i=>i.auto)],['Cantori',par(i=>i.cant)],['Idonei come referenti',par(i=>i.idon)]);
   const avv=[];let G=1;
   if(m==='mar'){const t=ok.flat().length;G=Math.max(1,Math.min(o.modo==='n'?o.n:Math.round(t/Math.max(1,o.n)),ok.length||1))}
   const chk=(att,nome,f)=>{if(att){const n=cn(ok,f);if(n<G)avv.push(m==='mar'?`${nome} ${n} per ${G} gruppi`:`Nessun candidato per «${nome}»`)}};
-  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);chk(o.cant,'Cantori',i=>i.cant);chk(o.idon,'Idonei capogruppo',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
+  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);chk(o.cant,'Cantori',i=>i.cant);chk(o.idon,'Idonei come referenti',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
   if(cOn&&nDa<o.dim)avv.push(`Restano ${nDa} da preparare: il ciclo si concluderà con il prossimo gruppo`);
   if(incoer)avv.push({t:`${incoer} ${incoer===1?'coppia con dati':'coppie con dati'} del ciclo discordanti`,act:'ciclo'});
   return {rows,avv,txt:{casa:`Case ${par(i=>i.casa)} · Auto ${par(i=>i.auto)}`,cant:`Cantori ${par(i=>i.cant)}`,idon:`Idonei ${par(i=>i.idon)}`}}}
@@ -30,8 +30,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-avv="ciclo"]'))
 function aggRiep(){
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
-    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);h(p+'-cant-n',r.txt.cant);h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo capogruppo» nell\'Elenco')})}
-function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei capogruppo'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
+    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);h(p+'-cant-n',r.txt.cant);h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
+function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
 /* Simulazione della casualità e verifica */
 function simula(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),tutte=costruisciUnita(o.unite,o.flag),okU=tutte.filter(u=>!motivoNo(u,o,m)),lab=new Map(tutte.map(u=>[uk(u),unitLabel(u)]));
   const cnt=new Map(),pair=new Map();let somma=0;
@@ -85,5 +85,5 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   L.push(['Chi non partecipa',`Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. Le persone con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratte.`]);
   L.push(['Casualità','Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.']);
   L.push(['Controlli','Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni persona compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.']);
-  modale(`<h2>Come funziona il sorteggio</h2><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">${m==='sab'?'Singolo':'Distribuzione'} · descrizione aggiornata alle opzioni attive</div><div class="infoex">${L.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
+  modale(`<h2>Come funziona il sorteggio</h2><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">${m==='sab'?'Gruppo unico':'Distribuzione'} · descrizione aggiornata alle opzioni attive</div><div class="infoex">${L.map(([t,x])=>`<h3>${t}</h3><p>${x}</p>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
 
