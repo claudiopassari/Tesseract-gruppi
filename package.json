@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node tools/build.js",
     "check": "node tools/build.js --check",
-    "test": "node tests/smoke.js"
+    "test": "bash tests/runall.sh"
   },
   "devDependencies": {
     "playwright": "1.63.0"

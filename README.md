@@ -211,7 +211,7 @@ Barra di scorrimento: corpo per scorrere, estremità rosse per ingrandire o ridu
 Il file `index.html` pubblicato è generato: il codice si modifica nei moduli di `src/` (`template.html`, `css/`, `css-v21/`, `js/`) e si ricompone con `node tools/build.js`, che concatena i moduli senza trasformarli e incorpora `modulo.html` e `Ricevitore_Tesseract.gs` (una sola copia di ciascuno). `index.html` va committato insieme ai sorgenti.
 
 - Verifica: `node tools/build.js --check` (index.html coincide con i sorgenti).
-- Test: `npm ci`, `npx playwright install chromium`, `node tests/smoke.js`.
+- Test: `npm ci`, `npx playwright install chromium`, `bash tests/runall.sh` (avvio e sorteggi, fusione tra più utenti, compatibilità dei file vecchi).
 - La GitHub Action `Test` esegue verifica e test a ogni push. Regole complete in `CLAUDE.md`.
 
 ## Privacy

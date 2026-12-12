@@ -16,7 +16,7 @@ Applicazione web per i gruppi e il calendario di una comunità: un **unico file 
 - `src/css/NN-nome.css`, `src/css-v21/NN-nome.css`, `src/js/NN-nome.js`: moduli concatenati **in ordine di prefisso numerico**. Tutti i moduli JS stanno dentro un'unica funzione esterna `(()=>{'use strict'; ... })();` definita nel modello: condividono lo stesso ambito, non sono eseguibili da soli, e una funzione dichiarata in un modulo è visibile negli altri. L'ordine conta per `const`/`let` usati al caricamento.
 - `modulo.html` e `Ricevitore_Tesseract.gs` sono **sorgenti e file pubblicati insieme**: si modificano direttamente; la build li incorpora in `index.html` al posto di `/*@file modulo.html*/` e `/*@file Ricevitore_Tesseract.gs*/` (`src/js/07-condividi-modulo.js`). Se cambia il modulo, aumentare `MODULO_VER` nello stesso file.
 - `tools/build.js`: concatenazione senza trasformazioni → `index.html`. `--check` verifica che coincida con i sorgenti.
-- `tests/smoke.js` (Playwright, Chromium, rete bloccata): avvio senza errori, dati dimostrativi, integrità dei sorteggi sabato/martedì, `normNum`, coincidenza di `MODULO_HTML` con `modulo.html`, apertura di `modulo.html`. Gli agganci per i test sono in `window.__tesseract` (`src/js/30-finale.js`) e `window.__abb` (`src/js/29-abbinamenti.js`).
+- `tests/` (Playwright, Chromium, rete bloccata; `lib.js` ha gli strumenti comuni): `smoke.js` (avvio senza errori, dati dimostrativi, integrità dei sorteggi sabato/martedì, `normNum`, `MODULO_HTML` uguale a `modulo.html`, apertura di `modulo.html`), `sincronizzazione.js` (fusione a tre vie tra due utenti, con Drive simulato intercettando la richiesta di lettura), `compatibilita.js` (file nel formato della versione 1: conversioni e nessuna perdita). Gli agganci per i test sono in `window.__tesseract` (`src/js/30-finale.js`) e `window.__abb` (`src/js/29-abbinamenti.js`): una funzione da testare va aggiunta lì.
 
 Moduli JS principali: `01-base` (`$`, `esc`, `LS`, `toast`), `03-stato` (`S`, `SW_VER`, `normP`, `caricaDati`, `init`, `modificato`), `04..06` (elenco e scheda), `07..09` (modulo, raccolta dati, moduli compilati), `11/12` (CSV, Excel), `13/14` (mappa, PDF, geocodifica), `15/16` (motore dei sorteggi, simulazione e verifica), `17` (lavagna), `18..21` (Google Drive, sincronizzazione, backup, Calendar), `22/24` (calendario, ICS), `23` (finestre, account, salvataggi), `25` (temi, font, pannello Impostazioni), `26` (navigazione), `28` (avvio), `29` (abbinamenti). Il CSS a texture (`src/css/16-texture.css`, ~190 KB di SVG incorporati) non va letto per intero.
 
@@ -24,8 +24,8 @@ Moduli JS principali: `01-base` (`$`, `esc`, `LS`, `toast`), `03-stato` (`S`, `S
 
 1. Modifica solo `src/`, `modulo.html` e `Ricevitore_Tesseract.gs`. Mai `index.html` a mano.
 2. `node tools/build.js` dopo ogni modifica; `index.html` va nello stesso commit dei sorgenti (la CI fallisce se non coincidono).
-3. Test: `node tests/smoke.js` (stampa `pass N fail M`). Dipendenze: `npm ci`, `npx playwright install chromium`.
-4. Ogni nuova funzione rilevante ha un controllo in `tests/smoke.js` o in un nuovo `tests/*.js` con la stessa convenzione di uscita (aggiungerlo anche alla GitHub Action).
+3. Test: `bash tests/runall.sh` (ricostruisce e li esegue tutti) oppure `bash tests/runall.sh sincronizzazione` (solo quelli indicati). Ogni test stampa `pass N fail M`. Dipendenze: `npm ci`, `npx playwright install chromium`.
+4. Ogni nuova funzione rilevante ha un controllo in un test esistente o in un nuovo `tests/nome.js` costruito con `tests/lib.js` (`runall.sh` e la GitHub Action lo eseguono da soli). Ogni modifica al formato dei dati aggiorna `compatibilita.js`; ogni modifica alla fusione aggiorna `sincronizzazione.js`.
 5. Le righe dei moduli sono spesso lunghissime: cercare con `grep -n "function nome" src/js/*.js` e leggere solo l'intervallo necessario (`sed -n 'a,bp'` con `cut -c1-300`).
 
 ## Versioni
