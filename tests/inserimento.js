@@ -39,11 +39,16 @@ esegui(c, async browser => {
   c.ok(await campi() === 'f_nome,f_cognome,f_tel,f_nasc', 'passo 3: moglie');
   await riempi({ f_nome: 'Bruna', f_nasc: '05/06/1982' });
   await avanti();
-  c.ok(await campi() === 'c_nome,c_nasc', 'passo 4: figli, uno alla volta');
-  await riempi({ c_nome: 'Carlo', c_nasc: '01/01/2015' });
+  c.ok(await campi() === '' && /Ci sono figli/.test(await ev(() => document.getElementById('ins-body').textContent)) && await ev(() => !!document.querySelector('[data-a="figlio"]') && !!document.querySelector('[data-a="avanti"]')), 'passo 4: non si apre un figlio vuoto, chiede «Ci sono figli?» con «Aggiungi un figlio» e «Avanti»');
   await page.click('#ins-w [data-a="figlio"]');
-  c.ok(await ev(() => /Già indicati:.*Carlo \(01\/01\/2015\)/.test(document.querySelector('.ins-fl').textContent) && !document.querySelector('[data-c="c_nome"]').value), '«Aggiungi un altro figlio»: il primo è registrato, i campi si svuotano');
+  c.ok(await campi() === 'c_nome,c_nasc' && await ev(() => !!document.querySelector('#ins-w .dtf [data-dtb]')), 'Aggiungi un figlio: nome e data, la data con il calendario');
+  await riempi({ c_nome: 'Carlo', c_nasc: '01/01/2015' });
+  await page.click('#ins-w [data-a="fsalva"]');
+  c.ok(await ev(() => /Già indicati:.*Carlo \(01\/01\/2015\)/.test(document.getElementById('ins-body').textContent) && /altro/.test(document.getElementById('ins-body').textContent)), 'figlio registrato: torna la domanda «Vuoi aggiungerne un altro?»');
+  await page.click('#ins-w [data-a="figlio"]');
   await riempi({ c_nome: 'Dora' });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
   await avanti();
   c.ok(await ev(() => /Carlo/.test(document.getElementById('ins-body').textContent) && /Dora/.test(document.getElementById('ins-body').textContent) && !!document.querySelector('[data-a="altro"]')), 'riepilogo con entrambi i figli e i due comandi di salvataggio');
   c.ok(await ev(n => window.__tesseract.S.persone.length === n, n0), 'nulla è stato salvato prima della conferma');
@@ -81,18 +86,24 @@ esegui(c, async browser => {
 
   // ---- Singolo: un solo fratello ----
   await page.click('#ins-body [data-s="sing"]');
-  c.ok(await campi() === 's_nome,s_cognome,s_sesso,s_tel,s_nasc,indirizzo,casa,auto', 'Singolo: un solo fratello, nessun passo per figli');
+  c.ok(await campi() === 's_nome,s_cognome,s_sesso,s_tel,s_nasc,indirizzo,casa,auto', 'Singolo: dati di un solo fratello');
   await avanti();
   c.ok(/Nome e cognome/.test(await msg()), 'singolo senza nome: non si prosegue');
   await riempi({ s_nome: 'Carla', s_cognome: 'Soli' });
   await page.selectOption('#ins-w [data-c="s_sesso"]', 'F');
   await avanti();
+  c.ok(await ev(() => /Ci sono figli/.test(document.getElementById('ins-body').textContent)), 'il singolo ha il passo dei figli (può essere vedovo)');
+  await page.click('#ins-w [data-a="figlio"]');
+  await riempi({ c_nome: 'Gino', c_nasc: '03/04/2010' });
+  await page.click('#ins-w [data-a="fsalva"]');
+  await avanti();
   await page.click('#ins-w [data-a="altro"]');
-  c.ok(await ev(() => { const p = window.__tesseract.S.persone.find(x => x.nome === 'Carla'); return !!p && p.coppiaId == null && p.sesso === 'F' && p.casa && p.auto; }), 'singolo salvato, senza coppia');
+  c.ok(await ev(() => { const p = window.__tesseract.S.persone.find(x => x.nome === 'Carla'); return !!p && p.coppiaId == null && p.sesso === 'F' && p.casa && p.auto && p.figli === 'Gino (03/04/2010)'; }), 'singolo salvato, senza coppia, con il figlio');
 
   // ---- Nessun controllo dei doppioni nella maschera; la proposta di unione arriva dopo ----
   await page.click('#ins-body [data-s="sing"]');
   await riempi({ s_nome: 'Carla', s_cognome: 'Soli' });
+  await avanti();
   await avanti();
   await page.click('#ins-w [data-a="salva"]');
   c.ok(await ev(() => !document.getElementById('ins-w') && window.__tesseract.S.persone.filter(x => x.nome === 'Carla').length === 2), 'doppione: nessun blocco né conferma, inserito e maschera chiusa');

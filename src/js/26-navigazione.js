@@ -85,6 +85,8 @@ $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="marg
   <div class="row" style="justify-content:flex-end"><button class="btn pri" id="inf-ok" type="button">Chiudi</button></div>`,h=>{$('#inf-ok',h).addEventListener('click',chiudiHost)}));
 /* ---- Barra di scorrimento con maniglie (scorrimento + zoom) ---- */
 const content=$('#content'),sb=$('#sb'),thumb=$('#thumb');
+/* v0.65.1: le pagine che non scorrono (tutte tranne Impostazioni) tornano in cima se qualcosa le sposta (focus, scorrimento programmatico): senza, barre e intestazioni restano fuori vista. */
+content.addEventListener('scroll',()=>{if(content.classList.contains('fill')&&content.scrollTop)content.scrollTop=0});
 function updSB(){const sh=content.scrollHeight,ch=content.clientHeight,tr=sb.clientHeight;if(sh<=ch+1){thumb.style.display='none';return}thumb.style.display='block';const len=Math.max(36,tr*ch/sh),top=(tr-len)*(content.scrollTop/(sh-ch));thumb.style.height=len+'px';thumb.style.top=top+'px'}
 content.addEventListener('scroll',updSB);window.addEventListener('resize',updSB);
 if(window.ResizeObserver)new ResizeObserver(updSB).observe($('#inner'));

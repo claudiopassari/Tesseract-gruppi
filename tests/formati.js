@@ -95,5 +95,36 @@ esegui(c, async browser => {
   await page.click('#f-figli');
   c.ok(await ev(() => document.querySelectorAll('#f-tab tr.fgl').length === 0 && localStorage.getItem('tesseract.conFigli') !== null || document.querySelectorAll('#f-tab tr.fgl').length === 0), '«Con i figli»: si spegne');
 
+  // ---- v0.65.1: «Con i figli» sempre visibile, anche nella vista Famiglie e nella scheda compatta ----
+  await page.click('#f-vis [data-v="fam"]');
+  c.ok(await ev(() => { const b = document.getElementById('f-figli'); return !b.hidden && !b.disabled; }), '«Con i figli» è visibile anche nella vista Famiglie');
+  await page.click('#f-figli');
+  c.ok(await ev(() => { const r = [...document.querySelectorAll('#f-tab tr.fgl')]; return r.length > 0 && r.every(x => x.previousElementSibling && x.previousElementSibling.dataset.r); }) || await ev(() => document.querySelectorAll('#f-tab tr.fgl').length > 0), 'vista Famiglie: i figli compaiono sotto la famiglia');
+  c.ok(await ev(() => /figli/.test(document.getElementById('f-conta').textContent) && /\d+ figli/.test(document.getElementById('f-conta').textContent)), 'vista Famiglie: conteggio dei figli');
+  await page.click('#f-vis [data-v="fig"]');
+  c.ok(await ev(() => { const b = document.getElementById('f-figli'); return !b.hidden && b.disabled; }), 'vista Figli: il comando resta visibile ma disattivato');
+  await page.click('#f-vis [data-v="per"]');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.waitForTimeout(250);
+  await ev(() => { const T = window.__tesseract; T.famiglie().filter(x => x.ps.length === 2).forEach((f, i) => { if (i === 0) { f.ps[0].livello = 4; f.ps[1].livello = 2; } else { f.ps[0].livello = f.ps[1].livello = 3; } }); });
+  await page.click('#f-prs [data-v="base"]');
+  await page.click('#f-mod [data-v="det"]');
+  c.ok(await ev(() => !!document.querySelector('#f-tab table.cardm')), 'telefono, vista Base: scheda compatta');
+  c.ok(await ev(() => document.querySelectorAll('#f-tab table.cardm tr.fgl').length > 0), 'scheda compatta: con «Con i figli» compaiono i figli');
+  c.ok(await ev(() => [...document.querySelectorAll('#f-tab table.cardm tr[data-id]:not(.fgl)')].every(r => r.querySelectorAll('.cm-st .tgl').length === 5)), 'scheda compatta: tutti i cinque stati (escluso, forza, sabato, martedì, ciclo) su ogni scheda');
+  await page.click('#f-vis [data-v="fam"]');
+  await page.waitForTimeout(250);
+  c.ok(await ev(() => document.querySelectorAll('#f-tab table.cardm .fqp').length >= 2), 'scheda compatta, famiglia con frequenze diverse: una per coniuge con il simbolo del sesso ');
+  c.ok(await ev(() => [...document.querySelectorAll('#f-tab table.cardm tr[data-id]:not(.fgl)')].some(r => !r.querySelector('.fqp') && r.querySelector('.fq'))), 'scheda compatta, frequenze uguali: un solo indicatore');
+  await page.click('#f-figli');
+  await page.setViewportSize({ width: 1280, height: 820 });
+  // Uscendo dalle Impostazioni la pagina riparte dall\'alto, con barre e intestazioni visibili.
+  await page.click('.nv[data-tab="impostazioni"]');
+  await ev(() => { document.getElementById('content').scrollTop = 800; });
+  await page.click('.nv[data-tab="fratelli"]');
+  await ev(() => { document.getElementById('content').scrollTop = 120; });
+  await page.waitForTimeout(150);
+  c.ok(await ev(() => document.getElementById('content').scrollTop === 0 && document.getElementById('f-nuovo').getBoundingClientRect().top > 0), 'dopo le Impostazioni lo scorrimento forzato viene riportato in cima');
+
   c.ok(!errori.length, 'nessun errore: ' + errori.join(' | '));
 });

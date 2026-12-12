@@ -103,12 +103,21 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
     case 'num':return `<input type="number" min="0" data-k="${k}" value="${v}">`;
     case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<button type="button" class="rcb" data-ruoli="1" title="Modifica i ruoli">${(any||vistaEl==='per')?ps.map(p=>symS(p)+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</button>`}
     default:return `<span class="${k==='tipo'||k==='carismaNota'?'mut':''}" data-v="${k}">${esc(v)}</span>`}}
+/* Numero di figli mostrati con «Con i figli»: uno per ciascuna famiglia visibile. */
+function nFigliElenco(l){const s=new Set();let n=0;l.forEach(f=>{const fm=f.fam||f;if(s.has(fm.key))return;s.add(fm.key);n+=figliDi([fm]).length});return n}
+/* Frequenza nella scheda compatta: unica se uguale tra i coniugi, altrimenti una per persona con il simbolo del sesso. */
+function fqCard(f){const ps=f.ps,tl=v=>(LIV.find(x=>x[0]===v)||[0,''])[1];
+  if(ps.length<2||new Set(ps.map(p=>p.livello)).size===1)return fqHtml(ps[0].livello,tl(ps[0].livello));
+  return ps.map(p=>`<span class="fqp">${symS(p)}${fqHtml(p.livello,tl(p.livello))}</span>`).join('')}
+const ST_CARD=['escludi','forza','dispS','dispM','ciclo'];
+function cardFigli(fam){return figliDi([fam]).map(x=>`<tr class="fgl cmf" data-id="${fam.ps[0].id}"><td class="cm"><span class="fgn">${esc(x.nome)}</span> <span class="mut">${x.d?esc(dtFiglio(x.d)):'data mancante'}${x.e==null?'':' · '+x.e+(x.e===1?' anno':' anni')}</span></td></tr>`).join('')}
 function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
+  const cf=conFigli&&vistaEl!=='fig',ult=new Map();if(cf)l.forEach((f,i)=>ult.set((f.fam||f).key,i));
   const opz=[['cognome','Cognome'],['ruoli','Ruolo'],['livello','Frequenza'],['casa','Casa'],['auto','Auto'],...(AVANZ?[['cont','Contatore']]:[])];
   if(!opz.some(o=>o[0]===so.k))opz.push([so.k,COLM[so.k][1]]);
   const bar=`<div class="cm-bar"><label for="cm-ord">Ordina per</label><select id="cm-ord">${opz.map(([k,t])=>`<option value="${k}"${so.k===k?' selected':''}>${t}</option>`).join('')}</select><button type="button" class="btn sm" data-sortdir="1" aria-label="Inverti l'ordine">${so.d>0?'▲':'▼'}</button></div>`;
-  const rows=l.map(f=>{const ps=f.ps,v=valCol(f,'livello'),tl=(LIV.find(x=>x[0]===v)||[0,''])[1];
-    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqHtml(v,tl)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto','forza','escludi'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span></div></td></tr>`}).join('');
+  const rows=l.map((f,ri)=>{const ps=f.ps,v=valCol(f,'livello');
+    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqCard(f)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span><span class="cm-st">${ST_CARD.map(k=>cella(f,k)).join('')}</span></div></td></tr>${cf&&ult.get((f.fam||f).key)===ri?cardFigli(f.fam||f):''}`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 /* ---- v0.58: vista Figli. Una riga per figlio, dalle famiglie che passano i filtri dell'elenco; sola lettura:
    il clic apre la scheda della famiglia, dove i figli si modificano. ---- */
@@ -132,8 +141,8 @@ function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
   const tips=Object.fromEntries(cols.map(k=>[k,esc(tbTip(k))])),rnT=esc(tbTipRn());
-  const cf=conFigli&&vistaEl==='per',ult=new Map();if(cf)l.forEach((f,i)=>ult.set(f.fam.key,i));let nFg=0;
-  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}"><td class="rn" role="rowheader" data-tip="${rnT}">${ri+1}</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>${cf&&ult.get(f.fam.key)===ri?(h=>(nFg+=h.n,h.h))({n:figliDi([f.fam]).length,h:figliRighe(f.fam,cols)}):''}`).join(''),extra=tbRigheNuove(cols,l.length);
+  const cf=conFigli&&vistaEl!=='fig',ult=new Map();if(cf)l.forEach((f,i)=>ult.set((f.fam||f).key,i));const nFg=cf?nFigliElenco(l):0;
+  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}"><td class="rn" role="rowheader" data-tip="${rnT}">${ri+1}</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>${cf&&ult.get((f.fam||f).key)===ri?figliRighe(f.fam||f,cols):''}`).join(''),extra=tbRigheNuove(cols,l.length);
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop,tbS=tbPrima();
   if(vistaEl==='fig')box.innerHTML=figliHtml(l);else
   if(modoCard())box.innerHTML=cardHtml(l);else
@@ -153,7 +162,7 @@ function rendiToolbar(){
   $$('#f-vis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vistaEl));
   {const pc=presetCorr();$$('#f-prs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===pc);if(b.dataset.v==='pers')b.hidden=pc!=='pers'})}
   $$('#f-flags .chip[data-fl]').forEach(b=>b.classList.toggle('on',filt.fl.has(b.dataset.fl)));
-  {const fg=vistaEl==='fig';['f-prs','f-mod'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=fg?'none':''});const tg=$('#f-figli');if(tg){tg.hidden=vistaEl!=='per';tg.classList.toggle('on',conFigli);tg.setAttribute('aria-pressed',String(conFigli))}}
+  {const fg=vistaEl==='fig';['f-prs','f-mod'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=fg?'none':''});const tg=$('#f-figli');if(tg){tg.hidden=false;tg.disabled=vistaEl==='fig';tg.title=vistaEl==='fig'?'Nella vista Figli i figli sono già l\'elenco':'Mostra anche i figli, sotto i genitori e in sola lettura: compaiono solo se compare almeno un genitore (vale per le viste Famiglie e Fratelli, in tabella e a schede)';tg.classList.toggle('on',conFigli);tg.setAttribute('aria-pressed',String(conFigli))}}
   avviso('mod',modTab&&vistaEl!=='fig'?{liv:'info',pag:'fratelli',t:'Modifica attiva',d:'I tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.'}:null);$('.card.lst').classList.toggle('editing',modTab);
   if(rngF)rngF.set(filt.fmin,filt.fmax);
   const n=nFiltri(),r=$('#f-reset');r.hidden=!n;r.textContent=`Azzera i filtri (${n})`;rendiChipFiltri()}

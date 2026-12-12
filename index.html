@@ -1497,6 +1497,14 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 @media (max-width:1000px){
 .impgrid{columns:1;max-width:none}
 }
+/* v0.65.1: scheda compatta con tutti gli stati e figli */
+.cm2{flex-wrap:wrap;row-gap:.1rem}
+.cm-st{display:flex;flex:none;align-items:center;margin-left:auto}
+.cm2 .cm-st .tgl{width:1.9rem;height:1.9rem;margin:0}
+.cm2 .cm-st .tgl svg{width:1rem;height:1rem}
+.fqp{display:inline-flex;align-items:center;margin-right:.35rem}
+.fqp .sx{margin-right:.1rem}
+tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(--mut);border-left:3px solid transparent}
 </style>
 </head>
 <body>
@@ -2055,7 +2063,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.65',SW_DATA='12/12/2026';
+const SW_VER='0.65.1',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -2212,12 +2220,21 @@ function cella(f,k){if(!modTab)return celleSola(f,k);const ps=f.ps,a=ps[0],t=COL
     case 'num':return `<input type="number" min="0" data-k="${k}" value="${v}">`;
     case 'ruoli':{const any=ps.some(p=>RUOLI.some(r=>p.ruoli[r[0]]));return `<button type="button" class="rcb" data-ruoli="1" title="Modifica i ruoli">${(any||vistaEl==='per')?ps.map(p=>symS(p)+badgeR(p)).join('<span class="sepr"></span>'):'<span class="mut">—</span>'}</button>`}
     default:return `<span class="${k==='tipo'||k==='carismaNota'?'mut':''}" data-v="${k}">${esc(v)}</span>`}}
+/* Numero di figli mostrati con «Con i figli»: uno per ciascuna famiglia visibile. */
+function nFigliElenco(l){const s=new Set();let n=0;l.forEach(f=>{const fm=f.fam||f;if(s.has(fm.key))return;s.add(fm.key);n+=figliDi([fm]).length});return n}
+/* Frequenza nella scheda compatta: unica se uguale tra i coniugi, altrimenti una per persona con il simbolo del sesso. */
+function fqCard(f){const ps=f.ps,tl=v=>(LIV.find(x=>x[0]===v)||[0,''])[1];
+  if(ps.length<2||new Set(ps.map(p=>p.livello)).size===1)return fqHtml(ps[0].livello,tl(ps[0].livello));
+  return ps.map(p=>`<span class="fqp">${symS(p)}${fqHtml(p.livello,tl(p.livello))}</span>`).join('')}
+const ST_CARD=['escludi','forza','dispS','dispM','ciclo'];
+function cardFigli(fam){return figliDi([fam]).map(x=>`<tr class="fgl cmf" data-id="${fam.ps[0].id}"><td class="cm"><span class="fgn">${esc(x.nome)}</span> <span class="mut">${x.d?esc(dtFiglio(x.d)):'data mancante'}${x.e==null?'':' · '+x.e+(x.e===1?' anno':' anni')}</span></td></tr>`).join('')}
 function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
+  const cf=conFigli&&vistaEl!=='fig',ult=new Map();if(cf)l.forEach((f,i)=>ult.set((f.fam||f).key,i));
   const opz=[['cognome','Cognome'],['ruoli','Ruolo'],['livello','Frequenza'],['casa','Casa'],['auto','Auto'],...(AVANZ?[['cont','Contatore']]:[])];
   if(!opz.some(o=>o[0]===so.k))opz.push([so.k,COLM[so.k][1]]);
   const bar=`<div class="cm-bar"><label for="cm-ord">Ordina per</label><select id="cm-ord">${opz.map(([k,t])=>`<option value="${k}"${so.k===k?' selected':''}>${t}</option>`).join('')}</select><button type="button" class="btn sm" data-sortdir="1" aria-label="Inverti l'ordine">${so.d>0?'▲':'▼'}</button></div>`;
-  const rows=l.map(f=>{const ps=f.ps,v=valCol(f,'livello'),tl=(LIV.find(x=>x[0]===v)||[0,''])[1];
-    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqHtml(v,tl)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto','forza','escludi'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span></div></td></tr>`}).join('');
+  const rows=l.map((f,ri)=>{const ps=f.ps,v=valCol(f,'livello');
+    return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqCard(f)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span><span class="cm-st">${ST_CARD.map(k=>cella(f,k)).join('')}</span></div></td></tr>${cf&&ult.get((f.fam||f).key)===ri?cardFigli(f.fam||f):''}`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 /* ---- v0.58: vista Figli. Una riga per figlio, dalle famiglie che passano i filtri dell'elenco; sola lettura:
    il clic apre la scheda della famiglia, dove i figli si modificano. ---- */
@@ -2241,8 +2258,8 @@ function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
   const tips=Object.fromEntries(cols.map(k=>[k,esc(tbTip(k))])),rnT=esc(tbTipRn());
-  const cf=conFigli&&vistaEl==='per',ult=new Map();if(cf)l.forEach((f,i)=>ult.set(f.fam.key,i));let nFg=0;
-  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}"><td class="rn" role="rowheader" data-tip="${rnT}">${ri+1}</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>${cf&&ult.get(f.fam.key)===ri?(h=>(nFg+=h.n,h.h))({n:figliDi([f.fam]).length,h:figliRighe(f.fam,cols)}):''}`).join(''),extra=tbRigheNuove(cols,l.length);
+  const cf=conFigli&&vistaEl!=='fig',ult=new Map();if(cf)l.forEach((f,i)=>ult.set((f.fam||f).key,i));const nFg=cf?nFigliElenco(l):0;
+  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}"><td class="rn" role="rowheader" data-tip="${rnT}">${ri+1}</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>${cf&&ult.get((f.fam||f).key)===ri?figliRighe(f.fam||f,cols):''}`).join(''),extra=tbRigheNuove(cols,l.length);
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop,tbS=tbPrima();
   if(vistaEl==='fig')box.innerHTML=figliHtml(l);else
   if(modoCard())box.innerHTML=cardHtml(l);else
@@ -2262,7 +2279,7 @@ function rendiToolbar(){
   $$('#f-vis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vistaEl));
   {const pc=presetCorr();$$('#f-prs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===pc);if(b.dataset.v==='pers')b.hidden=pc!=='pers'})}
   $$('#f-flags .chip[data-fl]').forEach(b=>b.classList.toggle('on',filt.fl.has(b.dataset.fl)));
-  {const fg=vistaEl==='fig';['f-prs','f-mod'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=fg?'none':''});const tg=$('#f-figli');if(tg){tg.hidden=vistaEl!=='per';tg.classList.toggle('on',conFigli);tg.setAttribute('aria-pressed',String(conFigli))}}
+  {const fg=vistaEl==='fig';['f-prs','f-mod'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=fg?'none':''});const tg=$('#f-figli');if(tg){tg.hidden=false;tg.disabled=vistaEl==='fig';tg.title=vistaEl==='fig'?'Nella vista Figli i figli sono già l\'elenco':'Mostra anche i figli, sotto i genitori e in sola lettura: compaiono solo se compare almeno un genitore (vale per le viste Famiglie e Fratelli, in tabella e a schede)';tg.classList.toggle('on',conFigli);tg.setAttribute('aria-pressed',String(conFigli))}}
   avviso('mod',modTab&&vistaEl!=='fig'?{liv:'info',pag:'fratelli',t:'Modifica attiva',d:'I tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.'}:null);$('.card.lst').classList.toggle('editing',modTab);
   if(rngF)rngF.set(filt.fmin,filt.fmax);
   const n=nFiltri(),r=$('#f-reset');r.hidden=!n;r.textContent=`Azzera i filtri (${n})`;rendiChipFiltri()}
@@ -4866,6 +4883,8 @@ $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="marg
   <div class="row" style="justify-content:flex-end"><button class="btn pri" id="inf-ok" type="button">Chiudi</button></div>`,h=>{$('#inf-ok',h).addEventListener('click',chiudiHost)}));
 /* ---- Barra di scorrimento con maniglie (scorrimento + zoom) ---- */
 const content=$('#content'),sb=$('#sb'),thumb=$('#thumb');
+/* v0.65.1: le pagine che non scorrono (tutte tranne Impostazioni) tornano in cima se qualcosa le sposta (focus, scorrimento programmatico): senza, barre e intestazioni restano fuori vista. */
+content.addEventListener('scroll',()=>{if(content.classList.contains('fill')&&content.scrollTop)content.scrollTop=0});
 function updSB(){const sh=content.scrollHeight,ch=content.clientHeight,tr=sb.clientHeight;if(sh<=ch+1){thumb.style.display='none';return}thumb.style.display='block';const len=Math.max(36,tr*ch/sh),top=(tr-len)*(content.scrollTop/(sh-ch));thumb.style.height=len+'px';thumb.style.top=top+'px'}
 content.addEventListener('scroll',updSB);window.addEventListener('resize',updSB);
 if(window.ResizeObserver)new ResizeObserver(updSB).observe($('#inner'));
@@ -5786,22 +5805,23 @@ Object.assign(window.__tesseract,{datiFile,nuovoId,UN,unConfronta,unCerca,unScan
    uno alla volta; infine riepilogo e «Salva» o «Salva e aggiungi un altro» (si torna alla scelta iniziale). A destra l'elenco di quanto
    inserito in questa sessione. Nessun controllo dei doppioni nella maschera: la proposta di unione (v0.63) parte dopo l'inserimento.
    Ogni salvataggio è una modifica annullabile; la georeferenziazione parte dalla modifica dei dati. ---- */
-const INS={tipo:null,passo:'tipo',v:{},figli:[],geo:null,n:0,ultimo:'',ids:[],lista:[],chiedi:false};
+const INS={tipo:null,passo:'tipo',sub:'chiedi',v:{},figli:[],geo:null,n:0,ultimo:'',ids:[],lista:[],chiedi:false};
 const INS_IND='Indirizzo (via, numero, CAP, città)';
 const INS_PASSI={
-  fam:['comuni','marito','moglie','figli','fine'],sing:['sing','fine']};
+  fam:['comuni','marito','moglie','figli','fine'],sing:['sing','figli','fine']};
 const INS_CAMPI={
   comuni:['La famiglia',[['fam_cognome','Cognome della famiglia * (quello del marito)'],['indirizzo',INS_IND],['casa','Casa per i gruppi','sn'],['auto','Auto disponibile','sn']]],
   marito:['Il marito',[['m_nome','Nome'],['m_tel','Telefono'],['m_nasc','Data di nascita','data']]],
   moglie:['La moglie',[['f_nome','Nome'],['f_cognome','Cognome (solo se diverso)'],['f_tel','Telefono'],['f_nasc','Data di nascita','data']]],
-  figli:['Un figlio',[['c_nome','Nome'],['c_nasc','Data di nascita','data']]],
+  figli:['Un figlio',[['c_nome','Nome del figlio'],['c_nasc','Data di nascita','data']]],
   sing:['Il fratello',[['s_nome','Nome *'],['s_cognome','Cognome *'],['s_sesso','Sesso','ses'],['s_tel','Telefono'],['s_nasc','Data di nascita','data'],['indirizzo',INS_IND],['casa','Casa per i gruppi','sn'],['auto','Auto disponibile','sn']]]};
 const INS_NOTE={comuni:'Il cognome è obbligatorio; gli altri dati si possono completare dopo.',marito:'Se manca il marito, lascia vuoto e passa alla moglie.',moglie:'Serve almeno il nome del marito o della moglie; con entrambi i nomi si forma una coppia.',
-  figli:'Indica un figlio alla volta; se non ce ne sono, premi «Avanti».',sing:'Nome e cognome sono obbligatori; gli altri dati si possono completare dopo.',fine:'Controlla i dati e salva.'};
+  figli:'Un figlio alla volta, con la data di nascita se la conosci. Se non ce ne sono o hai finito, premi «Avanti».',sing:'Nome e cognome sono obbligatori; gli altri dati si possono completare dopo.',fine:'Controlla i dati e salva.'};
 function insCampo([k,et,t],v){const id='ins-'+k,val=v==null?'':esc(v);
   if(t==='sn')return `<div class="fld in-c"><label for="${id}">${et}</label><select id="${id}" data-c="${k}"><option value="sì"${v==='no'?'':' selected'}>Sì</option><option value="no"${v==='no'?' selected':''}>No</option></select></div>`;
   if(t==='ses')return `<div class="fld in-c"><label for="${id}">${et}</label><select id="${id}" data-c="${k}"><option value=""${v?'':' selected'}>Non indicato</option><option value="M"${v==='M'?' selected':''}>Maschio</option><option value="F"${v==='F'?' selected':''}>Femmina</option></select></div>`;
-  return `<div class="fld in-c"><label for="${id}">${et}</label><input type="text" id="${id}" data-c="${k}"${k==='indirizzo'?' data-ins="1"':''}${t==='data'?' placeholder="gg/mm/aaaa" inputmode="numeric"':''} autocomplete="off" value="${val}"></div>`}
+  if(t==='data')return `<div class="fld in-c"><label for="${id}">${et}</label>${dtHtml(`id="${id}" data-c="${k}" inputmode="numeric"`,v||'','gg/mm/aaaa')}</div>`;
+  return `<div class="fld in-c"><label for="${id}">${et}</label><input type="text" id="${id}" data-c="${k}"${k==='indirizzo'?' data-ins="1"':''} autocomplete="off" value="${val}"></div>`}
 const insFigliTxt=()=>INS.figli.map(c=>c.nome+(c.nasc?` (${c.nasc})`:'')).join(', ');
 function insLeggi(h){const v={};$$('#ins-body [data-c]',h).forEach(x=>{v[x.dataset.c]=x.value.replace(/\s+/g,' ').trim()});return v}
 /* I dati scritti nel passo corrente entrano nello stato (senza figlio in corso, che ha il suo pulsante). */
@@ -5815,21 +5835,26 @@ function insRiepilogo(){const v=INS.v,r=[];
   if(INS.tipo==='sing')r.push(['Fratello',[v.s_nome,v.s_cognome].filter(Boolean).join(' ')+(v.s_sesso?` (${v.s_sesso==='M'?'maschio':'femmina'})`:'')],['Telefono',v.s_tel],['Nascita',v.s_nasc]);
   else r.push(['Famiglia',v.fam_cognome],['Marito',v.m_nome&&[v.m_nome,v.m_tel,v.m_nasc].filter(Boolean).join(' · ')],['Moglie',v.f_nome&&[v.f_nome+(v.f_cognome?' '+v.f_cognome:''),v.f_tel,v.f_nasc].filter(Boolean).join(' · ')]);
   r.push(['Indirizzo',v.indirizzo],['Casa / auto',`casa ${v.casa==='no'?'no':'sì'} · auto ${v.auto==='no'?'no':'sì'}`]);
-  if(INS.tipo==='fam')r.push(['Figli',INS.figli.length?insFigliTxt():'']);
+  r.push(['Figli',INS.figli.length?insFigliTxt():'']);
   return `<dl class="ins-r">${r.map(([k,x])=>`<dt>${k}</dt><dd>${x?esc(x):'<span class="mut">—</span>'}</dd>`).join('')}</dl>`}
 function insDisegna(h){const k=INS.passo,fam=INS.tipo==='fam',ps=INS_PASSI[INS.tipo]||[],i=ps.indexOf(k),b=$('#ins-body',h);
   $('#ins-t',h).textContent=k==='tipo'?'Che cosa vuoi inserire?':INS.tipo==='fam'?`Famiglia · passo ${i+1} di ${ps.length}`:`Singolo · passo ${i+1} di ${ps.length}`;
-  $('#ins-nota',h).textContent=k==='tipo'?'Scegli «Famiglia» (marito, moglie e figli) oppure «Singolo» (un solo fratello).':INS_NOTE[k];
+  $('#ins-nota',h).textContent=k==='figli'&&INS.sub==='scrivi'?'Scrivi il nome e, se la conosci, la data di nascita; poi «Aggiungi».':k==='tipo'?'Scegli «Famiglia» (marito, moglie e figli) oppure «Singolo» (un solo fratello).':INS_NOTE[k];
   let foot='';
   if(k==='tipo'){b.innerHTML=`<div class="ins-sc"><button type="button" class="btn pri" data-s="fam" title="Marito e moglie in una scheda, con indirizzo e figli in comune (tasto F)">Famiglia</button><button type="button" class="btn pri" data-s="sing" title="Un solo fratello (tasto S)">Singolo</button></div>`;
     foot=`<button class="btn" id="ins-x" type="button" title="Chiude la maschera (Esc)">Chiudi</button>`}
   else{
     if(k==='fine'){b.innerHTML=insRiepilogo();
       foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn" data-a="altro" type="button" title="Salva e torna alla scelta Famiglia o Singolo (Ctrl+Invio)">Salva e aggiungi un altro</button><button class="btn pri" data-a="salva" type="button" title="Salva e chiude la maschera">Salva</button>`}
-    else{const [tit,cs]=INS_CAMPI[k];let ex='';
-      if(k==='figli')ex=INS.figli.length?`<div class="ins-fl"><b>Già indicati:</b> ${esc(insFigliTxt())}</div>`:'';
-      b.innerHTML=`<div class="ins-s"><h3>${tit}</h3>${ex}<div class="ins-g">${cs.map(c=>insCampo(c,INS.v[c[0]])).join('')}</div></div>`;
-      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button>`+(k==='figli'?`<button class="btn" data-a="figlio" type="button" title="Aggiunge questo figlio e ne apre un altro">Aggiungi un altro figlio</button>`:'')+`<button class="btn pri" data-a="avanti" type="button">Avanti</button>`}
+    else if(k==='figli'&&INS.sub==='chiedi'){const n=INS.figli.length;
+      b.innerHTML=`<div class="ins-s"><h3>I figli</h3><div class="ins-fl">${n?`<b>Già indicati:</b> ${esc(insFigliTxt())}`:'<span class="mut">Nessun figlio indicato.</span>'}</div><p style="margin:.5rem 0 0">${n?'Vuoi aggiungerne un altro?':'Ci sono figli da aggiungere?'}</p></div>`;
+      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn" data-a="figlio" type="button">Aggiungi un figlio</button><button class="btn pri" data-a="avanti" type="button">Avanti</button>`}
+    else if(k==='figli'){const [tit,cs]=INS_CAMPI.figli;
+      b.innerHTML=`<div class="ins-s"><h3>${tit}</h3><div class="ins-g">${cs.map(c=>insCampo(c,'')).join('')}</div></div>`;
+      foot=`<button class="btn" data-a="fanulla" type="button">Annulla il figlio</button><button class="btn pri" data-a="fsalva" type="button">Aggiungi</button>`}
+    else{const [tit,cs]=INS_CAMPI[k];
+      b.innerHTML=`<div class="ins-s"><h3>${tit}</h3><div class="ins-g">${cs.map(c=>insCampo(c,INS.v[c[0]])).join('')}</div></div>`;
+      foot=`<button class="btn" data-a="indietro" type="button">Indietro</button><button class="btn pri" data-a="avanti" type="button">Avanti</button>`}
   }
   if(k!=='tipo')foot=`<button class="btn" id="ins-x" type="button" title="Chiude la maschera (Esc)" style="margin-right:auto">Chiudi</button>`+foot;
   $('#ins-foot',h).innerHTML=foot;insMsg(h,'');
@@ -5842,17 +5867,18 @@ function insValida(h,k,v){const campo=c=>$(`#ins-body [data-c="${c}"]`,h),err=(m
   if(k==='moglie'){if(!nasc('f_nasc'))return false;if(!INS.v.m_nome&&!v.f_nome)return err('Indica almeno il nome del marito o della moglie.','f_nome');return true}
   if(k==='sing'){if(!v.s_nome||!v.s_cognome)return err('Nome e cognome sono entrambi obbligatori.',v.s_nome?'s_cognome':'s_nome');return nasc('s_nasc')}
   return true}
-/* Figlio in corso: se compilato lo aggiunge all'elenco. false se la data non è valida. */
-function insFiglio(h){const v=insLeggi(h);if(!v.c_nome&&!v.c_nasc)return true;
+/* Figlio in corso: lo aggiunge all'elenco. false se manca il nome o la data non è valida. */
+function insFiglioSalva(h){const v=insLeggi(h);
   if(!v.c_nome){insMsg(h,'Indica il nome del figlio.');$('[data-c="c_nome"]',h).focus();return false}
   let nasc=v.c_nasc;if(nasc){const n=tbNorm('nasc',nasc);if(n.err){insMsg(h,n.err);$('[data-c="c_nasc"]',h).focus();return false}nasc=n.v}
-  INS.figli.push({nome:v.c_nome,nasc});return true}
-function insAvanti(h){const k=INS.passo,ps=INS_PASSI[INS.tipo],v=insRaccogli(h);if(!insValida(h,k,v))return;
-  if(k==='figli'&&!insFiglio(h))return;insVai(h,ps[ps.indexOf(k)+1])}
-function insIndietro(h){const ps=INS_PASSI[INS.tipo],i=ps.indexOf(INS.passo);if(INS.passo!=='fine')insRaccogli(h);
+  INS.figli.push({nome:v.c_nome,nasc});INS.sub='chiedi';insDisegna(h);return true}
+function insAvanti(h){const k=INS.passo,ps=INS_PASSI[INS.tipo];
+  if(k==='figli'){if(INS.sub==='scrivi'){insFiglioSalva(h);return}INS.sub='chiedi';insVai(h,ps[ps.indexOf(k)+1]);return}
+  const v=insRaccogli(h);if(!insValida(h,k,v))return;INS.sub='chiedi';insVai(h,ps[ps.indexOf(k)+1])}
+function insIndietro(h){const ps=INS_PASSI[INS.tipo],i=ps.indexOf(INS.passo);if(INS.passo!=='fine'&&INS.passo!=='figli')insRaccogli(h);INS.sub='chiedi';
   if(i<=0){INS.tipo=null;INS.passo='tipo'}else INS.passo=ps[i-1];insDisegna(h)}
-function insScegli(h,t){INS.tipo=t;LS.s('insTipo',t);INS.passo=INS_PASSI[t][0];insDisegna(h)}
-function insAzzera(){INS.tipo=null;INS.passo='tipo';INS.v={};INS.figli=[];INS.geo=null;INS.chiedi=false}
+function insScegli(h,t){INS.tipo=t;LS.s('insTipo',t);INS.passo=INS_PASSI[t][0];INS.sub='chiedi';insDisegna(h)}
+function insAzzera(){INS.tipo=null;INS.passo='tipo';INS.sub='chiedi';INS.v={};INS.figli=[];INS.geo=null;INS.chiedi=false}
 /* Dopo l'ultimo salvataggio o alla chiusura: la lista mostra l'ultimo inserito. */
 function insFine(){const h=$('#host');h.onkeydown=null;chiudiHost();
   if(!INS.ids.length)return;const id=INS.ids[INS.ids.length-1];INS.ids=[];INS.n=0;INS.ultimo='';INS.lista=[];
@@ -5865,7 +5891,7 @@ function insSalva(h,altro){const v=INS.v;let spec;
     if(v.f_nome)spec.push({nome:v.f_nome,cognome:v.f_cognome||v.fam_cognome,sesso:'F',tel:v.f_tel,nasc:v.f_nasc})}
   else{if(!v.s_nome||!v.s_cognome){insMsg(h,'Nome e cognome sono entrambi obbligatori.');return false}
     spec=[{nome:v.s_nome,cognome:v.s_cognome,sesso:v.s_sesso,tel:v.s_tel,nasc:v.s_nasc}]}
-  const geo=INS.geo&&INS.geo.t===v.indirizzo?INS.geo:null,figli=INS.tipo==='fam'?insFigliTxt():'',ps=[];
+  const geo=INS.geo&&INS.geo.t===v.indirizzo?INS.geo:null,figli=insFigliTxt(),ps=[];
   spec.forEach(x=>{const p=normP({id:nuovoId(),nome:x.nome,cognome:x.cognome,sesso:x.sesso||'',tel:x.tel||'',nasc:x.nasc||'',indirizzo:v.indirizzo||'',figli,casa:v.casa!=='no',auto:v.auto!=='no',lat:geo?geo.lat:null,lng:geo?geo.lng:null});S.persone.push(p);ps.push(p)});
   if(ps.length===2){const c=nuovaCoppia();ps.forEach(p=>{p.coppiaId=c})}
   riindicizza();sincronizzaCoppie();ordina();riindicizza();
@@ -5886,7 +5912,7 @@ function apriInserimento(){insAzzera();INS.n=0;INS.ultimo='';INS.ids=[];INS.list
       if(e.target.closest('#ins-x')){insAnnulla(h);return}
       const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
       if(k==='avanti')insAvanti(h);else if(k==='indietro')insIndietro(h);
-      else if(k==='figlio'){insRaccogli(h);if(insFiglio(h)){insDisegna(h)}}
+      else if(k==='figlio'){INS.sub='scrivi';insDisegna(h)}else if(k==='fsalva')insFiglioSalva(h);else if(k==='fanulla'){INS.sub='chiedi';insDisegna(h)}
       else if(k==='salva'){if(insSalva(h,false))insFine()}else if(k==='altro')insSalva(h,true)});
     h.onkeydown=e=>{if(!$('#ins-w',h)){h.onkeydown=null;return}
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();insAnnulla(h);return}
