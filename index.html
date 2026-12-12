@@ -1791,7 +1791,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.49',SW_DATA='12/12/2026';
+const SW_VER='0.50',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -4104,7 +4104,10 @@ function dpApri(i1,i2,single,bt,agg){
   rendi(a||oggi);{const f=$('.dpd[tabindex="0"]',el);if(f)f.focus()}}
 
 /* ================= Host (drawer/modale) ================= */
-function hostClick(ev){if(ev.target.closest('[data-x]')||ev.target.id==='scr')chiudiHost()}
+/* Clic fuori dalla finestra: chiude solo se il gesto inizia e finisce sullo sfondo. Una selezione di testo
+   iniziata nella finestra e rilasciata fuori (o il contrario) produce un «click» sullo sfondo e non deve chiudere (v0.50). */
+let hostGiu=null;document.addEventListener('pointerdown',e=>{hostGiu=e.target},true);
+function hostClick(ev){if(ev.target.closest('[data-x]')||(ev.target.id==='scr'&&hostGiu===ev.target))chiudiHost()}
 function chiudiHost(){const h=$('#host');h.removeEventListener('click',hostClick);h.innerHTML=''}
 function modale(html,fn,forzato){const h=$('#host');h.removeEventListener('click',hostClick);h.innerHTML=`<div class="scrim mod" id="scr"><div class="modal" role="dialog">${html}</div></div>`;if(!forzato)h.addEventListener('click',hostClick);if(fn)fn(h);const a=$('[autofocus]',h);if(a)a.focus()}
 

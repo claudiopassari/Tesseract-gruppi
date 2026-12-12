@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.49** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.50** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.50
+
+- **Finestre che non si chiudono più per errore**: una finestra si chiudeva quando un gesto iniziato al suo interno (per esempio la selezione di un testo) terminava sullo sfondo, o al contrario. Ora si chiude solo con un clic che inizia e finisce sullo sfondo, oltre che con i suoi pulsanti.
+- **Eliminazione con conferma**: «Elimina» nella scheda apre una finestra che nomina la persona e, se è in coppia, avvisa che il coniuge resta nell'elenco come singolo; se sono in corso dei sorteggi, avvisa che vengono azzerati. Prima bastava un secondo clic sullo stesso pulsante. L'eliminazione si annulla con Ctrl + Z.
+- **Rimossa l'importazione delle risposte di Google Moduli** dal pannello «Raccolta dati dalle persone…»: non più usata. Per la prima importazione dei dati raccolti con Tally c'è lo strumento di sviluppo `tools/tally-csv.js`, che produce un CSV da importare con «Importa ed esporta (CSV)».
 
 ## Novità della v0.49
 

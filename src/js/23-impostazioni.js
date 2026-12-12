@@ -1,5 +1,8 @@
 /* ================= Host (drawer/modale) ================= */
-function hostClick(ev){if(ev.target.closest('[data-x]')||ev.target.id==='scr')chiudiHost()}
+/* Clic fuori dalla finestra: chiude solo se il gesto inizia e finisce sullo sfondo. Una selezione di testo
+   iniziata nella finestra e rilasciata fuori (o il contrario) produce un «click» sullo sfondo e non deve chiudere (v0.50). */
+let hostGiu=null;document.addEventListener('pointerdown',e=>{hostGiu=e.target},true);
+function hostClick(ev){if(ev.target.closest('[data-x]')||(ev.target.id==='scr'&&hostGiu===ev.target))chiudiHost()}
 function chiudiHost(){const h=$('#host');h.removeEventListener('click',hostClick);h.innerHTML=''}
 function modale(html,fn,forzato){const h=$('#host');h.removeEventListener('click',hostClick);h.innerHTML=`<div class="scrim mod" id="scr"><div class="modal" role="dialog">${html}</div></div>`;if(!forzato)h.addEventListener('click',hostClick);if(fn)fn(h);const a=$('[autofocus]',h);if(a)a.focus()}
 
