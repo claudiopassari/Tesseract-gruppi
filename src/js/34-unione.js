@@ -132,7 +132,7 @@ async function unUnisci(idK,idR,sc){const K=S.byId.get(idK),R=S.byId.get(idR);if
   riindicizza();sanaCoppie(S.persone);
   {const fam=S.persone.filter(p=>K.coppiaId!=null&&p.coppiaId===K.coppiaId);fam.forEach(p=>{if(p!==K)COMUNI.forEach(k=>{p[k]=K[k]})})}
   sincronizzaCoppie();unicitaRuoli();ordina();riindicizza();
-  S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();S.sel=null;S.selId=K.id;
+  S.board={sab:null,mar:null};serieAzzera();S.lock.clear();S.sel=null;S.selId=K.id;
   unRimappaTutti();UN.prop=UN.prop.filter(x=>x.a!==R.id&&x.b!==R.id);UN.noti.delete(R.id);
   {const sp=S.persone.find(q=>q!==K&&K.coppiaId!=null&&q.coppiaId===K.coppiaId);if(sp&&sp.sesso&&sp.sesso===K.sesso)avv=(avv?avv+' ':'')+'La coppia risulta ora formata da due fratelli dello stesso sesso: verificare il sesso.'}
   modificato(`Unione di contatti: ${nR} unito a ${nK}`);registra('dati',`Identificativo ${R.id} sostituito da ${K.id} negli eventi del calendario e nei gruppi`);

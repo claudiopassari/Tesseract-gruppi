@@ -651,6 +651,45 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .bar2{gap:.3rem}
 #p-sorteggio .srt>div:last-child>.note{display:none}
 }
+/* v0.67: serie (pannello delle righe, intestazione della lavagna) e segni del ciclo sui fratelli del gruppo unico */
+#par-ser .sxi{display:block;font-size:.76rem;line-height:1.45;margin:.2rem 0 .7rem}
+.sxnum{display:flex;gap:.35rem;align-items:center}
+.sxnum input{width:4.2rem;text-align:center}
+#sx-righe{display:flex;flex-direction:column;gap:.35rem;margin:.6rem 0}
+.sxr{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.25rem .45rem;align-items:center;padding:.35rem .4rem;border:1px solid var(--bd);border-radius:9px;background:var(--surf)}
+.sxr.on{border-color:var(--acc)}
+.sxr.bl{opacity:.8}
+.sxr .sxn{grid-row:span 2;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.sxr.on .sxn{background:var(--acc);color:var(--onink,#fff);border-color:var(--acc)}
+.sxr .sxn:disabled{cursor:default;opacity:.5}
+.sxr select{min-width:0;padding:.3rem .4rem;font-size:.8rem}
+.sxr .sxd{grid-column:2;min-width:0}
+.sxr .sxs{grid-column:1/-1;font-size:.72rem;color:var(--mut)}
+.sxr .w,.sxh .w,.cnote .w{color:var(--acc);font-weight:650}
+.sxbar{justify-content:space-between;gap:.5rem}
+.sxh{font-size:.84rem;margin:-.2rem 0 .7rem;line-height:1.5}
+.sxbar.solo-tel{display:none}
+@media (max-width:760px){.sxbar.solo-tel{display:flex;margin:-.3rem 0 .7rem}}
+.serie .chip.cflc:not(.on){border-color:var(--acc);color:var(--acc)}
+.ctag .cts{display:none}
+@media (min-width:1001px){.ctag .ctl{display:none}.ctag .cts{display:inline}}
+.cnote{display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;margin-top:.5rem;line-height:1.45}
+.cnota{padding:.4rem .6rem;border-radius:8px;background:var(--accs);color:var(--ink)}
+.ctag{font-size:.66rem;font-weight:650;margin-right:.25rem;white-space:nowrap}
+#p-sorteggio .uchip.cfl{box-shadow:inset 4px 0 0 #c62828;border-color:#c62828}
+#p-sorteggio .uchip.cfl .ctag{color:#c62828}
+#p-sorteggio .uchip.cfa{box-shadow:inset 4px 0 0 #e0a100}
+#p-sorteggio .uchip.cfa:not(.cfl) .ctag{color:#a87800}
+#p-sorteggio .uchip.cfin:not(.cfl):not(.cfa),#p-sorteggio .uchip.cnuo:not(.cfl):not(.cfa){box-shadow:inset 4px 0 0 var(--mut)}
+#p-sorteggio .uchip.cfin .ctag,#p-sorteggio .uchip.cnuo .ctag{color:var(--mut)}
+.lavro .uchip{cursor:default}
+.lavro .uchip .grip{visibility:hidden}
+.sxm .sxp{border:1px solid var(--bd);border-radius:9px;padding:.5rem .7rem;margin:.5rem 0}
+.sxm .sxp h3{margin:0 0 .3rem;font-size:.9rem}
+.sxpl{display:flex;flex-direction:column;gap:.2rem;font-size:.82rem;margin:.6rem 0;max-height:12rem;overflow:auto}
+.sxpl .w{color:var(--acc)}
+/* Telefono: maniglia di trascinamento più ampia; un tocco sul nome apre il menu */
+@media (pointer:coarse){.uchip .grip{min-width:2.2rem;min-height:2.2rem;margin:-.3rem 0 -.3rem -.2rem}.uchip .grip .i{width:1.1rem;height:1.1rem}}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -1702,12 +1741,12 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 <section class="pane" id="p-mappa" hidden>
   <div class="mapgrid">
     <div class="mapside">
-      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi della celebrazione</button>
+      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi degli incontri</button>
       <div class="card">
         <div class="tools" style="margin-bottom:.5rem"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="m-q" placeholder="Cerca famiglia o via"></div></div>
         <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Georeferenzia indirizzi</button>
         <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
-        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
+        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi degli incontri</button></div>
         <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
         <div class="lbl" style="margin:.6rem 0 .3rem">Ruoli <span class="seg sm" id="m-rmode" style="margin-left:.4rem" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></span></div>
         <div class="row" id="m-ruoli"></div>
@@ -1719,8 +1758,8 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
     </div>
     <div class="mapbox" id="mapbox"><div id="mapa"></div><div class="mapmsg" id="mapmsg"></div></div>
   </div>
-  <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi della celebrazione">
-    <h2>Luoghi della celebrazione</h2>
+  <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi degli incontri">
+    <h2>Luoghi degli incontri</h2>
     <div id="m-luoghi"></div>
     <div class="row" style="justify-content:space-between;margin-top:.9rem"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
   </div></div>
@@ -1729,7 +1768,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button></div>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -1752,10 +1791,9 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
-      <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
       <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
-      <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni di «Celebrazione» in questo periodo, più quelle precedenti inserite a mano.</small></div>
+      <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni dei gruppi unici in questo periodo, più quelle precedenti inserite a mano.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-mc" checked><span>Mostra il contatore accanto ai nomi</span></label>
       <div class="fld adv"><label for="s-eq">Priorità a chi ha preparato meno: <b id="s-eqv">50%</b></label><input type="range" id="s-eq" min="0" max="100" value="50"></div>
       <div id="s-riep"></div>
@@ -1778,9 +1816,15 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
-      <div class="fld"><label for="m-nser">Sorteggi in serie</label><input type="number" id="m-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 distribuzioni consecutive, una per settimana: ciascuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti. Le distribuzioni si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
       <div id="m-riep"></div>
+    </aside>
+    <aside class="card par" id="par-ser" hidden>
+      <h2>Serie</h2>
+      <small class="mut sxi">Più sorteggi in ordine di data, uno alla volta: sorteggia, correggi a mano, poi «Conferma e prosegui». Chi è già uscito in un gruppo unico della serie è escluso dai successivi finché il ciclo non si conclude. Le marcature si scrivono solo alla pubblicazione, unica per tutta la serie. I parametri sono quelli delle schede «Gruppo unico» e «Distribuzione».</small>
+      <div class="fld"><label for="sx-num">Sorteggi nella serie</label><div class="sxnum"><button class="btn sm" id="sx-meno" type="button" aria-label="Un sorteggio in meno">−</button><input type="number" id="sx-num" min="2" max="20" value="2"><button class="btn sm" id="sx-piu" type="button" aria-label="Un sorteggio in più">+</button></div></div>
+      <div id="sx-righe"></div>
+      <div class="row sxbar"><button class="btn" id="sx-ind" type="button">Indietro</button><button class="btn pri" id="sx-conf" type="button">Conferma e prosegui</button></div>
     </aside>
     <div>
       <div class="bar2">
@@ -1793,6 +1837,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
         <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
         <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
       </div>
+      <div id="b-ser" hidden></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
     </div>
@@ -1865,7 +1910,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
     </div>
     <div class="card"><h2>Mappa</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi degli incontri si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
       <label class="tg"><input type="checkbox" id="i-geo" checked><span>Georeferenzia automaticamente i nuovi indirizzi<small>Gli indirizzi aggiunti o modificati su questo dispositivo sono posizionati sulla mappa in sottofondo. Il testo dell'indirizzo, civico compreso, non viene mai modificato. Impostazione salvata su questo dispositivo.</small></span></label>
       <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati dei fratelli.</div>
     </div>
@@ -2032,7 +2077,7 @@ const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',
 const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},racc:{url:'',chiave:'',codice:'',aperta:null,scade:'',scaduta:false,inAttesa:null},tema:'scuro',font:'sistema',regCiclo:'chiedi',descFmt:'esteso'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],unite:[],respinti:[],storico:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
-  board:{sab:null,mar:null},serie:{b:[],i:0},serieM:{b:[],i:0},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
+  board:{sab:null,mar:null},srt:'sab',serie:null,sing:null,hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
   cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapR:new Set(),mapRM:'O',mapVis:{fr:true,lu:true}};
 const MAPH=new Set();let MAPANC=null;
 TEX=LS.g('tex',true);
@@ -2106,7 +2151,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.66',SW_DATA='12/12/2026';
+const SW_VER='0.67',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -2148,7 +2193,7 @@ function modificato(desc,chiave){Mappa.sporca=true;const n=statoDati();
   aggiornaIndicatore();aggiornaUndo();try{geoOsserva()}catch(e){}try{unOsserva()}catch(e){}}
 function applicaStato(s){const o=JSON.parse(s),ids=new Set(S.persone.map(p=>p.id));
   S.persone=o.p;S.luoghi=o.l;S.unite=o.u||[];S.respinti=o.r||[];S.storico=o.s||[];riindicizza();try{geoBase()}catch(e){}try{unBase();unRimappaTutti();unAvviso()}catch(e){}
-  if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
+  if(o.p.length!==ids.size||o.p.some(p=>!ids.has(p.id))){S.board={sab:null,mar:null};serieAzzera();S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null}
   if(!S.byId.has(S.selId))S.selId=null;Mappa.sporca=true;
   rendiFratelli();rendiDettaglio();rendiLuoghi();rendiMapLista();rendiBoard('sab');rendiBoard('mar')}
 function annullaDati(){if(!DH.u.length)return;const e=DH.u.pop();DH.r.push({s:DH.cur,d:e.d});DH.cur=e.s;DH.ch=null;applicaStato(e.s);registra('dati','Annullato: '+e.d);aggiornaIndicatore();aggiornaUndo();toast('Annullato: '+e.d)}
@@ -2532,7 +2577,7 @@ $('#detail-body').addEventListener('click',async e=>{
   else if(a==='coniuge'){const nv=await dlgPersona({tit:'Aggiungi il coniuge di '+nomeC(p0),cognome:p0.cognome,sesso:p0.sesso==='M'?'F':'M',ok:'Aggiungi'});if(!nv)return;const q=normP({id:nuovoId(),nome:nv.nome,cognome:nv.cognome,sesso:nv.sesso,indirizzo:p0.indirizzo,lat:p0.lat,lng:p0.lng,casa:p0.casa,auto:p0.auto,figli:p0.figli,livello:p0.livello});S.persone.push(q);riindicizza();const nc=nuovaCoppia();p0.coppiaId=nc;q.coppiaId=nc;sincronizzaCoppie();ordina();modificato('Aggiunto il coniuge di '+nomeC(p0));rendiFratelli();rendiDettaglio();const i=$(`#detail-body [data-k=tel][data-pid="${q.id}"]`);if(i)i.focus()}
   else if(a==='elimina'){const p=S.byId.get(+b.dataset.pid);if(!p)return;
     {const cg=partner(p);if(!await conferma('Elimina fratello',`Eliminare <b>${esc(nomeC(p))}</b> dall'elenco?${cg?` La coppia viene sciolta: <b>${esc(nomeC(cg))}</b> resta nell'elenco come singolo.`:''} ${(S.board.sab||S.board.mar)?' I sorteggi in corso vengono azzerati.':''} L'eliminazione si può annullare con Annulla (Ctrl + Z).`,'Elimina'))return;if(!S.byId.has(p.id))return}
-    const c=partner(p);if(c)c.coppiaId=null;S.persone=S.persone.filter(x=>x.id!==p.id);riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();
+    const c=partner(p);if(c)c.coppiaId=null;S.persone=S.persone.filter(x=>x.id!==p.id);riindicizza();S.board={sab:null,mar:null};serieAzzera();S.lock.clear();
     if(S.selId===p.id)S.selId=c?c.id:null;modificato('Eliminato: '+nomeC(p));rendiFratelli();rendiDettaglio();toast(p.sesso==='F'?'Sorella eliminata.':'Fratello eliminato.')}});
 /* ---- Barra degli strumenti dell'elenco ---- */
 $('#f-ruoli-chips').innerHTML=RUOLI.map(([k,s,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');
@@ -3075,7 +3120,7 @@ function dlgFamiglia(p0){return new Promise(res=>{
     $('#fm-x',h).addEventListener('click',()=>{chiudiHost();res(null)});ok.addEventListener('click',fine)},true)})}
 /* Forma la famiglia tra due singoli; una voce annullabile. */
 function unisciFamiglia(p,c){const nc=nuovaCoppia();p.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Famiglia formata: ${nomeC(p)} e ${nomeC(c)}`)}
-function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();if(set.has(S.selId))S.selId=null}
+function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};serieAzzera();S.lock.clear();if(set.has(S.selId))S.selId=null}
 async function controlloVuote(){const v=S.persone.filter(p=>!String(p.nome).trim()&&!String(p.cognome).trim());if(!v.length)return;
   const ok=await conferma('Righe senza nome',`Nell'elenco ${v.length===1?'è presente una riga priva':'sono presenti '+v.length+' righe prive'} di nome e cognome. ${v.length===1?'Eliminarla':'Eliminarle'}?`,v.length===1?'Elimina la riga':'Elimina le righe');
   if(!ok)return;rimuoviPersone(v.map(p=>p.id));modificato(v.length===1?'Eliminata una riga senza nome':`Eliminate ${v.length} righe senza nome`);rendiFratelli();rendiDettaglio();toast(v.length===1?'Riga eliminata.':v.length+' righe eliminate.')}
@@ -3246,7 +3291,7 @@ function applicaImport(nuovi,modo,cols){
     if(sal)toast(`${sal} fratelli già presenti sono stati saltati.`)}
   S.persone.forEach(p=>{if(p.coppiaId!=null&&S.persone.filter(q=>q.coppiaId===p.coppiaId).length!==2)p.coppiaId=null});
   const du=unicitaRuoli();sincronizzaCoppie();
-  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
+  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};serieAzzera();S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
   if(du)toast('Responsabile e vice duplicati nel file: mantenuto il primo di ciascuno.')}
 function scarica(nome,testo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 /* ---- Esportazione: righe, CSV ed Excel (.xlsx) senza librerie ---- */
@@ -3511,7 +3556,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
       else if(eng==='lf'){wrap.className='pw';this.mk.set(key,L.marker([lat,lng],{icon:L.divIcon({className:'lfi',html:wrap,iconSize:[0,0]}),keyboard:false}).addTo(this.map))}
       else if(b){wrap.className='pw';wrap.style.left=((lng-b.o)/(b.O-b.o)*100)+'%';wrap.style.top=((1-(lat-b.a)/(b.A-b.a))*100)+'%';$('#schema').appendChild(wrap)}};
     pf.forEach(f=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin';el.type='button';el.innerHTML=`<span>${f.ps.length}</span>`;el.title=f.ps.map(nomeC).join(' e ');wrap.appendChild(el);wrap.appendChild(etichetta(f.ps.map(nomeC).join(' e '),f.ind));el.addEventListener('click',ev=>{ev.stopPropagation();selFam(f.key,false)});piazza(f.key,f.lat,f.lng,wrap)});
-    pl.forEach(l=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin lug';el.type='button';el.innerHTML=`<span>${ic('star','s')}</span>`;el.title=l.nome;wrap.appendChild(el);wrap.appendChild(etichetta(l.nome||'Luogo di celebrazione',l.ind));el.addEventListener('click',ev=>{ev.stopPropagation();selFam('L'+l.id,false)});piazza('L'+l.id,l.lat,l.lng,wrap)});
+    pl.forEach(l=>{const wrap=document.createElement('div'),el=document.createElement('button');el.className='pin lug';el.type='button';el.innerHTML=`<span>${ic('star','s')}</span>`;el.title=l.nome;wrap.appendChild(el);wrap.appendChild(etichetta(l.nome||'Luogo d\'incontro',l.ind));el.addEventListener('click',ev=>{ev.stopPropagation();selFam('L'+l.id,false)});piazza('L'+l.id,l.lat,l.lng,wrap)});
     if(b){if(eng==='gl')this.map.fitBounds([[b.o,b.a],[b.O,b.A]],{padding:60,duration:0});else if(eng==='lf')this.map.fitBounds([[b.a,b.o],[b.A,b.O]],{padding:[40,40]})}
     this.aggiorna();
   },
@@ -3536,7 +3581,7 @@ function rendiMapLista(){
   const senza=fam.filter(f=>f.lat==null&&f.ind.trim()).length+S.luoghi.filter(x=>x.lat==null&&x.ind.trim()).length,g=$('#m-geo');g.hidden=!senza;if(!g.disabled)g.textContent=`Georeferenzia indirizzi (${senza})`;
   const d=$('#m-det');
   if(S.mapSel&&S.mapSel[0]==='L'){const lu=S.luoghi.find(x=>'L'+x.id===S.mapSel);
-    if(lu){d.hidden=false;d.innerHTML=`<h2>${esc(lu.nome||'Luogo di celebrazione')}</h2><div class="ad">${lu.ind?esc(lu.ind):'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}</div>`;return}}
+    if(lu){d.hidden=false;d.innerHTML=`<h2>${esc(lu.nome||'Luogo d\'incontro')}</h2><div class="ad">${lu.ind?esc(lu.ind):'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}</div>`;return}}
   const f=fam.find(x=>x.key===S.mapSel);
   if(!f){d.hidden=true;return}
   d.hidden=false;d.innerHTML=`<h2>${esc(unitLabelF(f))}</h2><div class="ad">${f.ind?esc(f.ind):'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p=>`<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext','s')}Apri su Google Maps</a>`:''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button></div>`;
@@ -3547,15 +3592,15 @@ $('#m-det').addEventListener('click',e=>{const b=e.target.closest('[data-sch]');
 $('#m-q').addEventListener('input',e=>{S.mapQ=e.target.value;Mappa.aggiorna()});
 $('#m-flags').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;const k=b.dataset.mf;S.mapF.has(k)?S.mapF.delete(k):S.mapF.add(k);b.classList.toggle('on');Mappa.aggiorna()});
 $('#m-vis').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;S.mapVis[k]=!S.mapVis[k];b.classList.toggle('on',S.mapVis[k]);Mappa.aggiorna()});
-/* ---- Luoghi di celebrazione ---- */
+/* ---- Luoghi degli incontri ---- */
 function rendiLuoghi(){const b=$('#m-luoghi');if(!b)return;
   b.innerHTML=S.luoghi.map(l=>`<div class="lu${S.mapSel==='L'+l.id?' sel':''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat==null?' disabled':''}>${ic('map','s')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x','s')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat==null?(l.ind?'senza posizione: usare «Georeferenzia indirizzi»':'indirizzo mancante'):'posizionato sulla mappa'}</small></div>`).join('')||'<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">Nessun luogo inserito.</div>'}
-$('#m-luoghi').addEventListener('input',e=>{const t=e.target,r=t.closest('.lu');if(!r||!t.dataset.c)return;const l=S.luoghi.find(x=>x.id===+r.dataset.id);if(!l)return;l[t.dataset.c]=t.value;if(t.dataset.c==='ind'){l.lat=l.lng=null}modificato('Luogo di celebrazione modificato: '+(l.nome||'senza nome'),'L'+l.id+t.dataset.c)});
+$('#m-luoghi').addEventListener('input',e=>{const t=e.target,r=t.closest('.lu');if(!r||!t.dataset.c)return;const l=S.luoghi.find(x=>x.id===+r.dataset.id);if(!l)return;l[t.dataset.c]=t.value;if(t.dataset.c==='ind'){l.lat=l.lng=null}modificato('Luogo d\'incontro modificato: '+(l.nome||'senza nome'),'L'+l.id+t.dataset.c)});
 $('#m-luoghi').addEventListener('change',e=>{if(e.target.dataset.c==='ind'){Mappa.sporca=true;rendiLuoghi();rendiMapLista();Mappa.mostra()}});
 $('#m-luoghi').addEventListener('click',e=>{const r=e.target.closest('.lu');if(!r)return;const l=S.luoghi.find(x=>x.id===+r.dataset.id);if(!l)return;
   if(e.target.closest('[data-vai]'))selFam('L'+l.id,true);
-  else if(e.target.closest('[data-del]')){S.luoghi=S.luoghi.filter(x=>x!==l);if(S.mapSel==='L'+l.id)S.mapSel=null;modificato('Luogo di celebrazione eliminato: '+(l.nome||'senza nome'));Mappa.sporca=true;rendiLuoghi();Mappa.mostra()}});
-$('#m-luogo-add').addEventListener('click',()=>{const l={id:S.luoghi.reduce((m,x)=>Math.max(m,x.id),0)+1,nome:'',ind:'',lat:null,lng:null};S.luoghi.push(l);modificato('Luogo di celebrazione aggiunto');rendiLuoghi();const i=$(`#m-luoghi .lu[data-id="${l.id}"] input`);if(i)i.focus()});
+  else if(e.target.closest('[data-del]')){S.luoghi=S.luoghi.filter(x=>x!==l);if(S.mapSel==='L'+l.id)S.mapSel=null;modificato('Luogo d\'incontro eliminato: '+(l.nome||'senza nome'));Mappa.sporca=true;rendiLuoghi();Mappa.mostra()}});
+$('#m-luogo-add').addEventListener('click',()=>{const l={id:S.luoghi.reduce((m,x)=>Math.max(m,x.id),0)+1,nome:'',ind:'',lat:null,lng:null};S.luoghi.push(l);modificato('Luogo d\'incontro aggiunto');rendiLuoghi();const i=$(`#m-luoghi .lu[data-id="${l.id}"] input`);if(i)i.focus()});
 /* ---- v0.62: georeferenziazione. Si invia solo il testo dell'indirizzo, mai i nomi. Il testo dell'indirizzo non si modifica mai:
    si scrivono solo le coordinate. Nessun filtro di area: si preferisce l'Italia, poi si cerca ovunque. ---- */
 const GEO_TIT={rete:'Georeferenziazione dei contatti interrotta per mancanza di rete',troppe:'Georeferenziazione dei contatti interrotta: troppe richieste al servizio',chiave:'Georeferenziazione dei contatti interrotta: chiave del servizio non valida'};
@@ -3714,9 +3759,6 @@ const motivoPool=(u,m)=>motivoNo(u,m==='sab'?parSab():parMar(),m)||(m==='mar'?'N
 /* Ciclo di preparazione: mappa id -> 1 se ha già preparato nel ciclo. */
 const statoCiclo=()=>new Map(S.persone.map(p=>[p.id,p.ciclo?1:0]));
 const idCiclo=p=>attiva(p)&&!p.escludi&&p.dispS!==false&&!p.ruoli.carisma;
-function applicaReg(st,b){const ids=b.cont[0].unita.flat(),rem=new Set(b.remIds||[]);
-  if(b.wrap){st.forEach((v,k)=>st.set(k,0));ids.forEach(id=>{if(!rem.has(id))st.set(id,1)})}else ids.forEach(id=>st.set(id,1));
-  const E=S.persone.filter(idCiclo);if(E.length&&E.every(p=>st.get(p.id)===1))st.forEach((v,k)=>st.set(k,0))}
 /* Vincoli in ordine di priorità: responsabile, casa, macchina, cantore. Ogni vincolo ha una catena di criteri (il primo è il preferito). */
 function criteri(o){const c=[],cg=[];
   if(o.idon&&o.rc)cg.push(i=>i.idon&&i.coppia,i=>i.idon);else if(o.idon)cg.push(i=>i.idon);else if(o.rc)cg.push(i=>i.coppia);
@@ -3760,7 +3802,7 @@ function genSab(o,st,opz){opz=opz||{};
   if(cOn){const da=lib.filter(u=>u.every(id=>!st.get(id))),nDa=da.reduce((s,u)=>s+u.length,0);
     if(nDa<dim-tot){
       if(opz.wrap==='no'){pool=da;msg.push(`Gruppo ridotto: restano solo ${nDa} fratelli da preparare nel ciclo.`)}
-      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));msg.push(o.ciclo?(nDa?`Il ciclo si conclude con questo gruppo (${nDa} fratelli rimanenti incluse); ne inizia uno nuovo.`:'Il ciclo era concluso: ne inizia uno nuovo.'):(nDa?`Nella serie restano solo ${nDa} fratelli non ancora estratti: sono incluse e il gruppo è completato con fratelli già estratti.`:'Nella serie sono state estratte tutte i fratelli disponibili: si riparte da capo.'))}
+      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));if(!o.ciclo)msg.push(nDa?`Nella serie restano solo ${nDa} fratelli non ancora estratti: sono inclusi e il gruppo è completato con fratelli già estratti.`:'Nella serie sono stati estratti tutti i fratelli disponibili: si riparte da capo.')}
       else return {chiedi:nDa}}
     else pool=da}
   const dentro=u=>gr.includes(u),lim=u=>tot+u.length<=dim+o.tol;
@@ -3816,41 +3858,21 @@ function genMar(o,opz){opz=opz||{};
 const indiceCas=()=>null;
 const msgHtml=b=>{const w=[...(b.msg||[])],er=b.univ?integrita(b):[];if(er.length)w.push('Controllo di integrità non superato: '+er.slice(0,3).join(', '));return w.map(x=>` · <span class="w">${esc(x)}</span>`).join('')};
 function chiediScelta(titolo,testo,bott){return new Promise(ris=>{modale(`<h2>${titolo}</h2><p style="line-height:1.55;margin:.5rem 0 1rem">${testo}</p><div class="row" style="justify-content:flex-end">${bott.map(([v,t,c])=>`<button class="btn ${c||''}" data-r="${v}" type="button">${t}</button>`).join('')}</div>`,h=>{h.onclick=e=>{const b=e.target.closest('[data-r]');if(b){h.onclick=null;chiudiHost();ris(b.dataset.r)}}},true)})}
-function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;return se.b.length>1?se.b.map(e=>e.board):[S.board.sab]}
 /* Esecuzione del sorteggio */
 async function sorteggia(){
-  if(!S.persone.some(attiva)){toast('Nessun fratello attiva nell\'elenco: aprire un file o importare un elenco.');return}
-  if(S.mode==='sab'){const o=parSab(),n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;
-    try{
-      if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepPesi(o.fonte||'tutti',o.orz||36)):null;
-        for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true,abb}));applicaReg(st,bd);if(abb)cpAggiungi(abb,bd.cont[0].unita.flat());
-          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`«Sempre incluso»: ${rip.map(unitLabel).join(', ')} già incluso in un sorteggio precedente della serie.`)}
-          bd.cont[0].unita.flat().forEach(id=>vist.add(id));
-          b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
-        S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}
-      else{S.serie={b:[],i:0};
-        const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
-        let bd=gen();
-        if(bd.chiedi){const r=await chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${bd.chiedi}</b> fratelli che non hanno ancora preparato nel ciclo, meno dei <b>${o.dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti, il ciclo si conclude e ne inizia uno nuovo; il gruppo è completato con altri fratelli.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']]);if(r==='annulla')return;bd=gen(r)}
-        S.board.sab=bd;S.hist.sab={u:[],r:[]}}
+  if(!S.persone.some(attiva)){toast('Nessun fratello attivo nell\'elenco: aprire un file o importare un elenco.');return}
+  if(serAttiva()){await serieSorteggia();return}
+  if(S.mode==='sab'){const o=parSab();
+    try{const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
+      let bd=gen();
+      if(bd.chiedi){const r=await chiediFineCiclo(bd.chiedi,o.dim);if(r==='annulla')return;bd=gen(r)}
+      S.board.sab=bd;S.hist.sab={u:[],r:[]}
     }catch(e){errore(e);return}}
-  else{const o=parMar(),n=Math.max(1,Math.min(10,Math.round(+$('#m-nser').value||1)));$('#m-nser').value=n;
-    try{
-      if(n>1){const date=martediSerie(n),b=[],abbS=new Map(o.abb?coprepPesi(o.fonte||'tutti',o.orz||36):[]),serS=new Map(),usati=new Set();
-        const nRip=(m,ids)=>{const ks=[...new Set(ids.map(hkId).filter(Boolean))];let c=0;for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++){if(m.get(ks[x]<ks[y]?ks[x]+'|'+ks[y]:ks[y]+'|'+ks[x]))c++}return c};
-        const valuta=bd=>{let rp=0,rr=0;bd.cont.slice(0,-1).forEach(c=>{rp+=nRip(serS,c.unita.flat());if(c.resp&&usati.has(c.resp))rr++});return {rp,rr,pt:rp+rr*6}};
-        for(let k=0;k<n;k++){let bd=null,v=null;for(let tn=0;tn<(k?15:1);tn++){const x=conIntegrita(()=>genMar(o,{abb:abbS,serie:true,refUsati:usati})),y=valuta(x);if(!v||y.pt<v.pt){bd=x;v=y}if(v.pt===0)break}
-          const rp=v.rp,rr=v.rr;
-          bd.cont.slice(0,-1).forEach(c=>{cpAggiungi(abbS,c.unita.flat());cpAggiungi(serS,c.unita.flat());if(c.resp)usati.add(c.resp)});
-          if(k>0&&rp)bd.msg.push(`${rp} abbinamenti di famiglie già presenti in un sorteggio precedente della serie.`);
-          if(k>0&&rr)bd.msg.push(`${rr} referenti già scelti in un sorteggio precedente della serie: idonei non sufficienti.`);
-          b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
-        S.serieM={b,i:0};S.board.mar=b[0].board;S.hist.mar=b[0].hist}
-      else{S.serieM={b:[],i:0};S.board.mar=conIntegrita(()=>genMar(o,{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}
-    }catch(e){errore(e);return}}
-  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} fratelli`):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni in gruppi`:`Distribuzione in ${b.cont.length-1} gruppi`));aggiornaIndicatore()}
+  else{const o=parMar();
+    try{S.board.mar=conIntegrita(()=>genMar(o,{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}catch(e){errore(e);return}}
+  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?`Gruppo unico: ${b.cont[0].unita.flat().length} fratelli`:`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}
   if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));rendiBoard(S.mode);
-  toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni creata.`:'Gruppi creati.'))}
+  toast(S.mode==='sab'?'Gruppo estratto.':'Gruppi creati.')}
 /* Riepilogo dei dati */
 function riepilogo(m){
   const o=m==='sab'?parSab():parMar(),us=costruisciUnita(o.unite,o.flag),st=statoCiclo(),attivi=S.persone.filter(attiva),ok=us.filter(u=>!motivoNo(u,o,m));
@@ -3927,7 +3949,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   if(m==='sab'){
     L.push(['Come si forma il gruppo',`Ogni fratello o coppia ha un solo biglietto; la coppia vale due fratelli ma estrae un solo biglietto. I biglietti sono estratti a sorte finché si raggiungono ${o.dim} fratelli: se l'ultima estrazione è una coppia, il gruppo può superare di un fratello.${o.unite?' Le coppie restano unite.':' Le coppie possono essere divise.'}`]);
     L.push(['Vincoli',vinc.length?`Sono rispettati in quest'ordine: ${vinc.join(', ')}. Chi soddisfa più requisiti li copre tutti insieme (lo stesso fratello può avere casa e macchina). Per un requisito ancora scoperto si estrae fra chi lo soddisfa. Se nessuno lo soddisfa, il vincolo è ignorato e compare un avviso. I vincoli prevalgono sul ciclo: se serve, può essere estratto chi ha già preparato (con avviso).`:'Nessun vincolo attivo: il gruppo è estratto a caso fra le fratelli candidati.']);
-    L.push(['Ciclo di preparazione',o.ciclo?`Modalità «Ciclo»: sono estratte solo i fratelli che non hanno ancora preparato nel ciclo. Quando restano meno fratelli di quante ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo. Nelle serie di sorteggi le fratelli già estratti nella serie sono considerate come già preparate.`:'Modalità «Libero»: nessun controllo sulla storia del ciclo, tutte i fratelli disponibili hanno la stessa probabilità. Nelle serie di sorteggi sono comunque evitate, finché possibile, le fratelli già estratti nella serie.']);
+    L.push(['Ciclo di preparazione',o.ciclo?`Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati.`:'Modalità «Libero»: nessun controllo sulla storia del ciclo, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti.']);
     L.push(['Abbinamenti',o.abb?`Opzione attiva: la probabilità di estrarre un fratello cala se ha già preparato spesso con i fratelli del gruppo. Eventi considerati: ${({tutti:incNome('sab')+' e '+incNome('mar'),sabato:'solo '+incNome('sab'),martedi:'solo '+incNome('mar')})[o.fonte]||incNome('sab')+' e '+incNome('mar')}; orizzonte: ${o.orz<24?o.orz+' mesi':(o.orz===12?'1 anno':(o.orz/12)+' anni')}. Ogni evento pesa 1 se è di oggi e cala linearmente fino a 0 al limite dell'orizzonte; il peso di estrazione è 1 diviso il quadrato di (1 + media pesata delle volte). ${m==='sab'?'Dopo la prima fratello la scelta è pesata; nelle serie i gruppi già estratti contano come preparazioni.':'Ogni fratello è assegnata fra i gruppi più piccoli in base agli abbinamenti già fatti con i suoi componenti.'} I vincoli e il ciclo hanno la precedenza; la casualità è ridotta.`:'Opzione disattiva: le coppie di fratelli sono indipendenti dalla storia delle preparazioni.']);
     L.push(['Quando si marcano i fratelli','Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l\'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l\'ultima registrata.'])}
   else{
@@ -3953,9 +3975,10 @@ function avvisiSab(c){const o=parSab(),w=[];if(!c.unita.length)return w;const us
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
   if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}return w}
 const MULTI=new Set();
+var SEGNI=null,TAP=null,CTAG={cfl:'già marcato',cfa:'ripetuto dopo',cfin:'chiude il ciclo',cnuo:'apre il ciclo'};  /* v0.67: segni del ciclo sui fratelli del gruppo unico (rendiBoard → chipHTML); ultimo tocco su un fratello (telefono) */
 function chipHTML(m,ci,ui,u,c,pool){
-  const ps=upers(u),key=uk(u),lock=S.lock.has(key),isR=c.resp===key,n=m==='sab'&&mostraCont&&AVANZ?cont(ps[0]):null;
-  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}${isR&&!pool?' isr':''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><b>${esc(unitLabel(u))}${isR&&!pool?'<span class="rtag">ref.</span>':''}${n!=null?`<span class="cn" title="Preparazioni nel periodo">· ${n}</span>`:''}</b><small>${pool&&motivoPool(u,m)?`<span class="why">${esc(motivoPool(u,m))}</span>`:''}${badgeU(u)}</small></span><span class="acts" style="display:flex">${!pool&&(m==='mar'||c.resp!=null)?`<button class="ib${isR?' on':''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
+  const ps=upers(u),key=uk(u),lock=S.lock.has(key),isR=c.resp===key,n=m==='sab'&&mostraCont&&AVANZ?cont(ps[0]):null,sg=m==='sab'&&ci===0&&!pool&&SEGNI?SEGNI.M.get(key):null;
+  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}${isR&&!pool?' isr':''}${sg?' '+sg.cls.join(' '):''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u)+(sg?' · '+sg.t.join(' · '):''))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><b>${esc(unitLabel(u))}${isR&&!pool?'<span class="rtag">ref.</span>':''}${n!=null?`<span class="cn" title="Preparazioni nel periodo">· ${n}</span>`:''}</b><small>${sg?`<span class="ctag"><span class="ctl">${esc(sg.t.join(' · '))}</span><span class="cts">${esc(sg.cls.map(x=>CTAG[x]).join(' · '))}</span></span>`:''}${pool&&motivoPool(u,m)?`<span class="why">${esc(motivoPool(u,m))}</span>`:''}${badgeU(u)}</small></span><span class="acts" style="display:flex">${!pool&&(m==='mar'||c.resp!=null)?`<button class="ib${isR?' on':''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
 function colHTML(m,b,ci){
   const c=b.cont[ci],pool=ci===b.cont.length-1,ps=c.unita.flat().map(P);
   let meta='';
@@ -3963,36 +3986,39 @@ function colHTML(m,b,ci){
     meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+(m==='mar'&&parMar().liv&&ps.length?`<span class="mt">Frequenza ${(ps.reduce((s,p)=>s+(p.livello||3),0)/ps.length).toFixed(1)}</span>`:'')+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
   return `<section class="col ${pool?'p':'c'+(ci%6)}${pool&&m==='mar'?' esc':''}" data-cont="${ci}" data-mode="${m}"><header><b>${nomeCont(m,b,ci)}</b><span>${ps.length} fratelli</span></header>${pool&&c.unita.length>6?'<input class="pq" type="text" placeholder="Cerca nell\'elenco">':''}<div class="meta">${meta}</div><div class="cl">${c.unita.map((u,ui)=>chipHTML(m,ci,ui,u,c,pool)).join('')||'<div class="mut" style="font-size:.8rem;padding:.5rem .2rem">Nessuno</div>'}</div></section>`}
 function rendiBoard(m){
+  const ser=serAttiva()&&m===S.mode;if(ser){serSalva();serieRighe()}
+  {const hs=$('#b-ser');if(hs&&m===S.mode){hs.hidden=!serAttiva();hs.innerHTML=serAttiva()?serieTesta():''}}
   const b=S.board[m],el=bEl(m);if(b&&(m==='mar'||(b.par&&b.par.rsp)))sincResp(b);
-  if(!b){el.innerHTML=`<div class="card vuoto">${ic('shuffle')}Nessun sorteggio effettuato.<br><span style="font-size:.85rem">Imposta i parametri e premi «Sorteggia» (F9).</span></div>`;stato();return}
+  el.classList.toggle('lavro',ser&&lavBloccata());
+  if(!b){el.innerHTML=ser?serieVuoto():`<div class="card vuoto">${ic('shuffle')}Nessun sorteggio effettuato.<br><span style="font-size:.85rem">Imposta i parametri e premi «Sorteggia» (F9).</span></div>`;stato();return}
   if(m==='sab'){const tot=b.cont[0].unita.flat().length,o=b.par,fuori=o&&(tot<o.dim-o.tol||tot>o.dim+o.tol),ix=indiceCas(b);
-    const se=S.serie;if(se.b[se.i]){se.b[se.i].board=b;se.b[se.i].hist=S.hist.sab}
-    const str=se.b.length>1?`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((e,i)=>`<button class="chip${i===se.i?' on':''}" data-si="${i}" type="button" role="tab" aria-selected="${i===se.i}">${i+1} · ${dCorta(e.data)}${e.board&&e.board.eventoId&&S.eventi.some(x=>x.id===e.board.eventoId)?' ✓':''}</button>`).join('')}</div>`:'';
-    el.innerHTML=str+`<div class="sabgrid">${colHTML(m,b,0)}${colHTML(m,b,1)}</div><div class="mut bsum" style="font-size:.8rem;margin-top:.6rem">Fratelli nel gruppo: <b style="color:${fuori?'var(--acc)':'var(--ink)'}">${tot}</b>${o?` (obiettivo ${o.dim} ± ${o.tol})`:''}${fuori?' · fuori tolleranza':''}${msgHtml(b)}${AVANZ?` · Indice di casualità: <b style="color:var(--ink)" title="0 = gruppo scelto interamente per priorità; 100 = equivalente a un'estrazione senza priorità">${ix==null?'—':ix}</b>`:''}</div>`}
-  else{const se=S.serieM;if(se.b[se.i]){se.b[se.i].board=b;se.b[se.i].hist=S.hist.mar}
-    const str=se.b.length>1?`<div class="serie" role="tablist" aria-label="Distribuzioni della serie">${se.b.map((e,i)=>`<button class="chip${i===se.i?' on':''}" data-si="${i}" type="button" role="tab" aria-selected="${i===se.i}">${i+1} · ${dCorta(e.data)}${e.board&&e.board.eventoId&&S.eventi.some(x=>x.id===e.board.eventoId)?' ✓':''}</button>`).join('')}</div>`:'';
-    const n=b.cont.length-1,sz=b.cont.slice(0,-1).map(c=>c.unita.flat().length),reg=b.cont.slice(0,-1).filter(c=>!avvisi(c).length).length,esn=b.cont[n].unita.flat().length,nc=colsMar(el,n);
-    el.innerHTML=str+`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Fratelli assegnati: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
+    SEGNI=segniSab(b);
+    el.innerHTML=`<div class="sabgrid">${colHTML(m,b,0)}${colHTML(m,b,1)}</div><div class="mut bsum" style="font-size:.8rem;margin-top:.6rem">Fratelli nel gruppo: <b style="color:${fuori?'var(--acc)':'var(--ink)'}">${tot}</b>${o?` (obiettivo ${o.dim} ± ${o.tol})`:''}${fuori?' · fuori tolleranza':''}${msgHtml(b)}${AVANZ?` · Indice di casualità: <b style="color:var(--ink)" title="0 = gruppo scelto interamente per priorità; 100 = equivalente a un'estrazione senza priorità">${ix==null?'—':ix}</b>`:''}</div>${SEGNI.note.length?`<div class="cnote">${SEGNI.note.join('')}</div>`:''}`;SEGNI=null}
+  else{const n=b.cont.length-1,sz=b.cont.slice(0,-1).map(c=>c.unita.flat().length),reg=b.cont.slice(0,-1).filter(c=>!avvisi(c).length).length,esn=b.cont[n].unita.flat().length,nc=colsMar(el,n);
+    el.innerHTML=`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Fratelli assegnati: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal .t').textContent=SERX(m).b.length>1?`Inserisci i ${SERX(m).b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
+function stato(){const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
+  if(ser){const se=S.serie,tutti=se.b.every(p=>!!p.board);$('#b-cal').disabled=!tutti;$('#b-cal .t').textContent=`Pubblica la serie (${se.b.length} eventi)`;$('#b-cal').title=tutti?'Pubblica tutti i sorteggi della serie in una sola volta':'Disponibile quando tutti i sorteggi della serie sono estratti'}
+  else{$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal .t').textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
-function annulla(m){const h=S.hist[m];if(!h.u.length)return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
-function ripeti(m){const h=S.hist[m];if(!h.r.length)return;const old=S.board[m];h.u.push(JSON.stringify(old));S.board[m]=JSON.parse(h.r.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
+function annulla(m){const h=S.hist[m];if(!h.u.length||lavBloccata(true))return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
+function ripeti(m){const h=S.hist[m];if(!h.r.length||lavBloccata(true))return;const old=S.board[m];h.u.push(JSON.stringify(old));S.board[m]=JSON.parse(h.r.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
 function trova(m,key){const b=S.board[m];if(!b)return null;for(let ci=0;ci<b.cont.length;ci++){const ui=b.cont[ci].unita.findIndex(u=>uk(u)===key);if(ui>=0)return [ci,ui]}return null}
-function muoviMolti(m,keys,cj){const b=S.board[m];snap(m);let n=0;
+function muoviMolti(m,keys,cj){if(lavBloccata(true))return;const b=S.board[m];snap(m);let n=0;
   keys.forEach(k=>{const p=trova(m,k);if(!p||p[0]===cj)return;const u=b.cont[p[0]].unita.splice(p[1],1)[0];if(b.cont[p[0]].resp===uk(u))b.cont[p[0]].resp=null;b.cont[cj].unita.push(u);if(cj===b.cont.length-1)S.lock.delete(uk(u));n++});
   MULTI.clear();rendiBoard(m);if(n)toast(n+' elementi spostati.')}
-function muovi(m,ci,ui,cj){const b=S.board[m];snap(m);const u=b.cont[ci].unita.splice(ui,1)[0];if(b.cont[ci].resp===uk(u))b.cont[ci].resp=null;b.cont[cj].unita.push(u);if(cj===b.cont.length-1)S.lock.delete(uk(u));rendiBoard(m)}
-function scambia(m,ci,ui,cj,uj){if(ci===cj&&ui===uj)return;const b=S.board[m];snap(m);const A=b.cont[ci].unita[ui],B=b.cont[cj].unita[uj];b.cont[ci].unita[ui]=B;b.cont[cj].unita[uj]=A;
+function muovi(m,ci,ui,cj){if(lavBloccata(true))return;const b=S.board[m];snap(m);const u=b.cont[ci].unita.splice(ui,1)[0];if(b.cont[ci].resp===uk(u))b.cont[ci].resp=null;b.cont[cj].unita.push(u);if(cj===b.cont.length-1)S.lock.delete(uk(u));rendiBoard(m)}
+function scambia(m,ci,ui,cj,uj){if(ci===cj&&ui===uj||lavBloccata(true))return;const b=S.board[m];snap(m);const A=b.cont[ci].unita[ui],B=b.cont[cj].unita[uj];b.cont[ci].unita[ui]=B;b.cont[cj].unita[uj]=A;
   if(b.cont[ci].resp===uk(A))b.cont[ci].resp=uk(B);if(b.cont[cj].resp===uk(B)&&ci!==cj)b.cont[cj].resp=uk(A);
   [A,B].forEach(u=>{const p=trova(m,uk(u));if(p&&p[0]===b.cont.length-1)S.lock.delete(uk(u))});rendiBoard(m)}
-function impostaResp(m,ci,key){const b=S.board[m],c=b.cont[ci],i=c.unita.findIndex(u=>uk(u)===key);if(i<=0)return;snap(m);c.unita.unshift(c.unita.splice(i,1)[0]);rendiBoard(m)}
-function blocca(key){S.lock.has(key)?S.lock.delete(key):S.lock.add(key);rendiBoard(S.mode)}
+function impostaResp(m,ci,key){if(lavBloccata(true))return;const b=S.board[m],c=b.cont[ci],i=c.unita.findIndex(u=>uk(u)===key);if(i<=0)return;snap(m);c.unita.unshift(c.unita.splice(i,1)[0]);rendiBoard(m)}
+function blocca(key){if(lavBloccata(true))return;S.lock.has(key)?S.lock.delete(key):S.lock.add(key);rendiBoard(S.mode)}
 /* ---- Trascinamento e menu ---- */
 function iniziaDrag(e,chip){
-  if(e.button!==0)return;if(e.pointerType==='touch'&&!e.target.closest('.grip'))return;
+  if(e.button!==0)return;if(e.pointerType!=='mouse'&&!e.target.closest('.grip')){TAP={key:+chip.dataset.key,t:Date.now()};return}
+  if(lavBloccata()){if(e.pointerType==='mouse')TAP={key:+chip.dataset.key,t:Date.now()};return}
   const m=chip.dataset.mode,ci=+chip.dataset.ci,ui=+chip.dataset.ui,key=+chip.dataset.key,x0=e.clientX,y0=e.clientY;
   let drag=false,ghost=null;
   const hit=(x,y)=>document.elementFromPoint(x,y);
@@ -4012,7 +4038,7 @@ function iniziaDrag(e,chip){
 }
 function chiudiPop(){const p=$('#pop');if(p)p.remove()}
 function apriMenu(chip,m,key){
-  chiudiPop();S.sel={mode:m,key};$$('.uchip').forEach(c=>c.classList.toggle('selc',+c.dataset.key===key&&c.dataset.mode===m));
+  chiudiPop();if(lavBloccata(true))return;S.sel={mode:m,key};$$('.uchip').forEach(c=>c.classList.toggle('selc',+c.dataset.key===key&&c.dataset.mode===m));
   const b=S.board[m],pos=trova(m,key);if(!pos)return;const [ci,ui]=pos,pool=ci===b.cont.length-1,last=b.cont.length-1;
   const it=(t,a,ic_)=>`<button data-a="${a}">${ic_?ic(ic_,'s'):''}${t}</button>`;
   let h=`<div class="t">${esc(unitLabel(b.cont[ci].unita[ui]))}</div>`;
@@ -4030,9 +4056,9 @@ function apriMenu(chip,m,key){
     if(a==='resp')impostaResp(m,ci,key);else if(a==='sost')apriSostituisci();else if(a==='lock')blocca(key);else if(a==='msel'){MULTI.has(key)?MULTI.delete(key):MULTI.add(key);rendiBoard(m)}else if(a==='mclr'){MULTI.clear();rendiBoard(m)}else if(a==='mv'){if(MULTI.size>1&&MULTI.has(key))muoviMolti(m,[...MULTI],+bt.dataset.j);else{const q=trova(m,key);if(q)muovi(m,q[0],q[1],+bt.dataset.j)}}});
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.uchip'))chiudiPop()});
-function apriSostituisci(){
-  const m=S.mode,b=S.board[m];if(!b||!S.sel||S.sel.mode!==m){toast('Seleziona prima un fratello toccandola.');return}
-  const pos=trova(m,S.sel.key);if(!pos){toast('Seleziona prima un fratello toccandola.');return}
+function apriSostituisci(){if(lavBloccata(true))return;
+  const m=S.mode,b=S.board[m];if(!b||!S.sel||S.sel.mode!==m){toast('Seleziona prima un fratello toccandolo.');return}
+  const pos=trova(m,S.sel.key);if(!pos){toast('Seleziona prima un fratello toccandolo.');return}
   const [ci,ui]=pos,cur=b.cont[ci].unita[ui];
   const cands=[];b.cont.forEach((c,cj)=>c.unita.forEach((u,uj)=>{if(!(cj===ci&&uj===ui))cands.push({cj,uj,u,n:nomeCont(m,b,cj)})}));
   const lista=q=>cands.filter(c=>unitLabel(c.u).toLowerCase().includes(q)).slice(0,60).map((c,i)=>`<button class="cand" data-i="${cands.indexOf(c)}"><span class="av c${colH(hk(P(c.u[0])))}" style="width:1.8rem;height:1.8rem;font-size:.62rem">${iniz(P(c.u[0]))}</span><span>${esc(unitLabel(c.u))}</span><small>${esc(c.n)}</small></button>`).join('')||'<div class="vuoto">Nessun risultato.</div>';
@@ -4043,7 +4069,8 @@ function apriSostituisci(){
 /* ---- Eventi sulla lavagna ---- */
 ['sab','mar'].forEach(m=>{const el=bEl(m);
   el.addEventListener('pointerdown',e=>{const chip=e.target.closest('.uchip');if(!chip||e.target.closest('.ib'))return;iniziaDrag(e,chip)});
-  el.addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;const chip=b.closest('.uchip'),key=+chip.dataset.key,ci=+chip.dataset.ci;if(b.dataset.act==='resp')impostaResp(m,ci,key);else if(b.dataset.act==='lock')blocca(key)});
+  el.addEventListener('click',e=>{const b=e.target.closest('.ib');
+    if(!b){const ch=e.target.closest('.uchip');if(ch&&TAP&&TAP.key===+ch.dataset.key&&Date.now()-TAP.t<1500){TAP=null;apriMenu(ch,ch.dataset.mode,+ch.dataset.key)}return}const chip=b.closest('.uchip'),key=+chip.dataset.key,ci=+chip.dataset.ci;if(b.dataset.act==='resp')impostaResp(m,ci,key);else if(b.dataset.act==='lock')blocca(key)});
   el.addEventListener('input',e=>{const q=e.target.closest('.pq');if(!q)return;const v=q.value.toLowerCase();$$('.col.p .uchip',el).forEach(c=>{c.hidden=!c.dataset.t.includes(v)})})});
 $('#s-eq').addEventListener('input',e=>{$('#s-eqv').textContent=e.target.value+'%'});
 const txtMesi=m=>m<24?m+' mesi':(m/12===1?'1 anno':(m/12)+' anni');
@@ -4058,48 +4085,15 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
   $('#'+a).addEventListener('change',e=>{$('#'+b).checked=e.target.checked;aggMar()});
   $('#'+b).addEventListener('change',e=>{$('#'+a).checked=e.target.checked})});
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
-function impostaModo(m){S.mode=m;MULTI.clear();chiudiPop();$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#par-sab').hidden=m!=='sab';$('#par-mar').hidden=m!=='mar';$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';rendiBoard(m);aggIxD();requestAnimationFrame(updSB)}
+function impostaModo(m){if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
+  MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
+function aggModoVis(){const ser=serAttiva(),m=S.mode;$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
+  $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!ser;$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';$('#b-ser').hidden=!ser}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
-const SERX=m=>m==='mar'?S.serieM:S.serie;
-function martediSerie(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((incDow('mar')-d.getDay()+7)%7||7));const o=[];for(let k=0;k<n;k++){o.push(ymd(d));d.setDate(d.getDate()+7)}return o}
-function sabatiSerie(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((incDow('sab')-d.getDay()+7)%7||7));const o=[];for(let k=0;k<n;k++){o.push(ymd(d));d.setDate(d.getDate()+7)}return o}
-function serieVai(i,m){m=m||'sab';const s=SERX(m);if(!s.b[i])return;if(s.b[s.i]){s.b[s.i].board=S.board[m];s.b[s.i].hist=S.hist[m]}s.i=i;S.board[m]=s.b[i].board;S.hist[m]=s.b[i].hist;S.sel=null;MULTI.clear();rendiBoard(m)}
 $('#b-go').addEventListener('click',sorteggia);
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
-$('#b-sab').addEventListener('click',e=>{const x=e.target.closest('[data-si]');if(x)serieVai(+x.dataset.si,'sab')});
-$('#b-mar').addEventListener('click',e=>{const x=e.target.closest('[data-si]');if(x)serieVai(+x.dataset.si,'mar')});
-$('#b-cal').addEventListener('click',()=>{if(SERX(S.mode).b.length>1)pubblicaSerie(S.mode);else pubblicaDaBoard(S.mode)});
-function pubblicaSerie(m){m=m||'sab';const se=SERX(m),tp=m==='sab'?'sabato':'martedi',tit0=m==='sab'?'Preparazione della celebrazione':'Gruppi nelle case';if(se.b[se.i]){se.b[se.i].board=S.board[m];se.b[se.i].hist=S.hist[m]}
-  const ora=S.impost.orari[m]||'21:00',[h,mi]=ora.split(':').map(Number),fin=`${z2((h+2)%24)}:${z2(mi)}`,l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
-  modale(`<h2>Inserisci la serie nel calendario</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi «${esc(incNome(m))}». Titolo, orario e luogo valgono per tutti; la data è modificabile per ciascuno. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
-    <div class="fld"><label for="sr-tit">Titolo</label><input type="text" id="sr-tit" value="${tit0}"></div>
-    <div class="inl"><div class="fld"><label for="sr-ini">Inizio</label><input type="time" id="sr-ini" value="${ora}"></div><div class="fld"><label for="sr-fin">Fine</label><input type="time" id="sr-fin" value="${fin}"></div></div>
-    <div class="fld"><label for="sr-luogo">Luogo</label><select id="sr-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
-    <div class="fld" id="sr-alt-w" hidden><input type="text" id="sr-alt" placeholder="Nome e indirizzo"></div>
-    <div id="sr-righe">${se.b.map((e,i)=>`<div class="srow"><b>${i+1}</b>${dpHtml(null,e.data,null,{single:true,attr:'data-sd="'+i+'"',label:'Data del sorteggio '+(i+1)})}<small class="mut" data-sw="${i}"></small></div>`).join('')}</div>
-    ${m==='sab'?'<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sr-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>':''}
-    <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sr-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,h=>{
-    iniDP(h);
-    const aggW=()=>{const ds=$$('[data-sd]',h).map(x=>x.value);$$('[data-sd]',h).forEach((x,i)=>{const e=se.b[i],ex=e.board&&e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;
-      const dup=ds.filter(d=>d===x.value).length>1,gia=S.eventi.some(v=>v.tipo===tp&&v.inizio.slice(0,10)===x.value&&(!ex||v.id!==ex.id));
-      $('[data-sw="'+i+'"]',h).textContent=!x.value?'indicare la data':dup?'data ripetuta nella serie':gia?'esiste già un evento «'+incNome(m)+'» in questa data':ex?'sarà aggiornato':''})};
-    aggW();h.addEventListener('input',aggW);
-    $('#sr-luogo',h).addEventListener('change',ev=>{$('#sr-alt-w',h).hidden=ev.target.value!=='__alt'});
-    $('#sr-ok',h).addEventListener('click',async()=>{const b=$('#sr-ok',h),ds=$$('[data-sd]',h).map(x=>x.value);
-      if(ds.some(d=>!d)){toast('Indicare tutte le date.');return}
-      if(new Set(ds).size<ds.length){toast('Due sorteggi hanno la stessa data.');return}
-      const luogo=$('#sr-luogo',h).value==='__alt'?$('#sr-alt',h).value.trim():$('#sr-luogo',h).value;b.disabled=true;
-      const items=se.b.map((e,i)=>{if(m==='mar')sincResp(e.board);const st=m==='sab'?{unita:e.board.cont[0].unita.map(u=>u.slice())}:{gruppi:e.board.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))};
-        const o={tipo:tp,titolo:$('#sr-tit',h).value.trim()||tit0,inizio:ds[i]+'T'+($('#sr-ini',h).value||'21:00'),fine:ds[i]+'T'+($('#sr-fin',h).value||'23:00'),luogo,descrizione:testoStruttura(Object.assign({tipo:tp},st))};if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}
-        return {o,e:e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId)||null:null,n:i+1}});
-      const mk=$('#sr-marca',h),x=await pubblicaLista(items,!!(mk&&mk.checked),{prog:i=>{b.textContent=`Pubblicazione ${i+1}/${se.b.length}…`}});
-      if(!x){b.disabled=false;return}
-      x.fatti.forEach(f=>{const i=f.x.n-1;se.b[i].data=ds[i];se.b[i].board.eventoId=f.r.id});
-      if(x.err){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;rendiBoard(m);if(x.fatti.length)toast(`Inseriti ${x.fatti.length} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(x.err);return}
-      chiudiHost();rendiCal();rinfresca();stato();toast(testoEsito(x,x.fatti.length))})})}
-
-
+$('#b-cal').addEventListener('click',()=>{if(serAttiva())pubblicaSerieX();else pubblicaDaBoard(S.mode)});
 /* ================= Google: accesso, file su Drive, Calendar ================= */
 const SCOPE='openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events.owned';
 const SCOPE_NEC=['https://www.googleapis.com/auth/drive.file','https://www.googleapis.com/auth/calendar.events.owned'];
@@ -4313,7 +4307,7 @@ function salvaLocale(){
   const n=G.fileName||nomeFile(),c=contenuto();
   registra('file','Scaricato '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');
   G.fileName=n;G.origine='locale';segnaSalvato(c);rendiImp();toast('File scaricato: '+n)}
-function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
+function azzeraSessione(){S.board={sab:null,mar:null};serieAzzera();S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
 function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true;if(S.tab==='abbinamenti'&&window.__abb)window.__abb.rendi()}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.pausa=false;G.fileId=f.id;G.fileName=f.name;G.origine='drive';G.base=baseStr();azzeraSessione();resetDH();segnaSalvato();renderTutto()}
 /* ---- File dati unico per account, riconciliazione e recupero dai backup (v0.42) ---- */
@@ -4555,7 +4549,7 @@ function pubblicaDaBoard(m){
   const ex=b.eventoId?S.eventi.find(e=>e.id===b.eventoId):null;
   if(ex){apriEvento(ex.id,null,{struttura:st,mode:m});return}
   const d=new Date();d.setHours(12,0,0,0);const dow=incDow(m);d.setDate(d.getDate()+((dow-d.getDay()+7)%7||7));
-  apriEvento(null,{tipo,titolo:tipo==='sabato'?'Preparazione della celebrazione':'Gruppi nelle case',data:ymd(d),ora:S.impost.orari[m],struttura:st,mode:m});
+  apriEvento(null,{tipo,titolo:incNome(m),data:ymd(d),ora:S.impost.orari[m],struttura:st,mode:m});
 }
 function apriEvento(id,def,agg){
   chiudiPop();
@@ -4567,7 +4561,7 @@ function apriEvento(id,def,agg){
   const inList=!val.luogo||S.luoghi.some(l=>l.nome+(l.ind?', '+l.ind:'')===val.luogo);
   const nPers=st?(st.unita?st.unita.flat().length:st.gruppi.flatMap(g=>g.unita).flat().length):0;
   const dr=`<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo?(st?'Inserisci nel calendario':'Nuovo evento'):'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
-    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Preparazione e celebrazione':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
+    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Gruppo unico':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
     ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="fld"><label>${tipo==='altro'?'Data o intervallo di date':'Data'}</label>${dpHtml('ev-data',val.data,val.data2,{single:tipo!=='altro',idEnd:'ev-data2',label:'Data dell\'evento'})}</div>
@@ -4592,7 +4586,7 @@ function apriEvento(id,def,agg){
   $('#ev-ok').addEventListener('click',async()=>{
     const luogo=$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value;
     const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
-    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'?'Preparazione della celebrazione':tipo==='martedi'?'Gruppi nelle case':'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
+    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'||tipo==='martedi'?incTipoNome(tipo):'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
     if(st){if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}}else o.membri=e?e.membri:[];
     const btn=$('#ev-ok'),mk=$('#ev-marca'),marca=!!(mk&&mk.checked);btn.disabled=true;
     const x=await pubblicaLista([{o,e}],marca,{prog:()=>{btn.textContent='Salvataggio…'}});
@@ -4608,9 +4602,9 @@ function apriEvento(id,def,agg){
       chiudiHost();rendiCal();rinfresca();stato();toast(tolte?'Evento eliminato; marcatura dei fratelli tolta.':'Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
 }
 function caricaEvento(e){
-  const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);
-  if(m==='sab'){S.serie={b:[],i:0};const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
-  else{S.serieM={b:[],i:0};const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);if(serAttiva())serieEsci(m);
+  if(m==='sab'){const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  else{const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
   S.hist[m]={u:[],r:[]};chiudiHost();impostaModo(m);mostra('sorteggio');toast('Gruppi caricati nel sorteggio: modifica e poi «Aggiorna evento».');
 }
 
@@ -4968,7 +4962,8 @@ $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="marg
 /* ---- Barra di scorrimento con maniglie (scorrimento + zoom) ---- */
 const content=$('#content'),sb=$('#sb'),thumb=$('#thumb');
 /* v0.65.1: le pagine che non scorrono (tutte tranne Impostazioni) tornano in cima se qualcosa le sposta (focus, scorrimento programmatico): senza, barre e intestazioni restano fuori vista. */
-content.addEventListener('scroll',()=>{if(content.classList.contains('fill')&&content.scrollTop)content.scrollTop=0});
+/* Solo dove la pagina a riempimento è attiva (CSS, oltre 1000 px): sul telefono il contenuto scorre (v0.67, la colonna dei disponibili tornava irraggiungibile). */
+content.addEventListener('scroll',()=>{if(content.classList.contains('fill')&&content.scrollTop&&getComputedStyle(content).overflowY==='hidden')content.scrollTop=0});
 function updSB(){const sh=content.scrollHeight,ch=content.clientHeight,tr=sb.clientHeight;if(sh<=ch+1){thumb.style.display='none';return}thumb.style.display='block';const len=Math.max(36,tr*ch/sh),top=(tr-len)*(content.scrollTop/(sh-ch));thumb.style.height=len+'px';thumb.style.top=top+'px'}
 content.addEventListener('scroll',updSB);window.addEventListener('resize',updSB);
 if(window.ResizeObserver)new ResizeObserver(updSB).observe($('#inner'));
@@ -4998,7 +4993,7 @@ function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)r
     case 'sorteggio':{if(innerWidth<=1000){h='<span class="sp"></span>'+iNota(NOTA_LAV);break}const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span>'+riepCompatto(S.mode)+'</span>'+iNota(NOTA_LAV);break}
     case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>':'')+($('#c-nota').textContent.trim()?iNota($('#c-nota').textContent.trim()):'');break;
     case 'abbinamenti':h=$('#ab-info').innerHTML;break;
-    case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa dei fratelli e dei luoghi della celebrazione.')+'</span>';break;
+    case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa dei fratelli e dei luoghi degli incontri.')+'</span>';break;
     default:h='<span>Tesseract '+SW_VER+'</span>'}
   if(ib._h!==h){ib._h=h;ib.innerHTML=h}}
 {let t=0;const sch=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;aggInfo()})};
@@ -5214,7 +5209,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,serieVai,SERX,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,boardSab,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
+window.__tesseract={GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
    dal codice, diventano data-tip appena compaiono (MutationObserver), così il browser
@@ -5240,20 +5235,20 @@ function tipPosiziona(tip,r){const m=6,w=tip.offsetWidth,h=tip.offsetHeight,W=in
   const left=Math.max(m,Math.min(W-w-m,r.left+r.width/2-w/2));tip.style.left=left+'px';tip.style.top=top+'px';tip.classList.toggle('sopra',sopra);return sopra}
 /* Descrizioni aggiunte agli elementi che non ne avevano (completate una per una; elenco verificato da tests/descrizioni.js). */
 const TIP_MAPPA=[
-  ['.nv[data-tab="fratelli"]','Elenco dei fratelli e delle famiglie','F2'],['.nv[data-tab="mappa"]','Mappa delle case e dei luoghi della celebrazione','F3'],
+  ['.nv[data-tab="fratelli"]','Elenco dei fratelli e delle famiglie','F2'],['.nv[data-tab="mappa"]','Mappa delle case e dei luoghi degli incontri','F3'],
   ['.nv[data-tab="sorteggio"]','Sorteggio dei gruppi','F4'],['.nv[data-tab="calendario"]','Calendario degli incontri','F6'],
   ['.nv[data-tab="abbinamenti"]','Quante volte i fratelli hanno preparato insieme','F10'],['.nv[data-tab="impostazioni"]','Account, salvataggi, aspetto e incontri','F8'],
   ['[data-showin]','Mostra anche chi ha frequenza «Ha lasciato» o «Salito al Padre»'],
   ['#demo-x','Esce dai dati dimostrativi e torna ai dati salvati'],
   ['#f-q','Filtra l\'elenco mentre si scrive: nome, cognome, via o figli'],['#m-q','Filtra le famiglie della mappa per nome o via'],
   ['#m-luobtn','Elenco e posizione dei luoghi in cui si celebra'],['#m-geo','Posiziona sulla mappa gli indirizzi che non hanno ancora una posizione, anche quelli non trovati prima, e riprende la georeferenziazione interrotta; al servizio si invia solo l\'indirizzo'],
-  ['#m-vis [data-vis="fr"]','Mostra o nasconde le case dei fratelli'],['#m-vis [data-vis="lu"]','Mostra o nasconde i luoghi della celebrazione'],
+  ['#m-vis [data-vis="fr"]','Mostra o nasconde le case dei fratelli'],['#m-vis [data-vis="lu"]','Mostra o nasconde i luoghi degli incontri'],
   ['#m-flags .chip','Mostra solo chi ha questa caratteristica'],['#m-ruoli .chip','Mostra solo chi ha questo ruolo'],
   ['#m-stile [data-v="standard"]','Mappa con tutti i dettagli'],['#m-stile [data-v="scuro"]','Mappa con colori scuri'],
   ['[data-mall]','Mostra sulla mappa tutte le famiglie dell\'elenco'],['[data-mnone]','Toglie dalla mappa tutte le famiglie dell\'elenco'],
   ['#srt-mode [data-m="sab"]','Sorteggio di un solo gruppo per l\'incontro singolo'],['#srt-mode [data-m="mar"]','Distribuzione di tutti in più gruppi, uno per casa'],
   ['#s-ciclo [data-v="ciclo"]','Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'],['#s-ciclo [data-v="libero"]','Sorteggio senza tenere conto del ciclo di preparazione'],
-  ['#s-dim','Numero di fratelli per gruppo'],['#s-nser','Numero di sorteggi consecutivi da preparare insieme'],
+  ['#s-dim','Numero di fratelli per gruppo'],['#sx-num','Numero di sorteggi della serie (da 2 a 20)'],['#sx-conf','Conferma questo sorteggio e passa al successivo'],['#sx-ind','Torna al sorteggio precedente'],
   ['#b-go','Esegue il sorteggio con le opzioni scelte','F9'],['#b-cal','Crea gli eventi del calendario con i gruppi sorteggiati'],
   ['#c-prev','Mese precedente'],['#c-oggi','Torna al mese corrente'],['#c-next','Mese successivo'],
   ['#c-vista [data-v="mese"]','Vista a griglia del mese'],['#c-vista [data-v="agenda"]','Elenco degli eventi in ordine di data'],
@@ -5273,7 +5268,7 @@ const TIP_MAPPA=[
   ['[data-cmd="zoom0"]','Riporta lo zoom al 100%'],['[data-cmd="densita"]','Alterna righe dell\'elenco comode e compatte'],
   ['[data-cmd="dettaglio"]','Alterna la scheda laterale espansa e compressa'],['[data-cmd="barra"]','Alterna la barra di navigazione estesa e ridotta'],
   ['#c-storico','Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura'],
-  ['#i-ns','Nome dell\'incontro singolo (es. Eucaristia)'],['#i-nmar','Nome dell\'incontro con distribuzione (es. Parola)'],
+  ['#i-ns','Nome dell\'incontro con sorteggio unico'],['#i-nmar','Nome dell\'incontro con distribuzione'],
   ['#i-ds','Giorno della settimana dell\'incontro singolo'],['#i-dm','Giorno della settimana della distribuzione'],
   ['#i-os','Ora predefinita degli eventi dell\'incontro singolo'],['#i-om','Ora predefinita degli eventi della distribuzione']];
 function tipMappa(){for(const [sel,t,k] of TIP_MAPPA)document.querySelectorAll(sel).forEach(e=>{if(e.hasAttribute('data-tip')||e.hasAttribute('title'))return;e.setAttribute('data-tip',t);if(k)e.setAttribute('data-tipk',k)})}
@@ -5599,7 +5594,7 @@ async function tbElimina(){const v=tbRigheVis().filter(r=>TB.sel.has(r)),ps=[];
   const k0=TB.cur&&TB.cur.r!=='nuova'?TB.cur.k:'cognome';
   const rv=tbRigheVis(),i0=Math.max(0,Math.min(...v.map(r=>rv.indexOf(r))));
   sciolte.forEach(q=>{q.coppiaId=null});S.persone=S.persone.filter(p=>!ids.has(p.id));riindicizza();
-  S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();
+  S.board={sab:null,mar:null};serieAzzera();S.lock.clear();
   if(ids.has(S.selId))S.selId=null;
   modificato(uno?'Eliminato: '+nomeC(ps[0]):`Eliminati ${ps.length} fratelli: ${ps.slice(0,3).map(nomeC).join(', ')}${ps.length>3?'…':''}`);
   TB.sel.clear();TB.rs=false;rendiFratelli();rendiDettaglio();
@@ -5871,7 +5866,7 @@ async function unUnisci(idK,idR,sc){const K=S.byId.get(idK),R=S.byId.get(idR);if
   riindicizza();sanaCoppie(S.persone);
   {const fam=S.persone.filter(p=>K.coppiaId!=null&&p.coppiaId===K.coppiaId);fam.forEach(p=>{if(p!==K)COMUNI.forEach(k=>{p[k]=K[k]})})}
   sincronizzaCoppie();unicitaRuoli();ordina();riindicizza();
-  S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();S.sel=null;S.selId=K.id;
+  S.board={sab:null,mar:null};serieAzzera();S.lock.clear();S.sel=null;S.selId=K.id;
   unRimappaTutti();UN.prop=UN.prop.filter(x=>x.a!==R.id&&x.b!==R.id);UN.noti.delete(R.id);
   {const sp=S.persone.find(q=>q!==K&&K.coppiaId!=null&&q.coppiaId===K.coppiaId);if(sp&&sp.sesso&&sp.sesso===K.sesso)avv=(avv?avv+' ':'')+'La coppia risulta ora formata da due fratelli dello stesso sesso: verificare il sesso.'}
   modificato(`Unione di contatti: ${nR} unito a ${nK}`);registra('dati',`Identificativo ${R.id} sostituito da ${K.id} negli eventi del calendario e nei gruppi`);
@@ -6097,9 +6092,12 @@ function testoMarcatura(g){const an=stAnteprima(g.map(x=>x.ids)),tot=new Set(g.f
   h+=uno?`<p>Tutti i fratelli del gruppo (<b>${g[0].ids.length}</b>) verranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso.</p>`
     :`<p>I fratelli di <b>${g.length}</b> sorteggi unici (<b>${tot}</b> fratelli) verranno marcati come «Preparato nel ciclo», in ordine di data, e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso.</p>`;
   h+=`<p class="mut cnf-l">${uno?elencoNomi(g[0].ids,20):g.map(x=>`${x.n!=null?'Sorteggio '+x.n+' · ':''}${dataIt(x.data)}: ${elencoNomi(x.ids,8)}`).join('<br>')}</p>`;
-  an.forEach((r,i)=>{const pre=uno?'':`Sorteggio ${g[i].n!=null?g[i].n:i+1} (${dataIt(g[i].data)}): `;
+  const etg=i=>`Sorteggio ${g[i].n!=null?g[i].n:i+1} (${dataIt(g[i].data)})`;let dove=new Map();
+  an.forEach((r,i)=>{const pre=uno?'':etg(i)+': ';
     if(r.chiude)h+=`<p class="cnf-a">${pre}con questo gruppo il ciclo si conclude e ne inizia uno nuovo.${r.nuovi.length?` Contano già per il nuovo ciclo: ${elencoNomi(r.nuovi)}.`:''}</p>`;
-    if(r.gia.length)h+=`<p class="cnf-w">${pre}${r.gia.length===1?'risulta già marcato':'risultano già marcati'} nel ciclo in corso: <b>${elencoNomi(r.gia)}</b>. Prepareranno due volte nello stesso ciclo: se non è voluto, annulla e modifica il gruppo.</p>`});
+    if(r.gia.length){const prec=r.gia.filter(id=>dove.has(id)),ciclo=r.gia.filter(id=>!dove.has(id));
+      h+=`<p class="cnf-w">${pre}${r.gia.length===1?'risulta già marcato':'risultano già marcati'}${ciclo.length?` nel ciclo in corso: <b>${elencoNomi(ciclo)}</b>`:''}${prec.length?`${ciclo.length?'; ':' '}${[...new Set(prec.map(id=>dove.get(id)))].map(k=>`nel ${etg(k)}: <b>${elencoNomi(prec.filter(id=>dove.get(id)===k))}</b>`).join('; ')}`:''}. ${r.gia.length===1?'Preparerebbe':'Prepareranno'} due volte nello stesso ciclo: se non è voluto, annulla e modifica il gruppo.</p>`}
+    if(r.chiude){dove=new Map();r.nuovi.forEach(id=>dove.set(id,i))}else g[i].ids.forEach(id=>{if(!dove.has(id)||r.gia.includes(id))dove.set(id,i)})});
   return h}
 /* Sequenza di conferma: (1) marcatura, se attiva; (2) pubblicazione. Restituisce true solo se entrambe sono confermate. */
 async function confermePubblicazione(o){/* o: {marca, gruppi:[{ids,data,n}], n:eventi, agg:aggiorna, titolo, data} */
@@ -6172,6 +6170,174 @@ async function pubblicaLista(items,marca,opz){opz=opz||{};
     res.avvisi.forEach(t=>{registra('sistema',t);toast(t)})}
   return {fatti,err,res}}
 function testoEsito(x,n){const nf=x&&x.res&&x.res.nf;return (n>1?`Inseriti ${n} eventi nel calendario`:'Evento inserito nel calendario')+(nf?` e ${nf} fratelli marcati.`:'.')}
+/* ---- v0.67: serie, il terzo tipo di sorteggio ----
+   S.serie = {b:[passo], i:indice del passo aperto, blocco:indice dell'ultimo passo bloccato a fine ciclo (-1 nessuno)}.
+   passo = {tipo:'sab'|'mar', data:'AAAA-MM-GG', board, hist, lock:[chiavi], conf:bool}. I passi sono sempre in ordine di data.
+   Ogni passo si sorteggia e si modifica con la lavagna normale (S.board[tipo] è il passo aperto); i parametri sono quelli delle schede
+   «Gruppo unico» e «Distribuzione». La marcatura provvisoria (invisibile) si ricalcola su tutta la serie a ogni modifica: le marcature
+   vere si scrivono solo alla pubblicazione (v0.66). La serie resta in memoria: non è nel file dati.
+   Solo dichiarazioni di funzione e var: le funzioni servono anche a moduli caricati prima. */
+var SER_MAX=20,SER_MIN=2;
+function SER_TIPI(){return ({sab:'Gruppo unico · '+incNome('sab'),mar:'Distribuzione · '+incNome('mar')})}
+function serProssima(tipo,dopo){const d=dopo?new Date(dopo+'T12:00:00'):new Date();d.setHours(12,0,0,0);const w=incDow(tipo);d.setDate(d.getDate()+((w-d.getDay()+7)%7||7));return ymd(d)}
+function serPasso(tipo,data){return {tipo,data,board:null,hist:{u:[],r:[]},lock:[],conf:false}}
+/* Righe predefinite: tipi alternati (prima la distribuzione), date dal giorno impostato per ciascun tipo, poi in ordine di data. */
+function serieNuova(n){const b=[],ult={sab:null,mar:null};for(let k=0;k<n;k++){const t=k%2?'sab':'mar',d=serProssima(t,ult[t]);ult[t]=d;b.push(serPasso(t,d))}
+  b.sort((x,y)=>x.data.localeCompare(y.data));return {b,i:0,blocco:-1}}
+function serAttiva(){return S.srt==='ser'}
+function serCorr(){return S.serie.b[S.serie.i]||null}
+/* Il passo aperto vive in S.board/S.hist/S.lock: prima di ogni operazione sulla serie lo si riporta nel passo. */
+function serSalva(){const p=serCorr();if(!p||!serAttiva())return;p.board=S.board[p.tipo];p.hist=S.hist[p.tipo];p.lock=[...S.lock]}
+function serCarica(i){const se=S.serie;se.i=Math.max(0,Math.min(i,se.b.length-1));const p=se.b[se.i];S.mode=p.tipo;
+  S.board={sab:null,mar:null};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.board[p.tipo]=p.board;S.hist[p.tipo]=p.hist;S.lock.clear();(p.lock||[]).forEach(k=>S.lock.add(k));S.sel=null;MULTI.clear();aggModoVis()}
+function boardValido(b){return !b||b.cont.every(c=>c.unita.every(u=>u.every(id=>S.byId.has(id))))}
+function serieEntra(){if(serAttiva())return;S.sing={board:S.board,hist:S.hist,lock:[...S.lock],mode:S.mode};S.srt='ser';
+  if(!S.serie||!Array.isArray(S.serie.b)||!S.serie.b.length)S.serie=serieNuova(SER_MIN);if(S.serie.blocco==null)S.serie.blocco=-1;
+  S.serie.b.forEach(p=>{if(!boardValido(p.board)){p.board=null;p.conf=false;p.hist={u:[],r:[]}}});
+  serCarica(S.serie.i||0)}
+/* Azzeramento dei sorteggi (elenco cambiato, nuovo file): si esce dalla serie senza ripristinare i sorteggi singoli. */
+function serieAzzera(){if(serAttiva()){S.srt='sab';S.mode='sab';S.sing=null;try{aggModoVis()}catch(e){}}S.serie=null}
+function serieEsci(m){if(!serAttiva())return;serSalva();S.srt=m||'sab';const g=S.sing||{board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:[]};
+  S.board=g.board;S.hist=g.hist;['sab','mar'].forEach(t=>{if(!boardValido(S.board[t])){S.board[t]=null;S.hist[t]={u:[],r:[]}}});S.lock.clear();g.lock.forEach(k=>S.lock.add(k));S.sing=null;S.sel=null;MULTI.clear()}
+/* ---- Analisi: marcatura provvisoria in ordine di data, fine del ciclo e conflitti (chi preparerebbe due volte nello stesso ciclo) ----
+   Parte dal ciclo reale (quello che la pubblicazione aggiornerà). Per ogni passo di gruppo unico: r = marcaGruppo, conflitti con il
+   passo precedente della serie in cui il fratello è stato marcato (o «pubblicazione precedente»), e il passo successivo che lo ripete. */
+function serieAnalisi(){const se=S.serie,out=se.b.map(()=>null);let s=cicloSet(),dove=new Map();
+  se.b.forEach((p,i)=>{if(p.tipo!=='sab'||!p.board)return;const ids=[...new Set(p.board.cont[0].unita.flat())].filter(id=>S.byId.has(id)),r=marcaGruppo(s,ids);
+    const conf=r.gia.map(id=>({id,prec:dove.has(id)?dove.get(id):null}));
+    conf.forEach(c=>{if(c.prec!=null&&out[c.prec])out[c.prec].ripete.push({id:c.id,succ:i})});
+    out[i]={r,conf,ripete:[]};
+    if(r.chiude){dove=new Map();r.nuovi.forEach(id=>dove.set(id,i))}else ids.forEach(id=>{if(!dove.has(id)||conf.some(c=>c.id===id))dove.set(id,i)});
+    s=r.set});
+  return out}
+/* Stato del ciclo da usare per sorteggiare il passo i: in modalità «Ciclo» il ciclo reale più i passi precedenti della serie;
+   in «Libero» solo i passi precedenti (evita di ripetere chi è già uscito nella serie). */
+function serStatoPrima(i,ciclo){let s=ciclo?cicloSet():new Set();S.serie.b.slice(0,i).forEach(p=>{if(p.tipo==='sab'&&p.board)s=marcaGruppo(s,p.board.cont[0].unita.flat().filter(id=>S.byId.has(id))).set});
+  return new Map(S.persone.map(p=>[p.id,s.has(p.id)?1:0]))}
+function serEtic(i){const p=S.serie.b[i];return `sorteggio ${i+1} (${dCorta(p.data)})`}
+/* Segni sui fratelli del passo aperto (o del gruppo unico singolo): conflitti, ripetizioni, chi chiude e chi apre il ciclo. */
+function segniSab(b){const M=new Map(),note=[];if(!b)return {M,note};
+  const keyDi=id=>{const u=b.cont[0].unita.find(x=>x.includes(id));return u?uk(u):null};
+  const add=(id,cls,t)=>{const k=keyDi(id);if(k==null)return;const x=M.get(k)||{cls:[],t:[]};if(!x.cls.includes(cls))x.cls.push(cls);if(!x.t.includes(t))x.t.push(t);M.set(k,x)};
+  let a=null;
+  if(serAttiva()){const an=serieAnalisi();a=an[S.serie.i];if(!a)return {M,note};
+    a.conf.forEach(c=>add(c.id,'cfl',c.prec!=null?`già marcato nel ${serEtic(c.prec)}`:'già marcato nel ciclo in corso'));
+    a.ripete.forEach(c=>add(c.id,'cfa',`di nuovo nel ${serEtic(c.succ)}`))}
+  else{if(!parSab().ciclo)return {M,note};const ids=[...new Set(b.cont[0].unita.flat())].filter(id=>S.byId.has(id));a={r:marcaGruppo(cicloSet(),ids)};
+    a.r.gia.forEach(id=>add(id,'cfl','già marcato nel ciclo in corso'))}
+  const r=a.r;
+  if(r.chiude){r.fin.forEach(id=>add(id,'cfin','chiude il ciclo'));r.nuovi.forEach(id=>add(id,'cnuo','apre il nuovo ciclo'));
+    note.push(`<span class="cnota">Con questo gruppo il ciclo si conclude e ne inizia uno nuovo: ${r.fin.length?`chiudono il ciclo ${esc(nomiIds(r.fin).join(', '))}`:'nessuno da preparare'}${r.nuovi.length?`; aprono il nuovo ciclo ${esc(nomiIds(r.nuovi).join(', '))}`:''}.</span>`)}
+  const nc=a.conf?a.conf.length:r.gia.length;
+  if(nc)note.push(`<span class="w">${nc===1?'1 fratello preparerebbe':nc+' fratelli preparerebbero'} due volte nello stesso ciclo (in rosso)</span>`);
+  return {M,note}}
+/* ---- Sorteggio del passo aperto ---- */
+async function chiediFineCiclo(n,dim){return chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${n}</b> fratelli che non hanno ancora preparato nel ciclo, meno dei <b>${dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti; con questo gruppo il ciclo si conclude e ne inizia uno nuovo. Il gruppo è completato con fratelli che hanno già preparato, che contano per il nuovo ciclo.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']])}
+function serAbb(i,base){const m=new Map(base||[]);S.serie.b.slice(0,i).forEach(p=>{if(!p.board)return;p.board.cont.slice(0,p.tipo==='sab'?1:-1).forEach(c=>cpAggiungi(m,c.unita.flat()))});return m}
+async function serieSorteggia(){serSalva();const se=S.serie,i=se.i,p=se.b[i];if(!p)return;
+  if(i<=se.blocco){toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');return}
+  try{
+    if(p.tipo==='sab'){const o=parSab(),abb=o.abb?serAbb(i,coprepPesi(o.fonte||'tutti',o.orz||36)):null;
+      const gen=w=>conIntegrita(()=>genSab(o,serStatoPrima(i,o.ciclo),{prev:p.board,locks:S.lock,wrap:w,serie:true,abb}));
+      let bd=gen();if(bd.chiedi){const r=await chiediFineCiclo(bd.chiedi,o.dim);if(r==='annulla')return;bd=gen(r)}
+      p.board=bd}
+    else{const o=parMar(),abb=serAbb(i,o.abb?coprepPesi(o.fonte||'tutti',o.orz||36):null),serS=serAbb(i,null),usati=new Set();
+      se.b.slice(0,i).forEach(q=>{if(q.tipo==='mar'&&q.board)q.board.cont.slice(0,-1).forEach(c=>{if(c.resp!=null)usati.add(c.resp)})});
+      const nRip=ids=>{const ks=[...new Set(ids.map(hkId).filter(Boolean))];let c=0;for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++)if(serS.get(ks[x]<ks[y]?ks[x]+'|'+ks[y]:ks[y]+'|'+ks[x]))c++;return c};
+      const val=bd=>{let rp=0,rr=0;bd.cont.slice(0,-1).forEach(c=>{rp+=nRip(c.unita.flat());if(c.resp!=null&&usati.has(c.resp))rr++});return {rp,rr,pt:rp+rr*6}};
+      let bd=null,v=null;const tent=serS.size?15:1;
+      for(let t=0;t<tent;t++){const x=conIntegrita(()=>genMar(o,{prev:p.board,locks:S.lock,abb,serie:true,refUsati:usati})),y=val(x);if(!v||y.pt<v.pt){bd=x;v=y}if(v.pt===0)break}
+      if(v.rp)bd.msg.push(`${v.rp} abbinamenti di famiglie già presenti in un sorteggio precedente della serie.`);
+      if(v.rr)bd.msg.push(`${v.rr} referenti già scelti in un sorteggio precedente della serie: idonei non sufficienti.`);
+      p.board=bd}
+  }catch(e){errore(e);return}
+  p.hist={u:[],r:[]};p.conf=false;serCarica(i);
+  registra('sorteggio',`Serie, ${serEtic(i)}: ${p.tipo==='sab'?'gruppo unico di '+p.board.cont[0].unita.flat().length+' fratelli':'distribuzione in '+(p.board.cont.length-1)+' gruppi'}`);
+  if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));
+  serieRendi();toast(`Sorteggio ${i+1} di ${se.b.length} estratto.`)}
+/* ---- Navigazione, conferma, blocco ---- */
+function serPrimoVuoto(){const k=S.serie.b.findIndex(p=>!p.board);return k<0?S.serie.b.length-1:k}
+function serieVai(i){serSalva();if(i>serPrimoVuoto()){toast('Si procede in ordine: prima i sorteggi precedenti.');return}serCarica(i);serieRendi()}
+async function serieConferma(){serSalva();const se=S.serie,i=se.i,p=se.b[i];if(!p||!p.board){toast('Prima sorteggia questo passo.');return}
+  p.conf=true;
+  if(p.tipo==='sab'&&se.blocco<i){const a=serieAnalisi()[i];
+    if(a&&a.r.chiude){const r=await chiediScelta('Fine del ciclo',`Con il ${serEtic(i)} il ciclo di preparazione si conclude e ne inizia uno nuovo.<br><br>Confermi che i sorteggi da 1 a ${i+1} non si modificano più? Le marcature saranno scritte solo alla pubblicazione. Se in seguito modifichi uno di questi sorteggi, quelli successivi saranno scartati e rifatti.`,[['no','Non bloccare'],['si','Conferma e blocca','pri']]);
+      if(r==='si'){se.blocco=i;se.b.slice(0,i+1).forEach(q=>{if(q.board)q.conf=true});registra('sorteggio',`Serie bloccata fino al ${serEtic(i)} (fine del ciclo)`)}}}
+  if(i+1<se.b.length){serCarica(i+1);serieRendi();if(!se.b[i+1].board)await serieSorteggia()}
+  else{serieRendi();toast('Serie completa: controlla e pubblica con «Pubblica la serie».')}}
+function serieIndietro(){if(S.serie.i>0)serieVai(S.serie.i-1)}
+async function serieSblocca(){const se=S.serie,i=se.i;if(i>se.blocco)return;
+  const dopo=se.b.slice(i+1).filter(p=>p.board).length;
+  const r=await chiediScelta('Modificare un sorteggio bloccato?',`Il ${serEtic(i)} è bloccato a fine ciclo. Modificandolo, il blocco si toglie da qui in avanti${dopo?` e i ${dopo} sorteggi successivi saranno scartati e da rifare (il ciclo va ricalcolato)`:''}.`,[['no','Annulla'],['si','Sblocca e modifica','pri']]);
+  if(r!=='si')return;serSalva();se.blocco=i-1;se.b.forEach((p,j)=>{if(j>i){p.board=null;p.conf=false;p.hist={u:[],r:[]};p.lock=[]}});se.b[i].conf=false;
+  registra('sorteggio',`Serie sbloccata dal ${serEtic(i)}: ${dopo} sorteggi successivi scartati`);serCarica(i);serieRendi()}
+/* Una modifica al passo aperto è consentita? (bloccato a fine ciclo: no) */
+function lavBloccata(avvisa){if(!serAttiva()||S.serie.i>S.serie.blocco)return false;if(avvisa)toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');return true}
+/* ---- Righe: numero, tipo, data ---- */
+function serRiordina(){const se=S.serie,cur=se.b[se.i],prima=se.b.map(p=>p);se.b.sort((x,y)=>x.data.localeCompare(y.data));se.i=Math.max(0,se.b.indexOf(cur));
+  if(se.b.some((p,j)=>p!==prima[j])&&se.blocco>=0){se.blocco=-1;toast('Le date hanno cambiato l\'ordine dei sorteggi: il blocco di fine ciclo è stato tolto.')}
+  return se.b.some((p,j)=>p!==prima[j])}
+function serieNumero(n){serSalva();const se=S.serie;n=Math.max(SER_MIN,Math.max(se.blocco+1,Math.min(SER_MAX,Math.round(+n||SER_MIN))));
+  while(se.b.length<n){const u=se.b[se.b.length-1],t=u.tipo==='sab'?'mar':'sab',d=serProssima(t,u.data);se.b.push(serPasso(t,d))}
+  if(se.b.length>n){se.b.length=n;if(se.i>=n)serCarica(n-1)}
+  serRiordina();serCarica(se.i);serieRendi()}
+function serieTipo(i,t){serSalva();const se=S.serie,p=se.b[i];if(!p||i<=se.blocco||p.tipo===t)return;const aveva=!!p.board;
+  p.tipo=t;p.board=null;p.conf=false;p.hist={u:[],r:[]};p.lock=[];serCarica(se.i);serieRendi();if(aveva)toast(`Sorteggio ${i+1}: tipo cambiato, il sorteggio va rifatto.`)}
+function serieData(i,d){serSalva();const se=S.serie,p=se.b[i];if(!p||!d||p.data===d)return;p.data=d;const mosso=serRiordina();serCarica(se.i);serieRendi();if(mosso)toast('Sorteggi riordinati per data.')}
+/* ---- Disegno: pannello delle righe e intestazione della lavagna ---- */
+function serStatoTxt(p,j){const se=S.serie;if(p.board&&p.board.eventoId&&S.eventi.some(e=>e.id===p.board.eventoId))return 'pubblicato';if(j<=se.blocco)return 'bloccato';if(p.conf)return 'confermato';return p.board?'sorteggiato':'da sorteggiare'}
+function serieRendi(){if(serAttiva())rendiBoard(S.mode)}
+/* Pannello delle righe: chiamato da rendiBoard a ogni modifica, così stato e conflitti restano aggiornati. */
+function serieRighe(){if(!serAttiva())return;const se=S.serie,an=serieAnalisi(),T=SER_TIPI(),pv=serPrimoVuoto(),el=$('#sx-righe');if(!el)return;
+  $('#sx-num').value=se.b.length;$('#sx-meno').disabled=se.b.length<=Math.max(SER_MIN,se.blocco+1);$('#sx-piu').disabled=se.b.length>=SER_MAX;
+  el.innerHTML=se.b.map((p,j)=>{const a=an[j],nc=a?a.conf.length:0,bl=j<=se.blocco;
+    return `<div class="sxr${j===se.i?' on':''}${bl?' bl':''}" data-sx="${j}"><button class="sxn" type="button" data-sxv="${j}" title="Apri il sorteggio ${j+1}"${j>pv?' disabled':''}>${j+1}</button>
+      <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j+1}"${bl?' disabled':''}>${['sab','mar'].map(t=>`<option value="${t}"${p.tipo===t?' selected':''}>${esc(T[t])}</option>`).join('')}</select>
+      <span class="sxd">${dpHtml(null,p.data,null,{single:true,attr:`data-sxd="${j}"`,label:'Data del sorteggio '+(j+1)})}</span>
+      <small class="sxs">${serStatoTxt(p,j)}${a&&a.r.chiude?' · fine ciclo':''}${nc?` · <b class="w">${nc} due volte</b>`:''}</small></div>`}).join('');
+  iniDP(el);el.querySelectorAll('[data-sxd]').forEach(x=>{const w=x.closest('.dp'),b=w&&w.querySelector('.dpb');if(b&&+x.dataset.sxd<=se.blocco)b.disabled=true});
+  const p=serCorr();$('#sx-ind').disabled=se.i===0;$('#sx-conf').disabled=!p||!p.board;$('#sx-conf').textContent=se.i+1<se.b.length?'Conferma e prosegui':'Conferma l\'ultimo'}
+function serieTesta(){if(!serAttiva())return '';const se=S.serie,p=serCorr(),T=SER_TIPI(),an=serieAnalisi(),tot=an.reduce((n,a)=>n+(a?a.conf.length:0),0);
+  const nav=`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((q,j)=>`<button class="chip${j===se.i?' on':''}${an[j]&&an[j].conf.length?' cflc':''}" data-sxv="${j}" type="button" role="tab" aria-selected="${j===se.i}"${j>serPrimoVuoto()?' disabled':''} title="${esc(T[q.tipo])} · ${serStatoTxt(q,j)}">${j+1} · ${q.tipo==='sab'?esc(incSig('sab')):esc(incSig('mar'))} · ${dCorta(q.data)}${q.conf?' ✓':''}</button>`).join('')}</div>`;
+  const bl=se.i<=se.blocco;
+  return nav+`<div class="sxh"><b>Sorteggio ${se.i+1} di ${se.b.length}</b> · ${esc(T[p.tipo])} · ${esc(fmtData(new Date(p.data+'T12:00:00')))}${bl?' · <span class="w">bloccato a fine ciclo</span> <button class="btn sm" id="sx-sblocca" type="button">Sblocca e modifica</button>':''}${tot?` · <span class="w">${tot===1?'1 fratello prepara':tot+' fratelli preparano'} due volte nello stesso ciclo</span>`:''}</div>
+    <div class="row sxbar solo-tel"><button class="btn sm" data-sxa="ind" type="button"${se.i===0?' disabled':''}>Indietro</button><button class="btn sm pri" data-sxa="conf" type="button"${p.board?'':' disabled'}>${se.i+1<se.b.length?'Conferma e prosegui':'Conferma l\'ultimo'}</button></div>`}
+function serieVuoto(){const p=serCorr();return `<div class="card vuoto">${ic('shuffle')}Sorteggio ${S.serie.i+1} di ${S.serie.b.length} non ancora estratto.<br><span style="font-size:.85rem">Premi «Sorteggia» (F9): si usano i parametri della scheda «${p&&p.tipo==='mar'?'Distribuzione':'Gruppo unico'}».</span></div>`}
+/* ---- Pubblicazione della serie: una sola operazione, con le conferme della v0.66 ---- */
+function pubblicaSerieX(){serSalva();const se=S.serie;if(se.b.some(p=>!p.board)){toast('Prima sorteggia tutti i passi della serie.');return}
+  const ha={sab:se.b.some(p=>p.tipo==='sab'),mar:se.b.some(p=>p.tipo==='mar')},T=SER_TIPI(),l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
+  const fin=o=>{const [h,mi]=String(o||'21:00').split(':').map(Number);return `${z2((h+2)%24)}:${z2(mi)}`};
+  const blocco=t=>`<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(incNome(t))}"></div>
+    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${S.impost.orari[t]||'21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${fin(S.impost.orari[t])}"></div></div></div>`;
+  modale(`<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
+    ${ha.sab?blocco('sab'):''}${ha.mar?blocco('mar'):''}
+    <div class="fld"><label for="sp-luogo">Luogo</label><select id="sp-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
+    <div class="fld" id="sp-alt-w" hidden><input type="text" id="sp-alt" placeholder="Nome e indirizzo"></div>
+    <div class="sxpl">${se.b.map((p,j)=>{const ex=p.board.eventoId&&S.eventi.some(e=>e.id===p.board.eventoId),gia=S.eventi.some(e=>e.tipo===(p.tipo==='sab'?'sabato':'martedi')&&e.inizio.slice(0,10)===p.data&&e.id!==p.board.eventoId);
+      return `<div><b>${j+1}</b> ${esc(T[p.tipo])} · ${dataIt(p.data)}${ex?' <small class="mut">sarà aggiornato</small>':''}${gia?' <small class="w">esiste già un evento dello stesso tipo in questa data</small>':''}</div>`}).join('')}</div>
+    ${ha.sab?'<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>':''}
+    <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,h=>{
+    h.querySelector('.modal').classList.add('sxm');
+    $('#sp-luogo',h).addEventListener('change',ev=>{$('#sp-alt-w',h).hidden=ev.target.value!=='__alt'});
+    $('#sp-ok',h).addEventListener('click',async()=>{const b=$('#sp-ok',h),luogo=$('#sp-luogo',h).value==='__alt'?$('#sp-alt',h).value.trim():$('#sp-luogo',h).value;b.disabled=true;
+      const items=se.b.map((p,j)=>{const tp=p.tipo==='sab'?'sabato':'martedi';if(p.tipo==='mar')sincResp(p.board);
+        const st=p.tipo==='sab'?{unita:p.board.cont[0].unita.map(u=>u.slice())}:{gruppi:p.board.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))};
+        const o={tipo:tp,titolo:$('#sp-tit-'+p.tipo,h).value.trim()||incNome(p.tipo),inizio:p.data+'T'+($('#sp-ini-'+p.tipo,h).value||'21:00'),fine:p.data+'T'+($('#sp-fin-'+p.tipo,h).value||'23:00'),luogo,descrizione:testoStruttura(Object.assign({tipo:tp},st))};
+        if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}
+        return {o,e:p.board.eventoId?S.eventi.find(v=>v.id===p.board.eventoId)||null:null,n:j+1}});
+      const mk=$('#sp-marca',h),x=await pubblicaLista(items,!!(mk&&mk.checked),{prog:k=>{b.textContent=`Pubblicazione ${k+1}/${se.b.length}…`}});
+      if(!x){b.disabled=false;return}
+      x.fatti.forEach(f=>{se.b[f.x.n-1].board.eventoId=f.r.id});
+      if(x.err){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;serieRendi();if(x.fatti.length)toast(`Inseriti ${x.fatti.length} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(x.err);return}
+      chiudiHost();rendiCal();rinfresca();serieRendi();toast(testoEsito(x,x.fatti.length))})})}
+/* ---- Eventi del pannello ---- */
+{const pn=document.getElementById('par-ser');if(pn){
+  pn.addEventListener('click',e=>{const v=e.target.closest('[data-sxv]');if(v){serieVai(+v.dataset.sxv);return}
+    if(e.target.closest('#sx-meno'))serieNumero(S.serie.b.length-1);else if(e.target.closest('#sx-piu'))serieNumero(S.serie.b.length+1);
+    else if(e.target.closest('#sx-conf'))serieConferma();else if(e.target.closest('#sx-ind'))serieIndietro()});
+  pn.addEventListener('change',e=>{const t=e.target;if(t.id==='sx-num')serieNumero(t.value);else if(t.dataset.sxt!=null)serieTipo(+t.dataset.sxt,t.value);else if(t.dataset.sxd!=null)serieData(+t.dataset.sxd,t.value)})}
+  const bs=document.getElementById('b-ser');if(bs)bs.addEventListener('click',e=>{const v=e.target.closest('[data-sxv]');if(v){serieVai(+v.dataset.sxv);return}if(e.target.closest('#sx-sblocca'))serieSblocca();const x=e.target.closest('[data-sxa]');if(x)(x.dataset.sxa==='conf'?serieConferma:serieIndietro)()})}
+Object.assign(window.__tesseract,{serieNuova,serieEntra,serieEsci,serieAnalisi,serieSorteggia,serieVai,serieConferma,serieIndietro,serieSblocca,serieNumero,serieTipo,serieData,serStatoPrima,segniSab,pubblicaSerieX,lavBloccata,impostaModo,chiediFineCiclo,marcaGruppo,serieAzzera,serPrimoVuoto,idCiclo,costruisciUnita,aggInc});
 })();
 </script>
 </body>

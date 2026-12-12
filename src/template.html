@@ -158,12 +158,12 @@
 <section class="pane" id="p-mappa" hidden>
   <div class="mapgrid">
     <div class="mapside">
-      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi della celebrazione</button>
+      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi degli incontri</button>
       <div class="card">
         <div class="tools" style="margin-bottom:.5rem"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="m-q" placeholder="Cerca famiglia o via"></div></div>
         <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Georeferenzia indirizzi</button>
         <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
-        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
+        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi degli incontri</button></div>
         <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
         <div class="lbl" style="margin:.6rem 0 .3rem">Ruoli <span class="seg sm" id="m-rmode" style="margin-left:.4rem" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></span></div>
         <div class="row" id="m-ruoli"></div>
@@ -175,8 +175,8 @@
     </div>
     <div class="mapbox" id="mapbox"><div id="mapa"></div><div class="mapmsg" id="mapmsg"></div></div>
   </div>
-  <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi della celebrazione">
-    <h2>Luoghi della celebrazione</h2>
+  <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi degli incontri">
+    <h2>Luoghi degli incontri</h2>
     <div id="m-luoghi"></div>
     <div class="row" style="justify-content:space-between;margin-top:.9rem"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
   </div></div>
@@ -185,7 +185,7 @@
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button></div>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -208,10 +208,9 @@
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
-      <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
       <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
-      <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni di «Celebrazione» in questo periodo, più quelle precedenti inserite a mano.</small></div>
+      <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni dei gruppi unici in questo periodo, più quelle precedenti inserite a mano.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-mc" checked><span>Mostra il contatore accanto ai nomi</span></label>
       <div class="fld adv"><label for="s-eq">Priorità a chi ha preparato meno: <b id="s-eqv">50%</b></label><input type="range" id="s-eq" min="0" max="100" value="50"></div>
       <div id="s-riep"></div>
@@ -234,9 +233,15 @@
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
-      <div class="fld"><label for="m-nser">Sorteggi in serie</label><input type="number" id="m-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 distribuzioni consecutive, una per settimana: ciascuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti. Le distribuzioni si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
       <div id="m-riep"></div>
+    </aside>
+    <aside class="card par" id="par-ser" hidden>
+      <h2>Serie</h2>
+      <small class="mut sxi">Più sorteggi in ordine di data, uno alla volta: sorteggia, correggi a mano, poi «Conferma e prosegui». Chi è già uscito in un gruppo unico della serie è escluso dai successivi finché il ciclo non si conclude. Le marcature si scrivono solo alla pubblicazione, unica per tutta la serie. I parametri sono quelli delle schede «Gruppo unico» e «Distribuzione».</small>
+      <div class="fld"><label for="sx-num">Sorteggi nella serie</label><div class="sxnum"><button class="btn sm" id="sx-meno" type="button" aria-label="Un sorteggio in meno">−</button><input type="number" id="sx-num" min="2" max="20" value="2"><button class="btn sm" id="sx-piu" type="button" aria-label="Un sorteggio in più">+</button></div></div>
+      <div id="sx-righe"></div>
+      <div class="row sxbar"><button class="btn" id="sx-ind" type="button">Indietro</button><button class="btn pri" id="sx-conf" type="button">Conferma e prosegui</button></div>
     </aside>
     <div>
       <div class="bar2">
@@ -249,6 +254,7 @@
         <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
         <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
       </div>
+      <div id="b-ser" hidden></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
     </div>
@@ -321,7 +327,7 @@
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
     </div>
     <div class="card"><h2>Mappa</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi degli incontri si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
       <label class="tg"><input type="checkbox" id="i-geo" checked><span>Georeferenzia automaticamente i nuovi indirizzi<small>Gli indirizzi aggiunti o modificati su questo dispositivo sono posizionati sulla mappa in sottofondo. Il testo dell'indirizzo, civico compreso, non viene mai modificato. Impostazione salvata su questo dispositivo.</small></span></label>
       <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati dei fratelli.</div>
     </div>

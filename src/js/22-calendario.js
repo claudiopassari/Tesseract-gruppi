@@ -91,7 +91,7 @@ function pubblicaDaBoard(m){
   const ex=b.eventoId?S.eventi.find(e=>e.id===b.eventoId):null;
   if(ex){apriEvento(ex.id,null,{struttura:st,mode:m});return}
   const d=new Date();d.setHours(12,0,0,0);const dow=incDow(m);d.setDate(d.getDate()+((dow-d.getDay()+7)%7||7));
-  apriEvento(null,{tipo,titolo:tipo==='sabato'?'Preparazione della celebrazione':'Gruppi nelle case',data:ymd(d),ora:S.impost.orari[m],struttura:st,mode:m});
+  apriEvento(null,{tipo,titolo:incNome(m),data:ymd(d),ora:S.impost.orari[m],struttura:st,mode:m});
 }
 function apriEvento(id,def,agg){
   chiudiPop();
@@ -103,7 +103,7 @@ function apriEvento(id,def,agg){
   const inList=!val.luogo||S.luoghi.some(l=>l.nome+(l.ind?', '+l.ind:'')===val.luogo);
   const nPers=st?(st.unita?st.unita.flat().length:st.gruppi.flatMap(g=>g.unita).flat().length):0;
   const dr=`<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo?(st?'Inserisci nel calendario':'Nuovo evento'):'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
-    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Preparazione e celebrazione':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
+    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Gruppo unico':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
     ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="fld"><label>${tipo==='altro'?'Data o intervallo di date':'Data'}</label>${dpHtml('ev-data',val.data,val.data2,{single:tipo!=='altro',idEnd:'ev-data2',label:'Data dell\'evento'})}</div>
@@ -128,7 +128,7 @@ function apriEvento(id,def,agg){
   $('#ev-ok').addEventListener('click',async()=>{
     const luogo=$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value;
     const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
-    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'?'Preparazione della celebrazione':tipo==='martedi'?'Gruppi nelle case':'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
+    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'||tipo==='martedi'?incTipoNome(tipo):'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
     if(st){if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}}else o.membri=e?e.membri:[];
     const btn=$('#ev-ok'),mk=$('#ev-marca'),marca=!!(mk&&mk.checked);btn.disabled=true;
     const x=await pubblicaLista([{o,e}],marca,{prog:()=>{btn.textContent='Salvataggio…'}});
@@ -144,9 +144,9 @@ function apriEvento(id,def,agg){
       chiudiHost();rendiCal();rinfresca();stato();toast(tolte?'Evento eliminato; marcatura dei fratelli tolta.':'Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
 }
 function caricaEvento(e){
-  const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);
-  if(m==='sab'){S.serie={b:[],i:0};const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
-  else{S.serieM={b:[],i:0};const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);if(serAttiva())serieEsci(m);
+  if(m==='sab'){const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  else{const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
   S.hist[m]={u:[],r:[]};chiudiHost();impostaModo(m);mostra('sorteggio');toast('Gruppi caricati nel sorteggio: modifica e poi «Aggiorna evento».');
 }
 

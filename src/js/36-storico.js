@@ -87,9 +87,12 @@ function testoMarcatura(g){const an=stAnteprima(g.map(x=>x.ids)),tot=new Set(g.f
   h+=uno?`<p>Tutti i fratelli del gruppo (<b>${g[0].ids.length}</b>) verranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso.</p>`
     :`<p>I fratelli di <b>${g.length}</b> sorteggi unici (<b>${tot}</b> fratelli) verranno marcati come «Preparato nel ciclo», in ordine di data, e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso.</p>`;
   h+=`<p class="mut cnf-l">${uno?elencoNomi(g[0].ids,20):g.map(x=>`${x.n!=null?'Sorteggio '+x.n+' · ':''}${dataIt(x.data)}: ${elencoNomi(x.ids,8)}`).join('<br>')}</p>`;
-  an.forEach((r,i)=>{const pre=uno?'':`Sorteggio ${g[i].n!=null?g[i].n:i+1} (${dataIt(g[i].data)}): `;
+  const etg=i=>`Sorteggio ${g[i].n!=null?g[i].n:i+1} (${dataIt(g[i].data)})`;let dove=new Map();
+  an.forEach((r,i)=>{const pre=uno?'':etg(i)+': ';
     if(r.chiude)h+=`<p class="cnf-a">${pre}con questo gruppo il ciclo si conclude e ne inizia uno nuovo.${r.nuovi.length?` Contano già per il nuovo ciclo: ${elencoNomi(r.nuovi)}.`:''}</p>`;
-    if(r.gia.length)h+=`<p class="cnf-w">${pre}${r.gia.length===1?'risulta già marcato':'risultano già marcati'} nel ciclo in corso: <b>${elencoNomi(r.gia)}</b>. Prepareranno due volte nello stesso ciclo: se non è voluto, annulla e modifica il gruppo.</p>`});
+    if(r.gia.length){const prec=r.gia.filter(id=>dove.has(id)),ciclo=r.gia.filter(id=>!dove.has(id));
+      h+=`<p class="cnf-w">${pre}${r.gia.length===1?'risulta già marcato':'risultano già marcati'}${ciclo.length?` nel ciclo in corso: <b>${elencoNomi(ciclo)}</b>`:''}${prec.length?`${ciclo.length?'; ':' '}${[...new Set(prec.map(id=>dove.get(id)))].map(k=>`nel ${etg(k)}: <b>${elencoNomi(prec.filter(id=>dove.get(id)===k))}</b>`).join('; ')}`:''}. ${r.gia.length===1?'Preparerebbe':'Prepareranno'} due volte nello stesso ciclo: se non è voluto, annulla e modifica il gruppo.</p>`}
+    if(r.chiude){dove=new Map();r.nuovi.forEach(id=>dove.set(id,i))}else g[i].ids.forEach(id=>{if(!dove.has(id)||r.gia.includes(id))dove.set(id,i)})});
   return h}
 /* Sequenza di conferma: (1) marcatura, se attiva; (2) pubblicazione. Restituisce true solo se entrambe sono confermate. */
 async function confermePubblicazione(o){/* o: {marca, gruppi:[{ids,data,n}], n:eventi, agg:aggiorna, titolo, data} */

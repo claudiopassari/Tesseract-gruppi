@@ -18,9 +18,6 @@ const motivoPool=(u,m)=>motivoNo(u,m==='sab'?parSab():parMar(),m)||(m==='mar'?'N
 /* Ciclo di preparazione: mappa id -> 1 se ha già preparato nel ciclo. */
 const statoCiclo=()=>new Map(S.persone.map(p=>[p.id,p.ciclo?1:0]));
 const idCiclo=p=>attiva(p)&&!p.escludi&&p.dispS!==false&&!p.ruoli.carisma;
-function applicaReg(st,b){const ids=b.cont[0].unita.flat(),rem=new Set(b.remIds||[]);
-  if(b.wrap){st.forEach((v,k)=>st.set(k,0));ids.forEach(id=>{if(!rem.has(id))st.set(id,1)})}else ids.forEach(id=>st.set(id,1));
-  const E=S.persone.filter(idCiclo);if(E.length&&E.every(p=>st.get(p.id)===1))st.forEach((v,k)=>st.set(k,0))}
 /* Vincoli in ordine di priorità: responsabile, casa, macchina, cantore. Ogni vincolo ha una catena di criteri (il primo è il preferito). */
 function criteri(o){const c=[],cg=[];
   if(o.idon&&o.rc)cg.push(i=>i.idon&&i.coppia,i=>i.idon);else if(o.idon)cg.push(i=>i.idon);else if(o.rc)cg.push(i=>i.coppia);
@@ -64,7 +61,7 @@ function genSab(o,st,opz){opz=opz||{};
   if(cOn){const da=lib.filter(u=>u.every(id=>!st.get(id))),nDa=da.reduce((s,u)=>s+u.length,0);
     if(nDa<dim-tot){
       if(opz.wrap==='no'){pool=da;msg.push(`Gruppo ridotto: restano solo ${nDa} fratelli da preparare nel ciclo.`)}
-      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));msg.push(o.ciclo?(nDa?`Il ciclo si conclude con questo gruppo (${nDa} fratelli rimanenti incluse); ne inizia uno nuovo.`:'Il ciclo era concluso: ne inizia uno nuovo.'):(nDa?`Nella serie restano solo ${nDa} fratelli non ancora estratti: sono incluse e il gruppo è completato con fratelli già estratti.`:'Nella serie sono state estratte tutte i fratelli disponibili: si riparte da capo.'))}
+      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));if(!o.ciclo)msg.push(nDa?`Nella serie restano solo ${nDa} fratelli non ancora estratti: sono inclusi e il gruppo è completato con fratelli già estratti.`:'Nella serie sono stati estratti tutti i fratelli disponibili: si riparte da capo.')}
       else return {chiedi:nDa}}
     else pool=da}
   const dentro=u=>gr.includes(u),lim=u=>tot+u.length<=dim+o.tol;
@@ -120,38 +117,18 @@ function genMar(o,opz){opz=opz||{};
 const indiceCas=()=>null;
 const msgHtml=b=>{const w=[...(b.msg||[])],er=b.univ?integrita(b):[];if(er.length)w.push('Controllo di integrità non superato: '+er.slice(0,3).join(', '));return w.map(x=>` · <span class="w">${esc(x)}</span>`).join('')};
 function chiediScelta(titolo,testo,bott){return new Promise(ris=>{modale(`<h2>${titolo}</h2><p style="line-height:1.55;margin:.5rem 0 1rem">${testo}</p><div class="row" style="justify-content:flex-end">${bott.map(([v,t,c])=>`<button class="btn ${c||''}" data-r="${v}" type="button">${t}</button>`).join('')}</div>`,h=>{h.onclick=e=>{const b=e.target.closest('[data-r]');if(b){h.onclick=null;chiudiHost();ris(b.dataset.r)}}},true)})}
-function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;return se.b.length>1?se.b.map(e=>e.board):[S.board.sab]}
 /* Esecuzione del sorteggio */
 async function sorteggia(){
-  if(!S.persone.some(attiva)){toast('Nessun fratello attiva nell\'elenco: aprire un file o importare un elenco.');return}
-  if(S.mode==='sab'){const o=parSab(),n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;
-    try{
-      if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepPesi(o.fonte||'tutti',o.orz||36)):null;
-        for(let k=0;k<n;k++){const bd=conIntegrita(()=>genSab(o,new Map(st),{wrap:'si',serie:true,abb}));applicaReg(st,bd);if(abb)cpAggiungi(abb,bd.cont[0].unita.flat());
-          if(o.flag){const rip=bd.cont[0].unita.filter(u=>u.some(id=>{const p=S.persone.find(x=>x.id===id);return p&&p.forza})&&u.some(id=>vist.has(id)));if(rip.length)bd.msg.push(`«Sempre incluso»: ${rip.map(unitLabel).join(', ')} già incluso in un sorteggio precedente della serie.`)}
-          bd.cont[0].unita.flat().forEach(id=>vist.add(id));
-          b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
-        S.serie={b,i:0};S.board.sab=b[0].board;S.hist.sab=b[0].hist}
-      else{S.serie={b:[],i:0};
-        const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
-        let bd=gen();
-        if(bd.chiedi){const r=await chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${bd.chiedi}</b> fratelli che non hanno ancora preparato nel ciclo, meno dei <b>${o.dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti, il ciclo si conclude e ne inizia uno nuovo; il gruppo è completato con altri fratelli.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']]);if(r==='annulla')return;bd=gen(r)}
-        S.board.sab=bd;S.hist.sab={u:[],r:[]}}
+  if(!S.persone.some(attiva)){toast('Nessun fratello attivo nell\'elenco: aprire un file o importare un elenco.');return}
+  if(serAttiva()){await serieSorteggia();return}
+  if(S.mode==='sab'){const o=parSab();
+    try{const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
+      let bd=gen();
+      if(bd.chiedi){const r=await chiediFineCiclo(bd.chiedi,o.dim);if(r==='annulla')return;bd=gen(r)}
+      S.board.sab=bd;S.hist.sab={u:[],r:[]}
     }catch(e){errore(e);return}}
-  else{const o=parMar(),n=Math.max(1,Math.min(10,Math.round(+$('#m-nser').value||1)));$('#m-nser').value=n;
-    try{
-      if(n>1){const date=martediSerie(n),b=[],abbS=new Map(o.abb?coprepPesi(o.fonte||'tutti',o.orz||36):[]),serS=new Map(),usati=new Set();
-        const nRip=(m,ids)=>{const ks=[...new Set(ids.map(hkId).filter(Boolean))];let c=0;for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++){if(m.get(ks[x]<ks[y]?ks[x]+'|'+ks[y]:ks[y]+'|'+ks[x]))c++}return c};
-        const valuta=bd=>{let rp=0,rr=0;bd.cont.slice(0,-1).forEach(c=>{rp+=nRip(serS,c.unita.flat());if(c.resp&&usati.has(c.resp))rr++});return {rp,rr,pt:rp+rr*6}};
-        for(let k=0;k<n;k++){let bd=null,v=null;for(let tn=0;tn<(k?15:1);tn++){const x=conIntegrita(()=>genMar(o,{abb:abbS,serie:true,refUsati:usati})),y=valuta(x);if(!v||y.pt<v.pt){bd=x;v=y}if(v.pt===0)break}
-          const rp=v.rp,rr=v.rr;
-          bd.cont.slice(0,-1).forEach(c=>{cpAggiungi(abbS,c.unita.flat());cpAggiungi(serS,c.unita.flat());if(c.resp)usati.add(c.resp)});
-          if(k>0&&rp)bd.msg.push(`${rp} abbinamenti di famiglie già presenti in un sorteggio precedente della serie.`);
-          if(k>0&&rr)bd.msg.push(`${rr} referenti già scelti in un sorteggio precedente della serie: idonei non sufficienti.`);
-          b.push({board:bd,hist:{u:[],r:[]},data:date[k]})}
-        S.serieM={b,i:0};S.board.mar=b[0].board;S.hist.mar=b[0].hist}
-      else{S.serieM={b:[],i:0};S.board.mar=conIntegrita(()=>genMar(o,{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}
-    }catch(e){errore(e);return}}
-  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} fratelli`):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni in gruppi`:`Distribuzione in ${b.cont.length-1} gruppi`));aggiornaIndicatore()}
+  else{const o=parMar();
+    try{S.board.mar=conIntegrita(()=>genMar(o,{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}catch(e){errore(e);return}}
+  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?`Gruppo unico: ${b.cont[0].unita.flat().length} fratelli`:`Distribuzione in ${b.cont.length-1} gruppi`);aggiornaIndicatore()}
   if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));rendiBoard(S.mode);
-  toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni creata.`:'Gruppi creati.'))}
+  toast(S.mode==='sab'?'Gruppo estratto.':'Gruppi creati.')}

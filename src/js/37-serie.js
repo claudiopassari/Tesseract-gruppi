@@ -1,0 +1,168 @@
+/* ---- v0.67: serie, il terzo tipo di sorteggio ----
+   S.serie = {b:[passo], i:indice del passo aperto, blocco:indice dell'ultimo passo bloccato a fine ciclo (-1 nessuno)}.
+   passo = {tipo:'sab'|'mar', data:'AAAA-MM-GG', board, hist, lock:[chiavi], conf:bool}. I passi sono sempre in ordine di data.
+   Ogni passo si sorteggia e si modifica con la lavagna normale (S.board[tipo] è il passo aperto); i parametri sono quelli delle schede
+   «Gruppo unico» e «Distribuzione». La marcatura provvisoria (invisibile) si ricalcola su tutta la serie a ogni modifica: le marcature
+   vere si scrivono solo alla pubblicazione (v0.66). La serie resta in memoria: non è nel file dati.
+   Solo dichiarazioni di funzione e var: le funzioni servono anche a moduli caricati prima. */
+var SER_MAX=20,SER_MIN=2;
+function SER_TIPI(){return ({sab:'Gruppo unico · '+incNome('sab'),mar:'Distribuzione · '+incNome('mar')})}
+function serProssima(tipo,dopo){const d=dopo?new Date(dopo+'T12:00:00'):new Date();d.setHours(12,0,0,0);const w=incDow(tipo);d.setDate(d.getDate()+((w-d.getDay()+7)%7||7));return ymd(d)}
+function serPasso(tipo,data){return {tipo,data,board:null,hist:{u:[],r:[]},lock:[],conf:false}}
+/* Righe predefinite: tipi alternati (prima la distribuzione), date dal giorno impostato per ciascun tipo, poi in ordine di data. */
+function serieNuova(n){const b=[],ult={sab:null,mar:null};for(let k=0;k<n;k++){const t=k%2?'sab':'mar',d=serProssima(t,ult[t]);ult[t]=d;b.push(serPasso(t,d))}
+  b.sort((x,y)=>x.data.localeCompare(y.data));return {b,i:0,blocco:-1}}
+function serAttiva(){return S.srt==='ser'}
+function serCorr(){return S.serie.b[S.serie.i]||null}
+/* Il passo aperto vive in S.board/S.hist/S.lock: prima di ogni operazione sulla serie lo si riporta nel passo. */
+function serSalva(){const p=serCorr();if(!p||!serAttiva())return;p.board=S.board[p.tipo];p.hist=S.hist[p.tipo];p.lock=[...S.lock]}
+function serCarica(i){const se=S.serie;se.i=Math.max(0,Math.min(i,se.b.length-1));const p=se.b[se.i];S.mode=p.tipo;
+  S.board={sab:null,mar:null};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.board[p.tipo]=p.board;S.hist[p.tipo]=p.hist;S.lock.clear();(p.lock||[]).forEach(k=>S.lock.add(k));S.sel=null;MULTI.clear();aggModoVis()}
+function boardValido(b){return !b||b.cont.every(c=>c.unita.every(u=>u.every(id=>S.byId.has(id))))}
+function serieEntra(){if(serAttiva())return;S.sing={board:S.board,hist:S.hist,lock:[...S.lock],mode:S.mode};S.srt='ser';
+  if(!S.serie||!Array.isArray(S.serie.b)||!S.serie.b.length)S.serie=serieNuova(SER_MIN);if(S.serie.blocco==null)S.serie.blocco=-1;
+  S.serie.b.forEach(p=>{if(!boardValido(p.board)){p.board=null;p.conf=false;p.hist={u:[],r:[]}}});
+  serCarica(S.serie.i||0)}
+/* Azzeramento dei sorteggi (elenco cambiato, nuovo file): si esce dalla serie senza ripristinare i sorteggi singoli. */
+function serieAzzera(){if(serAttiva()){S.srt='sab';S.mode='sab';S.sing=null;try{aggModoVis()}catch(e){}}S.serie=null}
+function serieEsci(m){if(!serAttiva())return;serSalva();S.srt=m||'sab';const g=S.sing||{board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:[]};
+  S.board=g.board;S.hist=g.hist;['sab','mar'].forEach(t=>{if(!boardValido(S.board[t])){S.board[t]=null;S.hist[t]={u:[],r:[]}}});S.lock.clear();g.lock.forEach(k=>S.lock.add(k));S.sing=null;S.sel=null;MULTI.clear()}
+/* ---- Analisi: marcatura provvisoria in ordine di data, fine del ciclo e conflitti (chi preparerebbe due volte nello stesso ciclo) ----
+   Parte dal ciclo reale (quello che la pubblicazione aggiornerà). Per ogni passo di gruppo unico: r = marcaGruppo, conflitti con il
+   passo precedente della serie in cui il fratello è stato marcato (o «pubblicazione precedente»), e il passo successivo che lo ripete. */
+function serieAnalisi(){const se=S.serie,out=se.b.map(()=>null);let s=cicloSet(),dove=new Map();
+  se.b.forEach((p,i)=>{if(p.tipo!=='sab'||!p.board)return;const ids=[...new Set(p.board.cont[0].unita.flat())].filter(id=>S.byId.has(id)),r=marcaGruppo(s,ids);
+    const conf=r.gia.map(id=>({id,prec:dove.has(id)?dove.get(id):null}));
+    conf.forEach(c=>{if(c.prec!=null&&out[c.prec])out[c.prec].ripete.push({id:c.id,succ:i})});
+    out[i]={r,conf,ripete:[]};
+    if(r.chiude){dove=new Map();r.nuovi.forEach(id=>dove.set(id,i))}else ids.forEach(id=>{if(!dove.has(id)||conf.some(c=>c.id===id))dove.set(id,i)});
+    s=r.set});
+  return out}
+/* Stato del ciclo da usare per sorteggiare il passo i: in modalità «Ciclo» il ciclo reale più i passi precedenti della serie;
+   in «Libero» solo i passi precedenti (evita di ripetere chi è già uscito nella serie). */
+function serStatoPrima(i,ciclo){let s=ciclo?cicloSet():new Set();S.serie.b.slice(0,i).forEach(p=>{if(p.tipo==='sab'&&p.board)s=marcaGruppo(s,p.board.cont[0].unita.flat().filter(id=>S.byId.has(id))).set});
+  return new Map(S.persone.map(p=>[p.id,s.has(p.id)?1:0]))}
+function serEtic(i){const p=S.serie.b[i];return `sorteggio ${i+1} (${dCorta(p.data)})`}
+/* Segni sui fratelli del passo aperto (o del gruppo unico singolo): conflitti, ripetizioni, chi chiude e chi apre il ciclo. */
+function segniSab(b){const M=new Map(),note=[];if(!b)return {M,note};
+  const keyDi=id=>{const u=b.cont[0].unita.find(x=>x.includes(id));return u?uk(u):null};
+  const add=(id,cls,t)=>{const k=keyDi(id);if(k==null)return;const x=M.get(k)||{cls:[],t:[]};if(!x.cls.includes(cls))x.cls.push(cls);if(!x.t.includes(t))x.t.push(t);M.set(k,x)};
+  let a=null;
+  if(serAttiva()){const an=serieAnalisi();a=an[S.serie.i];if(!a)return {M,note};
+    a.conf.forEach(c=>add(c.id,'cfl',c.prec!=null?`già marcato nel ${serEtic(c.prec)}`:'già marcato nel ciclo in corso'));
+    a.ripete.forEach(c=>add(c.id,'cfa',`di nuovo nel ${serEtic(c.succ)}`))}
+  else{if(!parSab().ciclo)return {M,note};const ids=[...new Set(b.cont[0].unita.flat())].filter(id=>S.byId.has(id));a={r:marcaGruppo(cicloSet(),ids)};
+    a.r.gia.forEach(id=>add(id,'cfl','già marcato nel ciclo in corso'))}
+  const r=a.r;
+  if(r.chiude){r.fin.forEach(id=>add(id,'cfin','chiude il ciclo'));r.nuovi.forEach(id=>add(id,'cnuo','apre il nuovo ciclo'));
+    note.push(`<span class="cnota">Con questo gruppo il ciclo si conclude e ne inizia uno nuovo: ${r.fin.length?`chiudono il ciclo ${esc(nomiIds(r.fin).join(', '))}`:'nessuno da preparare'}${r.nuovi.length?`; aprono il nuovo ciclo ${esc(nomiIds(r.nuovi).join(', '))}`:''}.</span>`)}
+  const nc=a.conf?a.conf.length:r.gia.length;
+  if(nc)note.push(`<span class="w">${nc===1?'1 fratello preparerebbe':nc+' fratelli preparerebbero'} due volte nello stesso ciclo (in rosso)</span>`);
+  return {M,note}}
+/* ---- Sorteggio del passo aperto ---- */
+async function chiediFineCiclo(n,dim){return chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${n}</b> fratelli che non hanno ancora preparato nel ciclo, meno dei <b>${dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti; con questo gruppo il ciclo si conclude e ne inizia uno nuovo. Il gruppo è completato con fratelli che hanno già preparato, che contano per il nuovo ciclo.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']])}
+function serAbb(i,base){const m=new Map(base||[]);S.serie.b.slice(0,i).forEach(p=>{if(!p.board)return;p.board.cont.slice(0,p.tipo==='sab'?1:-1).forEach(c=>cpAggiungi(m,c.unita.flat()))});return m}
+async function serieSorteggia(){serSalva();const se=S.serie,i=se.i,p=se.b[i];if(!p)return;
+  if(i<=se.blocco){toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');return}
+  try{
+    if(p.tipo==='sab'){const o=parSab(),abb=o.abb?serAbb(i,coprepPesi(o.fonte||'tutti',o.orz||36)):null;
+      const gen=w=>conIntegrita(()=>genSab(o,serStatoPrima(i,o.ciclo),{prev:p.board,locks:S.lock,wrap:w,serie:true,abb}));
+      let bd=gen();if(bd.chiedi){const r=await chiediFineCiclo(bd.chiedi,o.dim);if(r==='annulla')return;bd=gen(r)}
+      p.board=bd}
+    else{const o=parMar(),abb=serAbb(i,o.abb?coprepPesi(o.fonte||'tutti',o.orz||36):null),serS=serAbb(i,null),usati=new Set();
+      se.b.slice(0,i).forEach(q=>{if(q.tipo==='mar'&&q.board)q.board.cont.slice(0,-1).forEach(c=>{if(c.resp!=null)usati.add(c.resp)})});
+      const nRip=ids=>{const ks=[...new Set(ids.map(hkId).filter(Boolean))];let c=0;for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++)if(serS.get(ks[x]<ks[y]?ks[x]+'|'+ks[y]:ks[y]+'|'+ks[x]))c++;return c};
+      const val=bd=>{let rp=0,rr=0;bd.cont.slice(0,-1).forEach(c=>{rp+=nRip(c.unita.flat());if(c.resp!=null&&usati.has(c.resp))rr++});return {rp,rr,pt:rp+rr*6}};
+      let bd=null,v=null;const tent=serS.size?15:1;
+      for(let t=0;t<tent;t++){const x=conIntegrita(()=>genMar(o,{prev:p.board,locks:S.lock,abb,serie:true,refUsati:usati})),y=val(x);if(!v||y.pt<v.pt){bd=x;v=y}if(v.pt===0)break}
+      if(v.rp)bd.msg.push(`${v.rp} abbinamenti di famiglie già presenti in un sorteggio precedente della serie.`);
+      if(v.rr)bd.msg.push(`${v.rr} referenti già scelti in un sorteggio precedente della serie: idonei non sufficienti.`);
+      p.board=bd}
+  }catch(e){errore(e);return}
+  p.hist={u:[],r:[]};p.conf=false;serCarica(i);
+  registra('sorteggio',`Serie, ${serEtic(i)}: ${p.tipo==='sab'?'gruppo unico di '+p.board.cont[0].unita.flat().length+' fratelli':'distribuzione in '+(p.board.cont.length-1)+' gruppi'}`);
+  if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));
+  serieRendi();toast(`Sorteggio ${i+1} di ${se.b.length} estratto.`)}
+/* ---- Navigazione, conferma, blocco ---- */
+function serPrimoVuoto(){const k=S.serie.b.findIndex(p=>!p.board);return k<0?S.serie.b.length-1:k}
+function serieVai(i){serSalva();if(i>serPrimoVuoto()){toast('Si procede in ordine: prima i sorteggi precedenti.');return}serCarica(i);serieRendi()}
+async function serieConferma(){serSalva();const se=S.serie,i=se.i,p=se.b[i];if(!p||!p.board){toast('Prima sorteggia questo passo.');return}
+  p.conf=true;
+  if(p.tipo==='sab'&&se.blocco<i){const a=serieAnalisi()[i];
+    if(a&&a.r.chiude){const r=await chiediScelta('Fine del ciclo',`Con il ${serEtic(i)} il ciclo di preparazione si conclude e ne inizia uno nuovo.<br><br>Confermi che i sorteggi da 1 a ${i+1} non si modificano più? Le marcature saranno scritte solo alla pubblicazione. Se in seguito modifichi uno di questi sorteggi, quelli successivi saranno scartati e rifatti.`,[['no','Non bloccare'],['si','Conferma e blocca','pri']]);
+      if(r==='si'){se.blocco=i;se.b.slice(0,i+1).forEach(q=>{if(q.board)q.conf=true});registra('sorteggio',`Serie bloccata fino al ${serEtic(i)} (fine del ciclo)`)}}}
+  if(i+1<se.b.length){serCarica(i+1);serieRendi();if(!se.b[i+1].board)await serieSorteggia()}
+  else{serieRendi();toast('Serie completa: controlla e pubblica con «Pubblica la serie».')}}
+function serieIndietro(){if(S.serie.i>0)serieVai(S.serie.i-1)}
+async function serieSblocca(){const se=S.serie,i=se.i;if(i>se.blocco)return;
+  const dopo=se.b.slice(i+1).filter(p=>p.board).length;
+  const r=await chiediScelta('Modificare un sorteggio bloccato?',`Il ${serEtic(i)} è bloccato a fine ciclo. Modificandolo, il blocco si toglie da qui in avanti${dopo?` e i ${dopo} sorteggi successivi saranno scartati e da rifare (il ciclo va ricalcolato)`:''}.`,[['no','Annulla'],['si','Sblocca e modifica','pri']]);
+  if(r!=='si')return;serSalva();se.blocco=i-1;se.b.forEach((p,j)=>{if(j>i){p.board=null;p.conf=false;p.hist={u:[],r:[]};p.lock=[]}});se.b[i].conf=false;
+  registra('sorteggio',`Serie sbloccata dal ${serEtic(i)}: ${dopo} sorteggi successivi scartati`);serCarica(i);serieRendi()}
+/* Una modifica al passo aperto è consentita? (bloccato a fine ciclo: no) */
+function lavBloccata(avvisa){if(!serAttiva()||S.serie.i>S.serie.blocco)return false;if(avvisa)toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');return true}
+/* ---- Righe: numero, tipo, data ---- */
+function serRiordina(){const se=S.serie,cur=se.b[se.i],prima=se.b.map(p=>p);se.b.sort((x,y)=>x.data.localeCompare(y.data));se.i=Math.max(0,se.b.indexOf(cur));
+  if(se.b.some((p,j)=>p!==prima[j])&&se.blocco>=0){se.blocco=-1;toast('Le date hanno cambiato l\'ordine dei sorteggi: il blocco di fine ciclo è stato tolto.')}
+  return se.b.some((p,j)=>p!==prima[j])}
+function serieNumero(n){serSalva();const se=S.serie;n=Math.max(SER_MIN,Math.max(se.blocco+1,Math.min(SER_MAX,Math.round(+n||SER_MIN))));
+  while(se.b.length<n){const u=se.b[se.b.length-1],t=u.tipo==='sab'?'mar':'sab',d=serProssima(t,u.data);se.b.push(serPasso(t,d))}
+  if(se.b.length>n){se.b.length=n;if(se.i>=n)serCarica(n-1)}
+  serRiordina();serCarica(se.i);serieRendi()}
+function serieTipo(i,t){serSalva();const se=S.serie,p=se.b[i];if(!p||i<=se.blocco||p.tipo===t)return;const aveva=!!p.board;
+  p.tipo=t;p.board=null;p.conf=false;p.hist={u:[],r:[]};p.lock=[];serCarica(se.i);serieRendi();if(aveva)toast(`Sorteggio ${i+1}: tipo cambiato, il sorteggio va rifatto.`)}
+function serieData(i,d){serSalva();const se=S.serie,p=se.b[i];if(!p||!d||p.data===d)return;p.data=d;const mosso=serRiordina();serCarica(se.i);serieRendi();if(mosso)toast('Sorteggi riordinati per data.')}
+/* ---- Disegno: pannello delle righe e intestazione della lavagna ---- */
+function serStatoTxt(p,j){const se=S.serie;if(p.board&&p.board.eventoId&&S.eventi.some(e=>e.id===p.board.eventoId))return 'pubblicato';if(j<=se.blocco)return 'bloccato';if(p.conf)return 'confermato';return p.board?'sorteggiato':'da sorteggiare'}
+function serieRendi(){if(serAttiva())rendiBoard(S.mode)}
+/* Pannello delle righe: chiamato da rendiBoard a ogni modifica, così stato e conflitti restano aggiornati. */
+function serieRighe(){if(!serAttiva())return;const se=S.serie,an=serieAnalisi(),T=SER_TIPI(),pv=serPrimoVuoto(),el=$('#sx-righe');if(!el)return;
+  $('#sx-num').value=se.b.length;$('#sx-meno').disabled=se.b.length<=Math.max(SER_MIN,se.blocco+1);$('#sx-piu').disabled=se.b.length>=SER_MAX;
+  el.innerHTML=se.b.map((p,j)=>{const a=an[j],nc=a?a.conf.length:0,bl=j<=se.blocco;
+    return `<div class="sxr${j===se.i?' on':''}${bl?' bl':''}" data-sx="${j}"><button class="sxn" type="button" data-sxv="${j}" title="Apri il sorteggio ${j+1}"${j>pv?' disabled':''}>${j+1}</button>
+      <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j+1}"${bl?' disabled':''}>${['sab','mar'].map(t=>`<option value="${t}"${p.tipo===t?' selected':''}>${esc(T[t])}</option>`).join('')}</select>
+      <span class="sxd">${dpHtml(null,p.data,null,{single:true,attr:`data-sxd="${j}"`,label:'Data del sorteggio '+(j+1)})}</span>
+      <small class="sxs">${serStatoTxt(p,j)}${a&&a.r.chiude?' · fine ciclo':''}${nc?` · <b class="w">${nc} due volte</b>`:''}</small></div>`}).join('');
+  iniDP(el);el.querySelectorAll('[data-sxd]').forEach(x=>{const w=x.closest('.dp'),b=w&&w.querySelector('.dpb');if(b&&+x.dataset.sxd<=se.blocco)b.disabled=true});
+  const p=serCorr();$('#sx-ind').disabled=se.i===0;$('#sx-conf').disabled=!p||!p.board;$('#sx-conf').textContent=se.i+1<se.b.length?'Conferma e prosegui':'Conferma l\'ultimo'}
+function serieTesta(){if(!serAttiva())return '';const se=S.serie,p=serCorr(),T=SER_TIPI(),an=serieAnalisi(),tot=an.reduce((n,a)=>n+(a?a.conf.length:0),0);
+  const nav=`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((q,j)=>`<button class="chip${j===se.i?' on':''}${an[j]&&an[j].conf.length?' cflc':''}" data-sxv="${j}" type="button" role="tab" aria-selected="${j===se.i}"${j>serPrimoVuoto()?' disabled':''} title="${esc(T[q.tipo])} · ${serStatoTxt(q,j)}">${j+1} · ${q.tipo==='sab'?esc(incSig('sab')):esc(incSig('mar'))} · ${dCorta(q.data)}${q.conf?' ✓':''}</button>`).join('')}</div>`;
+  const bl=se.i<=se.blocco;
+  return nav+`<div class="sxh"><b>Sorteggio ${se.i+1} di ${se.b.length}</b> · ${esc(T[p.tipo])} · ${esc(fmtData(new Date(p.data+'T12:00:00')))}${bl?' · <span class="w">bloccato a fine ciclo</span> <button class="btn sm" id="sx-sblocca" type="button">Sblocca e modifica</button>':''}${tot?` · <span class="w">${tot===1?'1 fratello prepara':tot+' fratelli preparano'} due volte nello stesso ciclo</span>`:''}</div>
+    <div class="row sxbar solo-tel"><button class="btn sm" data-sxa="ind" type="button"${se.i===0?' disabled':''}>Indietro</button><button class="btn sm pri" data-sxa="conf" type="button"${p.board?'':' disabled'}>${se.i+1<se.b.length?'Conferma e prosegui':'Conferma l\'ultimo'}</button></div>`}
+function serieVuoto(){const p=serCorr();return `<div class="card vuoto">${ic('shuffle')}Sorteggio ${S.serie.i+1} di ${S.serie.b.length} non ancora estratto.<br><span style="font-size:.85rem">Premi «Sorteggia» (F9): si usano i parametri della scheda «${p&&p.tipo==='mar'?'Distribuzione':'Gruppo unico'}».</span></div>`}
+/* ---- Pubblicazione della serie: una sola operazione, con le conferme della v0.66 ---- */
+function pubblicaSerieX(){serSalva();const se=S.serie;if(se.b.some(p=>!p.board)){toast('Prima sorteggia tutti i passi della serie.');return}
+  const ha={sab:se.b.some(p=>p.tipo==='sab'),mar:se.b.some(p=>p.tipo==='mar')},T=SER_TIPI(),l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
+  const fin=o=>{const [h,mi]=String(o||'21:00').split(':').map(Number);return `${z2((h+2)%24)}:${z2(mi)}`};
+  const blocco=t=>`<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(incNome(t))}"></div>
+    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${S.impost.orari[t]||'21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${fin(S.impost.orari[t])}"></div></div></div>`;
+  modale(`<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
+    ${ha.sab?blocco('sab'):''}${ha.mar?blocco('mar'):''}
+    <div class="fld"><label for="sp-luogo">Luogo</label><select id="sp-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
+    <div class="fld" id="sp-alt-w" hidden><input type="text" id="sp-alt" placeholder="Nome e indirizzo"></div>
+    <div class="sxpl">${se.b.map((p,j)=>{const ex=p.board.eventoId&&S.eventi.some(e=>e.id===p.board.eventoId),gia=S.eventi.some(e=>e.tipo===(p.tipo==='sab'?'sabato':'martedi')&&e.inizio.slice(0,10)===p.data&&e.id!==p.board.eventoId);
+      return `<div><b>${j+1}</b> ${esc(T[p.tipo])} · ${dataIt(p.data)}${ex?' <small class="mut">sarà aggiornato</small>':''}${gia?' <small class="w">esiste già un evento dello stesso tipo in questa data</small>':''}</div>`}).join('')}</div>
+    ${ha.sab?'<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>':''}
+    <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,h=>{
+    h.querySelector('.modal').classList.add('sxm');
+    $('#sp-luogo',h).addEventListener('change',ev=>{$('#sp-alt-w',h).hidden=ev.target.value!=='__alt'});
+    $('#sp-ok',h).addEventListener('click',async()=>{const b=$('#sp-ok',h),luogo=$('#sp-luogo',h).value==='__alt'?$('#sp-alt',h).value.trim():$('#sp-luogo',h).value;b.disabled=true;
+      const items=se.b.map((p,j)=>{const tp=p.tipo==='sab'?'sabato':'martedi';if(p.tipo==='mar')sincResp(p.board);
+        const st=p.tipo==='sab'?{unita:p.board.cont[0].unita.map(u=>u.slice())}:{gruppi:p.board.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))};
+        const o={tipo:tp,titolo:$('#sp-tit-'+p.tipo,h).value.trim()||incNome(p.tipo),inizio:p.data+'T'+($('#sp-ini-'+p.tipo,h).value||'21:00'),fine:p.data+'T'+($('#sp-fin-'+p.tipo,h).value||'23:00'),luogo,descrizione:testoStruttura(Object.assign({tipo:tp},st))};
+        if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}
+        return {o,e:p.board.eventoId?S.eventi.find(v=>v.id===p.board.eventoId)||null:null,n:j+1}});
+      const mk=$('#sp-marca',h),x=await pubblicaLista(items,!!(mk&&mk.checked),{prog:k=>{b.textContent=`Pubblicazione ${k+1}/${se.b.length}…`}});
+      if(!x){b.disabled=false;return}
+      x.fatti.forEach(f=>{se.b[f.x.n-1].board.eventoId=f.r.id});
+      if(x.err){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;serieRendi();if(x.fatti.length)toast(`Inseriti ${x.fatti.length} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(x.err);return}
+      chiudiHost();rendiCal();rinfresca();serieRendi();toast(testoEsito(x,x.fatti.length))})})}
+/* ---- Eventi del pannello ---- */
+{const pn=document.getElementById('par-ser');if(pn){
+  pn.addEventListener('click',e=>{const v=e.target.closest('[data-sxv]');if(v){serieVai(+v.dataset.sxv);return}
+    if(e.target.closest('#sx-meno'))serieNumero(S.serie.b.length-1);else if(e.target.closest('#sx-piu'))serieNumero(S.serie.b.length+1);
+    else if(e.target.closest('#sx-conf'))serieConferma();else if(e.target.closest('#sx-ind'))serieIndietro()});
+  pn.addEventListener('change',e=>{const t=e.target;if(t.id==='sx-num')serieNumero(t.value);else if(t.dataset.sxt!=null)serieTipo(+t.dataset.sxt,t.value);else if(t.dataset.sxd!=null)serieData(+t.dataset.sxd,t.value)})}
+  const bs=document.getElementById('b-ser');if(bs)bs.addEventListener('click',e=>{const v=e.target.closest('[data-sxv]');if(v){serieVai(+v.dataset.sxv);return}if(e.target.closest('#sx-sblocca'))serieSblocca();const x=e.target.closest('[data-sxa]');if(x)(x.dataset.sxa==='conf'?serieConferma:serieIndietro)()})}
+Object.assign(window.__tesseract,{serieNuova,serieEntra,serieEsci,serieAnalisi,serieSorteggia,serieVai,serieConferma,serieIndietro,serieSblocca,serieNumero,serieTipo,serieData,serStatoPrima,segniSab,pubblicaSerieX,lavBloccata,impostaModo,chiediFineCiclo,marcaGruppo,serieAzzera,serPrimoVuoto,idCiclo,costruisciUnita,aggInc});

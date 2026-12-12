@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.67** | Serie: terzo tipo di sorteggio, un passo alla volta, scambio tra gruppi, fine ciclo (specifica sotto). Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
 | **v0.68** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -21,7 +20,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 3 (fatto) | v0.62 (indirizzi e georeferenziazione automatica) | prova a mano con circa 60 persone; v0.62 **stabile** |
 | 4 (fatto) | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
 | 5 (fatto) | v0.65 (revisione inserimento, lessico, colonne PDF) | prova a mano |
-| **6** | v0.66 (marcatura e storico) e v0.67 (serie e mese) | prova a mano; v0.66 **stabile** |
+| 6 (fatto) | v0.66 (marcatura e storico) e v0.67 (serie) | prova a mano (3 persone, una con iPhone, poi circa 60); v0.66 **stabile** |
 | da soli | v0.68 revisione grafica (prima si sceglie tra bozze), v0.69 cruscotto, v0.70 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -80,7 +79,7 @@ Decisioni dell'utente (dicembre 2026). Nessuno usa ancora il programma: foglio E
 - Animazione della marcatura: tagliata.
 - Test: prima del codice un file versione 3 in `compatibilita.js`; poi `tests/storico.js`, `sincronizzazione.js`.
 
-## Specifica: serie (v0.67)
+## Specifica: serie (v0.67, fatta)
 
 Decisioni dell'utente (dicembre 2026). Terminologia: «sorteggio unico» e «distribuzione», più i nomi degli incontri impostati dalla comunità; mai «Eucaristia» o «celebrazione» fissi nei testi.
 
@@ -289,3 +288,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.65.4**: «Unisci come famiglia» con elenco e ricerca (`dlgFamiglia`, `unisciFamiglia` in `10-date.js`), «Salva e unisci come famiglia…» nella maschera per il singolo, segnale forte dei doppioni non più sufficiente da solo; test in `tests/inserimento.js` e `tests/unione.js`.
 
 **v0.66**: marcatura solo alla pubblicazione, con due conferme (marcatura e pubblicazione) e interruttore nella maschera; eliminazione di un evento marcato con domanda sulla marcatura (`stChiediElimina`, `stAnnullabile`); storico delle pubblicazioni nel file dati, schema 4 (`src/js/36-storico.js`: `normStorico`, `pubblicazioni`, `stRecupera`, `marcaGruppo`, `stMarca`, `pubblicaLista`), finestra «Storico» e riga nella scheda; Abbinamenti, pesi e contatore dallo storico; test `tests/storico.js`, `compatibilita.js`, `sincronizzazione.js`.
+
+**v0.67**: serie come terzo tipo di sorteggio (`37-serie.js`: righe numerate con tipo e data, passo per passo con «Conferma e prosegui», marcatura provvisoria ricalcolata da `serieAnalisi`, conflitti evidenziati con `segniSab`, blocco a fine ciclo e «Sblocca e modifica», pubblicazione unica con `pubblicaSerieX` → `pubblicaLista`); avviso di fine ciclo anche nel gruppo unico singolo; tolti i campi «Sorteggi in serie» e la vecchia serie; telefono: lo scorrimento di `#content` non torna più in cima sotto i 1001 px (`26-navigazione.js`), tocco sul fratello → menu, maniglia più ampia; diciture senza «Eucaristia» o «celebrazione» fissi; test `tests/serie.js`.

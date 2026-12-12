@@ -231,7 +231,7 @@ async function tbElimina(){const v=tbRigheVis().filter(r=>TB.sel.has(r)),ps=[];
   const k0=TB.cur&&TB.cur.r!=='nuova'?TB.cur.k:'cognome';
   const rv=tbRigheVis(),i0=Math.max(0,Math.min(...v.map(r=>rv.indexOf(r))));
   sciolte.forEach(q=>{q.coppiaId=null});S.persone=S.persone.filter(p=>!ids.has(p.id));riindicizza();
-  S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();
+  S.board={sab:null,mar:null};serieAzzera();S.lock.clear();
   if(ids.has(S.selId))S.selId=null;
   modificato(uno?'Eliminato: '+nomeC(ps[0]):`Eliminati ${ps.length} fratelli: ${ps.slice(0,3).map(nomeC).join(', ')}${ps.length>3?'…':''}`);
   TB.sel.clear();TB.rs=false;rendiFratelli();rendiDettaglio();

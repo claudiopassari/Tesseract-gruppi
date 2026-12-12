@@ -97,7 +97,7 @@ function dlgFamiglia(p0){return new Promise(res=>{
     $('#fm-x',h).addEventListener('click',()=>{chiudiHost();res(null)});ok.addEventListener('click',fine)},true)})}
 /* Forma la famiglia tra due singoli; una voce annullabile. */
 function unisciFamiglia(p,c){const nc=nuovaCoppia();p.coppiaId=nc;c.coppiaId=nc;sincronizzaCoppie();modificato(`Famiglia formata: ${nomeC(p)} e ${nomeC(c)}`)}
-function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();if(set.has(S.selId))S.selId=null}
+function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};serieAzzera();S.lock.clear();if(set.has(S.selId))S.selId=null}
 async function controlloVuote(){const v=S.persone.filter(p=>!String(p.nome).trim()&&!String(p.cognome).trim());if(!v.length)return;
   const ok=await conferma('Righe senza nome',`Nell'elenco ${v.length===1?'è presente una riga priva':'sono presenti '+v.length+' righe prive'} di nome e cognome. ${v.length===1?'Eliminarla':'Eliminarle'}?`,v.length===1?'Elimina la riga':'Elimina le righe');
   if(!ok)return;rimuoviPersone(v.map(p=>p.id));modificato(v.length===1?'Eliminata una riga senza nome':`Eliminate ${v.length} righe senza nome`);rendiFratelli();rendiDettaglio();toast(v.length===1?'Riga eliminata.':v.length+' righe eliminate.')}

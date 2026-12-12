@@ -14,7 +14,7 @@ function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)r
     case 'sorteggio':{if(innerWidth<=1000){h='<span class="sp"></span>'+iNota(NOTA_LAV);break}const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span>'+riepCompatto(S.mode)+'</span>'+iNota(NOTA_LAV);break}
     case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>':'')+($('#c-nota').textContent.trim()?iNota($('#c-nota').textContent.trim()):'');break;
     case 'abbinamenti':h=$('#ab-info').innerHTML;break;
-    case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa dei fratelli e dei luoghi della celebrazione.')+'</span>';break;
+    case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa dei fratelli e dei luoghi degli incontri.')+'</span>';break;
     default:h='<span>Tesseract '+SW_VER+'</span>'}
   if(ib._h!==h){ib._h=h;ib.innerHTML=h}}
 {let t=0;const sch=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;aggInfo()})};

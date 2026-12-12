@@ -23,20 +23,20 @@ function tipPosiziona(tip,r){const m=6,w=tip.offsetWidth,h=tip.offsetHeight,W=in
   const left=Math.max(m,Math.min(W-w-m,r.left+r.width/2-w/2));tip.style.left=left+'px';tip.style.top=top+'px';tip.classList.toggle('sopra',sopra);return sopra}
 /* Descrizioni aggiunte agli elementi che non ne avevano (completate una per una; elenco verificato da tests/descrizioni.js). */
 const TIP_MAPPA=[
-  ['.nv[data-tab="fratelli"]','Elenco dei fratelli e delle famiglie','F2'],['.nv[data-tab="mappa"]','Mappa delle case e dei luoghi della celebrazione','F3'],
+  ['.nv[data-tab="fratelli"]','Elenco dei fratelli e delle famiglie','F2'],['.nv[data-tab="mappa"]','Mappa delle case e dei luoghi degli incontri','F3'],
   ['.nv[data-tab="sorteggio"]','Sorteggio dei gruppi','F4'],['.nv[data-tab="calendario"]','Calendario degli incontri','F6'],
   ['.nv[data-tab="abbinamenti"]','Quante volte i fratelli hanno preparato insieme','F10'],['.nv[data-tab="impostazioni"]','Account, salvataggi, aspetto e incontri','F8'],
   ['[data-showin]','Mostra anche chi ha frequenza «Ha lasciato» o «Salito al Padre»'],
   ['#demo-x','Esce dai dati dimostrativi e torna ai dati salvati'],
   ['#f-q','Filtra l\'elenco mentre si scrive: nome, cognome, via o figli'],['#m-q','Filtra le famiglie della mappa per nome o via'],
   ['#m-luobtn','Elenco e posizione dei luoghi in cui si celebra'],['#m-geo','Posiziona sulla mappa gli indirizzi che non hanno ancora una posizione, anche quelli non trovati prima, e riprende la georeferenziazione interrotta; al servizio si invia solo l\'indirizzo'],
-  ['#m-vis [data-vis="fr"]','Mostra o nasconde le case dei fratelli'],['#m-vis [data-vis="lu"]','Mostra o nasconde i luoghi della celebrazione'],
+  ['#m-vis [data-vis="fr"]','Mostra o nasconde le case dei fratelli'],['#m-vis [data-vis="lu"]','Mostra o nasconde i luoghi degli incontri'],
   ['#m-flags .chip','Mostra solo chi ha questa caratteristica'],['#m-ruoli .chip','Mostra solo chi ha questo ruolo'],
   ['#m-stile [data-v="standard"]','Mappa con tutti i dettagli'],['#m-stile [data-v="scuro"]','Mappa con colori scuri'],
   ['[data-mall]','Mostra sulla mappa tutte le famiglie dell\'elenco'],['[data-mnone]','Toglie dalla mappa tutte le famiglie dell\'elenco'],
   ['#srt-mode [data-m="sab"]','Sorteggio di un solo gruppo per l\'incontro singolo'],['#srt-mode [data-m="mar"]','Distribuzione di tutti in più gruppi, uno per casa'],
   ['#s-ciclo [data-v="ciclo"]','Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'],['#s-ciclo [data-v="libero"]','Sorteggio senza tenere conto del ciclo di preparazione'],
-  ['#s-dim','Numero di fratelli per gruppo'],['#s-nser','Numero di sorteggi consecutivi da preparare insieme'],
+  ['#s-dim','Numero di fratelli per gruppo'],['#sx-num','Numero di sorteggi della serie (da 2 a 20)'],['#sx-conf','Conferma questo sorteggio e passa al successivo'],['#sx-ind','Torna al sorteggio precedente'],
   ['#b-go','Esegue il sorteggio con le opzioni scelte','F9'],['#b-cal','Crea gli eventi del calendario con i gruppi sorteggiati'],
   ['#c-prev','Mese precedente'],['#c-oggi','Torna al mese corrente'],['#c-next','Mese successivo'],
   ['#c-vista [data-v="mese"]','Vista a griglia del mese'],['#c-vista [data-v="agenda"]','Elenco degli eventi in ordine di data'],
@@ -56,7 +56,7 @@ const TIP_MAPPA=[
   ['[data-cmd="zoom0"]','Riporta lo zoom al 100%'],['[data-cmd="densita"]','Alterna righe dell\'elenco comode e compatte'],
   ['[data-cmd="dettaglio"]','Alterna la scheda laterale espansa e compressa'],['[data-cmd="barra"]','Alterna la barra di navigazione estesa e ridotta'],
   ['#c-storico','Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura'],
-  ['#i-ns','Nome dell\'incontro singolo (es. Eucaristia)'],['#i-nmar','Nome dell\'incontro con distribuzione (es. Parola)'],
+  ['#i-ns','Nome dell\'incontro con sorteggio unico'],['#i-nmar','Nome dell\'incontro con distribuzione'],
   ['#i-ds','Giorno della settimana dell\'incontro singolo'],['#i-dm','Giorno della settimana della distribuzione'],
   ['#i-os','Ora predefinita degli eventi dell\'incontro singolo'],['#i-om','Ora predefinita degli eventi della distribuzione']];
 function tipMappa(){for(const [sel,t,k] of TIP_MAPPA)document.querySelectorAll(sel).forEach(e=>{if(e.hasAttribute('data-tip')||e.hasAttribute('title'))return;e.setAttribute('data-tip',t);if(k)e.setAttribute('data-tipk',k)})}

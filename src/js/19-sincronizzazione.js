@@ -133,6 +133,6 @@ function salvaLocale(){
   const n=G.fileName||nomeFile(),c=contenuto();
   registra('file','Scaricato '+n);scarica(n,JSON.stringify(datiFile()),'application/json;charset=utf-8');
   G.fileName=n;G.origine='locale';segnaSalvato(c);rendiImp();toast('File scaricato: '+n)}
-function azzeraSessione(){S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
+function azzeraSessione(){S.board={sab:null,mar:null};serieAzzera();S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.lock.clear();S.sel=null;S.selId=null;S.mapSel=null;S.cal.caricati=new Set()}
 function renderTutto(){rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');rendiCal();rendiImp();aggiornaAccount();aggiornaIndicatore();rendiLuoghi();Mappa.sporca=true;if(S.tab==='abbinamenti'&&window.__abb)window.__abb.rendi()}
 async function caricaDaDrive(f){const j=await driveLeggi(f.id);G.fileMod=await driveMod(f.id);caricaDati(j);G.pausa=false;G.fileId=f.id;G.fileName=f.name;G.origine='drive';G.base=baseStr();azzeraSessione();resetDH();segnaSalvato();renderTutto()}
