@@ -7,7 +7,7 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.53** | Descrizioni al passaggio in tutto il programma: pulsanti, comandi, etichette, icone e oggetti, dopo 0,6 s (specifica sotto). | basso-medio |
-| **v0.54** | Avvisi e note informative in basso: una sola barra di stato a tutte le larghezze, nessun avviso tra i comandi e i dati (specifica sotto). | medio |
+| **v0.54** | Avvisi e note informative in basso: barra di stato su PC e tablet, icona flottante su telefono, nessun avviso tra i comandi e i dati (specifica sotto). | medio |
 | **v0.55** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.56** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
 | **v0.57** | Vista figli («famiglie, membri, figli»). Luoghi di celebrazione in nero con stella bianca. Testo degli eventi nel calendario: due soli layout (nomi a capo, nomi in linea), «[ref.]» dopo il primo nome; gli eventi già pubblicati su Google Calendar conservano il testo vecchio. | medio |
@@ -36,18 +36,19 @@ Modello: VALICO, `src/js/37-appearance.js` (riquadro `#tip`, attributo `data-tip
 
 Problema: avvisi e note compaiono tra i comandi e i dati e spezzano la continuità tra pulsanti e tabella. Esempio: sotto i 1000 px, con «Modifica» attiva, la nota `#f-modnote` si inserisce tra la barra dell'elenco e la tabella. Sopra i 1000 px esiste già la barra in basso `#infobar` (`src/js/27-aggiunte-v015-v019.js`, `aggInfo`), che mostra la stessa informazione senza disturbare: è il modello da estendere.
 
-- **Una sola barra di stato in basso, a tutte le larghezze.** Su telefono sta sopra la barra delle schede, su una riga; un tocco la espande se il testo non entra. Contiene, per pagina: conteggi (righe, persone attive, fuori filtro), stato (Modifica attiva, sorteggio, calendario), avvisi.
+- **Una sola barra di stato in basso** sopra i 760 px (PC e tablet). Contiene, per pagina: conteggi (righe, persone attive, fuori filtro), stato (Modifica attiva, sorteggio, calendario), avvisi.
+- **Telefono (fino a 760 px): icona flottante al posto della barra.** Gli avvisi non occupano righe dello schermo. Una piccola icona rotonda flottante, in basso a destra sopra la barra delle schede, compare solo quando c'è almeno un avviso. Deve essere chiaramente estranea ai comandi del programma: forma, ombra e posizione diverse da quelle dei pulsanti. Riporta il numero degli avvisi, con colore per gravità (informazione neutra, avviso arancione, errore rosso). Un tocco apre un piccolo riquadro con gli avvisi e i loro pulsanti («Chiudi la demo», «Riconnetti»); un tocco fuori lo chiude. All'arrivo di un nuovo avviso l'icona pulsa una volta (nessuna animazione con «riduci movimento» attivo). In fondo agli elenchi resta un margine, perché l'icona non copra l'ultima riga. I conteggi dell'elenco restano dove sono oggi.
 - **Da spostare nella barra** (inventario attuale):
   - `#f-modnote` (Modifica attiva, sotto i 1000 px): diventa una voce della barra, come già sopra i 1000 px.
   - `#demo-strip` in alto («Dati dimostrativi: non vengono salvati», con «Chiudi la demo»): su PC è un doppione del riquadro «DEMO» in fondo alla barra laterale. Va nella barra di stato con il suo pulsante e il riquadro laterale resta.
   - `#banner` in alto (connessione persa, «Riconnetti»): va nella barra di stato, con colore di avviso e pulsante. Resta finché il problema c'è, perché un errore di salvataggio non deve passare inosservato.
   - Nota fissa della lavagna dei sorteggi («Trascina i nomi…», `src/template.html`) e nota del calendario `#c-nota`: il testo lungo diventa la descrizione (v0.53) di un'icona «i» nella barra di stato, e la riga sopra i dati sparisce.
   - Didascalie fisse nella scheda (es. «Tocca un'icona per attivare o disattivare.»): diventano descrizioni dei controlli a cui si riferiscono.
-- **Messaggi temporanei** (`toast`, oggi al centro in basso, sopra i contenuti): compaiono appena sopra la barra di stato senza coprire la barra delle schede su telefono. Più messaggi ravvicinati si impilano invece di sostituirsi. Gli errori restano finché non si chiudono; le conferme spariscono da sole come oggi.
+- **Messaggi temporanei** (`toast`, oggi al centro in basso, sopra i contenuti): su PC e tablet compaiono appena sopra la barra di stato; su telefono in una riga compatta accanto all'icona flottante, senza coprire la barra delle schede. Più messaggi ravvicinati si impilano invece di sostituirsi. Gli errori restano finché non si chiudono; le conferme spariscono da sole come oggi.
 - **Restano dove sono**: le note dentro le finestre di dialogo, che fanno parte della domanda posta, e i riquadri che chiedono una decisione.
 - Nessuna informazione si perde: ogni testo tolto da una pagina resta nella barra o in una descrizione. Il test ne elenca la nuova collocazione.
 - Aspetto: il CSS cambia di proposito. `confronta-stili` serve solo a verificare che le altre pagine non cambino: le differenze attese sono limitate alla barra, alle fasce rimosse e ai messaggi.
-- Test `tests/avvisi.js`: a 390, 800 e 1280 px nessuna nota tra la barra dell'elenco e la tabella con «Modifica» attiva; avviso di connessione persa visibile nella barra con il pulsante; messaggi impilati; demo chiudibile dalla barra.
+- Test `tests/avvisi.js`: a 390, 800 e 1280 px nessuna nota tra la barra dell'elenco e la tabella con «Modifica» attiva; a 390 px icona flottante presente solo con avvisi, riquadro che si apre e si chiude, «Riconnetti» raggiungibile; a 1280 px avviso di connessione persa nella barra con il pulsante; messaggi impilati; demo chiudibile.
 
 ## Specifica: elenco come tabella a celle (v0.55 e v0.56)
 
