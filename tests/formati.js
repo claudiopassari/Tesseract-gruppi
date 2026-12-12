@@ -16,7 +16,12 @@ esegui(c, async browser => {
   const righe = await ev(() => document.querySelectorAll('table.ft.fig tbody tr').length);
   c.ok(righe > 0, 'vista Figli: tabella presente (' + righe + ' righe)');
   c.ok(righe === attesi, 'vista Figli: una riga per figlio (' + righe + ' / ' + attesi + ')');
-  c.ok(await ev(() => [...document.querySelectorAll('table.ft.fig thead th')].map(t => t.textContent.trim()).join(',') === 'Nome,Cognome,Nascita,Età,Genitori'), 'vista Figli: colonne');
+  c.ok(await ev(() => [...document.querySelectorAll('table.ft.fig thead th')].map(t => t.textContent.trim()).join(',') === 'Cognome,Nome,Nascita,Età,Genitori'), 'vista Figli: colonne (Cognome prima di Nome)');
+  // Correzioni della vista Figli (v0.64): genitori con il cognome, «data mancante», comandi inutili nascosti, legenda dei ruoli nascosta, colonne con larghezze proprie.
+  c.ok(await ev(() => { const r = [...document.querySelectorAll('table.ft.fig tbody tr')].map(t => t.cells[4].textContent); return r.length > 0 && r.every(x => /\S+ e \S+ \S+|\S+ \S+ e \S+ \S+/.test(x) || /^\S+ \S+$/.test(x)) && r.some(x => /^Paolo e Chiara Colombo$/.test(x)); }), 'vista Figli: genitori con il cognome');
+  c.ok(await ev(() => [...document.querySelectorAll('table.ft.fig tbody tr')].some(t => t.cells[2].textContent === 'data mancante') && ![...document.querySelectorAll('table.ft.fig tbody tr')].some(t => t.cells[2].textContent === '—' || t.cells[3].textContent === '—')), 'vista Figli: «data mancante» al posto di «—»');
+  c.ok(await ev(() => document.getElementById('f-prs').offsetParent === null && document.getElementById('f-mod').offsetParent === null && document.getElementById('f-leg').textContent === ''), 'vista Figli: Base/Estesa, Dettaglio/Modifica e legenda dei ruoli nascosti');
+  c.ok(await ev(() => { const w = [...document.querySelectorAll('table.ft.fig col')].map(x => x.getBoundingClientRect().width); return w.length === 5 && Math.max(...w) / Math.min(...w) < 4; }), 'vista Figli: colonne con larghezze proprie, non stirate');
   c.ok(await ev(() => /figli/.test(document.getElementById('f-conta').textContent)), 'vista Figli: conteggio dei figli');
   await page.click('#f-vis [data-v="fam"]');
   await page.waitForTimeout(150);
@@ -47,6 +52,48 @@ esegui(c, async browser => {
   c.ok(await ev(() => { const T = window.__tesseract, p = T.famiglie().filter(f => f.ps.length === 1).slice(0, 3).map(f => f.ps[0]); const t = 'Gruppo 1\n- ' + (p[1].nome + ' ' + p[1].cognome).toUpperCase() + ' (ref.)\n- ' + p[0].nome + ' ' + p[0].cognome + '\n- ' + p[2].nome + ' ' + p[2].cognome + '\n\nGruppo 2: ' + (p[2].nome + ' ' + p[2].cognome).toUpperCase() + ', ' + p[0].nome + ' ' + p[0].cognome; const a = T.analizzaTesto(t); return a.gruppi[0].resp === p[1].id && a.gruppi[1].resp === p[2].id; }), 'formato precedente (maiuscolo e «(ref.)»): ancora riconosciuto');
   // Etichette dei formati.
   c.ok(await ev(() => [...document.querySelectorAll('#i-fmt button')].map(b => b.textContent).join('|') === 'Nomi a capo|Nomi in linea'), 'Impostazioni: «Nomi a capo» / «Nomi in linea»');
+
+  // ---- «Con i figli» nella vista dei fratelli (v0.64) ----
+  await page.click('#f-vis [data-v="per"]');
+  await page.waitForTimeout(200);
+  c.ok(await ev(() => !document.getElementById('f-figli').hidden && document.getElementById('f-figli').getAttribute('aria-pressed') === 'false'), '«Con i figli»: interruttore nella vista dei fratelli, spento di default');
+  const senza = await ev(() => document.querySelectorAll('#f-tab tbody tr[data-r]').length);
+  c.ok(await ev(() => document.querySelectorAll('#f-tab tr.fgl').length === 0), '«Con i figli» spento: nessuna riga dei figli');
+  await page.click('#f-figli');
+  await page.waitForTimeout(200);
+  const fg = await ev(() => { const T = window.__tesseract, rr = [...document.querySelectorAll('#f-tab tbody tr')], g = rr.filter(r => r.classList.contains('fgl')), righe = rr.filter(r => r.dataset.r);
+    const ok = g.every(r => { let p = r.previousElementSibling; while (p && p.classList.contains('fgl')) p = p.previousElementSibling; return p && T.famiglie().find(f => f.ps.some(q => q.id === +p.dataset.id)).key === T.famiglie().find(f => f.ps.some(q => q.id === +r.dataset.id)).key; });
+    const att = new Set(righe.map(r => T.famiglie().find(f => f.ps.some(q => q.id === +r.dataset.id)).key)); let n = 0; att.forEach(k => { n += T.parseFigli(T.famiglie().find(f => f.key === k).ps[0].figli).length; });
+    return { n: g.length, att: n, sotto: ok, righe: righe.length, conta: document.getElementById('f-conta').textContent, num: righe.map(r => r.querySelector('td.rn').textContent).join(',') === righe.map((_, i) => i + 1).join(','), nonCella: g.every(r => !r.dataset.r && !r.querySelector('[data-c]')) }; });
+  c.ok(fg.n > 0 && fg.n === fg.att, '«Con i figli»: un riga per ogni figlio delle famiglie mostrate (' + fg.n + ' / ' + fg.att + ')');
+  c.ok(fg.sotto && fg.nonCella, '«Con i figli»: ogni figlio sta sotto la propria famiglia, fuori dalla griglia delle celle');
+  c.ok(fg.righe === senza && fg.num, '«Con i figli»: le righe e la numerazione «#» non cambiano');
+  c.ok(new RegExp(' · ' + fg.n + ' figli').test(fg.conta), '«Con i figli»: conteggio nella barra: ' + fg.conta);
+  // Ordinando, i figli restano con la famiglia.
+  await page.click('#f-tab th[data-k="livello"] .ht');
+  await page.waitForTimeout(200);
+  c.ok(await ev(() => { const T = window.__tesseract; return [...document.querySelectorAll('#f-tab tr.fgl')].every(r => { let p = r.previousElementSibling; while (p && p.classList.contains('fgl')) p = p.previousElementSibling; return p && T.famiglie().find(f => f.ps.some(q => q.id === +p.dataset.id)).key === T.famiglie().find(f => f.ps.some(q => q.id === +r.dataset.id)).key; }); }), '«Con i figli»: ordinando, i figli restano sotto la famiglia');
+  // Solo con i genitori: con un filtro che esclude una famiglia i suoi figli spariscono; la ricerca per il nome di un figlio mostra la famiglia.
+  await page.fill('#f-q', 'Pietro');
+  await page.waitForTimeout(300);
+  const ric = await ev(() => ({ n: document.querySelectorAll('#f-tab tbody tr[data-r]').length, f: [...document.querySelectorAll('#f-tab tr.fgl .fgn')].map(x => x.textContent).join(','), g: [...document.querySelectorAll('#f-tab tbody tr[data-r]')].map(r => r.textContent).join('|') }));
+  c.ok(ric.n === 2 && /Pietro/.test(ric.f) && /Anna/.test(ric.f) && !/Luca|Tommaso/.test(ric.f), '«Con i figli»: ricerca di un figlio mostra la famiglia e solo i suoi figli (' + ric.f + ')');
+  await page.fill('#f-q', 'Zzzz');
+  await page.waitForTimeout(300);
+  c.ok(await ev(() => document.querySelectorAll('#f-tab tr.fgl').length === 0), '«Con i figli»: senza genitori nell\'elenco non compaiono figli');
+  await page.fill('#f-q', '');
+  await page.waitForTimeout(300);
+  // Righe in sola lettura: un clic apre la famiglia, Ctrl+A e Canc non le toccano, nessun campo di modifica.
+  const pr = await ev(() => { const r = document.querySelector('#f-tab tr.fgl'); return r ? +r.dataset.id : null; });
+  await page.click('#f-tab tr.fgl td:nth-child(3)');
+  c.ok(await ev(id => { const T = window.__tesseract; const F = x => T.famiglie().find(f => f.ps.some(q => q.id === x)).key; return F(T.S.selId) === F(id); }, pr), 'riga di un figlio: il clic apre la scheda dei genitori');
+  await page.dblclick('#f-tab tr.fgl .fgn');
+  c.ok(await ev(() => !document.querySelector('#f-tab input.ced')), 'riga di un figlio: nessuna modifica');
+  await page.keyboard.press('Control+A');
+  c.ok(await ev(() => window.__tesseract.TB.sel.size <= document.querySelectorAll('#f-tab tbody tr[data-r]').length && [...document.querySelectorAll('#f-tab tr.fgl')].every(r => !r.classList.contains('rsel'))), 'Ctrl+A: le righe dei figli non si selezionano');
+  await page.keyboard.press('Escape');
+  await page.click('#f-figli');
+  c.ok(await ev(() => document.querySelectorAll('#f-tab tr.fgl').length === 0 && localStorage.getItem('tesseract.conFigli') !== null || document.querySelectorAll('#f-tab tr.fgl').length === 0), '«Con i figli»: si spegne');
 
   c.ok(!errori.length, 'nessun errore: ' + errori.join(' | '));
 });

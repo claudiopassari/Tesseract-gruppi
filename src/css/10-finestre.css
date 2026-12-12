@@ -141,3 +141,10 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .modal:has(.un-w){width:min(58rem,96vw);max-width:min(58rem,96vw)}
 .unt td:nth-child(2),.unt td:nth-child(3){width:34%}
 .unt td:nth-child(4){width:7rem}
+/* v0.64: maschera di inserimento rapido */
+.modal:has(.ins-w){width:min(40rem,96vw);max-width:min(40rem,96vw)}
+.ins-w #ins-body{max-height:58vh;overflow-y:auto;padding-right:.2rem}
+.ins-s{margin-bottom:.7rem}
+.ins-s h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:.2rem 0 .3rem}
+.ins-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem .7rem}
+@media(max-width:560px){.ins-g{grid-template-columns:1fr}}

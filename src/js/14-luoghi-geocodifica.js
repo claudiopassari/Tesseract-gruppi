@@ -107,7 +107,7 @@ function geocodificaMancanti(){
 $('#m-geo').addEventListener('click',geocodificaMancanti);
 {const c=$('#i-geo');if(c){c.checked=geoAuto();c.addEventListener('change',()=>{LS.s('geoAuto',c.checked);toast(c.checked?'Georeferenziazione automatica attiva su questo dispositivo.':'Georeferenziazione automatica spenta: resta il pulsante «Georeferenzia indirizzi» della mappa.')})}}
 /* ---- Suggerimenti per gli indirizzi: il testo digitato è inviato al servizio di geocodifica scelto in Impostazioni ---- */
-const AC_SEL='#m-luoghi input[data-c="ind"], #detail-body input[data-k="indirizzo"], #f-tab input[data-k="indirizzo"]';
+const AC_SEL='#m-luoghi input[data-c="ind"], #detail-body input[data-k="indirizzo"], #f-tab input[data-k="indirizzo"], #host input[data-ins="1"]';
 const AC={t:0,n:0,box:null,idx:-1,items:[],inp:null,sk:false};
 function acChiudi(){clearTimeout(AC.t);AC.n++;if(AC.box){AC.box.remove();AC.box=null}AC.items=[];AC.idx=-1}
 /* Centro dei contatti già posizionati: orienta i suggerimenti senza escludere nulla (prima l'Italia, poi il resto). */
@@ -128,11 +128,11 @@ function acMostra(inp,l){acChiudi();if(!l.length)return;AC.inp=inp;AC.items=l;co
   document.body.appendChild(b);const r=inp.getBoundingClientRect(),w=Math.max(r.width,260);b.style.width=w+'px';b.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
   let top=r.bottom+4;if(top+b.offsetHeight>innerHeight-8)top=Math.max(8,r.top-b.offsetHeight-4);b.style.top=top+'px';
   b.addEventListener('pointerdown',ev=>{ev.preventDefault();const bt=ev.target.closest('button[data-i]');if(bt)acScegli(+bt.dataset.i)});AC.box=b}
-function acScegli(i){const x=AC.items[i],inp=AC.inp;if(!x||!inp)return;const cc=acConCivico(inp.value,x.t);acChiudi();AC.sk=true;inp.value=cc||x.t;inp.dispatchEvent(new Event('input',{bubbles:true}));
+function acScegli(i){const x=AC.items[i],inp=AC.inp;if(!x||!inp)return;const cc=acConCivico(inp.value,x.t);if(inp.dataset.ins)inp._geo=cc?null:{t:x.t,lat:x.lat,lng:x.lng};acChiudi();AC.sk=true;inp.value=cc||x.t;inp.dispatchEvent(new Event('input',{bubbles:true}));
   if(cc&&geoAuto()){Mappa.sporca=true;inp.dispatchEvent(new Event('change',{bubbles:true}));AC.sk=false;return}  /* posizione del civico: la cerca la coda in sottofondo */
   const lu=inp.closest('.lu');
   if(lu){const l=S.luoghi.find(v=>v.id===+lu.dataset.id);if(l){l.lat=x.lat;l.lng=x.lng}}
-  else{const tr=inp.closest('tr[data-id]'),p0=tr?S.byId.get(+tr.dataset.id):S.byId.get(S.selId);if(p0)famDi(p0).ps.forEach(p=>{p.lat=x.lat;p.lng=x.lng})}
+  else if(!inp.dataset.ins){const tr=inp.closest('tr[data-id]'),p0=tr?S.byId.get(+tr.dataset.id):S.byId.get(S.selId);if(p0)famDi(p0).ps.forEach(p=>{p.lat=x.lat;p.lng=x.lng})}
   Mappa.sporca=true;inp.dispatchEvent(new Event('change',{bubbles:true}));AC.sk=false}
 document.addEventListener('input',e=>{const t=e.target;if(AC.sk||!(t instanceof HTMLInputElement)||!t.matches(AC_SEL))return;
   clearTimeout(AC.t);const q=t.value.trim();if(q.length<3){acChiudi();return}

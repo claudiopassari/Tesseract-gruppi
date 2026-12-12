@@ -26,10 +26,8 @@ $('#f-reset').addEventListener('click',azzeraFiltri);
 rngF=creaRange($('#f-rng'),(a,b)=>{filt.fmin=a;filt.fmax=b;rendiFratelli()});
 $('#f-col').addEventListener('click',e=>{e.stopPropagation();apriColonne(e.currentTarget)});
 $('#f-undo').addEventListener('click',annullaDati);$('#f-redo').addEventListener('click',ripetiDati);
-$('#f-nuovo').addEventListener('click',async()=>{
-  const nv=await dlgPersona({tit:'Nuova persona',ok:'Aggiungi'});if(!nv)return;
-  azzeraFiltri();const p=normP({id:nuovoId(),nome:nv.nome,cognome:nv.cognome,sesso:nv.sesso,casa:true,auto:true});S.persone.push(p);riindicizza();ordina();modificato('Nuova persona inserito');S.selId=p.id;rendiFratelli();rendiDettaglio();
-  const r=$(`#f-tab tr[data-id="${p.id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false);const i=$('#detail-body [data-k=tel]');if(i)i.focus()});
+$('#f-figli').addEventListener('click',()=>{conFigli=!conFigli;LS.s('conFigli',conFigli);rendiFratelli()});
+/* «+ Nuovo»: maschera di inserimento rapido (35-inserimento.js) */
 
 
 /* ---- Completezza dei dati (v0.51): campi mancanti o da verificare, scheda per scheda. Avvio manuale, nessuna finestra automatica. ---- */

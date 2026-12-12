@@ -1,6 +1,6 @@
 /* ================= v0.60: elenco come tabella a celle =================
    Modello: tabella del pannello Item di VALICO (13-items.js, 15-items-events.js, 39-keyboard.js).
-   Vale per la tabella dell'elenco nelle viste «Famiglie» e «Membri»; nella vista «Figli» e in modalità
+   Vale per la tabella dell'elenco nelle viste «Famiglie» e «Fratelli»; nella vista «Figli» e in modalità
    «Dettaglio» solo cella attiva e frecce, senza modifica. La vista a schede su telefono resta com'è.
    Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle (.sc),
    una per coniuge, attraversate dalle frecce come celle distinte.
@@ -145,7 +145,7 @@ function tbDopo(o){const t=tbTab();if(!t){TB.ed=null;return}
   if(ed){const x=tbTrova(ed);if(x&&tbModCella(ed)){const host=x.sub||x.td;host.textContent='';host.appendChild(ed.el);x.td.classList.add('ed');if(x.sub)x.sub.classList.add('ed');ed.el.focus({preventScroll:true});if(o&&o.sel)try{ed.el.setSelectionRange(o.sel[0],o.sel[1])}catch(e){}return}
     TB.ed=null;tbAvvisa('Modifica annullata','La riga che si stava modificando non è più nell\'elenco.')}
   if(o&&o.fu)tbFuoco()}
-/* Celle sì/no: per la coppia valgono per entrambi, salvo i contrassegni personali nella vista «Membri». */
+/* Celle sì/no: per la coppia valgono per entrambi, salvo i contrassegni personali nella vista «Fratelli». */
 function tbSiNo(f,k,forza){const fam=f.fam||f,rp=(vistaEl==='per'&&PF.includes(k))?[f.ps[0]]:fam.ps;
   const cur=(k==='dispS'||k==='dispM')?rp.every(q=>q[k]):rp.some(q=>q[k]),v=forza==null?!cur:!!forza;
   if(rp.every(q=>!!q[k]===v))return;rp.forEach(q=>{q[k]=v});
@@ -332,7 +332,8 @@ async function tbCreaNuova(modo,noF){const n=TB.nuova;if(!n)return;
     return gia};
   box.addEventListener('mousedown',e=>{TB.lento=null;if(e.button!==0)return;const c=cellaDi(e);if(!c||(TB.ed&&TB.ed.el.contains(e.target)))return;
     e.preventDefault();TB.md=Date.now();if(premi(e,c)&&tbModCella(c))TB.lento=c});
-  box.addEventListener('click',e=>{if(e.target.closest('.tbadd-b')){tbAggiungi();return}const c=cellaDi(e),l=TB.lento;TB.lento=null;if(!c||(TB.ed&&TB.ed.el.contains(e.target)))return;
+  box.addEventListener('click',e=>{if(e.target.closest('.tbadd-b')){tbAggiungi();return}
+    {const fg=e.target.closest('tr.fgl');if(fg){const id=+fg.dataset.id;if(S.byId.has(id))seleziona(id,false);return}}const c=cellaDi(e),l=TB.lento;TB.lento=null;if(!c||(TB.ed&&TB.ed.el.contains(e.target)))return;
     if(Date.now()-(TB.md||0)>800){premi(e,c);return}
     if(l&&l.r===c.r&&l.k===c.k&&l.s===c.s)tbApriEd()});
   box.addEventListener('keydown',e=>{const t=tbTab();if(!t||e.target!==t||e.isComposing)return;const k=e.key,mod=e.ctrlKey||e.metaKey;
@@ -357,7 +358,7 @@ async function tbCreaNuova(modo,noF){const n=TB.nuova;if(!n)return;
   box.addEventListener('focusin',e=>{const t=tbTab();if(t&&e.target===t&&!TB.cur&&!TB.ed){const x=S.byId.has(S.selId)&&t.querySelector(`tbody tr[data-id="${S.selId}"]`);if(x){const p=tbPos(x)[0];if(p){TB.cur={r:x.dataset.r,k:p.k,s:p.s};tbMarca()}}}})})();
 /* Guida dei tasti dell'elenco (menu «Altri comandi»). */
 const TB_TASTI=[['Spostarsi',[['Clic','rende attiva la cella e seleziona la riga; la scheda segue la riga'],['Frecce','spostano la cella attiva; ← e → non cambiano la scheda'],['Home, Fine','prima e ultima cella della riga'],['Ctrl+Home, Ctrl+Fine','prima e ultima riga'],['Pag↑, Pag↓','dieci righe sopra o sotto'],['Tab, Maiusc+Tab','cella modificabile successiva o precedente; a fine riga passa alla riga sotto']]],
-  ['Modificare (modalità «Modifica», viste «Famiglie» e «Membri»)',[['Invio, F2, doppio clic','aprono la modifica della cella attiva'],['Un carattere','apre la modifica e sostituisce il contenuto'],['Invio','conferma e passa alla riga sotto'],['Maiusc+Invio','conferma e resta sulla cella'],['Tab, Maiusc+Tab','confermano e passano alla cella successiva o precedente'],['Esc','annulla la modifica e ripristina il valore'],['Spazio, Invio','cambiano le celle sì/no (Casa, Auto, …)'],['S, N','impostano sì o no'],['Invio, Spazio','aprono l\'elenco di Sesso e Frequenza e i Ruoli; frecce e Invio per scegliere'],['Ctrl+Z, Ctrl+Y','annullano e ripetono; ogni conferma è una voce']]],
+  ['Modificare (modalità «Modifica», viste «Famiglie» e «Fratelli»)',[['Invio, F2, doppio clic','aprono la modifica della cella attiva'],['Un carattere','apre la modifica e sostituisce il contenuto'],['Invio','conferma e passa alla riga sotto'],['Maiusc+Invio','conferma e resta sulla cella'],['Tab, Maiusc+Tab','confermano e passano alla cella successiva o precedente'],['Esc','annulla la modifica e ripristina il valore'],['Spazio, Invio','cambiano le celle sì/no (Casa, Auto, …)'],['S, N','impostano sì o no'],['Invio, Spazio','aprono l\'elenco di Sesso e Frequenza e i Ruoli; frecce e Invio per scegliere'],['Ctrl+Z, Ctrl+Y','annullano e ripetono; ogni conferma è una voce']]],
   ['Altro',[['F2 fuori dalla tabella','apre la pagina Elenco'],['Vista «Figli» e modalità «Dettaglio»','solo cella attiva e frecce; Invio apre la scheda']]]];
 function tbAggiungiTasti(g,l){const x=TB_TASTI.find(v=>v[0]===g);if(x)x[1].push(...l);else TB_TASTI.splice(TB_TASTI.length-1,0,[g,l])}
 function apriTastiElenco(){modale(`<h2>Tasti dell'elenco</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.2rem 0 .6rem">La tabella risponde ai tasti quando ha il fuoco: un clic su una cella. Su telefono l'elenco a schede resta com'è.</div>

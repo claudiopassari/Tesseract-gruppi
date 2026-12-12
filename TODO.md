@@ -6,12 +6,11 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.64** | Elenco e glossario: maschera di inserimento rapido in serie con «Salva e nuovo»; interruttore «Con i figli» nella vista dei fratelli e correzioni della vista Figli; «membro» diventa «fratello» in tutta l'interfaccia (specifiche sotto). | basso-medio |
-| **v0.65** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
+| **v0.65** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per fratello e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
 | **v0.66** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
 | **v0.67** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
 | **v0.68** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
-| **v0.69** | Portale dei membri. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
+| **v0.69** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
 ## Lotti
 
@@ -20,8 +19,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 1 (fatto) | v0.58 (vista Figli, luoghi, testo degli eventi), v0.59 (File e salvataggi, glossario) | — |
 | 2 (fatto) | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
 | 3 (fatto) | v0.62 (indirizzi e georeferenziazione automatica) | prova a mano con circa 60 persone; v0.62 **stabile** |
-| **4** | v0.63 (unione dei contatti, fatta) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
-| 5 | v0.65 (marcatura e storico) e v0.66 (serie e mese) | prova a mano; v0.65 **stabile** |
+| 4 (fatto) | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
+| **5** | v0.65 (marcatura e storico) e v0.66 (serie e mese) | prova a mano; v0.65 **stabile** |
 | da soli | v0.67 revisione grafica (prima si sceglie tra bozze), v0.68 cruscotto, v0.69 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -87,7 +86,7 @@ Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (per
 - **Persone di famiglie diverse** (deciso): la scheda tenuta è quella con più dati compilati (a parità più eventi nel calendario, poi la più vecchia), invertibile dall'utente; se è singola e l'altra è in una coppia ne prende il posto nella coppia, se sono in coppie diverse il coniuge dell'altra resta singolo con un avviso; il controllo all'aggiunta lo rende raro, perché il nominativo nuovo non ha ancora storia.
 - Test `tests/unione.js`: candidati attesi sui dati dimostrativi (aggiungere un doppione voluto, segnato «DIFETTO»), nessuna proposta tra coniugi, rimappatura degli identificativi negli eventi, annullamento, proposta respinta che non ritorna.
 
-## Specifica: maschera di inserimento rapido (v0.64)
+## Specifica: maschera di inserimento rapido (v0.64, fatta)
 
 Per inserire a mano molti contatti di seguito (da fogli, da messaggi), senza la tabella, che su telefono non è comoda.
 
@@ -98,18 +97,18 @@ Per inserire a mano molti contatti di seguito (da fogli, da messaggi), senza la 
 - La riga «Aggiungi» della tabella resta per chi inserisce dal PC con la tastiera.
 - Test in `tests/elenco.js`: «Salva e nuovo» due volte crea due voci; famiglia con coppia collegata; nome mancante che blocca il salvataggio.
 
-## Specifica: figli nell'elenco (v0.64)
+## Specifica: figli nell'elenco (v0.64, fatta)
 
 I figli non sono schede: sono il testo del campo Figli della famiglia («Pietro (21/01/2012), Anna»). Restano così; il formato dei dati non cambia. Non entrano nei sorteggi.
 
 - **Interruttore «Con i figli»** nella vista dei fratelli (oggi «Membri»), spento di default e ricordato sul dispositivo. Ogni figlio è una riga subito sotto i genitori, rientrata e in tono attenuato, con nome, cognome della famiglia, nascita ed età; le altre colonne restano vuote.
 - **Solo con i genitori**: un figlio compare solo se nell'elenco compare almeno uno dei genitori (stessi filtri, stessa ricerca). Ordinando l'elenco, i figli restano sotto la propria famiglia e non si mescolano agli adulti. La ricerca per nome trova anche i figli e mostra la famiglia.
-- **Tabella a celle**: le righe dei figli si raggiungono con le frecce ma non si modificano (nome e nascita si correggono nel campo Figli della famiglia, con un avviso che lo dice). Escluse da selezione, Canc, Ctrl+A, incolla e numerazione «#».
+- **Tabella a celle**: le righe dei figli sono fuori dalla griglia (non si raggiungono con le frecce, non si modificano, non si selezionano, escluse da Canc, Ctrl+A, incolla e numerazione «#»); un clic apre la scheda dei genitori; nome e nascita si correggono nel campo Figli della famiglia (descrizione al passaggio).
 - **Conteggio** nella barra di stato: «20 fratelli e 8 figli».
-- **Vista Figli**, correzioni: colonne con larghezze proprie, non stirate su tutta la pagina; Cognome prima di Nome come nelle altre viste; genitori con il cognome («Colombo Paolo e Chiara»); Base/Estesa e Dettaglio/Modifica nascosti o disattivati con la spiegazione (la vista è in sola lettura); legenda dei ruoli nascosta; nascita mancante scritta «data mancante», non «—».
+- **Vista Figli**, correzioni: colonne con larghezze proprie, non stirate su tutta la pagina; Cognome prima di Nome come nelle altre viste; genitori con il cognome («Paolo e Chiara Colombo»); Base/Estesa e Dettaglio/Modifica nascosti o disattivati con la spiegazione (la vista è in sola lettura); legenda dei ruoli nascosta; nascita mancante scritta «data mancante», non «—».
 - Test in `tests/formati.js` o `tests/elenco.js`: figli sotto i genitori con l'interruttore; figlio nascosto quando il genitore è filtrato; righe dei figli escluse da selezione e Canc; ordine e intestazioni della vista Figli.
 
-## Specifica: termine «fratello» al posto di «membro» (v0.64)
+## Specifica: termine «fratello» al posto di «membro» (v0.64, fatta)
 
 Decisione dell'utente: nell'interfaccia «membro/membri» diventa «fratello/fratelli», più idoneo alla comunità. Sostituisce la scelta del glossario della v0.59.
 
@@ -231,3 +230,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.62**: georeferenziazione automatica in sottofondo (`src/js/14-luoghi-geocodifica.js`: coda unica `GQ`, indirizzi osservati a ogni `modificato`, esclusi dati dimostrativi e indirizzi arrivati con la sincronizzazione; nessun filtro di area, Italia preferita; cascata e stima del civico dai civici vicini con Photon; testo dell'indirizzo mai modificato, civico conservato nel completamento; coda ferma senza rete con «Riprova» in barra e in «Da fare»; completezza `geo` «Da verificare»; interruttore in Impostazioni → Mappa); test in `tests/geocodifica.js` e `tests/sincronizzazione.js`. Da provare con il servizio vero e circa 60 persone prima di dichiararla **stabile**.
 
 **v0.63**: unione dei contatti simili (`src/js/34-unione.js`: rilevamento forte, medio e debole sulle sole persone nuove, comando «Cerca doppioni…» nel menu dell'elenco, finestra di confronto campo per campo, rimappatura degli identificativi con la tabella `unite` nel file dati e `e.orig` negli eventi, rifiuti in `respinti`, fusione a tre vie con `unisciChiavi` e `fondiUnite`); test in `tests/unione.js`, `tests/sincronizzazione.js` e `tests/compatibilita.js`.
+
+**v0.64**: maschera di inserimento rapido (`src/js/35-inserimento.js`, «+ Nuovo»: Famiglia o Singolo, «Salva e nuovo», Ctrl+Invio, contatore della serie), interruttore «Con i figli» nella vista dei fratelli (`figliRighe` in `04-elenco.js`), correzioni della vista Figli, «membro» → «fratello» nei testi visibili; test in `tests/inserimento.js`, `tests/formati.js`, `tests/salvataggi.js`.

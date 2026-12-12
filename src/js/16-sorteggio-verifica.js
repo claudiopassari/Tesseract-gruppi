@@ -81,7 +81,7 @@ function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   else{
     L.push(['Come si formano i gruppi',`Prima i vincoli sono assegnati a tutti i gruppi, nell'ordine ${vinc.length?vinc.join(', '):'(nessun vincolo attivo)'}, in ordine casuale. Poi le persone rimaste, sempre una alla volta e a sorte, sono inserite nel gruppo che ha meno persone. Una coppia vale due persone, quindi i gruppi differiscono al più di una coppia.`]);
     L.push(['Vincoli',vinc.length?'Chi soddisfa più requisiti li copre tutti insieme. Se non ci sono abbastanza persone per tutti i gruppi, i gruppi scoperti sono segnalati.':'Nessun vincolo attivo.']);
-    L.push(['Referente',cgTxt?`Il referente è scelto fra i membri del gruppo che sono ${cgTxt}.`:'Il primo nome del gruppo (in grassetto) è un membro scelto a caso.'])}
+    L.push(['Referente',cgTxt?`Il referente è scelto fra i fratelli del gruppo che sono ${cgTxt}.`:'Il primo nome del gruppo (in grassetto) è un fratello scelto a caso.'])}
   L.push(['Chi non partecipa',`Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. Le persone con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratte.`]);
   L.push(['Casualità','Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.']);
   L.push(['Controlli','Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni persona compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.']);

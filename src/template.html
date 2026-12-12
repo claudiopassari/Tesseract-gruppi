@@ -126,7 +126,8 @@
       </div>
       <div class="tools vrow" id="f-vrow">
         <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
-        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco"><button data-v="fam" type="button" title="Una riga per famiglia: le coppie sono in una sola riga">Famiglie</button><button data-v="per" type="button" title="Una riga per ogni membro della comunità">Membri</button><button data-v="fig" type="button" title="Una riga per ogni figlio, con nascita, età e genitori">Figli</button></div>
+        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco"><button data-v="fam" type="button" title="Una riga per famiglia: le coppie sono in una sola riga">Famiglie</button><button data-v="per" type="button" title="Una riga per ogni fratello della comunità">Fratelli</button><button data-v="fig" type="button" title="Una riga per ogni figlio, con nascita, età e genitori">Figli</button></div>
+        <button class="chip" id="f-figli" type="button" aria-pressed="false" hidden title="Mostra anche i figli, sotto i genitori e in sola lettura: compaiono solo se compare almeno un genitore">Con i figli</button>
         <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
         <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: tabella in sola lettura, il clic su una riga apre la scheda. Modifica: le celle si modificano con Invio, F2, doppio clic o scrivendo."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
       </div>
@@ -278,7 +279,7 @@
 <section class="pane" id="p-abbinamenti" hidden>
   <div class="abh">
     <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Sabato</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Martedì</span></button><button data-v="tutti" type="button">Entrambi</button></div>
-    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Membri</button></div>
+    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Fratelli</button></div>
     <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per persona</button></div>
     <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>

@@ -116,3 +116,10 @@ body.compatta .ft td{padding:.05rem .4rem}
 .ft.gr .tbadd-b:hover,.ft.gr .tbadd-b:focus-visible{color:var(--ink);border-color:var(--acc)}
 .tbel{display:block;max-height:10rem;overflow:auto;margin:.4rem 0;padding:.3rem .6rem;border:1px solid var(--bd);border-radius:7px}
 .tbel span{display:block}
+/* v0.64: figli sotto i genitori (solo lettura) e vista Figli */
+.ft tr.fgl td{color:var(--mut);font-size:.9em;background:color-mix(in srgb,var(--mut) 6%,transparent);border-top:0;cursor:default}
+.ft tr.fgl td.stk{padding-left:1.1rem}
+.ft tr.fgl .fgn{padding-left:.9rem;position:relative}
+.ft tr.fgl .fgn::before{content:"\21b3";position:absolute;left:0;opacity:.6}
+.ft tr.fgl td.rn{position:sticky}
+.ft.fig{table-layout:fixed}

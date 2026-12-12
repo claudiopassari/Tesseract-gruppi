@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.63** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.64** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.64
+
+- **Maschera di inserimento rapido**: «+ Nuovo» apre una maschera con i campi uno sotto l'altro, nell'ordine del modulo di raccolta anagrafica. Si sceglie prima «Famiglia» (cognome della famiglia, indirizzo, casa, auto, figli, poi marito e moglie con nome, telefono e nascita) oppure «Singolo» (nome, cognome, sesso, telefono, nascita, poi i dati della casa). Obbligatori solo il cognome e almeno un nome (famiglia) oppure nome e cognome (singolo); con i nomi di marito e moglie si forma la coppia. Invio passa al campo successivo.
+- **Salva e nuovo** (Ctrl+Invio) salva, svuota i campi e riparte dal primo, conservando la scelta Famiglia o Singolo; un contatore mostra quanti ne sono stati inseriti nella serie e l'ultimo. «Salva» chiude e porta alla persona inserita; Esc o «Annulla» chiedono conferma se ci sono dati scritti. Un nome e cognome già presenti sono segnalati e si inserisce solo alla seconda conferma. Ogni salvataggio è una modifica annullabile e una voce del registro; i suggerimenti dell'indirizzo mantengono il civico digitato; la georeferenziazione automatica (v0.62) e il controllo dei doppioni (v0.63) partono da soli.
+- **Interruttore «Con i figli»** nella vista dei fratelli (spento di default, ricordato sul dispositivo): i figli compaiono come righe in tono attenuato, subito sotto i genitori, con nome, cognome, nascita ed età. Solo con i genitori: un figlio si vede solo se nell'elenco compare almeno un genitore (filtri e ricerca compresi; cercando il nome di un figlio si vede la famiglia), e riordinando restano con la famiglia. Sono in sola lettura, fuori da selezione, Canc, copia e incolla e numerazione «#»; un clic apre la scheda dei genitori. Il conteggio in basso comprende i figli. I figli non entrano nei sorteggi e il file dati non cambia.
+- **Vista Figli**, correzioni: colonne con larghezze proprie, Cognome prima di Nome come nelle altre viste, genitori con il cognome («Paolo e Chiara Colombo»), «data mancante» al posto di «—», comandi Base/Estesa e Dettaglio/Modifica e legenda dei ruoli nascosti (la vista è in sola lettura).
+- **«Membro» diventa «fratello»** nei testi visibili: vista «Fratelli» dell'elenco e degli Abbinamenti, glossario («Fratello» e «Fratelli»), testi del sorteggio e della verifica, guida «Tasti dell'elenco». I nomi interni e il testo degli eventi già pubblicati non cambiano.
 
 ## Novità della v0.63
 
@@ -199,7 +207,7 @@ Note:
 - **Incolla una o più risposte**: se il testo incollato contiene più messaggi del modulo (per esempio copiati da una chat), sono letti tutti e proposti nella schermata di approvazione; un solo messaggio si comporta come prima.
 - **Importa le risposte di Google Moduli**: legge il file Excel o CSV scaricato dal foglio delle risposte, riconosce le colonne dal titolo delle domande (Cognome, Nome, Sesso, Telefono, Data di nascita, Nome/Cognome/Telefono/Data di nascita del coniuge, Indirizzo, Figli, Casa, Auto) e ogni riga diventa un modulo compilato, con la stessa schermata di controllo. Le risposte multiple della stessa persona sono riconosciute: vale la più recente. Nessun programma esterno è necessario.
 - **Promemoria della copia locale**: dopo l'accesso con Google, se sono passati più di 30 giorni dall'ultima copia sul dispositivo («Salva con nome sul dispositivo…») compare la richiesta di scaricarne una; «Più tardi» rimanda di 7 giorni. Il riferimento è salvato solo nel browser.
-- **Terminologia**: nel programma «fratello» è sostituito da «persona» (Nuova persona, Persone attive, ecc.); il foglio Excel esportato si chiama «Persone» (i file con il foglio «Fratelli» si importano ancora).
+- **Terminologia**: nel programma «fratello» è sostituito da «persona» (Nuova persona, Persone attive, ecc.), ma dalla v0.64 la vista dell'elenco e il glossario usano «fratello» al posto di «membro»; il foglio Excel esportato si chiama «Persone» (i file con il foglio «Fratelli» si importano ancora).
 - **Correzione**: l'interruttore «Dettaglio / Modifica» dell'Elenco non funzionava a causa di un identificativo duplicato con il comando di scaricamento del modulo; ora funziona.
 
 ## Novità della v0.44

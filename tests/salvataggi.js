@@ -58,9 +58,12 @@ esegui(c, async browser => {
   c.ok(/Sempre escluso/.test(html) && /Sempre incluso/.test(html) && !/>Escludi</.test(html) && !/>Forza</.test(html), 'etichette «Sempre escluso» e «Sempre incluso»');
   c.ok(await ev(() => /Gruppo unico/.test(document.querySelector('#srt-mode [data-m="sab"]').textContent)), 'modo di sorteggio «Gruppo unico»');
   c.ok(!/Idoneo capogruppo/.test(html) && /Idoneo come referente/.test(html), '«Idoneo come referente»');
-  c.ok(await ev(() => document.querySelector('#ab-modo [data-v="per"]').textContent === 'Membri'), 'Abbinamenti: «Membri»');
+  c.ok(await ev(() => document.querySelector('#ab-modo [data-v="per"]').textContent === 'Fratelli'), 'Abbinamenti: «Fratelli»');
+  // «Membro» è sostituito da «fratello» nei testi visibili (le proprietà interne degli eventi non contano).
+  c.ok(await ev(() => { const x = document.body.cloneNode(true); x.querySelectorAll('script,style').forEach(e => e.remove()); return !/\bmembr[oi]\b/i.test(x.innerHTML.replace(/ data-[a-z-]+="[^"]*"/g, '')); }), 'nessun «membro» o «membri» nella pagina');
+  c.ok(await ev(() => document.querySelector('#f-vis [data-v="per"]').textContent === 'Fratelli'), 'vista dell\'elenco: «Fratelli»');
   await page.click('#btn-info');
-  c.ok(await ev(() => { const g = document.getElementById('inf-glos'); return !!g && ['Membro', 'Referente', 'Marcatura', 'Gruppo unico', 'Sempre incluso', 'Sempre escluso'].every(t => [...g.querySelectorAll('dt')].some(d => d.textContent === t)); }), 'Informazioni: glossario con i termini principali');
+  c.ok(await ev(() => { const g = document.getElementById('inf-glos'); return !!g && ['Fratello', 'Referente', 'Marcatura', 'Gruppo unico', 'Sempre incluso', 'Sempre escluso'].every(t => [...g.querySelectorAll('dt')].some(d => d.textContent === t)); }), 'Informazioni: glossario con i termini principali');
   await page.keyboard.press('Escape');
 
   // Importazione: intestazioni nuove e vecchie riconosciute.

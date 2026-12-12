@@ -66,17 +66,17 @@ $('#ind').addEventListener('click',()=>salva('sov'));
 /* ---- Informazioni: revisione del software ---- */
 /* v0.59: glossario unico. Le etichette dell'interfaccia usano questi termini; i nomi interni (forza, escludi, dispS, ...) non cambiano. */
 const GLOSSARIO=[
-  ['Membro','Ogni persona dell\'elenco della comunità.'],
-  ['Famiglia','Un membro singolo oppure una coppia: nell\'elenco è una riga, nei sorteggi un\'unità che non si separa.'],
-  ['Referente','Il membro che guida un gruppo. Nel testo degli eventi è il primo nome del gruppo, seguito da «[ref.]».'],
-  ['Idoneo come referente','Membro che può fare da referente di un gruppo.'],
+  ['Fratello','Ogni persona dell\'elenco della comunità (fratello o sorella).'],
+  ['Famiglia','Un fratello singolo oppure una coppia: nell\'elenco è una riga, nei sorteggi un\'unità che non si separa.'],
+  ['Referente','Il fratello che guida un gruppo. Nel testo degli eventi è il primo nome del gruppo, seguito da «[ref.]».'],
+  ['Idoneo come referente','Fratello che può fare da referente di un gruppo.'],
   ['Gruppo unico','Sorteggio di un solo gruppo, ad esempio per una preparazione.'],
-  ['Distribuzione','Sorteggio che divide i membri in più gruppi, uno per casa.'],
-  ['Sempre incluso','Il membro entra in ogni sorteggio, se rispetta gli altri vincoli.'],
-  ['Sempre escluso','Il membro non viene mai sorteggiato.'],
-  ['Ciclo di preparazione','Periodo in cui i membri preparano a turno: chi ha già preparato è «Preparato nel ciclo»; quando tutti hanno preparato, il ciclo ricomincia.'],
-  ['Marcatura','Segnare come «Preparato nel ciclo» i membri di un gruppo che ha preparato.'],
-  ['Frequenza','Quanto spesso il membro partecipa: assiduo, regolare, saltuario, occasionale; «Ha lasciato» e «Salito al Padre» lo escludono dai sorteggi.']];
+  ['Distribuzione','Sorteggio che divide i fratelli in più gruppi, uno per casa.'],
+  ['Sempre incluso','Il fratello entra in ogni sorteggio, se rispetta gli altri vincoli.'],
+  ['Sempre escluso','Il fratello non viene mai sorteggiato.'],
+  ['Ciclo di preparazione','Periodo in cui i fratelli preparano a turno: chi ha già preparato è «Preparato nel ciclo»; quando tutti hanno preparato, il ciclo ricomincia.'],
+  ['Marcatura','Segnare come «Preparato nel ciclo» i fratelli di un gruppo che ha preparato.'],
+  ['Frequenza','Quanto spesso il fratello partecipa: assiduo, regolare, saltuario, occasionale; «Ha lasciato» e «Salito al Padre» lo escludono dai sorteggi.']];
 $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Versione ${SW_VER} · ${SW_DATA}</div></div></div>
   <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione delle persone della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>
   <p style="margin:.3rem 0 .7rem;line-height:1.5"><b>Autore:</b> Claudio Passari</p>

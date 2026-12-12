@@ -205,7 +205,7 @@ esegui(c, async browser => {
   await page.click('#f-tab tbody tr[data-r] td[data-c="fnome"]');
   const dF = await ev(() => JSON.stringify(window.__tesseract.S.persone));
   await tasto('ArrowDown', 'ArrowRight'); x = await cur();
-  ok(x && x.k === 'cognome', 'vista Figli: frecce');
+  ok(x && x.k === 'nasc', 'vista Figli: frecce');
   await tasto('F2'); await page.keyboard.press('a');
   ok(!(await inModifica()) && await ev(() => JSON.stringify(window.__tesseract.S.persone)) === dF, 'vista Figli: nessuna modifica');
   await ev(() => document.querySelector('#f-vis [data-v="fam"]').click());
@@ -215,7 +215,7 @@ esegui(c, async browser => {
   const rp = `p${ids.cpIds[1]}`;
   await page.click(cella(rp, 'nome'));
   await tasto('Enter'); await ev(() => { window.__tesseract.TB.ed.el.value = 'Lucia'; }); await tasto('Enter');
-  ok(await ev(id => window.__tesseract.S.byId.get(id).nome, ids.cpIds[1]) === 'Lucia', 'vista Membri: modifica del nome della persona');
+  ok(await ev(id => window.__tesseract.S.byId.get(id).nome, ids.cpIds[1]) === 'Lucia', 'vista Fratelli: modifica del nome della persona');
   await ev(() => document.querySelector('#f-vis [data-v="fam"]').click());
 
   // Guida dei tasti nel menu «Altri comandi».
@@ -293,7 +293,7 @@ esegui(c, async browser => {
   const cid = await ev(k => window.__tesseract.famiglie().find(f => f.key === k).ps.map(p => p.id), fam.cp);
   await page.click(rn('p' + cid[0])); await tasto('Delete');
   const conf2 = await ev(() => document.querySelector('#host .modal p').textContent);
-  ok(/^Eliminare .+ dall'elenco\?/.test(conf2) && /coppia viene sciolta/.test(conf2), 'vista Membri: conferma per una persona con la coppia sciolta');
+  ok(/^Eliminare .+ dall'elenco\?/.test(conf2) && /coppia viene sciolta/.test(conf2), 'vista Fratelli: conferma per una persona con la coppia sciolta');
   await page.click('#cf-n');
   await ev(() => document.querySelector('#f-vis [data-v="fam"]').click());
   // Canc su una cella: la svuota, non nome e cognome.
