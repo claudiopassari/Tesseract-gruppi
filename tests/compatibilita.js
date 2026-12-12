@@ -74,7 +74,46 @@ esegui(c, async browser => {
     return { vuoti, letti, scritti: [JSON.stringify(w.unite), JSON.stringify(w.respinti)], versione: w.versione }; }, FILE_V1);
   ok(un.vuoti[0] === 0 && un.vuoti[1] === 0, 'unione: file senza i nuovi campi, elenchi vuoti');
   ok(un.letti[0] === JSON.stringify([{ da: 90, a: 1 }]) && un.letti[1] === JSON.stringify(['2-5', '1-3']), 'unione: valori non validi o ripetuti scartati ' + un.letti.join(' '));
-  ok(un.scritti[0] === un.letti[0] && un.scritti[1] === un.letti[1] && un.versione === 3, 'unione: i nuovi campi si scrivono nel file senza cambiare la versione dello schema');
+  ok(un.scritti[0] === un.letti[0] && un.scritti[1] === un.letti[1] && un.versione === 4, 'unione: i nuovi campi si scrivono nel file (schema 4 dalla v0.66)');
+
+  // Storico delle pubblicazioni (v0.66, schema 4): un file versione 3 non ha «storico» e si apre senza perdite, con lo storico vuoto;
+  // il file riscritto è in versione 4; le voci non valide si scartano; un file versione 4 si riapre invariato.
+  const FILE_V3 = { versione: 3, sw: '0.65.4', comunita: 'Comunità di prova', aggiornato: '2026-12-01T10:00:00.000Z',
+    persone: [P(1, 'Uno', { sesso: 'F', ciclo: 1 }), P(2, 'Due', { ciclo: 0 }), P(3, 'Tre', { coppiaId: 4 }), P(4, 'Quattro', { sesso: 'F', coppiaId: 4 })],
+    luoghi: [{ id: 1, nome: 'Luogo A', ind: 'Piazza di prova', lat: null, lng: null }], unite: [{ da: 9, a: 2 }], respinti: ['1-2'],
+    impost: { orari: { sab: '20:30', mar: '21:00' }, mesi: 36, regCiclo: 'sempre', inc: { sab: { nome: 'Incontro A', dow: 6 }, mar: { nome: 'Incontro B', dow: 2 } }, descFmt: 'compatto' },
+    registro: [{ t: '2026-11-30T10:00:00Z', tipo: 'dati', m: 'voce del file versione 3' }] };
+  const v3 = await page.evaluate(f => { const { S, caricaDati, datiFile, contenuto } = window.__tesseract;
+    caricaDati(JSON.parse(JSON.stringify(f)));
+    const letto = JSON.parse(JSON.stringify({ persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
+      orari: S.impost.orari, mesi: S.impost.mesi, inc: S.impost.inc, descFmt: S.impost.descFmt, registro: S.registro }));
+    const w = JSON.parse(JSON.stringify(datiFile()));
+    const prima = contenuto(); caricaDati(JSON.parse(JSON.stringify(w)));
+    return { letto, w, idem: prima === contenuto() }; }, FILE_V3);
+  ok(Array.isArray(v3.letto.storico) && v3.letto.storico.length === 0, 'storico: file versione 3, elenco vuoto');
+  ok(v3.letto.persone.length === 4 && v3.letto.persone.find(x => x.id === 1).ciclo === 1 && v3.letto.persone.find(x => x.id === 2).ciclo === 0, 'storico: fratelli e marcature del ciclo del file versione 3 conservati');
+  ok(JSON.stringify(v3.letto.unite) === JSON.stringify([{ da: 9, a: 2 }]) && JSON.stringify(v3.letto.respinti) === JSON.stringify(['1-2']) && v3.letto.luoghi.length === 1, 'storico: unite, respinti e luoghi conservati');
+  ok(v3.letto.orari.sab === '20:30' && v3.letto.mesi === 36 && v3.letto.inc.sab.nome === 'Incontro A' && v3.letto.descFmt === 'compatto', 'storico: impostazioni del file versione 3 conservate');
+  ok(v3.letto.registro.some(x => x.m === 'voce del file versione 3'), 'storico: registro del file versione 3 conservato');
+  ok(v3.w.versione === 4 && Array.isArray(v3.w.storico) && v3.w.storico.length === 0, 'storico: il file riscritto è in versione 4 con lo storico');
+  ok(v3.idem, 'storico: riapertura del file versione 4 senza cambiamenti');
+  const st = await page.evaluate(f => { const { S, caricaDati, datiFile } = window.__tesseract;
+    const g = JSON.parse(JSON.stringify(f)); g.versione = 4;
+    g.storico = [
+      { id: 'ev:a1', ev: 'a1', tipo: 'sabato', inizio: '2026-11-07T21:00', titolo: 'Incontro', unita: [[1], [3, 4]], stato: 'pubblicato', marc: 'si', cic: { prima: [], dopo: [1, 3, 4] }, t: '2026-11-01T10:00:00Z', futuro: 'resta' },
+      { id: 'ev:b2', ev: 'b2', tipo: 'martedi', inizio: '2026-11-10T21:00', gruppi: [{ unita: [[1], [2]], resp: 1 }], stato: 'eliminato', marc: 'no' },
+      { id: 'ev:c3', ev: 'c3', tipo: 'sabato', inizio: '2026-11-14T21:00', unita: [[2]], stato: 'x', marc: 'boh' },
+      { id: 'ev:a1', ev: 'a1', tipo: 'sabato', inizio: '2026-11-07T21:00', unita: [[2]] },
+      { ev: 'd4', tipo: 'sabato', inizio: '2026-11-21T21:00', unita: [[1]] },
+      { id: 'ev:e5', tipo: 'altro', inizio: '2026-11-21T21:00' }, { id: 'ev:f6', tipo: 'sabato', inizio: 'non è una data', unita: [[1]] }, null, 'x'];
+    caricaDati(g); const l = JSON.parse(JSON.stringify(S.storico)); return { l, w: JSON.parse(JSON.stringify(datiFile().storico)) }; }, FILE_V3);
+  const sv = id => st.l.find(x => x.id === id) || {};
+  ok(st.l.length === 4, 'storico: voci non valide o ripetute scartate, identificatore ricavato dall\'evento se manca: ' + st.l.map(x => x.id).join(','));
+  ok(sv('ev:a1').marc === 'si' && JSON.stringify(sv('ev:a1').cic.dopo) === '[1,3,4]' && sv('ev:a1').futuro === 'resta' && JSON.stringify(sv('ev:a1').unita) === '[[1],[3,4]]', 'storico: voce marcata conservata con lo stato del ciclo e i campi sconosciuti');
+  ok(sv('ev:b2').stato === 'eliminato' && sv('ev:b2').gruppi[0].resp === 1, 'storico: voce di distribuzione eliminata conservata');
+  ok(sv('ev:c3').stato === 'pubblicato' && sv('ev:c3').marc === 'ignota', 'storico: stato e marcatura non validi, valori predefiniti');
+  ok(sv('ev:d4').ev === 'd4', 'storico: voce senza identificatore, ricavato dall\'evento');
+  ok(JSON.stringify(st.w) === JSON.stringify(st.l), 'storico: scritto nel file come letto');
 
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);

@@ -12,7 +12,7 @@ function voci(){
   return [...m.entries()].map(([k,ps])=>({k,l:unitLabel(ps.map(p=>p.id)),c:ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].cognome} ${ps.map(ini).join('')}`:ps.map(p=>`${p.cognome} ${ini(p)}`).join(' / ')}))}
 function calcola(){
   const fine=new Date();fine.setHours(23,59,59,999);const da=AB.mesi?new Date(Date.now()-AB.mesi*MS):null;
-  const tutti=S.eventi.filter(e=>(e.tipo==='sabato'||e.tipo==='martedi')&&(AB.tipo==='tutti'||e.tipo===AB.tipo));
+  const tutti=pubblicazioni().filter(e=>(e.tipo==='sabato'||e.tipo==='martedi')&&(AB.tipo==='tutti'||e.tipo===AB.tipo));
   const key=id=>{const p=S.byId.get(id);return p?(AB.modo==='fam'?hk(p):'p'+id):null};
   const cnt=new Map(),par=new Map(),ult=new Map(),add=(m,k)=>m.set(k,(m.get(k)||0)+1),lista=[];let n=0,esc=0,gr=0,d0=null,d1=null;
   tutti.forEach(e=>{const t=new Date(e.inizio),g=gruppiEvento(e),d=e.inizio.slice(0,10);let st='incluso',mot='';
@@ -46,7 +46,7 @@ function fratello(c,D,V){
   c.innerHTML=`<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo==='fam'?'Famiglia':'Fratello'}</label><select id="ab-sel">${V.map(v=>`<option value="${esc(v.k)}"${v.k===sel.k?' selected':''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k)||0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x=>`<div class="abr${x.n?'':' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round(100*x.n/mx)}%"></i></span><b>${x.n||'mai'}</b><small class="abu">${x.u?mesiFa(x.u):'—'}</small></div>`).join('')}</div>`}
 function controllo(){
   const D=calcola(),rows=D.lista.slice().sort((a,b)=>b.d.localeCompare(a.d)),inc=rows.filter(r=>r.st==='incluso').length;
-  modale(`<h2>Controllo dei dati</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Eventi di tipo «${NM[AB.tipo]}» presenti nel calendario caricato: <b>${inc}</b> considerati, <b>${rows.length-inc}</b> esclusi. Gli eventi di altro tipo non sono considerati. Un evento senza composizione dei gruppi riconosciuta non produce abbinamenti.</div>
+  modale(`<h2>Controllo dei dati</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Pubblicazioni di tipo «${NM[AB.tipo]}» nello storico: <b>${inc}</b> considerati, <b>${rows.length-inc}</b> esclusi. Gli eventi di altro tipo non sono considerati. Un evento senza composizione dei gruppi riconosciuta non produce abbinamenti.</div>
     <div class="cands" style="max-height:52vh;overflow:auto"><table class="abk"><thead><tr><th>Data</th><th>Tipo</th><th>Titolo</th><th>Fratelli</th><th>Gruppi</th><th>Esito</th></tr></thead><tbody>${rows.slice(0,400).map(r=>`<tr><td>${fmtD(r.d)}</td><td>${esc(incTipoNome(r.e.tipo))}</td><td>${esc(r.e.titolo||'')}</td><td>${r.np}</td><td>${r.ng}</td><td${r.st==='incluso'?'':' class="x"'}>${r.st==='incluso'?'Considerato':'Escluso: '+esc(r.mot)}</td></tr>`).join('')}</tbody></table></div>${rows.length>400?'<div class="mut" style="font-size:.78rem;margin-top:.4rem">Sono mostrati i 400 eventi più recenti.</div>':''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
 function rendi(){

@@ -46,7 +46,7 @@ async function importaCal(file){
       for(const e of nuovi){b.textContent=`Importazione ${n+ko+1}/${nuovi.length}…`;const o={tipo:e.tipo,titolo:e.titolo,inizio:e.inizio,fine:e.fine,luogo:e.luogo,descrizione:e.descrizione,tuttoGiorno:false,membri:[]};
         if(e.unita){o.unita=e.unita;o.membri=e.unita.flat()}else if(e.gruppi){o.gruppi=e.gruppi;o.membri=e.gruppi.flatMap(g=>g.unita).flat()}
         try{await salvaEvento(o,null);n++}catch(er){ko++;if(er.sess){errore(er);break}}}
-      chiudiHost();registra('calendario',`Importati ${n} eventi da ${file.name}${ko?` (${ko} non riusciti)`:''}`);aggiornaIndicatore();rendiCal();toast(`Importati ${n} eventi${ko?`, ${ko} non riusciti`:''}.`)})})}
+      chiudiHost();registra('calendario',`Importati ${n} eventi da ${file.name}${ko?` (${ko} non riusciti)`:''}`);stRecupera();aggiornaIndicatore();rendiCal();toast(`Importati ${n} eventi${ko?`, ${ko} non riusciti`:''}.`)})})}
 $('#x-ics').addEventListener('click',()=>esportaCal('ics'));$('#x-json').addEventListener('click',()=>esportaCal('json'));
 $('#x-imp').addEventListener('click',()=>$('#x-file').click());
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();

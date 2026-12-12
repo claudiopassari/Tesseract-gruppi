@@ -25,7 +25,7 @@ async function calLista(a,b,soloApp){let pt='',out=[];
   do{const j=await api(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${enc(a.toISOString())}&timeMax=${enc(b.toISOString())}`+(soloApp?`&privateExtendedProperty=${enc('tess=1')}`:'')+(pt?`&pageToken=${enc(pt)}`:''));
     out.push(...(j.items||[]).map(daG).filter(Boolean));pt=j.nextPageToken||''}while(pt);return out}
 const unisciEv=l=>{l.forEach(e=>{const i=S.eventi.findIndex(x=>x.id===e.id);if(i>=0)S.eventi[i]=e;else S.eventi.push(e)})};
-async function caricaStorico(){const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+200);unisciEv(await calLista(a,b,true));rinfresca()}
+async function caricaStorico(){const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+200);const l=await calLista(a,b,true);unisciEv(l);stRecupera(l);rinfresca()}
 async function calCrea(o){for(let t=0;t<3;t++){const id='tess'+Date.now().toString(32)+Math.random().toString(32).slice(2,6);
   try{const body=perG(o,false);body.id=id;return daG(await api(CAL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}))}catch(e){if(e.status!==409)throw e}}
   throw new Error('Impossibile creare l\'evento.')}

@@ -38,7 +38,7 @@ $('#p-impostazioni').addEventListener('click',e=>{const h=e.target.closest('.imp
 $('#p-impostazioni').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.impgrid>.card>h2')){e.preventDefault();impTogli(e.target)}});
 function aggFmt(){const v=S.impost.descFmt==='compatto'?'compatto':'esteso';$$('#i-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#i-fmt-d').textContent=FMTD[v]}
 $('#i-fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.descFmt=b.dataset.v;salvaImp();aggFmt()});
-function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();aggReg()}
+function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp()}
 $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salvaImp()});
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 

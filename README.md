@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.65.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.66** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.66
+
+- **Marcatura solo alla pubblicazione.** Il sorteggio non marca più nessuno: legge soltanto chi è già «Preparato nel ciclo» (modalità «Ciclo» o «Libero»). Spariscono l'impostazione «Registra sempre / Chiedi ogni volta / Non registrare», il pulsante «Registra nel ciclo» della lavagna e la marcatura da «Copia testo».
+- **Pubblicazione in due conferme.** Nella finestra di pubblicazione di un sorteggio unico l'interruttore «Marca i fratelli alla pubblicazione» è attivo di default. Premendo «Pubblica» compare prima l'avviso di marcatura (chi sarà marcato; chi risulta già marcato nel ciclo in corso; se il gruppo conclude il ciclo), poi la conferma della pubblicazione su Google Calendar. Annullando in uno dei due passaggi non accade nulla; confermando, pubblicazione e marcatura avvengono insieme, come una sola modifica annullabile. Con l'interruttore spento compare solo la conferma, con la nota «I fratelli non verranno marcati». Lo stesso vale per la pubblicazione di una serie e per l'aggiornamento di un evento.
+- **Eliminazione di un evento marcato**: il programma chiede se togliere anche la marcatura (di default sì). Si toglie solo se è l'ultima registrata e il ciclo non è cambiato da allora; altrimenti avvisa e non tocca il ciclo, che si corregge a mano nell'elenco.
+- **Storico delle pubblicazioni** nel file dati: una voce per evento, con composizione, stato (pubblicato o eliminato) e marcatura. Alimenta gli Abbinamenti, gli abbinamenti del sorteggio e il contatore delle preparazioni, anche senza il calendario caricato; gli eventi eliminati restano registrati ma non sono contati. Finestra «Storico» nel Calendario (filtro per tipo) e riga «Pubblicazioni» nella scheda di ogni fratello, con lo storico personale.
+- **Recupero dal calendario**: gli eventi pubblicati dalle versioni precedenti entrano nello storico alla prima lettura del calendario, come «recuperati», con marcatura non nota.
+- **Formato dei dati**: schema versione 4 (campo `storico`). I file delle versioni precedenti si aprono senza perdite con lo storico vuoto; il salvataggio condiviso unisce le pubblicazioni dei diversi dispositivi.
 
 ## Novità della v0.65.4
 

@@ -43,7 +43,7 @@ esegui(c, async browser => {
 
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
-    return JSON.parse(JSON.stringify({ versione: 3, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti,
+    return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
       impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt }, registro: S.registro })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
@@ -165,6 +165,26 @@ esegui(c, async browser => {
   await page.evaluate(() => { window.__tesseract.S.respinti.push('7-8'); });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('u7')) === true, 'rifiuti: integrazione');
   ok(await page.evaluate(() => JSON.stringify([...window.__tesseract.S.respinti].sort())) === JSON.stringify(['5-6', '7-8']), 'rifiuti di due dispositivi uniti');
+  // D) storico delle pubblicazioni (v0.66): pubblicazioni fatte su due dispositivi si sommano; un'eliminazione e una marcatura remote
+  // arrivano qui; lo stesso evento recuperato dal calendario su entrambi i dispositivi resta una sola voce.
+  remoto = await file();
+  await page.evaluate(() => window.__tesseract.integraRemoto('h0'));
+  const h = await page.evaluate(() => { const S = window.__tesseract.S; return { v0: S.storico[0].ev, ids: S.persone.filter(p => p.coppiaId == null && !p.ciclo && p.livello >= 1).slice(0, 2).map(p => p.id) }; });
+  remoto = JSON.parse(JSON.stringify(remoto));
+  const voce = (ev, ids, extra) => Object.assign({ id: 'ev:' + ev, ev, tipo: 'sabato', inizio: '2026-12-19T21:00', titolo: 'Prova', unita: ids.map(i => [i]), t: '2026-12-12T10:00:00.000Z', stato: 'pubblicato', marc: 'no', cic: null }, extra || {});
+  remoto.storico.push(voce('R1', [h.ids[0]], { marc: 'si', cic: { n: 1, prima: [], dopo: [h.ids[0]] } }), voce('G1', [h.ids[1]], { t: null, marc: 'ignota', rec: 1 }));
+  remoto.storico.find(v => v.ev === h.v0).stato = 'eliminato';
+  remoto.persone.find(p => p.id === h.ids[0]).ciclo = 1;
+  await page.evaluate(([v1, v2]) => { const S = window.__tesseract.S; S.storico.push(v1, v2); }, [voce('L1', [h.ids[1]]), voce('G1', [h.ids[1]], { t: null, marc: 'ignota', rec: 1 })]);
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('h1')) === true, 'storico: integrazione con cambiamenti');
+  const hs = await page.evaluate(([v0, a]) => { const S = window.__tesseract.S, f = ev => S.storico.filter(v => v.ev === ev);
+    return { r1: f('R1').length, l1: f('L1').length, g1: f('G1').length, el: f(v0)[0].stato, marc: f('R1')[0] && f('R1')[0].marc, ciclo: S.byId.get(a).ciclo }; }, [h.v0, h.ids[0]]);
+  ok(hs.r1 === 1 && hs.l1 === 1, 'storico: pubblicazioni dei due dispositivi entrambe presenti');
+  ok(hs.g1 === 1, 'storico: stesso evento recuperato su due dispositivi, una sola voce');
+  ok(hs.el === 'eliminato', 'storico: eliminazione remota accolta');
+  ok(hs.marc === 'si' && hs.ciclo === 1, 'storico: marcatura remota accolta insieme al ciclo');
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('h2')) === false, 'storico: stato stabile');
   ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

@@ -34,7 +34,7 @@ function rendiBoard(m){
     el.innerHTML=str+`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Fratelli assegnati: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];{const r=$('#b-reg');r.hidden=m!=='sab';r.disabled=!b;$('.t',r).textContent=b&&b.reg?'Annulla registrazione':'Registra nel ciclo'}$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal .t').textContent=SERX(m).b.length>1?`Inserisci i ${SERX(m).b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
+function stato(){const m=S.mode,b=S.board[m],h=S.hist[m];$('#b-undo').disabled=!h.u.length;$('#b-redo').disabled=!h.r.length;$('#b-sost').disabled=!b;$('#b-cal').disabled=!b;$('#b-copia').disabled=!b;$('#b-cal .t').textContent=SERX(m).b.length>1?`Inserisci i ${SERX(m).b.length} sorteggi nel calendario`:b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length)return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
@@ -137,6 +137,7 @@ function pubblicaSerie(m){m=m||'sab';const se=SERX(m),tp=m==='sab'?'sabato':'mar
     <div class="fld"><label for="sr-luogo">Luogo</label><select id="sr-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
     <div class="fld" id="sr-alt-w" hidden><input type="text" id="sr-alt" placeholder="Nome e indirizzo"></div>
     <div id="sr-righe">${se.b.map((e,i)=>`<div class="srow"><b>${i+1}</b>${dpHtml(null,e.data,null,{single:true,attr:'data-sd="'+i+'"',label:'Data del sorteggio '+(i+1)})}<small class="mut" data-sw="${i}"></small></div>`).join('')}</div>
+    ${m==='sab'?'<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sr-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>':''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sr-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,h=>{
     iniDP(h);
     const aggW=()=>{const ds=$$('[data-sd]',h).map(x=>x.value);$$('[data-sd]',h).forEach((x,i)=>{const e=se.b[i],ex=e.board&&e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;
@@ -147,11 +148,14 @@ function pubblicaSerie(m){m=m||'sab';const se=SERX(m),tp=m==='sab'?'sabato':'mar
     $('#sr-ok',h).addEventListener('click',async()=>{const b=$('#sr-ok',h),ds=$$('[data-sd]',h).map(x=>x.value);
       if(ds.some(d=>!d)){toast('Indicare tutte le date.');return}
       if(new Set(ds).size<ds.length){toast('Due sorteggi hanno la stessa data.');return}
-      const luogo=$('#sr-luogo',h).value==='__alt'?$('#sr-alt',h).value.trim():$('#sr-luogo',h).value;b.disabled=true;let n=0;
-      try{for(let i=0;i<se.b.length;i++){b.textContent=`Pubblicazione ${i+1}/${se.b.length}…`;const e=se.b[i];if(m==='mar')sincResp(e.board);const st=m==='sab'?{unita:e.board.cont[0].unita.map(u=>u.slice())}:{gruppi:e.board.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))};e.data=ds[i];
+      const luogo=$('#sr-luogo',h).value==='__alt'?$('#sr-alt',h).value.trim():$('#sr-luogo',h).value;b.disabled=true;
+      const items=se.b.map((e,i)=>{if(m==='mar')sincResp(e.board);const st=m==='sab'?{unita:e.board.cont[0].unita.map(u=>u.slice())}:{gruppi:e.board.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))};
         const o={tipo:tp,titolo:$('#sr-tit',h).value.trim()||tit0,inizio:ds[i]+'T'+($('#sr-ini',h).value||'21:00'),fine:ds[i]+'T'+($('#sr-fin',h).value||'23:00'),luogo,descrizione:testoStruttura(Object.assign({tipo:tp},st))};if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}
-        const ex=e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId):null;const r=await salvaEvento(o,ex||null);e.board.eventoId=r.id;n++}
-        chiudiHost();rendiCal();rinfresca();stato();toast(`Inseriti ${n} eventi nel calendario.`);if(m==='sab')dopoPubblica(se.b.map(e=>e.board))}
-      catch(er){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;rendiBoard(m);if(n)toast(`Inseriti ${n} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(er)}})})}
+        return {o,e:e.board.eventoId?S.eventi.find(v=>v.id===e.board.eventoId)||null:null,n:i+1}});
+      const mk=$('#sr-marca',h),x=await pubblicaLista(items,!!(mk&&mk.checked),{prog:i=>{b.textContent=`Pubblicazione ${i+1}/${se.b.length}…`}});
+      if(!x){b.disabled=false;return}
+      x.fatti.forEach(f=>{const i=f.x.n-1;se.b[i].data=ds[i];se.b[i].board.eventoId=f.r.id});
+      if(x.err){b.disabled=false;b.textContent=`Pubblica ${se.b.length} eventi`;rendiBoard(m);if(x.fatti.length)toast(`Inseriti ${x.fatti.length} eventi su ${se.b.length}; la pubblicazione si è interrotta.`);errore(x.err);return}
+      chiudiHost();rendiCal();rinfresca();stato();toast(testoEsito(x,x.fatti.length))})})}
 
 

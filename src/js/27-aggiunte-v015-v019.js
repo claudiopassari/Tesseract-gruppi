@@ -25,14 +25,10 @@ function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)r
  $('#b-cal').insertAdjacentHTML('afterend',iNota(NOTA_LAV).replace('class="ib-i"','class="btn ib-i solo-tel"'));
  let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{aggInfo();if(S.tab==='sorteggio'&&S.mode==='mar'&&S.board.mar&&innerWidth>1000)rendiBoard('mar')},160)})}
 /* ---- v0.16: ciclo, registrazione, riepilogo ---- */
-const REGD={sempre:'La preparazione è registrata automaticamente quando inserisci il gruppo nel calendario o usi «Copia testo».',chiedi:'Quando inserisci il gruppo nel calendario o usi «Copia testo» ti viene chiesto se registrare la preparazione.',no:'Nessuna registrazione automatica (utile per gruppi non estratti dal sorteggio). Il pulsante «Registra nel ciclo» resta disponibile.'};
-function aggReg(){const v=S.impost.regCiclo||'chiedi';$$('#i-reg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#i-reg-d').textContent=REGD[v]}
-$('#i-reg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.regCiclo=b.dataset.v;salvaImp();aggReg()});
 $('#s-ciclo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#s-ciclo button').forEach(x=>x.classList.toggle('on',x===b));aggIxD()});
 $('#par-mar').addEventListener('input',aggIxD);$('#par-mar').addEventListener('change',aggIxD);
 $('#b-info').addEventListener('click',infoSorteggio);
 $$('.ixb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();apriCasualita()}));
-$('#b-reg').addEventListener('click',()=>{const b=S.board.sab;if(!b)return;if(b.reg)annullaCiclo(b);else registraCiclo(boardSab())});
 $('#f-azzciclo').addEventListener('click',async()=>{$('#f-amenu').hidden=true;$('#f-altro').setAttribute('aria-expanded','false');
   const n=S.persone.filter(p=>p.ciclo).length;
   const r=await chiediScelta('Azzerare il ciclo?',`Il ciclo riparte da zero: oggi ${n} fratelli risultano già preparate.`,[['si','Azzera','pri'],['annulla','Annulla']]);if(r!=='si')return;

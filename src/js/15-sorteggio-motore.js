@@ -43,7 +43,7 @@ const hkId=id=>{const p=S.byId.get(id);return p?hk(p):null};
 function cpAggiungi(par,ids,w){w=w==null?1:w;if(!(w>0))return;const ks=[...new Set(ids.map(hkId).filter(Boolean))];for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){const k=ks[a]<ks[b]?ks[a]+'|'+ks[b]:ks[b]+'|'+ks[a];par.set(k,(par.get(k)||0)+w)}}
 const gruppiEvento=e=>e.tipo==='sabato'?[e.membri&&e.membri.length?e.membri:(e.unita?e.unita.flat():[])]:(e.gruppi&&e.gruppi.length?e.gruppi.map(x=>x.unita.flat()):[]);
 function coprepPesi(fonte,mesi){const now=Date.now(),W=(mesi||36)*30.44*864e5,fine=new Date();fine.setHours(23,59,59,999);
-  const ev=S.eventi.filter(e=>(fonte==='tutti'?(e.tipo==='sabato'||e.tipo==='martedi'):e.tipo===fonte)&&new Date(e.inizio)<=fine&&now-new Date(e.inizio).getTime()<W);
+  const ev=pubblicazioni().filter(e=>(fonte==='tutti'?(e.tipo==='sabato'||e.tipo==='martedi'):e.tipo===fonte)&&new Date(e.inizio)<=fine&&now-new Date(e.inizio).getTime()<W);
   const sig=fonte+'|'+mesi+'|'+new Date().toDateString()+'|'+ev.map(e=>e.id+e.inizio+gruppiEvento(e).length+(e.membri||[]).length).join(',')+'#'+S.persone.length+'#'+S.persone.reduce((a,p)=>a+(p.coppiaId==null?0:(p.coppiaId+1)*p.id),0);
   if(sig===_cpSig&&_cpMap)return _cpMap;
   const par=new Map();ev.forEach(e=>{const w=Math.min(1,Math.max(0,1-(now-new Date(e.inizio).getTime())/W));gruppiEvento(e).forEach(g=>cpAggiungi(par,g,w))});
@@ -120,21 +120,6 @@ function genMar(o,opz){opz=opz||{};
 const indiceCas=()=>null;
 const msgHtml=b=>{const w=[...(b.msg||[])],er=b.univ?integrita(b):[];if(er.length)w.push('Controllo di integrità non superato: '+er.slice(0,3).join(', '));return w.map(x=>` · <span class="w">${esc(x)}</span>`).join('')};
 function chiediScelta(titolo,testo,bott){return new Promise(ris=>{modale(`<h2>${titolo}</h2><p style="line-height:1.55;margin:.5rem 0 1rem">${testo}</p><div class="row" style="justify-content:flex-end">${bott.map(([v,t,c])=>`<button class="btn ${c||''}" data-r="${v}" type="button">${t}</button>`).join('')}</div>`,h=>{h.onclick=e=>{const b=e.target.closest('[data-r]');if(b){h.onclick=null;chiudiHost();ris(b.dataset.r)}}},true)})}
-/* Registrazione nel ciclo */
-function registraCiclo(list){list=list.filter(b=>b&&!b.reg);if(!list.length)return;
-  const st=statoCiclo(),prev=[...st],stamp=String(Date.now());
-  list.forEach(b=>{applicaReg(st,b);b.reg={prev,stamp}});
-  S.persone.forEach(p=>{p.ciclo=st.get(p.id)?1:0});
-  modificato(`Ciclo di preparazione aggiornato (${list.length>1?list.length+' gruppi':'1 gruppo'})`,'ciclo');
-  registra('sorteggio','Preparazione registrata nel ciclo');rinfresca();stato();aggIxD();toast('Preparazione registrata nel ciclo.')}
-function annullaCiclo(b){if(!b||!b.reg)return;const stamp=b.reg.stamp,prev=new Map(b.reg.prev);
-  const tutti=[S.board.sab,...S.serie.b.map(e=>e.board)].filter(x=>x&&x.reg&&x.reg.stamp===stamp);
-  S.persone.forEach(p=>{p.ciclo=prev.get(p.id)?1:0});tutti.forEach(x=>{x.reg=null});
-  modificato('Registrazione nel ciclo annullata','ciclo');rinfresca();stato();aggIxD();toast('Registrazione annullata.')}
-async function dopoPubblica(lista){lista=lista.filter(b=>b&&!b.reg);if(!lista.length)return;const mod=S.impost.regCiclo||'chiedi';
-  if(mod==='no')return;
-  if(mod==='chiedi'){const r=await chiediScelta('Registrare nel ciclo?',lista.length>1?`Registro i ${lista.length} gruppi come «già preparati» nel ciclo di preparazione?`:'Registro i fratelli di questo gruppo come «già preparate» nel ciclo di preparazione?',[['si','Registra','pri'],['no','Non registrare']]);if(r!=='si')return}
-  registraCiclo(lista)}
 function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;return se.b.length>1?se.b.map(e=>e.board):[S.board.sab]}
 /* Esecuzione del sorteggio */
 async function sorteggia(){

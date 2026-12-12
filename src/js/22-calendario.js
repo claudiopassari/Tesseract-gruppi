@@ -5,7 +5,7 @@ async function caricaVista(){
   const key=v==='mese'?'m'+d.getFullYear()+'-'+d.getMonth():'agenda';if(S.cal.caricati.has(key))return;
   let a,b;if(v==='mese'){a=new Date(d.getFullYear(),d.getMonth(),-7);b=new Date(d.getFullYear(),d.getMonth()+1,9)}else{a=new Date();a.setDate(a.getDate()-30);b=new Date();b.setDate(b.getDate()+120)}
   $('#c-stato').textContent='Caricamento…';
-  try{unisciEv(await calLista(a,b,false));S.cal.caricati.add(key);$('#c-stato').textContent='';rendiCal();rinfresca()}catch(e){$('#c-stato').textContent='';errore(e)}}
+  try{const l=await calLista(a,b,false);unisciEv(l);stRecupera(l);S.cal.caricati.add(key);$('#c-stato').textContent='';rendiCal();rinfresca()}catch(e){$('#c-stato').textContent='';errore(e)}}
 function rendiCal(){
   const v=S.cal.vista,d=S.cal.mese,gg=G.stato==='google';
   $$('#c-vista button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -47,6 +47,7 @@ async function calEliminaSel(){
   const el=l.slice(0,12).map(e=>`<span style="display:block">${dt(e)} · ${esc(e.titolo)}</span>`).join('')+(l.length>12?`<span style="display:block" class="mut">… e altri ${l.length-12}</span>`:'');
   const ok=await conferma(l.length===1?'Eliminare l\'evento?':`Eliminare ${l.length} eventi?`,`${gg?'Gli eventi saranno cancellati in modo definitivo da Google Calendar. ':''}I contatori delle presenze saranno ricalcolati.<span style="display:block;margin-top:.6rem;max-height:14rem;overflow:auto;font-size:.88rem">${el}</span>`,'Elimina');
   if(!ok)return;
+  const chi=await stChiediElimina(l.map(e=>e.id));if(!chi)return;
   const btn=$('#c-del'),fatti=[],falliti=[];btn.disabled=true;let sess=null;
   for(let i=0;i<l.length;i++){const e=l[i];$('#c-stato').textContent=`Eliminazione ${i+1} di ${l.length}…`;
     if(gg){let esito=null;
@@ -59,6 +60,9 @@ async function calEliminaSel(){
   const idf=new Set(fatti.map(e=>e.id));
   S.eventi=S.eventi.filter(e=>!idf.has(e.id));fatti.forEach(e=>s.delete(e.id));
   ['sab','mar'].forEach(m=>{if(S.board[m]&&idf.has(S.board[m].eventoId))S.board[m].eventoId=null});
+  {const ids=fatti.map(e=>e.id),c2={togli:chi.togli,voci:chi.voci.filter(v=>idf.has(v.ev))},tolte=stEliminati(ids,c2);
+    if(ids.some(id=>stTrova(id)))modificato(`Eliminati ${fatti.length} eventi dal calendario${tolte?' e tolta la marcatura dei fratelli':''}`);
+    if(chi.togli&&c2.voci.length&&!tolte)toast('La marcatura non è stata tolta: il ciclo è cambiato dopo. Verificare «Preparato nel ciclo» nell\'elenco.')}
   if(fatti.length)registra('calendario',`Eliminati ${fatti.length} eventi dal calendario: `+fatti.slice(0,6).map(e=>`«${e.titolo}» (${dt(e)})`).join(', ')+(fatti.length>6?` e altri ${fatti.length-6}`:''));
   aggiornaIndicatore();
   if(sess){errore(sess)}
@@ -108,6 +112,7 @@ function apriEvento(id,def,agg){
     <div class="fld" id="ev-alt-w" ${inList?'hidden':''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList?'':esc(val.luogo)}"></div>
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
     <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
+    ${st&&tipo==='sabato'?(()=>{const v=e?stTrova(e.id):null,gia=!!(v&&v.marc==='si'),on=nuovo||gia;return `<label class="tg ev-marca" style="margin-top:.8rem"><input type="checkbox" id="ev-marca"${on?' checked':''}${gia?' disabled':''}><span>Marca i fratelli alla pubblicazione<small>${gia?'I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l\'evento si può togliere.':'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`})():''}
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
@@ -125,14 +130,18 @@ function apriEvento(id,def,agg){
     const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
     const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'?'Preparazione della celebrazione':tipo==='martedi'?'Gruppi nelle case':'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
     if(st){if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}}else o.membri=e?e.membri:[];
-    const btn=$('#ev-ok');btn.disabled=true;btn.textContent='Salvataggio…';
-    try{const r=await salvaEvento(o,e);
-      const m=(agg&&agg.mode)||(def&&def.mode);if(m&&S.board[m])S.board[m].eventoId=r.id;
-      chiudiHost();rendiCal();rinfresca();
-      toast(nuovo?'Evento inserito nel calendario.':'Evento aggiornato.');if(m==='sab'&&S.board.sab&&nuovo)dopoPubblica([S.board.sab])}
-    catch(er){const b2=$('#ev-ok');if(b2){b2.disabled=false;b2.textContent=nuovo?'Pubblica nel calendario':'Salva le modifiche'}errore(er)}});
+    const btn=$('#ev-ok'),mk=$('#ev-marca'),marca=!!(mk&&mk.checked);btn.disabled=true;
+    const x=await pubblicaLista([{o,e}],marca,{prog:()=>{btn.textContent='Salvataggio…'}});
+    if(!x){btn.disabled=false;return}
+    if(x.err){const b2=$('#ev-ok');if(b2){b2.disabled=false;b2.textContent=nuovo?'Pubblica nel calendario':'Salva le modifiche'}errore(x.err);return}
+    const r=x.fatti[0].r,m=(agg&&agg.mode)||(def&&def.mode);if(m&&S.board[m])S.board[m].eventoId=r.id;
+    chiudiHost();rendiCal();rinfresca();
+    toast(nuovo?testoEsito(x,1):'Evento aggiornato.'+(x.res&&x.res.nf?` ${x.res.nf} fratelli marcati.`:''))});
   const del=$('#ev-del');if(del)del.addEventListener('click',async()=>{if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='Confermare l\'eliminazione';return}
-    del.disabled=true;try{await eliminaEvento(e.id);['sab','mar'].forEach(m=>{if(S.board[m]&&S.board[m].eventoId===e.id)S.board[m].eventoId=null});chiudiHost();rendiCal();rinfresca();stato();toast('Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
+    const chi=await stChiediElimina([e.id]);if(!chi){del.dataset.c='';del.innerHTML=ic('trash','s')+'Elimina';return}
+    del.disabled=true;try{await eliminaEvento(e.id);['sab','mar'].forEach(m=>{if(S.board[m]&&S.board[m].eventoId===e.id)S.board[m].eventoId=null});
+      const tolte=stEliminati([e.id],chi);if(stTrova(e.id))modificato(`Eliminato l'evento «${e.titolo}» del ${dataIt(e.inizio)}${tolte?' e tolta la marcatura dei fratelli':''}`);
+      chiudiHost();rendiCal();rinfresca();stato();toast(tolte?'Evento eliminato; marcatura dei fratelli tolta.':'Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
 }
 function caricaEvento(e){
   const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);

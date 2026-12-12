@@ -3,12 +3,12 @@
 const clonaJ=o=>JSON.parse(JSON.stringify(o));
 const eqJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const conTimeout=(p,ms)=>{let t;return Promise.race([p,new Promise((_,rj)=>{t=setTimeout(()=>rj(new Error('Tempo scaduto nella comunicazione con Drive: nuovo tentativo automatico.')),ms||40000)})]).finally(()=>clearTimeout(t))};
-function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt})}}
+function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt})}}
 const baseStr=()=>JSON.stringify(datiBase());
 function daFile(j){const im=j.impost||{};
   return {comunita:String(j.comunita||''),persone:(j.persone||[]).map(p=>normP(clonaJ(p))),
     luoghi:(j.luoghi||im.luoghi||[]).map((l,i)=>({id:+l.id||i+1,nome:String(l.nome||''),ind:String(l.ind||''),lat:typeof l.lat==='number'?l.lat:null,lng:typeof l.lng==='number'?l.lng:null})),
-    unite:normUnite(j.unite),respinti:normRespinti(j.respinti),
+    unite:normUnite(j.unite),respinti:normRespinti(j.respinti),storico:normStorico(j.storico),
     impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt}),
     registro:Array.isArray(j.registro)?j.registro.filter(x=>x&&x.m).map(x=>({t:x.t,tipo:x.tipo||'sistema',m:String(x.m)})):[]}}
 const isOgg=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -52,7 +52,7 @@ function fondiUnite(u,base){let n=0;(u.unite||[]).forEach(r=>{const i=u.persone.
       if(k==='indirizzo'){K.indirizzo=X.indirizzo;K.lat=X.lat;K.lng=X.lng;return}K[k]=X[k]});
     u.persone.splice(i,1);n++});return n}
 function applicaUnione(u){
-  S.persone=u.persone.map(p=>normP(clonaJ(p)));S.luoghi=u.luoghi;S.unite=u.unite;S.respinti=u.respinti;
+  S.persone=u.persone.map(p=>normP(clonaJ(p)));S.luoghi=u.luoghi;S.unite=u.unite;S.respinti=u.respinti;S.storico=normStorico(u.storico);stOrdina();
   const im=u.impost||{};
   if(im.orari)S.impost.orari=Object.assign({},S.impost.orari,im.orari);
   if(im.regCiclo)S.impost.regCiclo=im.regCiclo;
@@ -61,6 +61,9 @@ function applicaUnione(u){
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);
   S.impost.comunita=u.comunita;S.registro=u.registro;
   sanaCoppie(S.persone);ordina();riindicizza();unicitaRuoli();sincronizzaCoppie();LS.s('impost',S.impost);aggInc();try{unRimappaTutti()}catch(e){}}
+/* v0.66: un fratello aggiunto qui ha ricevuto un nuovo numero (collisione): lo storico locale lo segue. */
+function rimappaStorico(l,mp){if(!mp||!mp.size)return;const f=id=>mp.has(id)?mp.get(id):id;
+  (l||[]).forEach(v=>{if(v.unita)v.unita=v.unita.map(u=>u.map(f));if(v.gruppi)v.gruppi.forEach(g=>{g.unita=g.unita.map(u=>u.map(f));if(g.resp!=null)g.resp=f(g.resp)});if(v.cic){v.cic.prima=v.cic.prima.map(f);v.cic.dopo=v.cic.dopo.map(f)}})}
 /* Legge il file su Drive e lo integra con i dati locali; restituisce true se i dati locali sono cambiati. */
 async function integraRemoto(m){
   try{geoScan(true)}catch(e){}  /* v0.62: gli indirizzi cambiati qui si accodano prima di fondere; quelli arrivati da altri non si accodano */
@@ -69,13 +72,14 @@ async function integraRemoto(m){
   if(!base)base=clonaJ(rem);
   const mp=rimappaCollisioni(base,loc,rem);
   const u={comunita:mergeVal(base.comunita,loc.comunita,rem.comunita),persone:unisciLista(base.persone,loc.persone,rem.persone),luoghi:unisciLista(base.luoghi,loc.luoghi,rem.luoghi),impost:mergeVal(base.impost,loc.impost,rem.impost),registro:unisciReg(S.registro,rem.registro)};
+  rimappaStorico(loc.storico,mp);u.storico=unisciLista(base.storico||[],loc.storico,rem.storico);
   u.unite=unisciChiavi(base.unite,loc.unite,rem.unite,x=>x.da);u.respinti=unisciChiavi(base.respinti,loc.respinti,rem.respinti,x=>x);
   const ripristinate=fondiUnite(u,base);if(ripristinate)registra('file',`${ripristinate} ${ripristinate===1?'modifica':'modifiche'} a fratelli uniti su un altro dispositivo passate al fratello conservata`);
   sanaCoppie(u.persone);
-  const cambiato=!eqJ({c:u.comunita,p:u.persone,l:u.luoghi,i:u.impost,u:u.unite,r:u.respinti},{c:loc.comunita,p:loc.persone,l:loc.luoghi,i:loc.impost,u:loc.unite,r:loc.respinti});
+  const cambiato=!eqJ({c:u.comunita,p:u.persone,l:u.luoghi,i:u.impost,u:u.unite,r:u.respinti,s:u.storico},{c:loc.comunita,p:loc.persone,l:loc.luoghi,i:loc.impost,u:loc.unite,r:loc.respinti,s:loc.storico});
   if(cambiato){applicaUnione(u);if(S.selId!=null&&mp.has(S.selId))S.selId=mp.get(S.selId)}
   else S.registro=u.registro;
-  G.base=JSON.stringify({comunita:rem.comunita,persone:rem.persone,luoghi:rem.luoghi,unite:rem.unite,respinti:rem.respinti,impost:rem.impost});G.fileMod=m;
+  G.base=JSON.stringify({comunita:rem.comunita,persone:rem.persone,luoghi:rem.luoghi,unite:rem.unite,respinti:rem.respinti,storico:rem.storico,impost:rem.impost});G.fileMod=m;
   if(cambiato)resetDH();
   return cambiato}
 function renderSicuro(){const a=document.activeElement;let k=null;

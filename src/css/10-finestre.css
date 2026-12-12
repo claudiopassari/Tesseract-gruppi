@@ -169,3 +169,13 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .fm-r small{margin-left:auto;font-size:.78rem}
 .fm-r:hover{background:var(--hov,rgba(128,128,128,.12))}
 .fm-r.on{background:var(--acc-bg,rgba(200,150,40,.22));outline:2px solid var(--acc,currentColor);outline-offset:-2px}
+/* v0.66: conferme sopra una finestra aperta (pubblicazione e marcatura) e storico delle pubblicazioni */
+.scrim.cnf{z-index:300}
+.cnf-b p{margin:.45rem 0;line-height:1.5}
+.cnf-l{font-size:.84rem;max-height:12rem;overflow:auto}
+.cnf-a{padding:.45rem .6rem;border-radius:8px;background:var(--surf2)}
+.cnf-w{padding:.45rem .6rem;border-radius:8px;border:1px solid var(--acc);color:var(--ink)}
+.modal.st-m{width:min(46rem,96vw)}
+#st-tab tr[data-ev]{cursor:pointer}
+#st-tab tr[data-ev]:hover td{background:var(--surf2)}
+.st-sk .btn{margin-left:.3rem}

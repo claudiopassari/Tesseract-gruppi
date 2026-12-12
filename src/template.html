@@ -246,7 +246,6 @@
         <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
         <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
         <span class="sp"></span>
-        <button class="btn" id="b-reg" type="button" title="Registra il gruppo nel ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl t">Registra nel ciclo</span></button>
         <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
         <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
       </div>
@@ -268,6 +267,7 @@
     <span class="mut" id="c-stato" style="font-size:.8rem"></span>
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
+    <button class="btn" id="c-storico" type="button" title="Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura">Storico</button>
     <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
   </div>
   <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
@@ -281,7 +281,7 @@
     <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Sabato</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Martedì</span></button><button data-v="tutti" type="button">Entrambi</button></div>
     <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Fratelli</button></div>
     <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per fratello</button></div>
-    <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
+    <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto lo storico</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
     <button class="btn" id="ab-ctl" type="button" title="Elenco degli eventi considerati ed esclusi">Controllo dati</button>
     <span class="abz" id="ab-zoom" role="group" aria-label="Zoom della matrice"><button class="btn sm" id="ab-zm" type="button" aria-label="Riduci" title="Riduci (Ctrl + rotella)">−</button><button class="btn sm" id="ab-zp" type="button" title="Ripristina la dimensione automatica">100%</button><button class="btn sm" id="ab-zpl" type="button" aria-label="Ingrandisci" title="Ingrandisci (Ctrl + rotella)">+</button><button class="btn sm" id="ab-zfit" type="button" title="Mostra l'intera matrice">Adatta</button></span>
@@ -326,9 +326,7 @@
       <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati dei fratelli.</div>
     </div>
     <div class="card"><h2>Ciclo di preparazione</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Quando il gruppo di preparazione e celebrazione è considerato «preparato» e il contatore del ciclo aumenta.</div>
-      <div class="seg" id="i-reg" role="group" aria-label="Registrazione nel ciclo"><button data-v="sempre" type="button">Registra sempre</button><button data-v="chiedi" type="button">Chiedi ogni volta</button><button data-v="no" type="button">Non registrare</button></div>
-      <small class="mut" id="i-reg-d" style="display:block;margin-top:.5rem;font-size:.78rem;line-height:1.45"></small>
+      <div class="mut" id="i-ciclo-d" style="font-size:.84rem;line-height:1.5">I fratelli di un sorteggio unico sono marcati come «Preparato nel ciclo» solo quando il gruppo è pubblicato nel calendario, mai al sorteggio. Nella finestra di pubblicazione l'interruttore «Marca i fratelli alla pubblicazione» è attivo di default; prima di pubblicare il programma chiede conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura.</div>
     </div>
     <div class="card"><h2>Incontri</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Nome e giorno della settimana dei due tipi di incontro. Il nome compare nelle etichette, nei filtri e nei testi; la sigla negli interruttori è la sua iniziale.</div>

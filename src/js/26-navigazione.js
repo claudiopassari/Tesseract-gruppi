@@ -75,7 +75,8 @@ const GLOSSARIO=[
   ['Sempre incluso','Il fratello entra in ogni sorteggio, se rispetta gli altri vincoli.'],
   ['Sempre escluso','Il fratello non viene mai sorteggiato.'],
   ['Ciclo di preparazione','Periodo in cui i fratelli preparano a turno: chi ha già preparato è «Preparato nel ciclo»; quando tutti hanno preparato, il ciclo ricomincia.'],
-  ['Marcatura','Segnare come «Preparato nel ciclo» i fratelli di un gruppo che ha preparato.'],
+  ['Marcatura','Segnare come «Preparato nel ciclo» i fratelli di un sorteggio unico. Avviene solo alla pubblicazione nel calendario, insieme a essa e dopo conferma.'],
+  ['Storico delle pubblicazioni','Elenco degli eventi pubblicati dal programma, con composizione e marcatura: alimenta gli Abbinamenti e il contatore delle preparazioni.'],
   ['Frequenza','Quanto spesso il fratello partecipa: assiduo, regolare, saltuario, occasionale; «Ha lasciato» e «Salito al Padre» lo escludono dai sorteggi.']];
 $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Versione ${SW_VER} · ${SW_DATA}</div></div></div>
   <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione dei fratelli della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>

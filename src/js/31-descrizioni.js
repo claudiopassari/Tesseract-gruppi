@@ -55,7 +55,7 @@ const TIP_MAPPA=[
   ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],
   ['[data-cmd="zoom0"]','Riporta lo zoom al 100%'],['[data-cmd="densita"]','Alterna righe dell\'elenco comode e compatte'],
   ['[data-cmd="dettaglio"]','Alterna la scheda laterale espansa e compressa'],['[data-cmd="barra"]','Alterna la barra di navigazione estesa e ridotta'],
-  ['#i-reg [data-v="sempre"]','Dopo il sorteggio il gruppo è registrato nel ciclo senza chiedere'],['#i-reg [data-v="chiedi"]','Dopo il sorteggio chiede se registrare il gruppo nel ciclo'],['#i-reg [data-v="no"]','Il gruppo sorteggiato non è registrato nel ciclo'],
+  ['#c-storico','Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura'],
   ['#i-ns','Nome dell\'incontro singolo (es. Eucaristia)'],['#i-nmar','Nome dell\'incontro con distribuzione (es. Parola)'],
   ['#i-ds','Giorno della settimana dell\'incontro singolo'],['#i-dm','Giorno della settimana della distribuzione'],
   ['#i-os','Ora predefinita degli eventi dell\'incontro singolo'],['#i-om','Ora predefinita degli eventi della distribuzione']];

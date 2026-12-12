@@ -3,7 +3,7 @@
 init(false);costruisciAspetto();applicaAspetto();
 const largo=LS.g('barra',innerWidth>=1100);if(largo)$('#app').classList.add('wide');$('#v-barra').textContent=largo?'estesa':'compatta';
 if(LS.g('pannelloCompresso',innerWidth<1600)&&innerWidth>1000){$('#split-fr').classList.add('coll');$('#v-det').textContent='compressa'}
-$('#b-copia').addEventListener('click',()=>{const m=S.mode;if(!S.board[m])return;copiaTesto(testoStruttura(Object.assign({tipo:m==='sab'?'sabato':'martedi'},strutturaDaBoard(m))));if(m==='sab')dopoPubblica(boardSab())});
+$('#b-copia').addEventListener('click',()=>{const m=S.mode;if(!S.board[m])return;copiaTesto(testoStruttura(Object.assign({tipo:m==='sab'?'sabato':'martedi'},strutturaDaBoard(m))))});
 $('#s-livf').addEventListener('input',e=>{$('#s-livfv').textContent=e.target.value+'%'});
 $('#m-liv').addEventListener('change',aggMar);
 aggFin();

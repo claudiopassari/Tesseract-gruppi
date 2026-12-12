@@ -7,8 +7,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.66** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per fratello e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
-| **v0.67** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
+| **v0.67** | Serie: terzo tipo di sorteggio, un passo alla volta, scambio tra gruppi, fine ciclo (specifica sotto). Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
 | **v0.68** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -67,6 +66,33 @@ Decisioni dell'utente. Non si toccano né gli eventi già pubblicati su Google C
 - **Lessico**: «persona/persone» diventa «fratello/fratelli» in tutti i testi visibili (pulsanti, chip, avvisi, finestre, glossario, descrizioni). «Sorella» solo dove la persona è una sola e il sesso è noto; plurale «fratelli» (misto o ignoto), «sorelle» solo se tutte donne. Prima del codice: elenco delle occorrenze, rivisto una per una. Test: nessuna occorrenza di «persona/persone/membro/membri» nei testi visibili, con elenco esplicito delle eccezioni.
 - **Calendario**: i testi che il programma scrive da ora negli eventi usano fratello/fratelli/sorelle, mai membro/membri. Eventi già pubblicati non riscritti. Nomi interni invariati.
 - **Esportazione PDF dell'elenco**: scelta delle colonne da includere (tutte disponibili, selezionabili; ad esempio «Frequenza» si può togliere). La scelta si ricorda sul dispositivo.
+
+## Specifica: marcatura alla pubblicazione e storico (v0.66, fatta)
+
+Decisioni dell'utente (dicembre 2026). Nessuno usa ancora il programma: foglio Excel «Persone» e testi degli eventi già pubblicati si possono convertire liberamente se serve.
+
+- **Marcatura solo alla pubblicazione**: il sorteggio non scrive nulla nel ciclo (lo legge soltanto, «Ciclo / Libero»). Spariscono l'impostazione a tre stati («Registra sempre / Chiedi ogni volta / Non registrare»), il pulsante «Registra nel ciclo» della lavagna, la marcatura da «Copia testo» e ogni tasto manuale: pubblicazione e marcatura vanno sempre insieme.
+- **Maschera di pubblicazione**: interruttore «Marca i fratelli alla pubblicazione», attivo di default (solo per il sorteggio unico: la distribuzione non marca). Premendo «Pubblica»: (1) se attivo, avviso di marcatura (quali e quanti fratelli, che non rientreranno nei prossimi sorteggi unici finché il ciclo non si conclude; se qualcuno risulta già marcato, l'elenco); (2) conferma della pubblicazione su Google Calendar, con la nota «I fratelli non verranno marcati» se l'interruttore è spento. Annullando in uno dei due passaggi non accade nulla; confermando entrambi, pubblicazione e marcatura avvengono insieme. Lo stesso per l'aggiornamento di un evento già pubblicato.
+- **Eliminazione di un evento marcato**: domanda «eliminare anche la marcatura?», di default sì. L'annullamento è pulito solo se le marcature tolte sono le ultime registrate nello storico e il ciclo non è stato cambiato dopo; altrimenti avviso e il ciclo non si tocca (si corregge a mano nell'elenco).
+- **Storico delle pubblicazioni**: lista propria nel file dati (`storico`, schema versione 4), una voce per evento con identificatore (`ev:` + id dell'evento), tipo, inizio, titolo, composizione, stato (pubblicato, eliminato), marcatura (sì, no, ignota) con lo stato del ciclo prima e dopo. Identificativi tradotti con `unAlias` alla lettura. Fusione a tre vie per voce.
+- **Recupero dal calendario**: a ogni lettura del calendario gli eventi Tesseract con la composizione riconosciuta e assenti dallo storico vi entrano come «recuperati», con marcatura ignota (non annullabile); una voce nel registro.
+- **Lo storico alimenta** Abbinamenti, pesi degli abbinamenti nel sorteggio e contatore delle preparazioni; storico per fratello nella scheda, storico generale in una finestra.
+- Animazione della marcatura: tagliata.
+- Test: prima del codice un file versione 3 in `compatibilita.js`; poi `tests/storico.js`, `sincronizzazione.js`.
+
+## Specifica: serie (v0.67)
+
+Decisioni dell'utente (dicembre 2026). Terminologia: «sorteggio unico» e «distribuzione», più i nomi degli incontri impostati dalla comunità; mai «Eucaristia» o «celebrazione» fissi nei testi.
+
+- **Terzo tipo nella pagina Sorteggio**: «Singolo», «Distribuzione», «Serie». Il campo «Sorteggi in serie» delle due schede e la vecchia serie spariscono.
+- **Righe numerate** 1, 2, 3…: tipo (sorteggio unico o distribuzione, alternati di default) e data (dal giorno impostato per ciascun tipo, modificabile). Si parte da 2, fino a 20, con «+», «−» e numero scritto. L'ordine segue le date: cambiando una data le righe si riordinano, con avviso.
+- **Un passo alla volta**: sorteggio, modifica a mano come nei sorteggi normali (scambio e trascinamento tra gruppi nella distribuzione, sostituzione con i disponibili nel sorteggio unico), «Conferma e prosegui», «Indietro». I parametri sono quelli delle due schede.
+- **Marcatura provvisoria** invisibile: ricalcolata su tutta la serie, in ordine di data, a ogni modifica; esclude dai sorteggi unici successivi chi è già uscito. Le marcature vere solo alla pubblicazione.
+- **Modifica di un passo confermato (opzione B)**: i successivi restano; un fratello che preparerebbe due volte nello stesso ciclo è evidenziato (numero del sorteggio, nome, data), sulla lavagna e nell'avviso di pubblicazione. Mai bloccare.
+- **Fine ciclo**: avviso esplicito in ogni sorteggio unico, anche fuori dalla serie, con chi chiude il ciclo e chi apre il nuovo. Nella serie, alla fine del ciclo si chiede di confermare che i sorteggi fino a lì non si modificano più: dopo la conferma, tornare indietro oltre quel punto ricalcola e rifà i sorteggi successivi (opzione A). La conferma non scrive marcature.
+- **Pubblicazione unica** di tutta la serie, con la maschera della v0.66.
+- Telefono: verificare trascinamento e sostituzione nella lavagna (segnalato non funzionante).
+- Test `tests/serie.js`.
 
 ## Specifica: revisione grafica (v0.68)
 
@@ -261,3 +287,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.65.3**: vista Compatta con colonne fluide a due righe (`cptRiga` in `04-elenco.js`, stili `.mk` in `15-sovrapposizioni.css`), predefinita su smartphone per chi non ha una scelta salvata.
 
 **v0.65.4**: «Unisci come famiglia» con elenco e ricerca (`dlgFamiglia`, `unisciFamiglia` in `10-date.js`), «Salva e unisci come famiglia…» nella maschera per il singolo, segnale forte dei doppioni non più sufficiente da solo; test in `tests/inserimento.js` e `tests/unione.js`.
+
+**v0.66**: marcatura solo alla pubblicazione, con due conferme (marcatura e pubblicazione) e interruttore nella maschera; eliminazione di un evento marcato con domanda sulla marcatura (`stChiediElimina`, `stAnnullabile`); storico delle pubblicazioni nel file dati, schema 4 (`src/js/36-storico.js`: `normStorico`, `pubblicazioni`, `stRecupera`, `marcaGruppo`, `stMarca`, `pubblicaLista`), finestra «Storico» e riga nella scheda; Abbinamenti, pesi e contatore dallo storico; test `tests/storico.js`, `compatibilita.js`, `sincronizzazione.js`.
