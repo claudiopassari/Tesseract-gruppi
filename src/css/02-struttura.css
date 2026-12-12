@@ -32,4 +32,49 @@
 .thumb .h{position:absolute;left:0;right:0;height:.7rem;background:var(--acc);cursor:ns-resize;opacity:.85}
 .thumb .h.t{top:0;border-radius:9px 9px 3px 3px}
 .thumb .h.b{bottom:0;border-radius:3px 3px 9px 9px}
-
+@media (max-width:760px){
+#app{grid-template-columns:1fr;grid-template-rows:1fr auto}
+#app .nv span{display:block!important;flex:none}
+#app .nv kbd{display:none!important}
+.content{padding:.4rem .7rem 1.5rem}
+.bar{padding:.7rem .9rem .2rem}
+.bar h1{font-size:1.25rem}
+}
+.bar{border-bottom:1px solid var(--bar-bd,transparent)}
+.rail,.bar,.rail .nv{touch-action:pan-y}
+@media (min-width:1001px){
+.content.fill{overflow:hidden;display:flex;flex-direction:column;padding-bottom:.6rem}
+.content.fill .pane:not([hidden]){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+}
+@media (min-width:1001px) and (max-width:1599px){
+.content{padding-inline:1rem}
+}
+@media (max-width:760px){
+.sb{display:none!important}
+.bar{padding:.3rem .7rem .15rem;gap:.5rem}
+.bar h1{font-size:1.1rem;line-height:1.2}
+.content{padding:.3rem .45rem .6rem}
+#content.pfill #inner{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#content.pfill .pane:not([hidden]){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+}
+.zbr{position:absolute;touch-action:none;z-index:6;background:color-mix(in srgb,var(--bd) 55%,transparent);border-radius:8px}
+.zbr.v{right:3px;top:3px;bottom:19px;width:12px}
+.zbr.h{left:3px;right:19px;bottom:3px;height:12px}
+.zth{position:absolute;background:color-mix(in srgb,var(--acc) 45%,var(--surf));border-radius:8px;cursor:grab}
+.zbr.v .zth{left:0;right:0}
+.zbr.h .zth{top:0;bottom:0}
+.zh{position:absolute;background:var(--acc);border-radius:6px}
+.zbr.v .zh{left:0;right:0;height:10px;cursor:ns-resize}
+.zbr.v .zh.a{top:0}
+.zbr.v .zh.b{bottom:0}
+.zbr.h .zh{top:0;bottom:0;width:10px;cursor:ew-resize}
+.zbr.h .zh.a{left:0}
+.zbr.h .zh.b{right:0}
+@media (pointer:coarse){
+.zbr.v{width:18px}
+.zbr.h{height:18px}
+.zbr.v{bottom:25px}
+.zbr.h{right:25px}
+.zbr.v .zh{height:14px}
+.zbr.h .zh{width:14px}
+}

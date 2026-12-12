@@ -4,8 +4,8 @@
 //   node tools/build.js --check   verifica che index.html sia aggiornato (usato dalla CI)
 //
 // Nessuna trasformazione del codice:
-//   - i segnaposto @css, @css-v21 e @js di src/template.html sono sostituiti dalla concatenazione
-//     dei file di src/css, src/css-v21 e src/js in ordine alfabetico (prefisso numerico);
+//   - i segnaposto @css e @js di src/template.html sono sostituiti dalla concatenazione
+//     dei file di src/css e src/js in ordine alfabetico (prefisso numerico);
 //   - il segnaposto @file NOME nei moduli JS è sostituito dal contenuto del file NOME (radice del
 //     repository) come stringa JavaScript: modulo.html e Ricevitore_Tesseract.gs hanno una sola copia.
 // Tutti i moduli JS condividono la funzione esterna definita in src/template.html.
@@ -31,7 +31,7 @@ const jsString = s => JSON.stringify(s).replace(/<\//g, '<\\/');
 
 function build() {
   const js = concat('js', '.js').replace(/\/\*@file ([\w.\-]+)\*\//g, (_, f) => jsString(fs.readFileSync(path.join(root, f), 'utf8')));
-  const parts = { '/*@css*/\n': concat('css', '.css'), '/*@css-v21*/\n': concat('css-v21', '.css'), '/*@js*/\n': js };
+  const parts = { '/*@css*/\n': concat('css', '.css'), '/*@js*/\n': js };
   let out = read(path.join(src, 'template.html'));
   for (const [mark, body] of Object.entries(parts)) {
     if (out.split(mark).length !== 2) throw new Error(`segnaposto ${mark.trim()} assente o ripetuto in template.html`);

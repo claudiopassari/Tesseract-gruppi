@@ -1,0 +1,13 @@
+#stampa{display:none}
+@media print{
+body.stp>*:not(#stampa){display:none!important}
+body.stp #stampa{display:block;color:#000;background:#fff;font:10pt Arial,sans-serif}
+#stampa h1{font-size:15pt;margin:0 0 2mm}
+#stampa p{margin:0 0 3mm}
+#stampa table{width:100%;border-collapse:collapse;table-layout:fixed}
+#stampa th,#stampa td{border:1px solid #999;padding:3px 5px;vertical-align:top;word-wrap:break-word}
+#stampa th{background:#ddd;text-align:left}
+#stampa tr.g td{background:#eee;font-weight:700}
+#stampa thead{display:table-header-group}
+#stampa tr{break-inside:avoid}
+}

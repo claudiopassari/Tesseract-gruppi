@@ -208,9 +208,10 @@ Barra di scorrimento: corpo per scorrere, estremità rosse per ingrandire o ridu
 
 ## Sviluppo
 
-Il file `index.html` pubblicato è generato: il codice si modifica nei moduli di `src/` (`template.html`, `css/`, `css-v21/`, `js/`) e si ricompone con `node tools/build.js`, che concatena i moduli senza trasformarli e incorpora `modulo.html` e `Ricevitore_Tesseract.gs` (una sola copia di ciascuno). `index.html` va committato insieme ai sorgenti.
+Il file `index.html` pubblicato è generato: il codice si modifica nei moduli di `src/` (`template.html`, `css/`, `js/`) e si ricompone con `node tools/build.js`, che concatena i moduli senza trasformarli e incorpora `modulo.html` e `Ricevitore_Tesseract.gs` (una sola copia di ciascuno). `index.html` va committato insieme ai sorgenti.
 
 - Verifica: `node tools/build.js --check` (index.html coincide con i sorgenti).
+- Interventi sul solo CSS: `node tools/confronta-stili.js --ref main` confronta l'aspetto con la versione pubblicata (deve dare 0 differenze).
 - Test: `npm ci`, `npx playwright install chromium`, `bash tests/runall.sh` (avvio e sorteggi, fusione tra più utenti, compatibilità dei file vecchi).
 - La GitHub Action `Test` esegue verifica e test a ogni push. Regole complete in `CLAUDE.md`.
 
