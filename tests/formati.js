@@ -134,11 +134,11 @@ esegui(c, async browser => {
   await page.waitForTimeout(250);
   c.ok(await ev(() => !!document.querySelector('#f-tab table.compm') && document.querySelector('#f-prs .on').dataset.v === 'comp'), 'Compatta: vista a righe di testo, scelta evidenziata');
   const cp = await ev(() => { const T = window.__tesseract, fam = T.famiglie().filter(x => x.ps.length === 2)[0]; const tr = [...document.querySelectorAll('#f-tab table.compm tr[data-id]:not(.fgl)')].find(r => +r.dataset.id === fam.ps[0].id || r.dataset.id == fam.ps[1].id);
-    return { righe: document.querySelectorAll('#f-tab table.compm tr[data-id]:not(.fgl)').length, tot: T.famiglie().filter(f => f.ps.some(p => p.livello >= 1)).length, lin: tr && tr.querySelectorAll('.cpl').length, cogn: tr && tr.querySelector('.cpc').textContent === fam.ps[0].cognome, eta: tr && [...tr.querySelectorAll('.cpe')].length === 2, stati: tr && tr.querySelectorAll('.cpS .cps').length,
-      imp: tr && tr.querySelectorAll('.cpS .cps.d').length, uni: tr && tr.querySelectorAll('.cpS .cps.u').length, parz: tr && tr.querySelectorAll('.cpi .tgl.part').length, mod: getComputedStyle(document.getElementById('f-mod')).display }; });
+    return { righe: document.querySelectorAll('#f-tab table.compm tr[data-id]:not(.fgl)').length, tot: T.famiglie().filter(f => f.ps.some(p => p.livello >= 1)).length, lin: tr && tr.querySelectorAll('.cpn').length, cogn: tr && tr.querySelector('.cpc').textContent === fam.ps[0].cognome, eta: tr && [...tr.querySelectorAll('.cpe')].length === 2, stati: tr && new Set([...tr.querySelectorAll('.mk > .cps')].map(e => e.className.match(/s\d/)[0])).size,
+      imp: tr && tr.querySelectorAll('.mk > .cps.d').length, uni: tr && tr.querySelectorAll('.mk > .cps.u').length, parz: tr && tr.querySelectorAll('.mk > .cpi .tgl.part').length, mod: getComputedStyle(document.getElementById('f-mod')).display }; });
   c.ok(cp.righe > 0 && cp.righe <= cp.tot, 'Compatta: una riga per famiglia (' + cp.righe + ')');
   c.ok(cp.lin === 2 && cp.cogn && cp.eta, 'Compatta: cognome, una riga di testo per coniuge con l\'età');
-  c.ok(cp.stati === 6 && cp.imp === 1 && cp.uni === 5, 'Compatta: sei stati; uno diverso tra i coniugi a due icone, gli altri a icona unica: ' + JSON.stringify(cp));
+  c.ok(cp.stati === 6 && cp.imp === 2 && cp.uni === 5, 'Compatta: sei stati; uno diverso tra i coniugi a due icone, gli altri a icona unica: ' + JSON.stringify(cp));
   c.ok(cp.parz === 1, 'Compatta: auto presente solo su un coniuge segnata con icona tratteggiata e simbolo del sesso');
   c.ok(cp.mod === 'none', 'Compatta: sola lettura (Dettaglio/Modifica nascosti)');
   c.ok(await ev(() => !document.querySelector('#f-tab input.ced')), 'Compatta: nessun campo di modifica');
@@ -146,7 +146,7 @@ esegui(c, async browser => {
   c.ok(await ev(() => !!window.__tesseract.S.selId), 'Compatta: il clic su una riga apre la scheda');
   await page.click('#f-vis [data-v="per"]');
   await page.waitForTimeout(200);
-  c.ok(await ev(() => !!document.querySelector('#f-tab table.compm') && document.querySelectorAll('#f-tab .compm .cpl').length === document.querySelectorAll('#f-tab .compm tr[data-id]:not(.fgl)').length), 'Compatta nella vista Fratelli: una riga di testo per fratello');
+  c.ok(await ev(() => !!document.querySelector('#f-tab table.compm') && document.querySelectorAll('#f-tab .compm .cpn').length === document.querySelectorAll('#f-tab .compm tr[data-id]:not(.fgl)').length), 'Compatta nella vista Fratelli: una riga di testo per fratello');
   await page.click('#f-prs [data-v="estesa"]');
   c.ok(await ev(() => !document.querySelector('#f-tab table.compm') && getComputedStyle(document.getElementById('f-mod')).display !== 'none'), 'Estesa: torna la tabella a celle e la scelta Dettaglio/Modifica');
 

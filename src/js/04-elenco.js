@@ -25,7 +25,7 @@ const ordPreset=l=>l.concat(COLS.map(c=>c[0]).filter(k=>!l.includes(k)));
 const applicaPreset=n=>{const l=n==='base'?PR_BASE:n==='comp'?PR_COMP:PR_EST;vista.vis=l.slice();vista.ord=ordPreset(l);salvaVista();rendiFratelli()};
 const modoCard=()=>innerWidth<=760&&presetCorr()==='base';
 const modoComp=()=>presetCorr()==='comp';
-if(LS.g('colonne5',null)===null&&innerWidth<=760){vista.vis=PR_BASE.slice();vista.ord=ordPreset(PR_BASE)}
+if(LS.g('colonne5',null)===null&&innerWidth<=760){vista.vis=PR_COMP.slice();vista.ord=ordPreset(PR_COMP)}
 const colVis=()=>vista.ord.filter(k=>vista.vis.includes(k)&&(AVANZ||(k!=='cont'&&k!=='prec')));
 const rangoRuolo=ps=>Math.min(99,...ps.map(p=>{const i=RUOLI.findIndex(r=>p.ruoli[r[0]]);return i<0?99:i}));
 const numerica=k=>COLM[k][3]==='num'||k==='cont'||k==='nfigli'||k==='eta';
@@ -120,9 +120,14 @@ function cptStato(k,ps,impila){const vs=ps.map(p=>!!p[k]),t=COLT[k]||COLM[k][1];
   if(vs.every(x=>x===vs[0]))return `<span class="cps u">${cptIco(k,vs[0],`${t}: ${vs[0]?'sì':'no'}${ps.length>1?' (entrambi)':''}`)}</span>`;
   if(impila)return `<span class="cps d">${ps.map((p,i)=>cptIco(k,vs[i],`${t}: ${p.nome} ${vs[i]?'sì':'no'}`,' h')).join('')}</span>`;
   return `<span class="cps u">${cptIco(k,true,`${t}: solo ${ps.filter(p=>p[k]).map(p=>p.nome).join(' e ')}`,' part')}${ps.filter(p=>p[k]).map(symS).join('')}</span>`}
-function cptRiga(f){const ps=f.ps,fam=f.fam||f,tl=v=>(LIV.find(x=>x[0]===v)||[0,''])[1];
-  const lin=ps.map(p=>{const e=etaP(p);return `<div class="cpl"><span class="cpn">${symS(p)}<b>${esc(p.nome)}</b>${p.cognome!==ps[0].cognome?' '+esc(p.cognome):''}</span><span class="cpf">${fqHtml(p.livello,tl(p.livello))}</span><span class="cpr">${badgeR(p)}</span><span class="cpe" title="Età">${e==null?'<span class="mut">—</span>':e}</span></div>`}).join('');
-  return `<div class="cpa"><b class="cpc">${esc(ps[0].cognome)}</b><span class="cpi">${['casa','auto'].map(k=>cptStato(k,ps,false)).join('')}</span></div><div class="cpp">${lin}</div><div class="cpS" role="group" aria-label="Stati">${ST_COMP.map(k=>cptStato(k,ps,true)).join('')}</div>`}
+function cptRiga(f){const ps=f.ps,tl=v=>(LIV.find(x=>x[0]===v)||[0,''])[1],n=ps.length;
+  let h=`<div class="mk"><b class="cpc">${esc(ps[0].cognome)}</b><span class="cpi">${['casa','auto'].map(k=>cptStato(k,ps,false)).join('')}</span>`;
+  ps.forEach((p,i)=>{const e=etaP(p),r=` style="grid-row:${i+1}"`;
+    h+=`<span class="cpn"${r}>${symS(p)}<b>${esc(p.nome)}</b>${p.cognome!==ps[0].cognome?' '+esc(p.cognome):''}</span><span class="cpe"${r} title="Età">${e==null?'<span class="mut">—</span>':e}</span><span class="cpr"${r}>${badgeR(p)}</span><span class="cpf"${r}>${fqHtml(p.livello,tl(p.livello))}</span>`});
+  ST_COMP.forEach((k,j)=>{const vs=ps.map(p=>!!p[k]),t=COLT[k]||COLM[k][1],c=` s${j+1}`;
+    if(vs.every(x=>x===vs[0]))h+=`<span class="cps u${c}" style="grid-row:${n>1?'1 / 3':'1'}">${cptIco(k,vs[0],`${t}: ${vs[0]?'sì':'no'}${n>1?' (entrambi)':''}`)}</span>`;
+    else ps.forEach((p,i)=>{h+=`<span class="cps d${c}" style="grid-row:${i+1}">${cptIco(k,vs[i],`${t}: ${p.nome} ${vs[i]?'sì':'no'}`,' h')}</span>`})});
+  return h+'</div>'}
 const ST_COMP=['escludi','forza','idoneo','dispS','dispM','ciclo'];
 function cardHtml(l,comp){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const cf=conFigli&&vistaEl!=='fig',ult=new Map();if(cf)l.forEach((f,i)=>ult.set((f.fam||f).key,i));

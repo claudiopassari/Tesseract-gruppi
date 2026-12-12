@@ -356,25 +356,30 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 .fqp{display:inline-flex;align-items:center;margin-right:.35rem}
 .fqp .sx{margin-right:.1rem}
 tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(--mut);border-left:3px solid transparent}
-/* v0.65.2: vista Compatta: una famiglia per riga di tabella, su due righe di testo */
-.ft.compm td.cpt{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}
-.cpa{flex:0 0 7.5rem;min-width:0;display:flex;flex-direction:column;justify-content:center;height:3.8rem}
-.cpc{font-size:1rem;line-height:1.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cpi{display:flex;align-items:center;height:1.9rem;gap:.15rem}
-.cpp{flex:1 1 17rem;min-width:0}
-.cpl{display:flex;align-items:center;gap:.6rem;height:1.9rem;min-width:0}
-.cpn{flex:0 1 9rem;min-width:5rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cpn .sx{margin-right:.2rem}
-.cpf{flex:none}.cpr{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
-.cpe{flex:none;width:2rem;text-align:right;color:var(--mut);font-size:.88rem}
-.cpS{display:flex;flex:none;align-items:stretch;margin-left:auto}
-.cps{display:flex;flex-direction:column;justify-content:center;align-items:center;width:2.1rem;height:3.8rem}
-.cps .tgl{display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;margin:0;padding:0}
-.cps.d .tgl.h{height:1.9rem}
-.cps .tgl svg{width:1.1rem;height:1.1rem}
-.cps.d .tgl.h svg{width:.95rem;height:.95rem}
-.cpi .cps{width:auto;height:1.9rem;flex-direction:row;gap:.1rem}
-.cpi .cps .tgl{width:1.7rem;height:1.7rem}
+/* v0.65.3: vista Compatta: una famiglia per riga di tabella, due righe di testo; colonne fluide per stare anche a schermo stretto */
+.ft.compm td.cpt{display:block;padding:.25rem .4rem}
+.mk{display:grid;align-items:center;column-gap:.2rem;grid-template-rows:1.9rem 1.9rem;
+ grid-template-columns:minmax(0,8rem) minmax(0,9rem) 2.2rem minmax(0,7.5rem) 2.4rem repeat(6,minmax(1.2rem,2.2rem));justify-content:start}
+.mk>*{min-width:0}
+.mk .cpc{grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
+.mk .cpi{grid-column:1;grid-row:2;display:flex;align-items:center;gap:.1rem}
+.mk .cpi .cps{display:inline-flex;width:auto;height:auto}
+.mk .cpn{grid-column:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk .cpn .sx{margin-right:.15rem}
+.mk .cpe{grid-column:3;text-align:right;padding-right:.4rem;color:var(--mut);font-size:.85rem}
+.mk .cpr{grid-column:4;overflow:hidden;white-space:nowrap;display:flex;gap:.15rem}
+.mk .cpf{grid-column:5;display:flex;justify-content:center}
+.mk .s1{grid-column:6}.mk .s2{grid-column:7}.mk .s3{grid-column:8}.mk .s4{grid-column:9}.mk .s5{grid-column:10}.mk .s6{grid-column:11}
+.mk .cps{display:flex;align-items:center;justify-content:center;height:100%}
+.mk .cps .tgl{display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;margin:0;padding:0}
+.mk .cps .tgl svg{width:1rem;height:1rem}
+.mk .cpi .tgl{width:1.7rem;height:1.7rem}
 .tgl.part{outline:1px dashed var(--acc,currentColor);outline-offset:-2px;border-radius:6px}
-.ft.compm td.cpt .cpl .rd{display:inline}
-@media(max-width:560px){.cpa{flex:1 1 40%}.cpp{flex:1 1 100%;order:3}.cpS{order:2;margin-left:0}.cpa{height:auto}}
+@media(max-width:560px){
+  .mk{grid-template-rows:1.7rem 1.7rem;column-gap:.1rem;grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) minmax(0,.75fr) 1.9rem repeat(6,minmax(1.05rem,1.25rem))}
+  .mk .cpe{display:none}.mk .cpr{grid-column:3}.mk .cpf{grid-column:4}
+  .mk .s1{grid-column:5}.mk .s2{grid-column:6}.mk .s3{grid-column:7}.mk .s4{grid-column:8}.mk .s5{grid-column:9}.mk .s6{grid-column:10}
+  .mk .cpc{font-size:.9rem}.mk .cpn{font-size:.85rem}
+  .mk .cps .tgl{width:1.2rem;height:1.2rem}.mk .cps .tgl svg{width:.85rem;height:.85rem}
+  .mk .cpi .tgl{width:1.4rem;height:1.4rem}.mk .cpi .tgl svg{width:.9rem;height:.9rem}
+  .ft.compm td.cpt{padding:.2rem .3rem}}

@@ -251,3 +251,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.65.1**: maschera (calendario nelle date, figli anche per il singolo, passo dei figli con «Aggiungi un figlio»/«Avanti»), «Con i figli» sempre visibile e attivo in Famiglie e nella scheda compatta, scheda compatta con tutti gli stati e frequenza della famiglia (`fqCard`, `ST_CARD`, `cardFigli` in `04-elenco.js`), guardia sullo scorrimento in `26-navigazione.js`; test in `tests/inserimento.js` e `tests/formati.js`.
 
 **v0.65.2**: densità «Compatta» tra Base ed Estesa (`PR_COMP`, `modoComp`, `cptRiga`, `cptStato` in `04-elenco.js`; stili `.compm` in `15-sovrapposizioni.css`), sola lettura, stati dei coniugi a icona unica o doppia; test in `tests/formati.js`.
+
+**v0.65.3**: vista Compatta con colonne fluide a due righe (`cptRiga` in `04-elenco.js`, stili `.mk` in `15-sovrapposizioni.css`), predefinita su smartphone per chi non ha una scelta salvata.
