@@ -30,6 +30,24 @@ esegui(c, async browser => {
   ok(incorporato === fs.readFileSync(path.join(root, 'modulo.html'), 'utf8'), 'MODULO_HTML coincide con modulo.html');
   ok(errori.length === 0, 'index.html senza errori: ' + errori.join(' | '));
 
+  // ---- prova rapida: ?demo nell'indirizzo e pulsante della schermata iniziale ----
+  for (const q of ['?demo', '#demo']) {
+    const d = await apri(browser, 'index.html' + q);
+    await d.page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+    const r = await d.page.evaluate(() => ({ n: window.__tesseract.S.persone.length, modale: !!document.querySelector('#ma-n'), demo: window.__tesseract.AVV.has('demo') }));
+    ok(r.n >= 20 && !r.modale && r.demo, `${q}: dati dimostrativi senza schermata iniziale ` + JSON.stringify(r));
+    ok(d.errori.length === 0, `${q}: senza errori ` + d.errori.join(' | '));
+    await d.page.close();
+  }
+  {
+    const d = await apri(browser, 'index.html');
+    await d.page.waitForFunction(() => document.querySelector('#ma-d'));
+    await d.page.click('#ma-d'); await d.page.waitForTimeout(200);
+    const r = await d.page.evaluate(() => ({ n: window.__tesseract.S.persone.length, modale: !!document.querySelector('#ma-n') }));
+    ok(r.n >= 20 && !r.modale, 'pulsante «Prova con dati dimostrativi» ' + JSON.stringify(r));
+    await d.page.close();
+  }
+
   // ---- modulo.html ----
   const mod = await apri(browser, 'modulo.html');
   await mod.page.waitForLoadState('load');
