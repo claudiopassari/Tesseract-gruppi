@@ -12,7 +12,7 @@ function aggiornaAccount(){
   const a=$('#acct');if(!a)return;const ko=G.sporco||G.incorso;
   if(G.stato==='google')a.innerHTML=`<span class="dot ${ko?'sg-ko':'sg-ok'}"></span><div class="t"><b>${esc(G.email||'Account Google')}</b><br><small class="mut">${G.incorso?'Salvataggio…':ko?'Modifiche non salvate':'Salvato'+(G.ora?' alle '+G.ora:'')}</small></div>`;
   else a.innerHTML=G.fitt?`<span class="dm">DEMO</span><div class="t"><b>Dati dimostrativi</b><br><small class="mut">Non vengono salvati</small></div>`:`<span class="dm">LOCALE</span><div class="t"><b>${G.fileName?esc(G.fileName):'Nessun file aperto'}</b><br><small class="mut">${ko?'Modifiche non salvate':'Nessun collegamento Google'}</small></div>`;
-  const ds=$('#demo-strip');if(ds)ds.hidden=!G.fitt}
+  avviso('demo',G.fitt?{liv:'info',t:'Dati dimostrativi',d:'Non vengono salvati: «Chiudi la demo» torna ai dati veri.',b:'Chiudi la demo',fn:chiudiDemo}:null)}
 function rendiAccountImp(){
   const b=$('#i-account');if(!b)return;const og=location.origin&&location.origin!=='null'?location.origin:'(aprire la pagina dal suo indirizzo https)';const gg=G.stato==='google',g=S.impost.google;const idp=((g&&g.clientId)||'').trim(),idUff=!idp||idp===CLIENT_ID_FISSO,idAtt=cid();
   b.innerHTML=`<h2>Account Google</h2>

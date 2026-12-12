@@ -6,7 +6,6 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.54** | Avvisi e note informative in basso: barra di stato su PC e tablet, icona flottante su telefono, nessun avviso tra i comandi e i dati (specifica sotto). | medio |
 | **v0.55** | Avvisi e notifiche: sezione unica che raccoglie le cose da fare (dati mancanti, georeferenziazione interrotta o in attesa, proposte di unione dei contatti) e la cronologia dei messaggi del programma (specifica sotto). | medio |
 | **v0.56** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
 | **v0.57** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
@@ -33,7 +32,7 @@ Modello: VALICO, `src/js/37-appearance.js` (riquadro `#tip`, attributo `data-tip
 - **Aspetto**: regole CSS nuove in un file di componente (`10-finestre.css` o `11-varie.css`), leggibili in tutti e 6 i temi.
 - Test `tests/descrizioni.js`: comparsa dopo 0,6 s e non prima, scomparsa al clic e con Esc, nessun `title` nativo residuo sugli elementi convertiti, posizione sopra quando sotto non c'è spazio, interruttore che le disattiva.
 
-## Specifica: avvisi e note in basso (v0.54)
+## Specifica: avvisi e note in basso (v0.54, fatta)
 
 Problema: avvisi e note compaiono tra i comandi e i dati e spezzano la continuità tra pulsanti e tabella. Esempio: sotto i 1000 px, con «Modifica» attiva, la nota `#f-modnote` si inserisce tra la barra dell'elenco e la tabella. Sopra i 1000 px esiste già la barra in basso `#infobar` (`src/js/27-aggiunte-v015-v019.js`, `aggInfo`), che mostra la stessa informazione senza disturbare: è il modello da estendere.
 
@@ -159,3 +158,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.52**: sesso (coppia: sempre marito uomo e moglie donna, cambiandone uno si adegua l'altro; singolo: va scelto, può restare «non indicato» ed è segnalato dalla completezza); dati dimostrativi riscritti (5 famiglie, 10 singoli, difetti voluti commentati in `src/js/02-dati-fittizi.js`); colonna Età più larga.
 
 **v0.53**: descrizioni al passaggio (`src/js/31-descrizioni.js`: un solo gestore, title convertiti in data-tip, elenco `TIP_MAPPA` delle descrizioni completate, tastiera e pressione prolungata, posizione sopra se manca spazio, interruttore in Impostazioni); test `tests/descrizioni.js`.
+
+**v0.54**: avvisi in basso (registro `avviso()` e messaggi impilati in `src/js/01-base.js`; barra di stato anche tra 761 e 1000 px; icona flottante su telefono; note della lavagna e del calendario come descrizioni di un'icona «i»); test `tests/avvisi.js`.

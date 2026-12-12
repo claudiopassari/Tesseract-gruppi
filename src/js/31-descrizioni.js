@@ -88,4 +88,4 @@ const Tip=(()=>{let tip=null,cur=null,spento=null,tm=0,caldo=0,blocca=false,lp=0
       const c=$('#i-tip');if(c){c.checked=tipAttivo();c.addEventListener('change',()=>{LS.s('descrizioni',c.checked);if(!c.checked)nascondi(true)})}}}})();
 Tip.init();
 /* Agganci per i test (questo modulo è caricato dopo 30-finale). */
-Object.assign(window.__tesseract,{tipTesto,tipPosiziona,tipAttivo,TIP_MAPPA,TIP_MS});
+Object.assign(window.__tesseract,{tipTesto,tipPosiziona,tipAttivo,TIP_MAPPA,TIP_MS,avviso,toast,mostraBanner,AVV});

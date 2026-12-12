@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.53** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.54** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.54
+
+- **Avvisi e note in basso.** Nessuna fascia o nota si inserisce più tra i comandi e i dati. Su PC e tablet (sopra i 760 px) una sola barra di stato in fondo alla pagina riporta i conteggi della pagina e gli avvisi: «Modifica attiva» nell'Elenco, «Dati dimostrativi» con «Chiudi la demo», sessione Google scaduta con «Riconnetti» (in rosso, finché il problema c'è). Il testo completo di un avviso compare come descrizione al passaggio.
+- **Telefono: icona flottante.** Sotto i 760 px gli avvisi non occupano righe dello schermo: una piccola icona rotonda in basso a destra, sopra la barra delle schede, compare solo quando c'è un avviso, ne riporta il numero ed è colorata per gravità (grigia, arancione, rossa). Un tocco apre un piccolo riquadro con gli avvisi e i loro pulsanti; un tocco fuori lo chiude. All'arrivo di un avviso nuovo pulsa una volta (non con «riduci movimento»). In fondo alla pagina resta lo spazio perché l'icona non copra l'ultima riga.
+- **Note informative come descrizioni.** La nota della lavagna dei sorteggi («Trascina i nomi…») e quella del calendario sono la descrizione di un'icona «i» nella barra di stato (su telefono, per il sorteggio, accanto a «Inserisci nel calendario»). La didascalia fissa delle opzioni nella scheda è tolta: ogni icona ha la sua descrizione.
+- **Messaggi impilati.** I messaggi temporanei compaiono sopra la barra di stato (su telefono accanto all'icona, senza coprire le schede) e, se ravvicinati, si impilano invece di sostituirsi. Gli errori restano finché non si chiudono con la ×.
+- La barra di stato, prima solo sopra i 1000 px, c'è ora anche sui tablet.
 
 ## Novità della v0.53
 

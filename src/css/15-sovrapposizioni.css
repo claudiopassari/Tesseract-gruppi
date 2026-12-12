@@ -238,6 +238,12 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 #p-calendario .cal{flex:1 1 auto;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 #p-calendario .cal .dd{min-height:0;overflow:hidden auto}
 }
+@media (min-width:761px) and (max-width:1000px){
+.infobar{display:flex;flex:none;align-items:center;gap:.35rem .9rem;overflow:hidden;min-height:2rem;padding:.3rem 1rem;border-top:1px solid var(--bd);background:var(--surf2);color:var(--mut);font-size:.76rem}
+.infobar b{color:var(--ink)}
+.infobar .sp{flex:1}
+.infobar .i{width:.95rem;height:.95rem;flex:none}
+}
 @media (min-width:1001px) and (max-width:1599px){
 #p-sorteggio .bar2 .k,#p-sorteggio #b-undo .bl,#p-sorteggio #b-redo .bl{display:none}
 .infobar{font-size:.76rem;padding-inline:1rem}
@@ -298,7 +304,6 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 @media (max-width:760px){
 .bar .sub{display:none}
 .hdr .btn,.ind{padding:.3rem .55rem;font-size:.82rem}
-.banner{padding:.25rem .7rem;font-size:.74rem;gap:.5rem}
 /* Elenco: il filtro di frequenza resta dietro «Filtri», la tabella occupa il resto */
 .frm.fcoll #f-panel{display:none}
 .seg.sm button{padding:.22rem .4rem;font-size:.74rem}

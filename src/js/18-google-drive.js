@@ -19,18 +19,17 @@ async function richiediToken(silent){
       error_callback:e=>ko(new Error(e&&e.type==='popup_closed'?'Finestra di accesso chiusa.':e&&e.type==='popup_failed_to_open'?'Il browser ha bloccato la finestra di accesso: consentire i popup per questo sito.':'Accesso non riuscito ('+((e&&e.type)||'errore')+').'))});
     c.requestAccessToken(Object.assign(G.email?{hint:G.email}:{},silent?{prompt:'none'}:{}))})}
 function programmaRinnovo(){clearTimeout(G.tmr);G.tmr=setTimeout(rinnova,Math.max(5000,G.exp-Date.now()-120000))}
-async function rinnova(){if(G.stato!=='google'||G.rinn)return;G.rinn=true;try{await richiediToken(true);scriviTokSess();$('#banner').hidden=true}catch(e){}G.rinn=false}
+async function rinnova(){if(G.stato!=='google'||G.rinn)return;G.rinn=true;try{await richiediToken(true);scriviTokSess();avviso('sess',null)}catch(e){}G.rinn=false}
 document.addEventListener('pointerdown',()=>{if(G.stato==='google'&&G.tok&&G.exp-Date.now()<300000)rinnova()},true);
 async function api(url,opt){opt=opt||{};if(G.stato==='google'&&(!G.tok||Date.now()>G.exp)){try{await richiediToken(true);scriviTokSess()}catch(e){}}if(!G.tok||Date.now()>G.exp)throw new ErrSess();
   let r;try{r=await fetch(url,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+G.tok},opt.headers||{}),body:opt.body})}catch(e){throw new Error('Connessione non riuscita.')}
   if(r.status===401){G.tok=null;throw new ErrSess()}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(`Google ${r.status}${m?': '+m:''}`);er.status=r.status;throw er}
   if(r.status===204)return null;return r.json()}
-function errore(e){if(e&&e.sess){mostraBanner('La sessione Google è scaduta. Le modifiche restano in questa pagina: riconnettersi e poi salvare.')}else toast((e&&e.message)||'Errore imprevisto.')}
-function mostraBanner(t){$('#banner-t').textContent=t;$('#banner').hidden=false}
-async function riconnetti(){try{await richiediToken();scriviTokSess();$('#banner').hidden=true;toast('Sessione ripristinata.')}catch(e){errore(e)}}
-$('#banner-b').addEventListener('click',riconnetti);
-$('#demo-x').addEventListener('click',()=>{init(false);azzeraSessione();renderTutto();modaleAccesso()});
+function errore(e){if(e&&e.sess){mostraBanner('La sessione Google è scaduta. Le modifiche restano in questa pagina: riconnettersi e poi salvare.')}else toast((e&&e.message)||'Errore imprevisto.',{err:true})}
+function mostraBanner(t){avviso('sess',{liv:'err',t,b:'Riconnetti',fn:riconnetti})}
+async function riconnetti(){try{await richiediToken();scriviTokSess();avviso('sess',null);toast('Sessione ripristinata.')}catch(e){errore(e)}}
+function chiudiDemo(){init(false);azzeraSessione();renderTutto();modaleAccesso()}
 
 /* ---- Drive: cartelle, revisioni, backup ---- */
 const DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files',enc=encodeURIComponent,MIME_F='application/vnd.google-apps.folder';

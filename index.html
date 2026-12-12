@@ -278,7 +278,6 @@ span.tgl{pointer-events:none}
 .bd.did,.bd.carisma,.chip[data-rk="did"],.chip[data-rk="carisma"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
 .fq.lvx.lvd{border:0;padding:0;height:1rem;align-items:center}
 @media (max-width:760px){
-.banner .btn.sm{padding:.2rem .5rem;font-size:.74rem;flex:none}
 }
 .tgl.dispS.on,.tgl.dispM.on,.tgl.idoneo.on,.tgl.ciclo.on{color:var(--sym)}
 .tgl.escludi.on{color:var(--symx)}
@@ -321,7 +320,6 @@ body.compatta .rw .av{width:1.6rem;height:1.6rem;font-size:.62rem}
 .dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;flex:none;background:var(--ok)}
 .dot.mod{background:var(--oro)}
 .dot.err{background:var(--acc)}
-.banner{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:var(--accs);color:var(--acc);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:.5rem 1.4rem;font-size:.88rem;font-weight:550}
 .lfi{background:none;border:0}
 .leaflet-container{font:inherit;background:#e9e5d8}
 @media (max-width:1000px){
@@ -709,6 +707,8 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 #p-calendario .cal .dd .n{width:1.4rem;height:1.4rem;font-size:.74rem}
 #p-calendario>#c-nota{display:none}
 }
+/* v0.54: la nota del calendario è la descrizione dell'icona «i» nella barra di stato */
+#p-calendario>#c-nota{display:none}
 .dp{position:relative}
 .dpb:hover{border-color:var(--acc)}
 .dpb:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
@@ -744,7 +744,6 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 .cand{display:flex;gap:.6rem;align-items:center;width:100%;text-align:left;border:0;background:none;padding:.45rem .5rem;border-radius:9px}
 .cand:hover{background:var(--accs)}
 .cand small{color:var(--mut);margin-left:auto}
-#toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:500;font-size:.9rem;max-width:90vw}
 .menu{position:absolute;right:0;top:calc(100% + .35rem);background:var(--surf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:.3rem;min-width:17rem;z-index:150}
 .menu button{display:flex;justify-content:space-between;gap:1rem;width:100%;text-align:left;border:0;background:none;padding:.5rem .7rem;border-radius:8px}
 .menu button:hover{background:var(--accs)}
@@ -777,6 +776,53 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 #tip{position:fixed;z-index:1000;max-width:min(22rem,calc(100vw - 12px));padding:.32rem .6rem;border-radius:7px;background:var(--ink);color:var(--surf);font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;white-space:normal;overflow-wrap:anywhere}
 #tip[hidden]{display:none}
 #tip kbd{font:inherit;font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 .28rem;margin-left:.3rem;opacity:.8;white-space:nowrap}
+/* v0.54: barra di stato con avvisi, messaggi impilati, icona flottante degli avvisi su telefono */
+.main{position:relative}
+.ib-pag{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem}
+#infobar{flex-wrap:nowrap;white-space:nowrap}
+.ib-pag{white-space:normal}
+.ib-avv{flex:0 1 auto;display:flex;align-items:center;justify-content:flex-end;gap:.35rem 1rem;min-width:0;max-width:60%;white-space:nowrap}
+.ib-avv:empty{display:none}
+.avs{display:inline-flex;align-items:center;gap:.45rem;line-height:1.3;min-width:0}
+.avv-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.avv-d{display:none}
+.ib-avv .avs+.avs{border-left:1px solid var(--bd);padding-left:1rem}
+.avs .btn.sm{padding:.12rem .5rem;font-size:.74rem;flex:none}
+.avs .i{width:.95rem;height:.95rem;flex:none}
+.avs.l-info{color:var(--ink)}
+.avs.l-avv{color:#b4610e}
+.avs.l-err{color:var(--acc);font-weight:600}
+.ib-avv .avs.l-err{background:var(--accs);border-radius:7px;padding:.12rem .2rem .12rem .5rem}
+.ib-i{display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border:0;border-radius:50%;background:none;color:var(--mut);cursor:help;padding:0}
+.ib-i:hover,.ib-i:focus-visible{color:var(--ink);background:var(--bd)}
+.btn.ib-i.solo-tel{display:none}
+.toasts{position:absolute;left:50%;bottom:calc(var(--ibh,0px) + .7rem);transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;align-items:center;gap:.4rem;width:max-content;max-width:min(32rem,92%);pointer-events:none}
+.tst{pointer-events:auto;display:flex;align-items:center;gap:.6rem;background:var(--ink);color:var(--surf);padding:.55rem 1rem;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:.88rem;line-height:1.35;animation:tst-in .18s ease-out;transition:opacity .18s}
+.tst.err{background:var(--acc);color:#fff}
+.tst.esce{opacity:0}
+.tst-x{display:inline-grid;place-items:center;border:0;background:none;color:inherit;opacity:.8;cursor:pointer;padding:.1rem;border-radius:6px}
+.tst-x:hover{opacity:1;background:rgba(255,255,255,.15)}
+@keyframes tst-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.avv-fab,.avv-pan{display:none}
+@media (max-width:760px){
+.main.con-fab>.viewport{padding-bottom:3.3rem}
+.avv-fab:not([hidden]){position:absolute;right:.75rem;bottom:.6rem;z-index:450;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;border:2px solid var(--surf);background:var(--mut);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:0;cursor:pointer}
+.avv-fab.l-avv{background:#c26a12}
+.avv-fab.l-err{background:var(--acc)}
+.avv-fab .i{width:1.15rem;height:1.15rem}
+.avv-fab span{position:absolute;top:-.35rem;right:-.35rem;min-width:1.15rem;height:1.15rem;padding:0 .25rem;border-radius:.6rem;background:var(--surf);color:var(--ink);font-size:.68rem;font-weight:700;line-height:1.15rem;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.avv-fab.pulsa{animation:avv-pulsa .9s ease-out 1}
+.avv-pan:not([hidden]){position:absolute;right:.75rem;bottom:3.6rem;z-index:460;display:flex;flex-direction:column;gap:.55rem;width:min(20rem,calc(100% - 1.5rem));padding:.75rem .85rem;background:var(--surf);color:var(--ink);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:.84rem}
+.avv-pan .avs{display:flex;flex-wrap:wrap;gap:.25rem .5rem}
+.avv-pan .avv-t{font-weight:600;white-space:normal}
+.avv-pan .avv-d{display:block;flex:1 1 100%;color:var(--mut);font-size:.8rem;line-height:1.4}
+.avv-pan .avs+.avs{border-top:1px solid var(--bd);padding-top:.55rem}
+.toasts{left:.6rem;right:3.9rem;bottom:.65rem;transform:none;width:auto;max-width:none;align-items:flex-end}
+.tst{padding:.4rem .75rem;font-size:.8rem;border-radius:9px}
+.btn.ib-i.solo-tel{display:inline-grid;width:auto;height:auto;border-radius:10px;padding:.45rem .6rem;cursor:pointer}
+}
+@keyframes avv-pulsa{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent),0 4px 14px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 14px transparent,0 4px 14px rgba(0,0,0,.35)}}
+@media (prefers-reduced-motion:reduce){.avv-fab.pulsa,.tst{animation:none}}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -815,7 +861,6 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .ri.sx{font-size:1rem;font-weight:700;margin:0 .25rem 0 .1rem;line-height:1}
 .ri.m{color:#2f6fd0}
 .ri.f{color:#d9508a}
-#f-modnote{margin-bottom:.6rem}
 .cm-ic{display:flex;flex:none;align-items:center}
 .rdl{display:grid;gap:.35rem}
 .rdi:hover{background:var(--surf2)}
@@ -841,7 +886,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 }
 @media (min-width:1001px){
 #f-pan{order:-1}
-#f-conta,#f-reset,#f-modnote{display:none!important}
+#f-reset{display:none!important}
 #b-sab:not([hidden]),#b-mar:not([hidden]){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 }
 .prow span{flex:1;min-width:0}
@@ -863,6 +908,9 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 #ab-zp{min-width:3.2rem;text-align:center}
 @media (max-width:760px){
 #ab-zoom{margin-left:auto}
+}
+@media (min-width:761px){
+#f-conta{display:none!important}
 }
 html[data-tema="scuro"]{
   --bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;
@@ -1212,6 +1260,12 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 #p-calendario .cal{flex:1 1 auto;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 #p-calendario .cal .dd{min-height:0;overflow:hidden auto}
 }
+@media (min-width:761px) and (max-width:1000px){
+.infobar{display:flex;flex:none;align-items:center;gap:.35rem .9rem;overflow:hidden;min-height:2rem;padding:.3rem 1rem;border-top:1px solid var(--bd);background:var(--surf2);color:var(--mut);font-size:.76rem}
+.infobar b{color:var(--ink)}
+.infobar .sp{flex:1}
+.infobar .i{width:.95rem;height:.95rem;flex:none}
+}
 @media (min-width:1001px) and (max-width:1599px){
 #p-sorteggio .bar2 .k,#p-sorteggio #b-undo .bl,#p-sorteggio #b-redo .bl{display:none}
 .infobar{font-size:.76rem;padding-inline:1rem}
@@ -1272,7 +1326,6 @@ html[data-tex="1"][data-tema="scriptorium"] .rail{background:var(--tex-rail) 0 0
 @media (max-width:760px){
 .bar .sub{display:none}
 .hdr .btn,.ind{padding:.3rem .55rem;font-size:.82rem}
-.banner{padding:.25rem .7rem;font-size:.74rem;gap:.5rem}
 /* Elenco: il filtro di frequenza resta dietro «Filtri», la tabella occupa il resto */
 .frm.fcoll #f-panel{display:none}
 .seg.sm button{padding:.22rem .4rem;font-size:.74rem}
@@ -1400,8 +1453,6 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       </div>
     </div>
   </header>
-  <div class="banner dstrip" id="demo-strip" hidden><span>Dati dimostrativi: non vengono salvati.</span><button class="btn sm" id="demo-x" type="button">Chiudi la demo</button></div>
-  <div class="banner" id="banner" hidden><span id="banner-t"></span><button class="btn sm" id="banner-b" type="button">Riconnetti</button></div>
   <div class="viewport" id="viewport">
     <div class="content" id="content"><div id="inner">
 
@@ -1456,7 +1507,6 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
         <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
       <button class="chip" data-fl="incompl" type="button" title="Schede con dati mancanti o da verificare (vedi «Completezza dei dati…»)">Dati incompleti</button></div>
       </div>
-      <div class="note" id="f-modnote" hidden><svg class="i s"><use href="#i-info"/></svg><span>Modifica attiva: i tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.</span></div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
       <div class="leg" id="f-leg"></div>
     </div>
@@ -1560,7 +1610,6 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
         <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
         <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
       </div>
-      <div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le persone bloccate restano al loro posto nei sorteggi successivi.</span></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
     </div>
@@ -1654,12 +1703,14 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
     </div></div>
     <div class="sb" id="sb" title="Trascina il corpo per scorrere; trascina le estremità rosse per ingrandire o ridurre"><div class="thumb" id="thumb"><span class="h t"></span><span class="h b"></span></div></div>
   </div>
-  <div class="infobar" id="infobar" role="status" aria-live="polite"></div>
+  <div class="infobar" id="infobar"><span class="ib-pag" id="ib-pag" role="status" aria-live="polite"></span><span class="ib-avv" id="ib-avv" aria-live="polite"></span></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <button class="avv-fab" id="avv-fab" type="button" aria-expanded="false" aria-controls="avv-pan" hidden><svg class="i"><use href="#i-info"/></svg><span id="avv-n">0</span></button>
+  <div class="avv-pan" id="avv-pan" role="dialog" aria-label="Avvisi" hidden></div>
 </div>
 </div>
 
 <div id="host"></div>
-<div id="toast" hidden></div>
 <input type="file" id="file-in" accept=".json,application/json" hidden>
 
 
@@ -1671,8 +1722,32 @@ let TEX=true;const LS={g(k,d){try{const v=localStorage.getItem('tesseract.'+k);r
 const ic=(n,c)=>`<svg class="i ${c||''}"><use href="#i-${n}"/></svg>`;
 const z2=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())}`;
-let toastT=0;
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},3200)}
+/* ---- v0.54: messaggi temporanei impilati. Gli errori ({err:true}) restano finché non si chiudono. ---- */
+const TOAST_MS=3200,TOAST_MAX=4;
+function toast(t,o){const box=$('#toasts');if(!box)return;const err=!!(o&&o.err);
+  const ult=box.lastElementChild;if(ult&&ult.dataset.t===String(t)&&!ult.classList.contains('esce')){clearTimeout(ult._t);if(!err)ult._t=setTimeout(()=>toastVia(ult),TOAST_MS);return}
+  const e=document.createElement('div');e.className='tst'+(err?' err':'');e.dataset.t=String(t);e.setAttribute('role',err?'alert':'status');
+  e.innerHTML=`<span>${esc(t)}</span>`+(err?`<button type="button" class="tst-x" aria-label="Chiudi il messaggio" data-tip="Chiudi il messaggio">${ic('x','s')}</button>`:'');
+  box.appendChild(e);while(box.children.length>TOAST_MAX)box.firstElementChild.remove();
+  if(err)e.querySelector('.tst-x').addEventListener('click',()=>toastVia(e));else e._t=setTimeout(()=>toastVia(e),TOAST_MS)}
+function toastVia(e){if(!e.isConnected)return;clearTimeout(e._t);e.classList.add('esce');setTimeout(()=>e.remove(),180)}
+/* ---- v0.54: avvisi. Un avviso ha un livello (info, avv, err), un testo, un pulsante facoltativo e, se riguarda
+   una sola pagina, la pagina. Su PC e tablet stanno nella barra di stato, su telefono nell'icona flottante. ---- */
+const AVV=new Map(),AVV_LIV={info:0,avv:1,err:2};
+function avviso(id,o){const p=AVV.get(id);if(o){if(p&&p.t===o.t&&p.d===o.d&&p.liv===o.liv&&p.pag===o.pag){p.fn=o.fn;return}AVV.set(id,Object.assign({liv:'info'},o,{nuovo:!p}))}else{if(!p)return;AVV.delete(id)}rendiAvvisi()}
+function avvisiPagina(){const t=S.tab;return [...AVV.entries()].filter(([,a])=>!a.pag||a.pag===t).sort((x,y)=>(AVV_LIV[y[1].liv]||0)-(AVV_LIV[x[1].liv]||0))}
+function avvTesto(id,a){return `<span class="avs l-${a.liv}" data-avv="${id}">${a.liv==='info'?'':ic('info','s')}<span class="avv-t" data-tip="${esc(a.d||a.t)}">${esc(a.t)}</span>${a.d?`<small class="avv-d">${esc(a.d)}</small>`:''}${a.b?`<button type="button" class="btn sm" data-avvb="${id}">${esc(a.b)}</button>`:''}</span>`}
+function rendiAvvisi(){const l=avvisiPagina(),bx=$('#ib-avv'),fab=$('#avv-fab'),pan=$('#avv-pan');
+  if(bx){const h=l.map(([id,a])=>avvTesto(id,a)).join('');if(bx._h!==h){bx._h=h;bx.innerHTML=h}}
+  if(!fab)return;const liv=l.reduce((m,[,a])=>Math.max(m,AVV_LIV[a.liv]||0),0),nome=['info','avv','err'][liv];
+  fab.hidden=!l.length;const mn=fab.parentElement;if(mn)mn.classList.toggle('con-fab',!!l.length);['info','avv','err'].forEach(x=>fab.classList.toggle('l-'+x,x===nome));$('#avv-n').textContent=l.length;
+  const d=l.length===1?'1 avviso':l.length+' avvisi';fab.setAttribute('aria-label',d);fab.setAttribute('data-tip',d+': tocca per leggere');
+  if(l.some(([,a])=>a.nuovo)){l.forEach(([,a])=>{a.nuovo=false});fab.classList.remove('pulsa');void fab.offsetWidth;fab.classList.add('pulsa');clearTimeout(fab._p);fab._p=setTimeout(()=>fab.classList.remove('pulsa'),1000)}
+  if(pan){if(!l.length)pan.hidden=true;const h=l.map(([id,a])=>avvTesto(id,a)).join('');if(pan._h!==h){pan._h=h;pan.innerHTML=h}}}
+function avvApri(on){const pan=$('#avv-pan'),fab=$('#avv-fab');if(!pan)return;pan.hidden=!on;fab.setAttribute('aria-expanded',String(on))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-avvb]');if(b){const a=AVV.get(b.dataset.avvb);if(a&&a.fn)a.fn();avvApri(false);return}
+  if(e.target.closest('#avv-fab')){avvApri($('#avv-pan').hidden);return}
+  if(!e.target.closest('#avv-pan'))avvApri(false)});
 
 /* ================= Dati fittizi ================= */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1812,7 +1887,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.53',SW_DATA='12/12/2026';
+const SW_VER='0.54',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -1985,7 +2060,7 @@ function rendiToolbar(){
   $$('#f-vis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vistaEl));
   {const pc=presetCorr();$$('#f-prs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===pc);if(b.dataset.v==='pers')b.hidden=pc!=='pers'})}
   $$('#f-flags .chip[data-fl]').forEach(b=>b.classList.toggle('on',filt.fl.has(b.dataset.fl)));
-  $('#f-modnote').hidden=!modTab;$('.card.lst').classList.toggle('editing',modTab);
+  avviso('mod',modTab?{liv:'info',pag:'fratelli',t:'Modifica attiva',d:'I tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.'}:null);$('.card.lst').classList.toggle('editing',modTab);
   if(rngF)rngF.set(filt.fmin,filt.fmax);
   const n=nFiltri(),r=$('#f-reset');r.hidden=!n;r.textContent=`Azzera i filtri (${n})`;rendiChipFiltri()}
 function rendiChipFiltri(){const b=$('#f-chips');if(!b)return;const c=[];
@@ -2062,7 +2137,7 @@ function apriPopRuoli(f,anchor){
 const flagNome=k=>FLAGS.find(x=>x[0]===k)[1];
 const tgD=(k,on,pid)=>{const t=flagNome(k)+': '+(on?'sì':'no');return `<button type="button" class="tgl tg2 ${k}${on?' on':''}" ${pid!=null?`data-pf="${k}" data-pid="${pid}"`:`data-f="${k}"`} aria-pressed="${!!on}" title="${t}" aria-label="${t}">${ic(ICB[k])}</button>`};
 const DEFCAP='Tocca un\'icona per attivare o disattivare.';
-const tgGrp=(btns,lab)=>`<div class="tgg"><div class="tgr" role="group" aria-label="${esc(lab)}">${btns}</div><div class="tgcap" aria-live="polite" data-def="${esc(DEFCAP)}">${esc(DEFCAP)}</div></div>`;
+const tgGrp=(btns,lab)=>`<div class="tgg"><div class="tgr" role="group" aria-label="${esc(lab)}" aria-description="${esc(DEFCAP)}">${btns}</div></div>`;
 const LVO=[-1,0,1,2,3,4];
 const fslDesc=(v,mix)=>{if(mix)return `<b>Diversa</b><span class="mut">· frequenze differenti nella coppia</span>`;const l=LIV.find(x=>x[0]===v)||[v,'',''];return `${fqHtml(v,l[1])}<b>${l[1]}</b><span class="mut">· ${l[2]}</span>`};
 const fslP=(v,mix)=>mix||v<1?0:(v+1)/5;
@@ -2153,15 +2228,14 @@ $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.
   box.addEventListener('keydown',e=>{const b=e.target.closest('.fsl-s');if(!b)return;const el=b.closest('.fsl'),i=LVO.indexOf(+b.dataset.lv);let j=null;
     if(e.key==='ArrowRight'||e.key==='ArrowUp')j=Math.min(5,i+1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')j=Math.max(0,i-1);else if(e.key==='Home')j=0;else if(e.key==='End')j=5;
     if(j==null)return;e.preventDefault();fslApply(el,LVO[j]);const nb=$(`.fsl-s[data-lv="${LVO[j]}"]`,el);if(nb)nb.focus()});
-  const cap=(e,on)=>{const t=e.target.closest&&e.target.closest('.tg2');if(!t)return;const c=t.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=on?(t.dataset.tip||t.title):c.dataset.def};
-  box.addEventListener('mouseover',e=>cap(e,true));box.addEventListener('mouseout',e=>cap(e,false));box.addEventListener('focusin',e=>cap(e,true));box.addEventListener('focusout',e=>cap(e,false))})();
+})();
 $('#detail-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='nome'||t.dataset.k==='cognome'){ordina();rendiFratelli()}
   if(t.dataset.k==='email'){t.value=normEmail(t.value);if(!emailOk(t.value))toast('Il formato dell\'email non sembra valido: il valore è stato salvato comunque, verificarlo.')}});
 $('#detail-body').addEventListener('click',async e=>{
   const tg=e.target.closest('.tg2');if(tg){const p0=S.byId.get(S.selId);if(!p0)return;const f=famDi(p0),k=tg.dataset.f||tg.dataset.pf,rp=tg.dataset.pf?[S.byId.get(+tg.dataset.pid)].filter(Boolean):f.ps;if(!rp.length)return;
     const v=!((k==='dispS'||k==='dispM')?rp.every(q=>q[k]):rp.some(q=>q[k]));rp.forEach(q=>{q[k]=v});
     modificato(`${flagNome(k)} ${v?'attivato':'disattivato'}: ${rp.length===1?nomeC(rp[0]):unitLabelF(f)}`);rendiFratelli();
-    const t=flagNome(k)+': '+(v?'sì':'no');tg.classList.toggle('on',v);tg.setAttribute('aria-pressed',String(v));tg.title=t;tg.setAttribute('aria-label',t);const c=tg.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=t;return}
+    const t=flagNome(k)+': '+(v?'sì':'no');tg.classList.toggle('on',v);tg.setAttribute('aria-pressed',String(v));tg.title=t;tg.setAttribute('aria-label',t);return}
   const st=e.target.closest('.fsl-s');if(st){fslApply(st.closest('.fsl'),+st.dataset.lv);return}
   const rk=e.target.closest('[data-rk]');if(rk){const p=S.byId.get(+rk.closest('.pers').dataset.pid);if(p){await impostaRuolo(p,rk.dataset.rk,!p.ruoli[rk.dataset.rk]);rendiFratelli();rendiDettaglio()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const p0=S.byId.get(S.selId);if(!p0)return;const a=b.dataset.act,f=famDi(p0);
@@ -3659,18 +3733,17 @@ async function richiediToken(silent){
       error_callback:e=>ko(new Error(e&&e.type==='popup_closed'?'Finestra di accesso chiusa.':e&&e.type==='popup_failed_to_open'?'Il browser ha bloccato la finestra di accesso: consentire i popup per questo sito.':'Accesso non riuscito ('+((e&&e.type)||'errore')+').'))});
     c.requestAccessToken(Object.assign(G.email?{hint:G.email}:{},silent?{prompt:'none'}:{}))})}
 function programmaRinnovo(){clearTimeout(G.tmr);G.tmr=setTimeout(rinnova,Math.max(5000,G.exp-Date.now()-120000))}
-async function rinnova(){if(G.stato!=='google'||G.rinn)return;G.rinn=true;try{await richiediToken(true);scriviTokSess();$('#banner').hidden=true}catch(e){}G.rinn=false}
+async function rinnova(){if(G.stato!=='google'||G.rinn)return;G.rinn=true;try{await richiediToken(true);scriviTokSess();avviso('sess',null)}catch(e){}G.rinn=false}
 document.addEventListener('pointerdown',()=>{if(G.stato==='google'&&G.tok&&G.exp-Date.now()<300000)rinnova()},true);
 async function api(url,opt){opt=opt||{};if(G.stato==='google'&&(!G.tok||Date.now()>G.exp)){try{await richiediToken(true);scriviTokSess()}catch(e){}}if(!G.tok||Date.now()>G.exp)throw new ErrSess();
   let r;try{r=await fetch(url,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+G.tok},opt.headers||{}),body:opt.body})}catch(e){throw new Error('Connessione non riuscita.')}
   if(r.status===401){G.tok=null;throw new ErrSess()}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(`Google ${r.status}${m?': '+m:''}`);er.status=r.status;throw er}
   if(r.status===204)return null;return r.json()}
-function errore(e){if(e&&e.sess){mostraBanner('La sessione Google è scaduta. Le modifiche restano in questa pagina: riconnettersi e poi salvare.')}else toast((e&&e.message)||'Errore imprevisto.')}
-function mostraBanner(t){$('#banner-t').textContent=t;$('#banner').hidden=false}
-async function riconnetti(){try{await richiediToken();scriviTokSess();$('#banner').hidden=true;toast('Sessione ripristinata.')}catch(e){errore(e)}}
-$('#banner-b').addEventListener('click',riconnetti);
-$('#demo-x').addEventListener('click',()=>{init(false);azzeraSessione();renderTutto();modaleAccesso()});
+function errore(e){if(e&&e.sess){mostraBanner('La sessione Google è scaduta. Le modifiche restano in questa pagina: riconnettersi e poi salvare.')}else toast((e&&e.message)||'Errore imprevisto.',{err:true})}
+function mostraBanner(t){avviso('sess',{liv:'err',t,b:'Riconnetti',fn:riconnetti})}
+async function riconnetti(){try{await richiediToken();scriviTokSess();avviso('sess',null);toast('Sessione ripristinata.')}catch(e){errore(e)}}
+function chiudiDemo(){init(false);azzeraSessione();renderTutto();modaleAccesso()}
 
 /* ---- Drive: cartelle, revisioni, backup ---- */
 const DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files',enc=encodeURIComponent,MIME_F='application/vnd.google-apps.folder';
@@ -3932,7 +4005,7 @@ async function accedi(){
   try{await richiediToken();const u=await api('https://www.googleapis.com/oauth2/v3/userinfo');G.email=u.email||'';scriviTokSess();await avviaGoogle()}catch(e){errore(e)}}
 async function esci(){if(!await confermaScarto())return;try{if(window.google&&G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   Object.keys(CC).forEach(k=>delete CC[k]);Object.assign(G,{tok:null,exp:0,email:'',stato:'demo',fileId:null,fileName:'',fileMod:null,origine:null,incorso:false,ora:''});
-  try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);$('#banner').hidden=true;
+  try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);avviso('sess',null);
   init(false);azzeraSessione();renderTutto();mostra('fratelli');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
 window.addEventListener('beforeunload',e=>{if(!G.fitt&&(contenuto()!==G.snap||G.incorso||G.migraPend)){e.preventDefault();e.returnValue=''}});
 
@@ -4193,7 +4266,7 @@ function aggiornaAccount(){
   const a=$('#acct');if(!a)return;const ko=G.sporco||G.incorso;
   if(G.stato==='google')a.innerHTML=`<span class="dot ${ko?'sg-ko':'sg-ok'}"></span><div class="t"><b>${esc(G.email||'Account Google')}</b><br><small class="mut">${G.incorso?'Salvataggio…':ko?'Modifiche non salvate':'Salvato'+(G.ora?' alle '+G.ora:'')}</small></div>`;
   else a.innerHTML=G.fitt?`<span class="dm">DEMO</span><div class="t"><b>Dati dimostrativi</b><br><small class="mut">Non vengono salvati</small></div>`:`<span class="dm">LOCALE</span><div class="t"><b>${G.fileName?esc(G.fileName):'Nessun file aperto'}</b><br><small class="mut">${ko?'Modifiche non salvate':'Nessun collegamento Google'}</small></div>`;
-  const ds=$('#demo-strip');if(ds)ds.hidden=!G.fitt}
+  avviso('demo',G.fitt?{liv:'info',t:'Dati dimostrativi',d:'Non vengono salvati: «Chiudi la demo» torna ai dati veri.',b:'Chiudi la demo',fn:chiudiDemo}:null)}
 function rendiAccountImp(){
   const b=$('#i-account');if(!b)return;const og=location.origin&&location.origin!=='null'?location.origin:'(aprire la pagina dal suo indirizzo https)';const gg=G.stato==='google',g=S.impost.google;const idp=((g&&g.clientId)||'').trim(),idUff=!idp||idp===CLIENT_ID_FISSO,idAtt=cid();
   b.innerHTML=`<h2>Account Google</h2>
@@ -4465,11 +4538,14 @@ aggStileMappa();
 $('#m-luobtn').addEventListener('click',()=>{$('#m-luomod').hidden=false;rendiLuoghi()});
 $('#m-luomod-ok').addEventListener('click',()=>{$('#m-luomod').hidden=true;Mappa.sporca=true;Mappa.mostra()});
 $('#m-luomod').addEventListener('click',e=>{if(e.target.id==='m-luomod')$('#m-luomod-ok').click()});
-function aggInfo(){const ib=$('#infobar');if(!ib||innerWidth<=1000)return;const sep='<span class="sep">\u00b7</span>';let h='';
+/* v0.54: testi informativi lunghi delle pagine, mostrati come descrizione di un'icona «i» (barra di stato; su telefono nella barra dei comandi). */
+const NOTA_LAV="Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le persone bloccate restano al loro posto nei sorteggi successivi.";
+const iNota=t=>`<button type="button" class="ib-i" data-tip="${esc(t)}" aria-label="${esc(t)}">${ic('info','s')}</button>`;
+function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)return;const sep='<span class="sep">\u00b7</span>';let h='';
   switch(S.tab){
-    case 'fratelli':h=$('#f-conta').innerHTML+(modTab?sep+'<span class="w">Modifica attiva: i tocchi sulla tabella cambiano i dati.</span>':'');break;
-    case 'sorteggio':{const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span title="Trascina i nomi tra i gruppi o su un altro nome per scambiarli; con Ctrl o Maiusc piu clic selezioni piu nomi.">'+riepCompatto(S.mode)+'</span>';break}
-    case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>'+sep:'')+$('#c-nota').innerHTML;break;
+    case 'fratelli':h=$('#f-conta').innerHTML;break;
+    case 'sorteggio':{if(innerWidth<=1000){h='<span class="sp"></span>'+iNota(NOTA_LAV);break}const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span>'+riepCompatto(S.mode)+'</span>'+iNota(NOTA_LAV);break}
+    case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>':'')+($('#c-nota').textContent.trim()?iNota($('#c-nota').textContent.trim()):'');break;
     case 'abbinamenti':h=$('#ab-info').innerHTML;break;
     case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa delle persone e dei luoghi della celebrazione.')+'</span>';break;
     default:h='<span>Tesseract '+SW_VER+'</span>'}
@@ -4477,6 +4553,9 @@ function aggInfo(){const ib=$('#infobar');if(!ib||innerWidth<=1000)return;const 
 {let t=0;const sch=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;aggInfo()})};
  new MutationObserver(sch).observe($('#inner'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
  $('#infobar').addEventListener('click',e=>{if(e.target.closest('[data-showin]')){filt.fmin=-1;rendiFratelli()}});
+ {const ib=$('#infobar'),mn=ib.parentElement,f=()=>mn.style.setProperty('--ibh',ib.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(f).observe(ib);f()}
+ document.addEventListener('click',e=>{const b=e.target.closest('.ib-i');if(b)Tip.mostra(b)});
+ $('#b-cal').insertAdjacentHTML('afterend',iNota(NOTA_LAV).replace('class="ib-i"','class="btn ib-i solo-tel"'));
  let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{aggInfo();if(S.tab==='sorteggio'&&S.mode==='mar'&&S.board.mar&&innerWidth>1000)rendiBoard('mar')},160)})}
 /* ---- v0.16: ciclo, registrazione, riepilogo ---- */
 const REGD={sempre:'La preparazione è registrata automaticamente quando inserisci il gruppo nel calendario o usi «Copia testo».',chiedi:'Quando inserisci il gruppo nel calendario o usi «Copia testo» ti viene chiesto se registrare la preparazione.',no:'Nessuna registrazione automatica (utile per gruppi non estratti dal sorteggio). Il pulsante «Registra nel ciclo» resta disponibile.'};
@@ -4774,7 +4853,7 @@ const Tip=(()=>{let tip=null,cur=null,spento=null,tm=0,caldo=0,blocca=false,lp=0
       const c=$('#i-tip');if(c){c.checked=tipAttivo();c.addEventListener('change',()=>{LS.s('descrizioni',c.checked);if(!c.checked)nascondi(true)})}}}})();
 Tip.init();
 /* Agganci per i test (questo modulo è caricato dopo 30-finale). */
-Object.assign(window.__tesseract,{tipTesto,tipPosiziona,tipAttivo,TIP_MAPPA,TIP_MS});
+Object.assign(window.__tesseract,{tipTesto,tipPosiziona,tipAttivo,TIP_MAPPA,TIP_MS,avviso,toast,mostraBanner,AVV});
 })();
 </script>
 </body>

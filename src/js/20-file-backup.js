@@ -93,7 +93,7 @@ async function accedi(){
   try{await richiediToken();const u=await api('https://www.googleapis.com/oauth2/v3/userinfo');G.email=u.email||'';scriviTokSess();await avviaGoogle()}catch(e){errore(e)}}
 async function esci(){if(!await confermaScarto())return;try{if(window.google&&G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   Object.keys(CC).forEach(k=>delete CC[k]);Object.assign(G,{tok:null,exp:0,email:'',stato:'demo',fileId:null,fileName:'',fileMod:null,origine:null,incorso:false,ora:''});
-  try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);$('#banner').hidden=true;
+  try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);avviso('sess',null);
   init(false);azzeraSessione();renderTutto();mostra('fratelli');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
 window.addEventListener('beforeunload',e=>{if(!G.fitt&&(contenuto()!==G.snap||G.incorso||G.migraPend)){e.preventDefault();e.returnValue=''}});
 

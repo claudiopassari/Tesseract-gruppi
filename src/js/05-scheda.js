@@ -2,7 +2,7 @@
 const flagNome=k=>FLAGS.find(x=>x[0]===k)[1];
 const tgD=(k,on,pid)=>{const t=flagNome(k)+': '+(on?'sì':'no');return `<button type="button" class="tgl tg2 ${k}${on?' on':''}" ${pid!=null?`data-pf="${k}" data-pid="${pid}"`:`data-f="${k}"`} aria-pressed="${!!on}" title="${t}" aria-label="${t}">${ic(ICB[k])}</button>`};
 const DEFCAP='Tocca un\'icona per attivare o disattivare.';
-const tgGrp=(btns,lab)=>`<div class="tgg"><div class="tgr" role="group" aria-label="${esc(lab)}">${btns}</div><div class="tgcap" aria-live="polite" data-def="${esc(DEFCAP)}">${esc(DEFCAP)}</div></div>`;
+const tgGrp=(btns,lab)=>`<div class="tgg"><div class="tgr" role="group" aria-label="${esc(lab)}" aria-description="${esc(DEFCAP)}">${btns}</div></div>`;
 const LVO=[-1,0,1,2,3,4];
 const fslDesc=(v,mix)=>{if(mix)return `<b>Diversa</b><span class="mut">· frequenze differenti nella coppia</span>`;const l=LIV.find(x=>x[0]===v)||[v,'',''];return `${fqHtml(v,l[1])}<b>${l[1]}</b><span class="mut">· ${l[2]}</span>`};
 const fslP=(v,mix)=>mix||v<1?0:(v+1)/5;
@@ -93,15 +93,14 @@ $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.
   box.addEventListener('keydown',e=>{const b=e.target.closest('.fsl-s');if(!b)return;const el=b.closest('.fsl'),i=LVO.indexOf(+b.dataset.lv);let j=null;
     if(e.key==='ArrowRight'||e.key==='ArrowUp')j=Math.min(5,i+1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')j=Math.max(0,i-1);else if(e.key==='Home')j=0;else if(e.key==='End')j=5;
     if(j==null)return;e.preventDefault();fslApply(el,LVO[j]);const nb=$(`.fsl-s[data-lv="${LVO[j]}"]`,el);if(nb)nb.focus()});
-  const cap=(e,on)=>{const t=e.target.closest&&e.target.closest('.tg2');if(!t)return;const c=t.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=on?(t.dataset.tip||t.title):c.dataset.def};
-  box.addEventListener('mouseover',e=>cap(e,true));box.addEventListener('mouseout',e=>cap(e,false));box.addEventListener('focusin',e=>cap(e,true));box.addEventListener('focusout',e=>cap(e,false))})();
+})();
 $('#detail-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='nome'||t.dataset.k==='cognome'){ordina();rendiFratelli()}
   if(t.dataset.k==='email'){t.value=normEmail(t.value);if(!emailOk(t.value))toast('Il formato dell\'email non sembra valido: il valore è stato salvato comunque, verificarlo.')}});
 $('#detail-body').addEventListener('click',async e=>{
   const tg=e.target.closest('.tg2');if(tg){const p0=S.byId.get(S.selId);if(!p0)return;const f=famDi(p0),k=tg.dataset.f||tg.dataset.pf,rp=tg.dataset.pf?[S.byId.get(+tg.dataset.pid)].filter(Boolean):f.ps;if(!rp.length)return;
     const v=!((k==='dispS'||k==='dispM')?rp.every(q=>q[k]):rp.some(q=>q[k]));rp.forEach(q=>{q[k]=v});
     modificato(`${flagNome(k)} ${v?'attivato':'disattivato'}: ${rp.length===1?nomeC(rp[0]):unitLabelF(f)}`);rendiFratelli();
-    const t=flagNome(k)+': '+(v?'sì':'no');tg.classList.toggle('on',v);tg.setAttribute('aria-pressed',String(v));tg.title=t;tg.setAttribute('aria-label',t);const c=tg.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=t;return}
+    const t=flagNome(k)+': '+(v?'sì':'no');tg.classList.toggle('on',v);tg.setAttribute('aria-pressed',String(v));tg.title=t;tg.setAttribute('aria-label',t);return}
   const st=e.target.closest('.fsl-s');if(st){fslApply(st.closest('.fsl'),+st.dataset.lv);return}
   const rk=e.target.closest('[data-rk]');if(rk){const p=S.byId.get(+rk.closest('.pers').dataset.pid);if(p){await impostaRuolo(p,rk.dataset.rk,!p.ruoli[rk.dataset.rk]);rendiFratelli();rendiDettaglio()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const p0=S.byId.get(S.selId);if(!p0)return;const a=b.dataset.act,f=famDi(p0);

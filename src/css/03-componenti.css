@@ -154,7 +154,6 @@ span.tgl{pointer-events:none}
 .bd.did,.bd.carisma,.chip[data-rk="did"],.chip[data-rk="carisma"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
 .fq.lvx.lvd{border:0;padding:0;height:1rem;align-items:center}
 @media (max-width:760px){
-.banner .btn.sm{padding:.2rem .5rem;font-size:.74rem;flex:none}
 }
 .tgl.dispS.on,.tgl.dispM.on,.tgl.idoneo.on,.tgl.ciclo.on{color:var(--sym)}
 .tgl.escludi.on{color:var(--symx)}

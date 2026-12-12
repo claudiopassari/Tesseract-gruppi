@@ -89,8 +89,6 @@
       </div>
     </div>
   </header>
-  <div class="banner dstrip" id="demo-strip" hidden><span>Dati dimostrativi: non vengono salvati.</span><button class="btn sm" id="demo-x" type="button">Chiudi la demo</button></div>
-  <div class="banner" id="banner" hidden><span id="banner-t"></span><button class="btn sm" id="banner-b" type="button">Riconnetti</button></div>
   <div class="viewport" id="viewport">
     <div class="content" id="content"><div id="inner">
 
@@ -145,7 +143,6 @@
         <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
       <button class="chip" data-fl="incompl" type="button" title="Schede con dati mancanti o da verificare (vedi «Completezza dei dati…»)">Dati incompleti</button></div>
       </div>
-      <div class="note" id="f-modnote" hidden><svg class="i s"><use href="#i-info"/></svg><span>Modifica attiva: i tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.</span></div>
       <div class="card lst"><div class="tw" id="f-tab"></div></div>
       <div class="leg" id="f-leg"></div>
     </div>
@@ -249,7 +246,6 @@
         <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
         <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
       </div>
-      <div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le persone bloccate restano al loro posto nei sorteggi successivi.</span></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
     </div>
@@ -343,12 +339,14 @@
     </div></div>
     <div class="sb" id="sb" title="Trascina il corpo per scorrere; trascina le estremità rosse per ingrandire o ridurre"><div class="thumb" id="thumb"><span class="h t"></span><span class="h b"></span></div></div>
   </div>
-  <div class="infobar" id="infobar" role="status" aria-live="polite"></div>
+  <div class="infobar" id="infobar"><span class="ib-pag" id="ib-pag" role="status" aria-live="polite"></span><span class="ib-avv" id="ib-avv" aria-live="polite"></span></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <button class="avv-fab" id="avv-fab" type="button" aria-expanded="false" aria-controls="avv-pan" hidden><svg class="i"><use href="#i-info"/></svg><span id="avv-n">0</span></button>
+  <div class="avv-pan" id="avv-pan" role="dialog" aria-label="Avvisi" hidden></div>
 </div>
 </div>
 
 <div id="host"></div>
-<div id="toast" hidden></div>
 <input type="file" id="file-in" accept=".json,application/json" hidden>
 
 

@@ -5,11 +5,14 @@ aggStileMappa();
 $('#m-luobtn').addEventListener('click',()=>{$('#m-luomod').hidden=false;rendiLuoghi()});
 $('#m-luomod-ok').addEventListener('click',()=>{$('#m-luomod').hidden=true;Mappa.sporca=true;Mappa.mostra()});
 $('#m-luomod').addEventListener('click',e=>{if(e.target.id==='m-luomod')$('#m-luomod-ok').click()});
-function aggInfo(){const ib=$('#infobar');if(!ib||innerWidth<=1000)return;const sep='<span class="sep">\u00b7</span>';let h='';
+/* v0.54: testi informativi lunghi delle pagine, mostrati come descrizione di un'icona «i» (barra di stato; su telefono nella barra dei comandi). */
+const NOTA_LAV="Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le persone bloccate restano al loro posto nei sorteggi successivi.";
+const iNota=t=>`<button type="button" class="ib-i" data-tip="${esc(t)}" aria-label="${esc(t)}">${ic('info','s')}</button>`;
+function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)return;const sep='<span class="sep">\u00b7</span>';let h='';
   switch(S.tab){
-    case 'fratelli':h=$('#f-conta').innerHTML+(modTab?sep+'<span class="w">Modifica attiva: i tocchi sulla tabella cambiano i dati.</span>':'');break;
-    case 'sorteggio':{const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span title="Trascina i nomi tra i gruppi o su un altro nome per scambiarli; con Ctrl o Maiusc piu clic selezioni piu nomi.">'+riepCompatto(S.mode)+'</span>';break}
-    case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>'+sep:'')+$('#c-nota').innerHTML;break;
+    case 'fratelli':h=$('#f-conta').innerHTML;break;
+    case 'sorteggio':{if(innerWidth<=1000){h='<span class="sp"></span>'+iNota(NOTA_LAV);break}const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span>'+riepCompatto(S.mode)+'</span>'+iNota(NOTA_LAV);break}
+    case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>':'')+($('#c-nota').textContent.trim()?iNota($('#c-nota').textContent.trim()):'');break;
     case 'abbinamenti':h=$('#ab-info').innerHTML;break;
     case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa delle persone e dei luoghi della celebrazione.')+'</span>';break;
     default:h='<span>Tesseract '+SW_VER+'</span>'}
@@ -17,6 +20,9 @@ function aggInfo(){const ib=$('#infobar');if(!ib||innerWidth<=1000)return;const 
 {let t=0;const sch=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;aggInfo()})};
  new MutationObserver(sch).observe($('#inner'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
  $('#infobar').addEventListener('click',e=>{if(e.target.closest('[data-showin]')){filt.fmin=-1;rendiFratelli()}});
+ {const ib=$('#infobar'),mn=ib.parentElement,f=()=>mn.style.setProperty('--ibh',ib.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(f).observe(ib);f()}
+ document.addEventListener('click',e=>{const b=e.target.closest('.ib-i');if(b)Tip.mostra(b)});
+ $('#b-cal').insertAdjacentHTML('afterend',iNota(NOTA_LAV).replace('class="ib-i"','class="btn ib-i solo-tel"'));
  let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{aggInfo();if(S.tab==='sorteggio'&&S.mode==='mar'&&S.board.mar&&innerWidth>1000)rendiBoard('mar')},160)})}
 /* ---- v0.16: ciclo, registrazione, riepilogo ---- */
 const REGD={sempre:'La preparazione è registrata automaticamente quando inserisci il gruppo nel calendario o usi «Copia testo».',chiedi:'Quando inserisci il gruppo nel calendario o usi «Copia testo» ti viene chiesto se registrare la preparazione.',no:'Nessuna registrazione automatica (utile per gruppi non estratti dal sorteggio). Il pulsante «Registra nel ciclo» resta disponibile.'};

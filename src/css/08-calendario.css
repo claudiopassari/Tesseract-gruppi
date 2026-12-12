@@ -67,3 +67,5 @@
 #p-calendario .cal .dd .n{width:1.4rem;height:1.4rem;font-size:.74rem}
 #p-calendario>#c-nota{display:none}
 }
+/* v0.54: la nota del calendario è la descrizione dell'icona «i» nella barra di stato */
+#p-calendario>#c-nota{display:none}
