@@ -101,3 +101,18 @@ body.compatta .ft td{padding:.05rem .4rem}
 .tbk dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;margin:0;font-size:.86rem;line-height:1.4}
 .tbk dt{white-space:nowrap}
 .tbk dd{margin:0}
+/* v0.61: colonna «#» con il numero di riga (fissa a sinistra, prima della prima colonna), righe selezionate, area di selezione, riga nuova e riga «Aggiungi». */
+.ft.gr .rn{position:sticky;left:0;z-index:2;width:2.6rem;text-align:right;padding:.18rem .45rem .18rem .2rem;color:var(--mut);font-size:.75rem;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none}
+.ft.gr th.rn{z-index:4;cursor:default}
+.ft.gr:not(.fig) .stk{left:2.6rem}
+.ft.gr tr.rsel td.rn{background:var(--acc);color:var(--surf);font-weight:600}
+.ft .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tbmq{position:absolute;left:0;display:none;background:var(--accs);border:1px dashed var(--acc);opacity:.45;pointer-events:none;z-index:5}
+.ft.gr tr.nuova td{background:var(--surf2)}
+.ft.gr tr.nuova td.tbnv{opacity:.5}
+.ft.gr tr.tbadd td{background:none;border-bottom:0;padding:.3rem .4rem}
+.ft.gr tr.tbadd:hover td{background:none}
+.ft.gr .tbadd-b{position:sticky;left:.4rem;display:inline-flex;align-items:center;gap:.35rem;border:1px dashed var(--bd);background:none;color:var(--mut);border-radius:7px;padding:.25rem .7rem;font:inherit;font-size:.85rem;cursor:pointer}
+.ft.gr .tbadd-b:hover,.ft.gr .tbadd-b:focus-visible{color:var(--ink);border-color:var(--acc)}
+.tbel{display:block;max-height:10rem;overflow:auto;margin:.4rem 0;padding:.3rem .6rem;border:1px solid var(--bd);border-radius:7px}
+.tbel span{display:block}

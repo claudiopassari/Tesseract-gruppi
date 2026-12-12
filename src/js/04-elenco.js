@@ -45,10 +45,10 @@ function passaCol(f,k,c){const t=COLM[k][3],v=valCol(f,k);
   if(t==='ses'||t==='stt')return !c.v||String(v).includes(c.v);
   return !c.t||norm(v).includes(norm(c.t))}
 function listaF(){const q=norm(filt.q);
-  {const sig=JSON.stringify([filt.q,filt.tipo,filt.fmin,filt.fmax,[...filt.fl],[...filt.ruoli],filt.rmode,filt.col,vistaEl]);if(sig!==filt._sig){filt._sig=sig;filt.keep.clear()}}
+  {const sig=JSON.stringify([filt.q,filt.tipo,filt.fmin,filt.fmax,[...filt.fl],[...filt.ruoli],filt.rmode,filt.col,vistaEl]);if(sig!==filt._sig){filt._sig=sig;filt.keep.clear();TB.nuovi.clear()}}
   const base=vistaEl==='per'?famiglie().flatMap(f=>f.ps.map(p=>({key:f.key,ps:[p],fam:f}))):famiglie();
   const inc=filt.fl.has('incompl')?new Set(completezza(S.persone,complOpz()).schede.map(x=>x.key)):null;
-  const l=base.filter(f=>{const ps=f.ps;
+  const l=base.filter(f=>{const ps=f.ps;if(TB.nuovi.size&&ps.some(p=>TB.nuovi.has(p.id)))return true;
     if(q&&!norm(ps.map(p=>`${p.nome} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
     if(filt.ruoli.size){const ks=[...filt.ruoli],h=k=>ps.some(p=>p.ruoli[k]);if(!(filt.rmode==='E'?ks.every(h):ks.some(h)))return false}
     const lv=Math.max(...ps.map(p=>p.livello));if((lv<filt.fmin||lv>filt.fmax)&&!ps.some(p=>filt.keep.has(p.id)))return false;
@@ -64,7 +64,9 @@ const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(
 let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per'&&vistaEl!=='fig')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
 /* v0.60: stato della tabella a celle (funzioni in 33-tabella.js). cur: cella attiva {r: riga, k: colonna, s: sottocella}; ed: modifica in corso. */
-const TB={cur:null,ed:null,sel:new Set(),anc:null};
+const TB={cur:null,ed:null,sel:new Set(),anc:null,rs:false,nuova:null,nuovi:new Set()};
+/* v0.61: larghezza della colonna «#» (rem) */
+const RNW=2.6;
 const SUBK=['nome','sesso','tel','nasc'],TB_TIPO={txt:'testo',nm:'testo',tel:'testo',nasc:'testo',num:'testo',bool:'si',ses:'lista',freq:'lista',ruoli:'ruoli'};
 const symS=p=>!p.sesso?`<b class="ri sx" role="img" aria-label="Sesso non indicato" title="Sesso non indicato">?</b>`:`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
@@ -121,12 +123,12 @@ function figliHtml(l){const fl=figliDi(l),sk=S.byId.has(S.selId)?hk(S.byId.get(S
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
-  const tips=Object.fromEntries(cols.map(k=>[k,esc(tbTip(k))]));
-  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>`).join('');
+  const tips=Object.fromEntries(cols.map(k=>[k,esc(tbTip(k))])),rnT=esc(tbTipRn());
+  const rows=l.map((f,ri)=>`<tr data-id="${f.ps[0].id}" data-r="${tbChiave(f)}" role="row" aria-selected="${f.key===selKey}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}"><td class="rn" role="rowheader" data-tip="${rnT}">${ri+1}</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}" role="gridcell" id="gc${ri}-${i}" data-tip="${tips[k]}">${celleSola(f,k)}</td>`).join('')}</tr>`).join(''),extra=tbRigheNuove(cols,l.length);
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop,tbS=tbPrima();
   if(vistaEl==='fig')box.innerHTML=figliHtml(l);else
   if(modoCard())box.innerHTML=cardHtml(l);else
-  box.innerHTML=`<table class="ft gr" role="grid" tabindex="0" aria-label="Elenco${modTab?'':' (sola lettura)'}"${modTab?'':' aria-readonly="true"'} style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${larg(k)}">`).join('')}</colgroup><thead><tr role="row">${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
+  box.innerHTML=`<table class="ft gr" role="grid" tabindex="0" aria-multiselectable="true" aria-label="Elenco${modTab?'':' (sola lettura)'}"${modTab?'':' aria-readonly="true"'} style="width:${W+RNW}rem"><colgroup><col class="rn" style="width:${RNW}rem">${cols.map(k=>`<col data-k="${k}" style="width:${larg(k)}">`).join('')}</colgroup><thead><tr role="row"><th class="rn" role="columnheader" data-tip="Numero di riga: clic per selezionare la riga, Ctrl+clic per aggiungerla o toglierla, Maiusc+clic per un intervallo (Ctrl+A)"><span aria-hidden="true">#</span><span class="sr">Riga</span></th>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+1}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}${extra}</tbody></table>`;
   box.scrollLeft=sx;box.scrollTop=sy;tbDopo(tbS);
   if(vistaEl==='fig'){const fl=figliDi(l),tot=figliDi(famiglie()).length;$('#f-conta').innerHTML=`${fl.length} di ${tot} figli · ${new Set(fl.map(x=>x.f.key)).size} famiglie`}else
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}

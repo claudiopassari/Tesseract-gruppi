@@ -55,7 +55,7 @@ $('#m-lista').addEventListener('click',e=>{
 /* ---- v0.19: ridimensionamento delle colonne ---- */
 (function(){const tab=$('#f-tab');let R=null;
   const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
-  const applica=(t,i,k,nw)=>{vista.w[k]=Math.round(nw*100)/100;const c=t.querySelectorAll('col')[i];if(c)c.style.width=vista.w[k]+'rem';t.style.width=colVis().reduce((s,x)=>s+parseFloat(larg(x)),0)+'rem'};
+  const applica=(t,i,k,nw)=>{vista.w[k]=Math.round(nw*100)/100;const c=t.querySelector(`col[data-k="${k}"]`)||t.querySelectorAll('col')[i];if(c)c.style.width=vista.w[k]+'rem';t.style.width=colVis().reduce((s,x)=>s+parseFloat(larg(x)),0)+(t.querySelector('col.rn')?RNW:0)+'rem'};
   const fine=()=>{if(!R)return;R.z.classList.remove('on');R.th.draggable=true;document.body.classList.remove('rzing');salvaVista();R=null};
   tab.addEventListener('pointerdown',e=>{const z=e.target.closest('.rz');if(!z||e.button>0)return;e.preventDefault();e.stopPropagation();
     const th=z.closest('th'),t=th.closest('table'),k=z.dataset.rz;R={k,i:colVis().indexOf(k),x:e.clientX,w:th.getBoundingClientRect().width/rem(),t,z,th};th.draggable=false;z.classList.add('on');document.body.classList.add('rzing');try{z.setPointerCapture(e.pointerId)}catch(x){}},true);
@@ -68,8 +68,8 @@ $('#m-lista').addEventListener('click',e=>{
     const mk=src=>{const c=src.cloneNode(true);c.style.cssText='position:static;white-space:nowrap;width:auto;max-width:none;min-width:0';c.classList.remove('stk');c.querySelectorAll('.rz').forEach(x=>x.remove());
       c.querySelectorAll('input').forEach(x=>{const sp=document.createElement('span');sp.textContent=x.value;sp.style.cssText='display:inline-block;padding:0 .55rem';x.replaceWith(sp)});
       c.querySelectorAll('select').forEach(x=>{const sp=document.createElement('span');sp.textContent=(x.options[x.selectedIndex]||{}).text||'';sp.style.cssText='display:inline-block;padding:0 1.9rem 0 .55rem';x.replaceWith(sp)});return c};
-    const h=document.createElement('thead'),b=document.createElement('tbody'),hr=document.createElement('tr');hr.appendChild(mk(t.querySelectorAll('thead th')[i]));h.appendChild(hr);
-    t.querySelectorAll('tbody tr').forEach(r=>{const td=r.children[i];if(!td||td.colSpan>1)return;const tr=document.createElement('tr');tr.appendChild(mk(td));b.appendChild(tr)});
+    const h=document.createElement('thead'),b=document.createElement('tbody'),hr=document.createElement('tr');const o=t.querySelector('thead th.rn')?1:0;hr.appendChild(mk(t.querySelectorAll('thead th')[i+o]));h.appendChild(hr);
+    t.querySelectorAll('tbody tr').forEach(r=>{const td=r.children[i+o];if(!td||td.colSpan>1)return;const tr=document.createElement('tr');tr.appendChild(mk(td));b.appendChild(tr)});
     tmp.append(h,b);tab.appendChild(tmp);const w=tmp.getBoundingClientRect().width;tmp.remove();
     applica(t,i,k,Math.max(3,Math.min(40,Math.ceil((w+8)/rem()*10)/10)));salvaVista()}
   tab.addEventListener('dblclick',e=>{const z=e.target.closest('.rz');if(!z)return;e.preventDefault();e.stopPropagation();adatta(z.closest('table'),z.dataset.rz)},true);

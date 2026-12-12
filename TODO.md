@@ -6,7 +6,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.61** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
 | **v0.62** | Indirizzi: geocodifica automatica in sottofondo per ogni indirizzo nuovo o modificato (specifica sotto), geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
 | **v0.63** | Unione dei contatti simili: il programma propone, l'utente decide; confronto campo per campo e scelta del valore da tenere (specifica sotto). | alto |
 | **v0.64** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
@@ -20,8 +19,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Lotto | Versioni | Dopo il lotto |
 |---|---|---|
 | 1 (fatto) | v0.58 (vista Figli, luoghi, testo degli eventi), v0.59 (File e salvataggi, glossario) | — |
-| **2** | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
-| 3 | v0.62 (indirizzi e geocodifica automatica) e v0.63 (unione dei contatti) | prova a mano con circa 60 persone; v0.62 **stabile** |
+| 2 (fatto) | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
+| **3** | v0.62 (indirizzi e geocodifica automatica) e v0.63 (unione dei contatti) | prova a mano con circa 60 persone; v0.62 **stabile** |
 | 4 | v0.64 (marcatura e storico) e v0.65 (serie e mese) | prova a mano; v0.64 **stabile** |
 | da soli | v0.66 revisione grafica (prima si sceglie tra bozze), v0.67 cruscotto, v0.68 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
@@ -87,7 +86,7 @@ Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (per
 - **Fusione a tre vie**: unione su un dispositivo mentre l'altro modifica una delle due persone; la modifica non deve andare persa né resuscitare la persona eliminata (`sincronizzazione.js`).
 - Test `tests/unione.js`: candidati attesi sui dati dimostrativi (aggiungere un doppione voluto, segnato «DIFETTO»), nessuna proposta tra coniugi, rimappatura degli identificativi negli eventi, annullamento, proposta respinta che non ritorna.
 
-## Specifica: elenco come tabella a celle (v0.60, fatta; v0.61)
+## Specifica: elenco come tabella a celle (v0.60 e v0.61, fatta)
 
 Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items-events.js`, `39-keyboard.js`, `37-appearance.js` per le descrizioni). Vale per la tabella dell'elenco su PC, nelle viste «Famiglie» e «Membri»; nella vista «Figli» (v0.58, dati ricavati dal campo Figli dei genitori) solo cella attiva e frecce, senza modifica, che si fa nella scheda dei genitori. La vista a schede su telefono resta com'è. Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle, una per coniuge, attraversate dalle frecce come celle distinte.
 
@@ -105,7 +104,7 @@ Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items
 - **Guida dei tasti**: voce «Tasti dell'elenco» nel menu «Altri comandi» con l'elenco delle scorciatoie (in VALICO sono anche personalizzabili: qui non serve).
 - Test `tests/tabella.js`: percorso da tastiera completo su una coppia e su un singolo, Esc che ripristina, nessuna modifica senza conferma, Annulla.
 
-**v0.61, selezione e righe**
+**v0.61, selezione e righe** (fatta)
 - **Selezione di righe**: colonna «#» stretta a sinistra con il numero di riga; clic seleziona la riga, Ctrl+clic aggiunge o toglie, Maiusc+clic (o Maiusc+frecce) seleziona l'intervallo, Alt+trascina seleziona ad area, Ctrl+A tutte le righe visibili, Esc deseleziona.
 - **Canc**: con righe selezionate elimina le persone, con una sola finestra di conferma che le elenca (la stessa della v0.50, al plurale; nella vista famiglie una riga sono entrambi i coniugi, detto esplicitamente). VALICO usa la finestra del browser (`window.confirm`) e chiede conferma solo per i gruppi: qui sempre, con la finestra del programma. Con una sola cella attiva svuota la cella, ma non nome e cognome (avviso). Un'unica voce di Annulla per tutta l'operazione.
 - **Copia e incolla di celle** (Ctrl+C, Ctrl+V), come in VALICO, anche da e verso Excel: una colonna di valori si incolla sulle righe selezionate o a partire dalla cella attiva. In più rispetto a VALICO: i valori passano dalla stessa normalizzazione della scrittura a mano (email, telefono, date) e un riepilogo indica le celle scartate e il motivo; un'unica voce di Annulla per tutto l'incolla.
@@ -189,3 +188,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.59**: «File e salvataggi» con riepilogo (file dati, cartella, ultimo salvataggio, ultimo backup automatico, manuale e di sicurezza, ultima copia sul dispositivo; registro `ultBackup` sul dispositivo, aggiornato dall'elenco dei backup su Drive); eliminato «Ripristina dai gruppi» (il formato attivo, premuto di nuovo, riscrive il testo); glossario unico (`GLOSSARIO` in `src/js/26-navigazione.js`, mostrato in Informazioni) applicato alle etichette: «Sempre incluso», «Sempre escluso», «Gruppo unico», «Idoneo come referente», «Membri»; l'importazione riconosce le intestazioni vecchie e nuove; test `tests/salvataggi.js`.
 
 **v0.60**: elenco come tabella a celle, parte 1 (`src/js/33-tabella.js`: cella attiva, sottocelle delle coppie, frecce, modifica con Invio, F2, doppio clic o scrittura diretta, conferma con Invio, Maiusc+Invio e Tab, Esc, celle sì/no con Spazio, S e N, elenchi di Sesso e Frequenza, F2 solo nella tabella, Dettaglio e Figli in sola lettura, modifica che resta durante l'integrazione delle modifiche di un altro utente, griglia accessibile, guida «Tasti dell'elenco»); test `tests/tabella.js`.
+
+**v0.61**: elenco come tabella a celle, parte 2 (colonna «#», selezione di righe con clic, Ctrl, Maiusc, Alt+trascina e Ctrl+A, che resta al riordino e perde le righe filtrate; Canc che elimina le righe selezionate con una conferma o svuota la cella; copia e incolla di celle anche con Excel, con la normalizzazione della scrittura a mano e il riepilogo degli scarti; riga «Aggiungi» e Alt+Invio con il controllo dei doppioni; una voce di Annulla per operazione); test in `tests/tabella.js`.

@@ -20,7 +20,7 @@ esegui(c, async browser => {
   await ev(() => { const v = window.__tesseract.vista; v.vis = ['cognome', 'nome', 'sesso', 'tel', 'nasc', 'livello', 'casa', 'eta']; v.ord = v.vis.concat(v.ord.filter(k => !v.vis.includes(k))); document.querySelector('#f-vis [data-v="fam"]').click(); });
 
   // Struttura e accessibilità.
-  const st = await ev(() => { const t = document.querySelector('#f-tab table'); return { cls: t.className, role: t.getAttribute('role'), tab: t.tabIndex, rows: [...t.querySelectorAll('tbody tr')].every(r => r.getAttribute('role') === 'row'), cells: [...t.querySelectorAll('tbody td')].every(td => td.getAttribute('role') === 'gridcell' && td.id && td.dataset.tip), inputs: t.querySelectorAll('tbody input,tbody select').length }; });
+  const st = await ev(() => { const t = document.querySelector('#f-tab table'); return { cls: t.className, role: t.getAttribute('role'), tab: t.tabIndex, rows: [...t.querySelectorAll('tbody tr[data-r]')].every(r => r.getAttribute('role') === 'row'), cells: [...t.querySelectorAll('tbody td[data-c]')].every(td => td.getAttribute('role') === 'gridcell' && td.id && td.dataset.tip), inputs: t.querySelectorAll('tbody input,tbody select').length }; });
   ok(st.cls.includes('gr') && st.role === 'grid' && st.tab === 0 && st.rows && st.cells, 'tabella con role grid, righe e celle con ruolo, id e descrizione: ' + JSON.stringify(st));
   ok(st.inputs === 0, 'nessun campo aperto nella tabella senza modifica');
 
@@ -224,6 +224,172 @@ esegui(c, async browser => {
   ok(/^Tasti dell'elenco\|/.test(g) && /F2/.test(g) && /Maiusc\+Invio/.test(g) && /Esc/.test(g), 'guida «Tasti dell\'elenco»');
   await ev(() => document.getElementById('tbk-ok').click());
   ok(await ev(() => !!document.getElementById('f-tasti').getAttribute('data-tip')), 'la voce della guida ha la descrizione');
+
+
+  // ======== v0.61: selezione di righe, Canc, copia e incolla, riga «Aggiungi» ========
+  await ev(() => { const t = window.__tesseract; t.caricaDemo(true); t.mostra('fratelli'); t.filt.q = ''; document.getElementById('f-q').value = '';
+    const v = t.vista; v.vis = ['cognome', 'nome', 'sesso', 'tel', 'nasc', 'livello', 'casa', 'eta']; v.ord = v.vis.concat(v.ord.filter(k => !v.vis.includes(k))); v.sort = { k: 'cognome', d: 1 };
+    document.querySelector('#f-vis [data-v="fam"]').click(); });
+  const righe = () => ev(() => [...document.querySelectorAll('#f-tab tbody tr[data-r]')].map(r => r.dataset.r));
+  const sel = () => ev(() => [...window.__tesseract.TB.sel]);
+  const rs = () => ev(() => window.__tesseract.TB.rs);
+  let R = await righe();
+  ok(await ev(() => { const t = document.querySelector('#f-tab table'); const rn = [...t.querySelectorAll('tbody tr[data-r] td.rn')]; return t.querySelector('thead th.rn') && rn.length && rn.every((td, i) => td.textContent === String(i + 1) && td.getAttribute('role') === 'rowheader' && td.dataset.tip); }), 'colonna «#» con il numero di riga e la descrizione');
+  const rn = r => `#f-tab tr[data-r="${r}"] td.rn`;
+  await page.click(rn(R[1]));
+  ok((await sel()).join() === R[1] && await rs(), 'clic sul numero: riga selezionata come riga');
+  ok(await ev(r => { const tr = document.querySelector(`#f-tab tr[data-r="${r}"]`); return tr.classList.contains('rsel') && tr.getAttribute('aria-selected') === 'true'; }, R[1]), 'riga selezionata evidenziata, aria-selected');
+  await page.click(rn(R[3]), { modifiers: ['Control'] });
+  ok((await sel()).sort().join() === [R[1], R[3]].sort().join(), 'Ctrl+clic aggiunge una riga');
+  await page.click(rn(R[1]), { modifiers: ['Control'] });
+  ok((await sel()).join() === R[3], 'Ctrl+clic toglie una riga');
+  await page.click(rn(R[5]), { modifiers: ['Shift'] });
+  ok((await sel()).sort().join() === R.slice(1, 6).sort().join(), 'Maiusc+clic seleziona l\'intervallo dall\'ultima riga cliccata (ancora, come in VALICO)');
+  await tasto('Shift+ArrowDown');
+  ok((await sel()).sort().join() === R.slice(1, 7).sort().join(), 'Maiusc+freccia estende l\'intervallo');
+  await tasto('Escape');
+  ok((await sel()).length === 0 && !(await rs()), 'Esc deseleziona');
+  await tasto('Control+a');
+  ok((await sel()).length === R.length && await rs(), 'Ctrl+A seleziona tutte le righe visibili');
+  await tasto('Escape');
+  // Ctrl+clic su una cella: selezione di righe per le celle (non come righe).
+  await page.click(cella(R[0], 'tel')); await page.click(cella(R[2], 'tel'), { modifiers: ['Control'] });
+  ok((await sel()).sort().join() === [R[0], R[2]].sort().join() && !(await rs()), 'Ctrl+clic su una cella: righe selezionate per le celle');
+  await page.click(cella(R[2], 'cognome'));
+  ok((await sel()).length === 0, 'un clic semplice toglie la selezione');
+  // Alt+trascina: area.
+  const bb = async r => page.locator(cella(r, 'nasc')).boundingBox();
+  const a1 = await bb(R[1]), a2 = await bb(R[3]);
+  await page.keyboard.down('Alt'); await page.mouse.move(a1.x + 5, a1.y + 5); await page.mouse.down(); await page.mouse.move(a2.x + 5, a2.y + 8, { steps: 5 }); await page.mouse.up(); await page.keyboard.up('Alt');
+  ok((await sel()).sort().join() === [R[1], R[2], R[3]].sort().join() && await rs(), 'Alt+trascina seleziona le righe dell\'area: ' + (await sel()).join());
+  // La selezione resta al riordino; le righe nascoste dai filtri escono.
+  await ev(() => document.querySelector('#f-tab th[data-k="cognome"] .ht').click());
+  ok((await sel()).length === 3, 'riordino: la selezione resta');
+  const cg = await ev(r => window.__tesseract.S.byId.get(+document.querySelector(`#f-tab tr[data-r="${r}"]`).dataset.id).cognome, R[2]);
+  await page.fill('#f-q', cg);
+  ok((await sel()).join() === R[2], 'filtro: le righe nascoste escono dalla selezione');
+  await page.fill('#f-q', '');
+  await ev(() => document.querySelector('#f-tab th[data-k="cognome"] .ht').click());
+  R = await righe();
+
+  // Canc con righe selezionate: conferma che le elenca; Annulla nella finestra; conferma; una voce di Annulla.
+  const fam = await ev(() => { const t = window.__tesseract; const cp = t.famiglie().find(f => f.ps.length === 2), sg = t.famiglie().filter(f => f.ps.length === 1)[1]; return { cp: cp.key, sg: sg.key, ids: cp.ps.concat(sg.ps).map(p => p.id) }; });
+  const n0 = await ev(() => window.__tesseract.S.persone.length);
+  await page.click(rn(fam.cp)); await page.click(rn(fam.sg), { modifiers: ['Control'] });
+  await tasto('Delete');
+  const conf = await ev(() => { const m = document.querySelector('#host .modal'); return m ? m.querySelector('h2').textContent + '|' + m.querySelector('p').textContent : ''; });
+  const nomi3 = await ev(ids => ids.map(id => { const p = window.__tesseract.S.byId.get(id); return p.nome + ' ' + p.cognome; }), fam.ids);
+  ok(/^Elimina 3 persone\|/.test(conf) && nomi3.every(n => conf.includes(n)) && /entrambi i coniugi/.test(conf), 'Canc: una conferma che elenca le 3 persone e dice dei coniugi: ' + conf.slice(0, 160));
+  await page.click('#cf-n');
+  ok(await ev(() => window.__tesseract.S.persone.length) === n0, 'conferma annullata: nessuna eliminazione');
+  await page.click(rn(fam.cp)); await page.click(rn(fam.sg), { modifiers: ['Control'] });
+  await tasto('Delete'); await page.click('#cf-y');
+  ok(await ev(() => window.__tesseract.S.persone.length) === n0 - 3, 'Canc confermato: 3 persone eliminate');
+  ok((await sel()).length === 0 && !!(await cur()), 'dopo l\'eliminazione la selezione si azzera e resta una cella attiva');
+  await tasto('Control+z');
+  ok(await ev(ids => ids.every(id => window.__tesseract.S.byId.has(id)), fam.ids) && await ev(() => window.__tesseract.S.persone.length) === n0, 'una sola voce di Annulla ripristina tutte le persone');
+  // Vista Membri: eliminare un coniuge scioglie la coppia (detto nella conferma).
+  await ev(() => document.querySelector('#f-vis [data-v="per"]').click());
+  const cid = await ev(k => window.__tesseract.famiglie().find(f => f.key === k).ps.map(p => p.id), fam.cp);
+  await page.click(rn('p' + cid[0])); await tasto('Delete');
+  const conf2 = await ev(() => document.querySelector('#host .modal p').textContent);
+  ok(/^Eliminare .+ dall'elenco\?/.test(conf2) && /coppia viene sciolta/.test(conf2), 'vista Membri: conferma per una persona con la coppia sciolta');
+  await page.click('#cf-n');
+  await ev(() => document.querySelector('#f-vis [data-v="fam"]').click());
+  // Canc su una cella: la svuota, non nome e cognome.
+  const sgId = await ev(k => window.__tesseract.famiglie().find(f => f.key === k).ps[0].id, fam.sg);
+  const tel0 = await ev(id => window.__tesseract.S.byId.get(id).tel, sgId);
+  await page.click(cella(fam.sg, 'tel')); await tasto('Delete');
+  ok(await ev(id => window.__tesseract.S.byId.get(id).tel, sgId) === '' && tel0 !== '', 'Canc su una cella la svuota');
+  await tasto('Control+z');
+  ok(await ev(id => window.__tesseract.S.byId.get(id).tel, sgId) === tel0, 'Annulla ripristina la cella svuotata');
+  await page.click(cella(fam.sg, 'nome')); await tasto('Delete');
+  ok(await ev(id => window.__tesseract.S.byId.get(id).nome, sgId) !== '' && await ev(() => { const a = window.__tesseract.AVV.get('tabella'); return !!a && /Nome e cognome/.test(a.t); }), 'Canc sul nome: nessun cambio, avviso');
+  await tasto('ArrowRight');
+  ok(await ev(() => !window.__tesseract.AVV.has('tabella')), 'l\'avviso della tabella si toglie alla prossima azione');
+
+  // Copia: colonna della cella attiva sulle righe selezionate; righe intere con la selezione dal numero.
+  R = await righe();
+  await page.click(cella(R[0], 'cognome')); await page.click(cella(R[2], 'cognome'), { modifiers: ['Shift'] });
+  const cop = await ev(() => { const dt = new DataTransfer(); document.querySelector('#f-tab table').dispatchEvent(new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true })); return dt.getData('text/plain'); });
+  const cg3 = await ev(rr => rr.map(r => window.__tesseract.famiglie().find(f => f.key === r).ps[0].cognome), R.slice(0, 3));
+  ok(cop === cg3.join('\n'), 'Ctrl+C: una riga per riga selezionata: ' + JSON.stringify(cop));
+  await page.click(rn(R[0]));
+  const copR = await ev(() => { const dt = new DataTransfer(); document.querySelector('#f-tab table').dispatchEvent(new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true })); return dt.getData('text/plain'); });
+  ok(copR.split('\t').length === 8 && copR.startsWith(cg3[0] + '\t'), 'Ctrl+C con la riga selezionata dal numero: tutte le colonne separate da tabulazione');
+  // Incolla: un valore su tutte le righe selezionate, una sola voce di Annulla.
+  const incolla = t => ev(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.querySelector('#f-tab table').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, t);
+  const pid = r => ev(r => window.__tesseract.famiglie().find(f => f.key === r).ps.map(p => p.id), r);
+  const sgl = await ev(() => window.__tesseract.famiglie().filter(f => f.ps.length === 1).slice(0, 3).map(f => f.key));
+  R = await righe();
+  const ord3 = R.filter(r => sgl.includes(r));
+  await page.click(cella(ord3[0], 'casa')); await page.click(cella(ord3[1], 'casa'), { modifiers: ['Control'] }); await page.click(cella(ord3[2], 'casa'), { modifiers: ['Control'] });
+  const nU0 = await ev(() => document.getElementById('f-undo').getAttribute('data-tip') || '');
+  await incolla('no');
+  const casaNo = await ev(rr => rr.map(r => window.__tesseract.famiglie().find(f => f.key === r).ps[0].casa), ord3);
+  ok(casaNo.every(v => v === false), 'incolla di un valore su tutte le righe selezionate: ' + casaNo);
+  await tasto('Control+z');
+  ok((await ev(rr => rr.map(r => window.__tesseract.famiglie().find(f => f.key === r).ps[0].casa), ord3)).some(v => v === true), 'un\'unica voce di Annulla per tutto l\'incolla');
+  // Incolla di una colonna dalla cella attiva in giù, con normalizzazione e scarti.
+  await page.click(cella(ord3[0], 'nasc'));
+  const sotto = (await righe()).slice((await righe()).indexOf(ord3[0]), (await righe()).indexOf(ord3[0]) + 3);
+  const ids3 = await Promise.all(sotto.map(pid));
+  await incolla('5 marzo 1975\r\n31/02/1980\r\n12-6-1990\r\n');
+  const nasc3 = await ev(ids => ids.map(x => window.__tesseract.S.byId.get(x[0]).nasc), ids3);
+  ok(nasc3[0] === '05/03/1975' && nasc3[2] === '12/06/1990', 'incolla di una colonna: date normalizzate come a mano: ' + nasc3);
+  const av = await ev(() => window.__tesseract.AVV.get('tabella'));
+  ok(av && /2 celle incollate, 1 scartata/.test(av.t) && /non esiste/.test(av.d), 'riepilogo delle celle scartate e del motivo: ' + (av && av.t + ' | ' + av.d));
+  // Righe copiate che non corrispondono alla selezione.
+  await page.click(cella(ord3[0], 'tel')); await page.click(cella(ord3[1], 'tel'), { modifiers: ['Control'] });
+  const d5 = await ev(() => JSON.stringify(window.__tesseract.S.persone));
+  await incolla('1\n2\n3');
+  ok(await ev(() => JSON.stringify(window.__tesseract.S.persone)) === d5 && await ev(() => /non corrispondono/.test((window.__tesseract.AVV.get('tabella') || {}).t || '')), 'righe copiate diverse dalle selezionate: nessun cambio, avviso');
+  // Incolla da Excel su più colonne: Cognome e Nome.
+  await page.click(cella(ord3[0], 'cognome'));
+  const idX = (await pid(ord3[0]))[0];
+  await incolla('Rossini\tGioacchino\r\n');
+  ok(await ev(id => { const p = window.__tesseract.S.byId.get(id); return p.cognome + ' ' + p.nome; }, idX) === 'Rossini Gioacchino', 'incolla di più colonne (da Excel)');
+  await tasto('Control+z');
+  // In Dettaglio l'incolla non cambia i dati.
+  await ev(() => document.querySelector('#f-mod [data-v="det"]').click());
+  await page.click(cella(ord3[0], 'tel')); const d6 = await ev(() => JSON.stringify(window.__tesseract.S.persone));
+  await incolla('000'); await tasto('Delete');
+  ok(await ev(() => JSON.stringify(window.__tesseract.S.persone)) === d6, 'Dettaglio: incolla e Canc non cambiano i dati');
+  await ev(() => document.querySelector('#f-mod [data-v="mod"]').click());
+
+  // Riga «Aggiungi»: confermata.
+  const nA = await ev(() => window.__tesseract.S.persone.length);
+  ok(await ev(() => !!document.querySelector('#f-tab tr.tbadd .tbadd-b[data-tip]')), 'riga «Aggiungi» in fondo, con la descrizione');
+  await page.click('#f-tab .tbadd-b');
+  ok(await inModifica() && (await cur()).r === 'nuova' && (await cur()).k === 'cognome', 'clic su «Aggiungi»: riga vuota e modifica del Cognome');
+  await page.keyboard.type('Zanetti'); await tasto('Tab');
+  ok(await inModifica() && (await cur()).k === 'nome' && await ev(() => window.__tesseract.S.persone.length) === nA, 'Tab passa al Nome; la persona non esiste ancora');
+  await page.keyboard.type('Ugo'); await tasto('Enter');
+  const nuovo = await ev(() => window.__tesseract.S.persone.find(p => p.cognome === 'Zanetti' && p.nome === 'Ugo'));
+  ok(!!nuovo && await ev(() => window.__tesseract.S.persone.length) === nA + 1, 'cognome e nome scritti: persona creata');
+  ok(await ev(id => !!document.querySelector(`#f-tab tr[data-id="${id}"]`) && window.__tesseract.TB.cur.r === 's' + id, nuovo.id), 'la nuova riga è nell\'elenco e attiva');
+  await tasto('Control+z');
+  ok(await ev(() => window.__tesseract.S.persone.length) === nA, 'Annulla toglie la persona aggiunta');
+  // Riga «Aggiungi» scartata: Esc, e uscita lasciando vuoti nome e cognome.
+  await page.click('#f-tab .tbadd-b'); await tasto('Escape');
+  ok(await ev(() => !document.querySelector('#f-tab tr.nuova')) && await ev(() => window.__tesseract.S.persone.length) === nA, 'Esc: riga nuova scartata');
+  await tasto('Alt+Enter');
+  ok(await inModifica() && (await cur()).r === 'nuova', 'Alt+Invio apre la riga nuova');
+  await page.click(cella((await righe())[0], 'cognome'));
+  ok(await ev(() => !document.querySelector('#f-tab tr.nuova')) && await ev(() => window.__tesseract.S.persone.length) === nA, 'uscita con nome e cognome vuoti: riga scartata');
+  // Doppione: stessa conferma di «Nuova persona».
+  const es = await ev(() => { const p = window.__tesseract.S.persone[0]; return [p.cognome, p.nome]; });
+  await page.click('#f-tab .tbadd-b'); await page.keyboard.type(es[0]); await tasto('Tab'); await page.keyboard.type(es[1]); await tasto('Enter');
+  ok(await ev(() => /Esiste già/.test((document.querySelector('#host .modal p') || {}).textContent || '')), 'doppione: finestra di conferma');
+  await page.click('#cf-n');
+  ok(await ev(() => window.__tesseract.S.persone.length) === nA && await inModifica() && (await cur()).r === 'nuova', 'doppione rifiutato: si torna al nome della riga nuova');
+  await tasto('Escape', 'Escape');
+
+  // Guida dei tasti: voci della v0.61.
+  await ev(() => document.getElementById('f-tasti').click());
+  const g2 = await ev(() => document.querySelector('#host .modal').textContent);
+  ok(/Ctrl\+A/.test(g2) && /Alt\+trascina/.test(g2) && /Canc/.test(g2) && /Ctrl\+C, Ctrl\+V/.test(g2) && /Alt\+Invio/.test(g2), 'guida dei tasti con selezione, Canc, appunti e riga nuova');
+  await ev(() => document.getElementById('tbk-ok').click());
 
   // Vista a schede su telefono: invariata.
   await page.setViewportSize({ width: 390, height: 800 });
