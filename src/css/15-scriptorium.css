@@ -1,0 +1,47 @@
+/* ---- Pergamena scura (Scriptorium) ---- */
+html[data-tema="scriptorium"] body{background:radial-gradient(ellipse at 15% 0%,#161f1a 0,transparent 55%),radial-gradient(ellipse at 100% 100%,#080b09 0,transparent 55%),var(--bg)}
+html[data-tema="scriptorium"] h1,html[data-tema="scriptorium"] h2,html[data-tema="scriptorium"] h3,html[data-tema="scriptorium"] .brand b{font-family:Georgia,"Palatino Linotype","Book Antiqua",Palatino,serif}
+html[data-tema="scriptorium"] .card h2,html[data-tema="scriptorium"] .card h3,html[data-tema="scriptorium"] .modal h2,html[data-tema="scriptorium"] .drawer h2{color:#e8c85c}
+html[data-tema="scriptorium"] .rail{background:linear-gradient(180deg,#234a33 0,#173225 100%);border-right:3px double #d4af37}
+html[data-tema="scriptorium"] .brand b{color:#e8c85c}
+html[data-tema="scriptorium"] .nv:hover{background:#2e5a40;color:#ece1c0}
+html[data-tema="scriptorium"] .nv[aria-current="page"]{background:linear-gradient(180deg,#e8c85c,#c9a43a);color:#14170f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+html[data-tema="scriptorium"] .bar{background:linear-gradient(180deg,#2c5a3d 0,#20442f 100%);border-bottom:3px double #d4af37;padding-bottom:.7rem;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+html[data-tema="scriptorium"] .bar h1{color:#ece1c0}
+html[data-tema="scriptorium"] .bar .sub{color:#c9bd92}
+html[data-tema="scriptorium"] .card,html[data-tema="scriptorium"] .col{border:1px solid rgba(212,175,55,.55);box-shadow:inset 0 0 0 2px rgba(212,175,55,.07),0 6px 18px rgba(0,0,0,.35);border-radius:10px}
+html[data-tema="scriptorium"] .col{border-top:5px solid var(--cc,#d4af37)}
+html[data-tema="scriptorium"] .btn{border-color:rgba(212,175,55,.6);background:linear-gradient(180deg,#1e3327,#16241c)}
+html[data-tema="scriptorium"] .btn:hover:not([disabled]){background:#243b2d}
+html[data-tema="scriptorium"] .btn.pri{background:linear-gradient(180deg,#8f2f40,#5a1824);border-color:#d4af37;color:#f3e7c4;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+html[data-tema="scriptorium"] .btn.pri:hover:not([disabled]){background:linear-gradient(180deg,#a03a4a,#661c2a)}
+html[data-tema="scriptorium"] .btn.dk{background:linear-gradient(180deg,#2d5a3a,#1a3526);border-color:#d4af37;color:#ece1c0}
+html[data-tema="scriptorium"] .btn.on{background:linear-gradient(180deg,#8f2f40,#5a1824);border-color:#d4af37;color:#f3e7c4}
+html[data-tema="scriptorium"] .seg{border-color:rgba(212,175,55,.6);background:#101c15}
+html[data-tema="scriptorium"] .seg button.on{background:linear-gradient(180deg,#8f2f40,#5a1824);color:#f3e7c4;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+html[data-tema="scriptorium"] .chip{border-color:rgba(212,175,55,.55);background:#16241c}
+html[data-tema="scriptorium"] .chip.on{background:linear-gradient(180deg,#8f2f40,#5a1824);border-color:#d4af37;color:#f3e7c4}
+html[data-tema="scriptorium"] .ft th{background:linear-gradient(180deg,#24493a,#16301f);color:#ece1c0;border-bottom:2px solid #d4af37}
+html[data-tema="scriptorium"] .ft th .hf{color:#cbbf94}
+html[data-tema="scriptorium"] .ft th .hf.on{background:#d4af37;color:#14170f}
+html[data-tema="scriptorium"] .ft th .sa{color:#e8c85c}
+html[data-tema="scriptorium"] .ft tbody tr:nth-child(even) td{background:#1a2b21}
+html[data-tema="scriptorium"] .ft tr.sel td{background:#3a1d22}
+html[data-tema="scriptorium"] .ft tr:hover td{background:#203428}
+html[data-tema="scriptorium"] .ft td{border-bottom-color:#2a4132}
+html[data-tema="scriptorium"] .modal,html[data-tema="scriptorium"] .drawer{border:2px solid #d4af37}
+html[data-tema="scriptorium"] .drawer>header{background:linear-gradient(180deg,#24493a,#16301f)}
+html[data-tema="scriptorium"] .drawer>footer{background:#1c2d23;border-top-color:rgba(212,175,55,.6)}
+html[data-tema="scriptorium"] .uchip{border-color:#36513f;background:#1a2b21}
+html[data-tema="scriptorium"] .uchip.selc,html[data-tema="scriptorium"] .uchip.msel{outline:2px solid #d4af37}
+html[data-tema="scriptorium"] .selbar{border-color:#d4af37;background:#3a1d22}
+html[data-tema="scriptorium"] .cmp-r b{color:#e8c85c}
+html[data-tema="scriptorium"] .acbox{border-color:#d4af37}
+html[data-tema="scriptorium"] .tgl.on{color:#e8c85c}
+html[data-tema="scriptorium"] .rg-h{border-color:#16241c}
+html[data-tema="pergamena"] .col.c1,html[data-tema="pergamena"] .col.c1 header{--cc:#6f1d2b}
+html[data-tema="pergamena"] .col.c2{--cc:#c9a43a}
+html[data-tema="pergamena"] .col.c3{--cc:#2f3f8a}
+html[data-tema="scriptorium"] .col.c1{--cc:#a84f5c}
+html[data-tema="scriptorium"] .col.c2{--cc:#d4af37}
+html[data-tema="scriptorium"] .col.c3{--cc:#5b7fd1}

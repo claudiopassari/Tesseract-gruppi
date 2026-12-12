@@ -1,0 +1,52 @@
+/* ---- v0.8 ---- */
+body:not(.avanz) .adv{display:none!important}
+.hix{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.ix{font-size:.72rem;font-weight:600;color:var(--mut);text-align:right;cursor:help}
+.ft tr.off td{opacity:.55}
+.fq.lvx{font-size:.7rem;font-weight:600;color:var(--mut);align-items:center;height:auto;border:1px solid var(--bd);border-radius:6px;padding:0 .35rem;line-height:1.5}
+.cm1{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.cm1 .cmn{min-width:0}
+.cm1 select{flex:none;max-width:7.2rem;padding:.12rem .3rem;font-size:.78rem;height:1.7rem}
+.rg-l .sh{display:none}
+@media (max-width:760px){.rg-l .f{display:none}.rg-l .sh{display:inline}#f-conta{white-space:normal}}
+.cmp-r{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center}
+.cmp-r .cmp-d{min-width:1.8rem}
+.cmp-r .cmp-n{flex:1 1 9rem}
+.cmp-r .fq{margin:0}
+.cmp-r .cmp-ro{display:flex;align-items:center;gap:.15rem}
+
+/* v0.33: finestra compleanni ampia, esportazioni PDF */
+.scrim.scg{padding:0}
+.modal.modg{width:75vw;max-width:90rem;height:78vh;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:1rem 1.2rem}
+.modg .cg{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);margin:.6rem 0}
+.cg-top{display:flex;align-items:center;gap:.6rem}
+.cg-top h2{margin:0;flex:1;text-align:center;font-size:1.3rem}
+.cg-bar{display:flex;flex-wrap:wrap;gap:.35rem .45rem;align-items:center}
+.cg-bar .sep{width:1px;align-self:stretch;background:var(--bd);margin:0 .25rem}
+.cg-r{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.8rem;align-items:center;padding:.55rem .5rem;border-bottom:1px solid var(--bd)}
+.cg-r.oggi{background:var(--accs);border-radius:8px}
+.cg-d{text-align:center;line-height:1.1}
+.cg-d b{display:block;font-size:1.45rem;color:var(--acc);font-variant-numeric:tabular-nums}
+.cg-d small{color:var(--mut);font-size:.72rem;text-transform:uppercase}
+.cg-t{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;border:1px solid currentColor;border-radius:4px;padding:0 .25rem;margin-left:.4rem;color:var(--mut);vertical-align:.1em}
+.cg-s{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem;font-size:.82rem;color:var(--mut);margin-top:.15rem}
+.cg-s a{color:inherit}.cg-s .fq{margin:0}
+.cg-a{text-align:right;line-height:1.25}.cg-a b{display:block}.cg-a small{color:var(--mut)}
+.cg-h{position:sticky;top:0;z-index:1;margin:0;padding:.35rem .5rem;background:var(--surf);border-bottom:1px solid var(--bd);font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.cg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--bd)}
+.cg-cal>div{background:var(--surf);min-height:5.2rem;padding:.25rem .35rem;font-size:.78rem;min-width:0}
+.cg-cal>.cg-w{min-height:0;text-align:center;font-weight:700;color:var(--mut);font-size:.72rem;text-transform:uppercase}
+.cg-cal>.oggi{background:var(--accs)}
+.cg-cal b{display:block;color:var(--acc)}
+.cg-cal span{display:block;line-height:1.25}.cg-cal span.fi{color:var(--mut);font-style:italic}
+html[data-tema="pergamena"] .cg-d b,html[data-tema="pergamena"] .cg-cal b{color:var(--porpora)}
+@media (max-width:760px){.scrim.scg .modal.modg{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:.8rem}.cg-r{grid-template-columns:3rem 1fr;gap:.2rem .6rem}.cg-a{grid-column:2;text-align:left;display:flex;gap:.6rem;align-items:baseline}.cg-a b{display:inline}.cg-vcal{display:none}}
+.pdfo h3{margin-top:1rem}
+@media (min-width:1100px){.cg.dc{column-count:2;column-gap:1.4rem}.cg.dc .cg-r{break-inside:avoid}}
+.pdfo .row{gap:.5rem;align-items:center;flex-wrap:wrap}
+#stampa{display:none}
+@media print{body.stp>*:not(#stampa){display:none!important}body.stp #stampa{display:block;color:#000;background:#fff;font:10pt Arial,sans-serif}#stampa h1{font-size:15pt;margin:0 0 2mm}#stampa p{margin:0 0 3mm}#stampa table{width:100%;border-collapse:collapse;table-layout:fixed}#stampa th,#stampa td{border:1px solid #999;padding:3px 5px;vertical-align:top;word-wrap:break-word}#stampa th{background:#ddd;text-align:left}#stampa tr.g td{background:#eee;font-weight:700}#stampa thead{display:table-header-group}#stampa tr{break-inside:avoid}#stampa .pie{margin-top:4mm;font-size:8pt;color:#444}}
+.uchip.isr .un b{color:var(--respc,var(--acc));font-weight:750}
+.rtag{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;margin-left:.4rem;border:1px solid currentColor;border-radius:4px;padding:0 .25rem;vertical-align:.1em}
+.rg-l{font-size:.62rem}
+

@@ -1,0 +1,32 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dipendenze di sviluppo
+        run: npm ci --no-audit --no-fund
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build aggiornata (index.html coincide con src/, modulo.html e Ricevitore_Tesseract.gs)
+        run: node tools/build.js --check
+
+      - name: Sintassi dello script del ricevitore
+        run: node -e "new Function(require('fs').readFileSync('Ricevitore_Tesseract.gs','utf8'))"
+
+      - name: Test di regressione
+        run: node tests/smoke.js

@@ -1,0 +1,204 @@
+/* ================= Calendario ================= */
+const fmtData=d=>d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+async function caricaVista(){
+  if(G.stato!=='google'||S.tab!=='calendario')return;const v=S.cal.vista,d=S.cal.mese;
+  const key=v==='mese'?'m'+d.getFullYear()+'-'+d.getMonth():'agenda';if(S.cal.caricati.has(key))return;
+  let a,b;if(v==='mese'){a=new Date(d.getFullYear(),d.getMonth(),-7);b=new Date(d.getFullYear(),d.getMonth()+1,9)}else{a=new Date();a.setDate(a.getDate()-30);b=new Date();b.setDate(b.getDate()+120)}
+  $('#c-stato').textContent='Caricamento…';
+  try{unisciEv(await calLista(a,b,false));S.cal.caricati.add(key);$('#c-stato').textContent='';rendiCal();rinfresca()}catch(e){$('#c-stato').textContent='';errore(e)}}
+function rendiCal(){
+  const v=S.cal.vista,d=S.cal.mese,gg=G.stato==='google';
+  $$('#c-vista button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#c-agg').hidden=!gg;
+  $('#c-nota').innerHTML=gg?`${ic('info','s')}<span>Calendario predefinito di <b>${esc(G.email)}</b>. Gli eventi creati dall'app contengono i gruppi e alimentano i contatori; quelli creati altrove sono mostrati ma non contati.</span>`:`${ic('info','s')}<span>Senza accesso Google gli eventi restano in memoria e non vengono inviati a Google Calendar.</span>`;
+  $('#c-tit').textContent=v==='mese'?d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'Agenda';
+  const corpo=$('#c-corpo');
+  if(v==='mese'){
+    const p1=new Date(d.getFullYear(),d.getMonth(),1),off=(p1.getDay()+6)%7,st=new Date(p1);st.setDate(1-off);
+    const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
+    for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
+      const ev=S.eventi.filter(e=>{const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
+    corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
+  }else{
+    const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
+    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
+    const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
+    corpo.innerHTML=`<div class="agenda">${[...g].map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${l.map(e=>`<div class="it ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
+  }
+  calSelBar();requestAnimationFrame(updSB);caricaVista();
+}
+function calVisibili(){const d=S.cal.mese;
+  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>e.inizio.slice(0,7)===m)}
+  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b})}
+function calSelBar(){const s=S.cal.sel,b=$('#c-sel');b.classList.toggle('on',!!s);b.setAttribute('aria-pressed',s?'true':'false');b.textContent=s?'Fine selezione':'Seleziona';
+  const bar=$('#c-selbar');bar.hidden=!s;if(!s)return;const n=s.size;
+  $('#c-seln').textContent=n===0?'Nessun evento selezionato':n===1?'1 evento selezionato':`${n} eventi selezionati`;
+  $('#c-selall').textContent=S.cal.vista==='mese'?'Seleziona tutti del mese':'Seleziona tutti';
+  $('#c-selnone').disabled=!n;$('#c-del').disabled=!n}
+function calTogli(ids){const s=S.cal.sel;if(!s||!ids.length)return;const tutti=ids.every(i=>s.has(i));ids.forEach(i=>tutti?s.delete(i):s.add(i));
+  $$('#c-corpo [data-e]').forEach(el=>el.classList.toggle('sel',s.has(el.dataset.e)));calSelBar()}
+const attendi=ms=>new Promise(r=>setTimeout(r,ms));
+async function calEliminaSel(){
+  const s=S.cal.sel;if(!s||!s.size)return;
+  const l=S.eventi.filter(e=>s.has(e.id)).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+  if(!l.length){s.clear();calSelBar();return}
+  const dt=e=>e.inizio.slice(0,10).split('-').reverse().join('/'),gg=G.stato==='google';
+  const el=l.slice(0,12).map(e=>`<span style="display:block">${dt(e)} · ${esc(e.titolo)}</span>`).join('')+(l.length>12?`<span style="display:block" class="mut">… e altri ${l.length-12}</span>`:'');
+  const ok=await conferma(l.length===1?'Eliminare l\'evento?':`Eliminare ${l.length} eventi?`,`${gg?'Gli eventi saranno cancellati in modo definitivo da Google Calendar. ':''}I contatori delle presenze saranno ricalcolati.<span style="display:block;margin-top:.6rem;max-height:14rem;overflow:auto;font-size:.88rem">${el}</span>`,'Elimina');
+  if(!ok)return;
+  const btn=$('#c-del'),fatti=[],falliti=[];btn.disabled=true;let sess=null;
+  for(let i=0;i<l.length;i++){const e=l[i];$('#c-stato').textContent=`Eliminazione ${i+1} di ${l.length}…`;
+    if(gg){let esito=null;
+      for(let t=0;t<3&&!esito;t++){try{await api(`${CAL}/${enc(e.id)}`,{method:'DELETE'});esito='ok'}catch(er){
+        if(er&&er.sess){sess=er;esito='stop'}else if(er&&(er.status===410||er.status===404))esito='ok';else if(er&&er.status===429&&t<2)await attendi(1200*(t+1));else esito={er}}}
+      if(esito==='stop')break;
+      if(esito==='ok')fatti.push(e);else falliti.push({e,m:(esito.er&&esito.er.status===403)?'non modificabile da questo account':((esito.er&&esito.er.message)||'errore')})}
+    else fatti.push(e)}
+  $('#c-stato').textContent='';
+  const idf=new Set(fatti.map(e=>e.id));
+  S.eventi=S.eventi.filter(e=>!idf.has(e.id));fatti.forEach(e=>s.delete(e.id));
+  ['sab','mar'].forEach(m=>{if(S.board[m]&&idf.has(S.board[m].eventoId))S.board[m].eventoId=null});
+  if(fatti.length)registra('calendario',`Eliminati ${fatti.length} eventi dal calendario: `+fatti.slice(0,6).map(e=>`«${e.titolo}» (${dt(e)})`).join(', ')+(fatti.length>6?` e altri ${fatti.length-6}`:''));
+  aggiornaIndicatore();
+  if(sess){errore(sess)}
+  else if(falliti.length){toast(`Eliminati ${fatti.length} eventi; ${falliti.length} non eliminati (${falliti[0].m}).`);falliti.forEach(f=>registra('calendario',`Eliminazione non riuscita per «${f.e.titolo}» (${dt(f.e)}): ${f.m}`))}
+  else{toast(fatti.length===1?'Evento eliminato.':`${fatti.length} eventi eliminati.`);S.cal.sel=null}
+  rendiCal();rinfresca();stato()}
+$('#c-sel').addEventListener('click',()=>{S.cal.sel=S.cal.sel?null:new Set();rendiCal()});
+$('#c-selall').addEventListener('click',()=>{const s=S.cal.sel;if(!s)return;calVisibili().forEach(e=>s.add(e.id));$$('#c-corpo [data-e]').forEach(el=>el.classList.toggle('sel',s.has(el.dataset.e)));calSelBar()});
+$('#c-selnone').addEventListener('click',()=>{const s=S.cal.sel;if(!s)return;s.clear();$$('#c-corpo [data-e]').forEach(el=>el.classList.remove('sel'));calSelBar()});
+$('#c-del').addEventListener('click',calEliminaSel);
+$('#c-corpo').addEventListener('click',e=>{
+  if(S.cal.sel){const ev=e.target.closest('[data-e]');if(ev){e.stopPropagation();calTogli([ev.dataset.e]);return}
+    const dd=e.target.closest('[data-d]');if(dd)calTogli(S.eventi.filter(x=>x.inizio.slice(0,10)===dd.dataset.d).map(x=>x.id));return}
+  const ev=e.target.closest('[data-e]');if(ev){e.stopPropagation();apriEvento(ev.dataset.e);return}const dd=e.target.closest('[data-d]');if(dd)apriEvento(null,{tipo:'altro',titolo:'',data:dd.dataset.d})});
+$('#c-prev').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()-1,1);rendiCal()});
+$('#c-next').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()+1,1);rendiCal()});
+$('#c-oggi').addEventListener('click',()=>{S.cal.mese=new Date();rendiCal()});
+$('#c-agg').addEventListener('click',async()=>{S.cal.caricati=new Set();try{await caricaStorico()}catch(e){errore(e);return}rendiCal();rendiFratelli();toast('Calendario aggiornato.')});
+$('#c-vista').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.cal.vista=b.dataset.v;rendiCal()}});
+$('#c-nuovo').addEventListener('click',()=>apriEvento(null,{tipo:'altro',titolo:'',data:ymd(new Date())}));
+const luoghiOpz=sel=>S.luoghi.map(l=>({v:l.nome+(l.ind?', '+l.ind:''),t:l.nome})).map(o=>`<option value="${esc(o.v)}"${o.v===sel?' selected':''}>${esc(o.t)}</option>`).join('');
+const pulisciU=us=>(us||[]).map(u=>u.filter(i=>P(i))).filter(u=>u.length);
+function strutturaDaBoard(m){const b=S.board[m];if(m==='mar')sincResp(b);if(m==='sab')return {unita:b.cont[0].unita.map(u=>u.slice())};return {gruppi:b.cont.slice(0,-1).map(c=>({unita:c.unita.map(u=>u.slice()),resp:c.resp}))}}
+function pubblicaDaBoard(m){
+  const b=S.board[m];if(!b)return;const st=strutturaDaBoard(m),tipo=m==='sab'?'sabato':'martedi';
+  const ex=b.eventoId?S.eventi.find(e=>e.id===b.eventoId):null;
+  if(ex){apriEvento(ex.id,null,{struttura:st,mode:m});return}
+  const d=new Date();d.setHours(12,0,0,0);const dow=incDow(m);d.setDate(d.getDate()+((dow-d.getDay()+7)%7||7));
+  apriEvento(null,{tipo,titolo:tipo==='sabato'?'Preparazione della celebrazione':'Gruppi nelle case',data:ymd(d),ora:S.impost.orari[m],struttura:st,mode:m});
+}
+function apriEvento(id,def,agg){
+  chiudiPop();
+  let e=id?S.eventi.find(x=>x.id===id):null;const nuovo=!e;
+  const st=(agg&&agg.struttura)||(def&&def.struttura)||(e&&(e.unita?{unita:e.unita}:e.gruppi?{gruppi:e.gruppi}:null))||null;
+  const tipo=e?e.tipo:def.tipo;
+  const val={titolo:e?e.titolo:def.titolo,data:e?giorniEv(e)[0]:def.data,data2:e?giorniEv(e)[1]:def.data,ini:e?e.inizio.slice(11,16):(def.ora||'21:00'),fin:e?e.fine.slice(11,16):(()=>{const [h,mi]=(def.ora||'21:00').split(':').map(Number);return `${z2((h+2)%24)}:${z2(mi)}`})(),luogo:e?e.luogo:(S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:''),desc:e?e.descrizione:''};
+  if(st&&(agg||nuovo))val.desc=testoStruttura(Object.assign({tipo},st));
+  const inList=!val.luogo||S.luoghi.some(l=>l.nome+(l.ind?', '+l.ind:'')===val.luogo);
+  const nPers=st?(st.unita?st.unita.flat().length:st.gruppi.flatMap(g=>g.unita).flat().length):0;
+  const dr=`<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo?(st?'Inserisci nel calendario':'Nuovo evento'):'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
+    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Preparazione e celebrazione':'Distribuzione in gruppi'}: ${nPers} persone. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
+    ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
+    <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
+    <div class="fld"><label>${tipo==='altro'?'Data o intervallo di date':'Data'}</label>${dpHtml('ev-data',val.data,val.data2,{single:tipo!=='altro',idEnd:'ev-data2',label:'Data dell\'evento'})}</div>
+    <div class="inl"><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
+    <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
+    <div class="fld" id="ev-alt-w" ${inList?'hidden':''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList?'':esc(val.luogo)}"></div>
+    <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
+    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Una riga per persona">Esteso</button><button data-v="compatto" type="button" title="Una riga per gruppo, referente in maiuscolo">Compatto</button></span><button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
+    ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
+    <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
+  </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
+  const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
+  $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
+  let cf=S.impost.descFmt||'esteso';const fm=$('#ev-fmt');
+  if(fm){const aggF=()=>$$('#ev-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===cf));aggF();
+    fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.v===cf)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);
+      if(cur!==gen&&!fm.dataset.arm){fm.dataset.arm='1';toast('Il testo è stato modificato a mano: premere di nuovo per sostituirlo.');setTimeout(()=>{delete fm.dataset.arm},4000);return}
+      delete fm.dataset.arm;cf=b.dataset.v;aggF();$('#ev-desc').value=testoStruttura(Object.assign({tipo},st),cf)})}
+  const rig=$('#ev-rig');if(rig)rig.addEventListener('click',()=>{const gen=testoStruttura(Object.assign({tipo},st),cf),cur=$('#ev-desc').value;if(cur!==gen&&!rig.dataset.arm){rig.dataset.arm='1';rig.textContent='Confermi? Il testo modificato sarà perso';setTimeout(()=>{if(rig.isConnected){delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi'}},4000);return}delete rig.dataset.arm;rig.textContent='Ripristina dai gruppi';$('#ev-desc').value=gen;toast('Testo ripristinato dai gruppi.')});
+  $('#ev-copia').addEventListener('click',()=>copiaTesto($('#ev-desc').value));
+  const mod=$('#ev-mod');if(mod)mod.addEventListener('click',()=>{caricaEvento(e)});
+  $('#ev-ok').addEventListener('click',async()=>{
+    const luogo=$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value;
+    const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
+    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'?'Preparazione della celebrazione':tipo==='martedi'?'Gruppi nelle case':'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
+    if(st){if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}}else o.membri=e?e.membri:[];
+    const btn=$('#ev-ok');btn.disabled=true;btn.textContent='Salvataggio…';
+    try{const r=await salvaEvento(o,e);
+      const m=(agg&&agg.mode)||(def&&def.mode);if(m&&S.board[m])S.board[m].eventoId=r.id;
+      chiudiHost();rendiCal();rinfresca();
+      toast(nuovo?'Evento inserito nel calendario.':'Evento aggiornato.');if(m==='sab'&&S.board.sab&&nuovo)dopoPubblica([S.board.sab])}
+    catch(er){const b2=$('#ev-ok');if(b2){b2.disabled=false;b2.textContent=nuovo?'Pubblica nel calendario':'Salva le modifiche'}errore(er)}});
+  const del=$('#ev-del');if(del)del.addEventListener('click',async()=>{if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='Confermare l\'eliminazione';return}
+    del.disabled=true;try{await eliminaEvento(e.id);['sab','mar'].forEach(m=>{if(S.board[m]&&S.board[m].eventoId===e.id)S.board[m].eventoId=null});chiudiHost();rendiCal();rinfresca();stato();toast('Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
+}
+function caricaEvento(e){
+  const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);
+  if(m==='sab'){S.serie={b:[],i:0};const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  else{S.serieM={b:[],i:0};const gs=(e.gruppi||[]).map(g=>{const us=pulisciU(g.unita),i=us.findIndex(u=>uk(u)===g.resp);if(i>0)us.unshift(us.splice(i,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}}),inE=new Set(gs.flatMap(g=>g.unita).map(uk));S.board.mar={cont:[...gs,{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}
+  S.hist[m]={u:[],r:[]};chiudiHost();impostaModo(m);mostra('sorteggio');toast('Gruppi caricati nel sorteggio: modifica e poi «Aggiorna evento».');
+}
+
+
+
+/* ---------- selettore di date (campo unico, intervallo con giorno iniziale e finale) ---------- */
+const dpD=k=>k?new Date(k+'T12:00:00'):null;
+const dpFmt=(k,o)=>dpD(k).toLocaleDateString('it-IT',o);
+function dpTesto(a,b,single){
+  if(!a)return 'Seleziona la data';
+  if(single||!b||a===b)return dpFmt(a,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const stesso=dpD(a).getFullYear()===dpD(b).getFullYear();
+  return dpFmt(a,stesso?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})+' → '+dpFmt(b,{day:'numeric',month:'short',year:'numeric'})}
+function dpHtml(id,a,b,o){o=o||{};return `<div class="dp" data-single="${o.single?1:0}"><input type="hidden"${id?` id="${id}"`:''} ${o.attr||''} value="${a||''}">${o.single?'':`<input type="hidden" data-end${o.idEnd?` id="${o.idEnd}"`:''} value="${b||a||''}">`}<button type="button" class="dpb" aria-haspopup="dialog" aria-label="${esc(o.label||'Data')}">${ic('cal')}<span class="dpt"></span></button></div>`}
+const giorniEv=e=>{const a=e.inizio.slice(0,10);let b=e.fine?e.fine.slice(0,10):a;if(b>a&&(e.tuttoGiorno||e.fine.slice(11,16)==='00:00')){const x=dpD(b);x.setDate(x.getDate()-1);b=ymd(x)}return [a,b<a?a:b]};
+let DPP=null;
+function dpChiudi(rest){if(!DPP)return;const d=DPP;DPP=null;document.removeEventListener('pointerdown',d.out,true);document.removeEventListener('keydown',d.key,true);window.removeEventListener('resize',d.pos);d.el.remove();if(rest&&d.bt.isConnected)d.bt.focus()}
+function iniDP(root){$$('.dp',root).forEach(w=>{const i1=$('input[type=hidden]',w),i2=$('input[data-end]',w),single=w.dataset.single==='1',bt=$('.dpb',w);
+  const agg=()=>{$('.dpt',w).textContent=dpTesto(i1.value,i2?i2.value:null,single)};agg();
+  bt.addEventListener('click',()=>{if(DPP&&DPP.bt===bt){dpChiudi(true);return}dpApri(i1,i2,single,bt,agg)})})}
+function dpApri(i1,i2,single,bt,agg){
+  dpChiudi();
+  const oggi=ymd(new Date());let a=i1.value||'',b=(i2&&i2.value)||a,pend=false,hov=null;
+  const base=dpD(a||oggi);let vm=new Date(base.getFullYear(),base.getMonth(),1);
+  const el=document.createElement('div');el.className='dpp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Selezione della data');document.body.appendChild(el);
+  const pos=()=>{const r=bt.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,pw=el.offsetWidth,ph=el.offsetHeight;const x=Math.min(Math.max(8,r.left),Math.max(8,W-pw-8));let y=r.bottom+6;if(y+ph>H-8){const su=r.top-ph-6;y=su>=8?su:Math.max(8,H-ph-8)}el.style.left=x+'px';el.style.top=y+'px'};
+  const rango=()=>{let x=a,y=(pend&&hov)?hov:b;if(x&&y&&y<x){const t=x;x=y;y=t}return [x,y]};
+  const evid=()=>{const [x,y]=rango();$$('.dpd',el).forEach(c=>{const k=c.dataset.d;c.classList.toggle('a',k===x);c.classList.toggle('b',k===y);c.classList.toggle('in',!!x&&k>x&&k<y);c.setAttribute('aria-pressed',(k>=x&&k<=y)?'true':'false')})};
+  const rendi=fk=>{
+    const off=(vm.getDay()+6)%7,st=new Date(vm);st.setDate(1-off);
+    const prefisso=ymd(vm).slice(0,7);if(!fk||fk.slice(0,7)!==prefisso)fk=(a&&a.slice(0,7)===prefisso)?a:(oggi.slice(0,7)===prefisso?oggi:prefisso+'-01');
+    let g=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dpw">${x}</div>`).join('');
+    for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
+      g+=`<button type="button" class="dpd${c.getMonth()!==vm.getMonth()?' out':''}${k===oggi?' today':''}" data-d="${k}" tabindex="${k===fk?0:-1}" aria-label="${esc(dpFmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${c.getDate()}</button>`}
+    el.innerHTML=`<div class="dph"><button type="button" data-nav="-1" aria-label="Mese precedente">${ic('cl')}</button><b aria-live="polite">${esc(vm.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</b><button type="button" data-nav="1" aria-label="Mese successivo">${ic('cr')}</button></div><div class="dpg" role="grid">${g}</div>
+      <div class="dpx"><input type="text" class="dtx" data-w="a" value="${isoIt(a)}" placeholder="${single?'Scrivi la data':'Dal'}" aria-label="${single?'Data scritta a mano':'Data iniziale scritta a mano'}" autocomplete="off">${single?'':`<input type="text" class="dtx" data-w="b" value="${isoIt(b)}" placeholder="Al" aria-label="Data finale scritta a mano" autocomplete="off">`}</div>
+      <div class="dpf">${single?'<small id="dp-h"></small>':`<small id="dp-h"></small>`}<button type="button" class="btn sm" data-oggi="1">Oggi</button>${single?`<button type="button" class="btn sm pri" data-ok="1">Applica</button>`:`<button type="button" class="btn sm pri" data-ok="1">Fatto</button>`}</div>`;
+    evid();ind();pos()};
+  const ind=()=>{const h=$('#dp-h',el);if(h)h.textContent=single?'Tocca un giorno oppure scrivi la data.':(pend?'Tocca il giorno finale, oppure «Fatto» per un solo giorno.':'Tocca il giorno iniziale, poi quello finale, oppure scrivi le date.')};
+  const daTesto=()=>{const xs=$$('.dtx',el);if(!xs.length)return true;const rr=[];for(const x of xs){const v=x.value.trim();if(!v){rr.push(null);continue}const r=pdx(v,true);if(!r||r.err){const h=$('#dp-h',el);if(h)h.textContent=(r&&r.err)||'Data non riconosciuta.';x.classList.add('dterr');x.focus();return false}x.classList.remove('dterr');const A=r.a||new Date().getFullYear();rr.push(ymd(new Date(A,r.m-1,r.g)))}
+    if(rr[0]){a=rr[0];b=(rr.length>1&&rr[1])?rr[1]:a;if(b<a){const t=a;a=b;b=t}pend=false}else if(rr.length>1&&rr[1]){a=b=rr[1]}return true};
+  const conferma=()=>{if(!a)return;i1.value=a;if(i2)i2.value=b||a;agg();i1.dispatchEvent(new Event('input',{bubbles:true}));i1.dispatchEvent(new Event('change',{bubbles:true}));dpChiudi(true)};
+  const scegli=k=>{if(single){a=b=k;conferma();return}
+    if(!pend){a=b=k;pend=true;hov=null;evid();ind()}
+    else{if(k<a){b=a;a=k}else b=k;pend=false;conferma()}};
+  const vaiA=(k,foco)=>{const d=dpD(k);if(d.getFullYear()!==vm.getFullYear()||d.getMonth()!==vm.getMonth())vm=new Date(d.getFullYear(),d.getMonth(),1);rendi(k);if(foco!==false){const c=$(`[data-d="${k}"]`,el);if(c)c.focus()}};
+  el.addEventListener('click',ev=>{const n=ev.target.closest('[data-nav]');if(n){const x=new Date(vm.getFullYear(),vm.getMonth()+ +n.dataset.nav,1);vm=x;rendi();return}
+    if(ev.target.closest('[data-oggi]')){if(single||true){vm=new Date(dpD(oggi).getFullYear(),dpD(oggi).getMonth(),1);if(single){scegli(oggi)}else{scegli(oggi);rendi(oggi)}}return}
+    if(ev.target.closest('[data-ok]')){if(daTesto())conferma();return}
+    const d=ev.target.closest('[data-d]');if(d)scegli(d.dataset.d)});
+  el.addEventListener('mouseover',ev=>{const d=ev.target.closest('[data-d]');if(d&&pend){hov=d.dataset.d;evid()}});
+  el.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('dtx')){ev.preventDefault();if(daTesto())conferma()}});
+  const key=ev=>{if(!DPP)return;
+    if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();dpChiudi(true);return}
+    const c=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.dpd');if(!c||!el.contains(c))return;
+    const k=c.dataset.d,d=dpD(k);let n=null;
+    if(ev.key==='ArrowLeft')d.setDate(d.getDate()-1);else if(ev.key==='ArrowRight')d.setDate(d.getDate()+1);else if(ev.key==='ArrowUp')d.setDate(d.getDate()-7);else if(ev.key==='ArrowDown')d.setDate(d.getDate()+7);
+    else if(ev.key==='PageUp')d.setMonth(d.getMonth()-1);else if(ev.key==='PageDown')d.setMonth(d.getMonth()+1);else return;
+    ev.preventDefault();n=ymd(d);if(pend){hov=n}vaiA(n)};
+  const out=ev=>{if(!el.contains(ev.target)&&!bt.contains(ev.target))dpChiudi(false)};
+  DPP={el,bt,out,key,pos};document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',key,true);window.addEventListener('resize',pos);
+  rendi(a||oggi);{const f=$('.dpd[tabindex="0"]',el);if(f)f.focus()}}
+

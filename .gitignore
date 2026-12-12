@@ -10,3 +10,6 @@ dati/
 # File di sistema
 .DS_Store
 Thumbs.db
+
+# Sviluppo
+node_modules/

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="chiaro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesseract</title>
+<style>
+/*@css*/
+</style>
+<style id="st-v21">
+/*@css-v21*/
+</style>
+</head>
+<body>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.500 14.200c2.600.2 4.500 2.200 4.500 4.800"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10" r="2.400"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 5 10 10 10H20m0 0-2.500-2.500M20 17l-2.500 2.500M3 17h3.500c1.600 0 2.800-.7 3.800-1.800M20 7h-3.500c-1.600 0-2.800.7-3.800 1.800M20 7l-2.500-2.500M20 7l-2.500 2.500"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-cl" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-cr" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 8 4.500 12.500 9 17"/><path d="M5 12.500h9.500a4.500 4.500 0 0 1 0 9"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 8 4.500 4.500L15 17"/><path d="M19 12.500H9.500a4.500 4.500 0 0 0 0 9"/></symbol>
+<symbol id="i-dS" viewBox="0 0 24 24"><text x="12" y="17.5" text-anchor="middle" font-size="18" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">S</text></symbol>
+<symbol id="i-dM" viewBox="0 0 24 24"><text x="12" y="17.5" text-anchor="middle" font-size="18" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">M</text></symbol>
+<symbol id="i-idon" viewBox="0 0 24 24"><text x="12" y="17.5" text-anchor="middle" font-size="18" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">C</text></symbol>
+<symbol id="i-ck" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><g fill="currentColor" stroke="none"><circle cx="9" cy="9" r="1.300"/><circle cx="15" cy="9" r="1.300"/><circle cx="9" cy="15" r="1.300"/><circle cx="15" cy="15" r="1.300"/></g></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.500 5.900.7-4.400 4 1.200 5.900L12 16.700l-5.300 2.900 1.200-5.900-4.400-4 5.900-.7z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l1 13h9l1-13"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.3 12 4l8.5 7.3M5.8 9.6V20h12.4V9.6M9.8 20v-5.4h4.4V20"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15.2v-2.6c0-.6.2-1.100.6-1.600l1.900-2.500a2 2 0 0 1 1.600-.8h7.400c.6 0 1.100.3 1.500.7l2.700 2.600c.8.6 1.300 1.300 1.300 2.200v2h-2.200M3 15.200h1.800M9 16h6.200M5.800 11h12.400"/><circle cx="7.200" cy="16" r="1.900"/><circle cx="17" cy="16" r="1.900"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.1"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.600"/><circle cx="15" cy="6" r="1.600"/><circle cx="9" cy="12" r="1.600"/><circle cx="15" cy="12" r="1.600"/><circle cx="9" cy="18" r="1.600"/><circle cx="15" cy="18" r="1.600"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="19" cy="12" r="1.700"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10.500v11H9zM5 15V4h10.500"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.200"/><circle cx="18" cy="6" r="2.200"/><circle cx="18" cy="18" r="2.200"/><path d="m8 11 8-4M8 13l8 4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4.500-6.500z"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 11 13M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.200 7.500V19l-3.600-1.800v-4.700z"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M9.500 4.500v15M15 10l-2 2 2 2"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M6 4.500h9l3 3V19.500H6z"/><path d="M9 11h6M9 14.500h6"/></symbol>
+<symbol id="i-cols" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M9.200 4.500v15M14.800 4.500v15"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4M12.500 11.500v6M10 15l2.500 2.500L15 15"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.500h11l3 3V19.500H5z"/><path d="M8 4.500v5h7v-5M8 19.500v-6h8v6"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/></symbol>
+</defs></svg>
+
+<div id="app">
+<aside class="rail" id="rail">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C50 36 64 50 98 50C64 50 50 64 50 98C50 64 36 50 2 50C36 50 50 36 50 2Z" fill="#7a1f2b"/><g fill="none" stroke="#f6efd8" stroke-width="3.5"><rect x="33" y="33" width="22" height="22"/><rect x="45" y="45" width="22" height="22"/><path d="M33 33L45 45M55 33L67 45M33 55L45 67M55 55L67 67"/></g></svg>
+    <div><b>Tesseract</b><small>Gruppi e calendario</small></div>
+  </div>
+  <button class="nv" data-tab="fratelli" type="button"><svg class="i"><use href="#i-users"/></svg><span>Elenco</span><kbd>F2</kbd></button>
+  <button class="nv" data-tab="mappa" type="button"><svg class="i"><use href="#i-map"/></svg><span>Mappa</span><kbd>F3</kbd></button>
+  <button class="nv" data-tab="sorteggio" type="button"><svg class="i"><use href="#i-shuffle"/></svg><span>Sorteggio</span><kbd>F4</kbd></button>
+  <button class="nv" data-tab="calendario" type="button"><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span><kbd>F6</kbd></button>
+  <button class="nv" data-tab="abbinamenti" type="button"><svg class="i"><use href="#i-grid"/></svg><span>Abbinamenti</span><kbd>F10</kbd></button>
+  <button class="nv" data-tab="impostazioni" type="button"><svg class="i"><use href="#i-set"/></svg><span>Impostazioni</span><kbd>F8</kbd></button>
+  <div class="sp"></div>
+  <div class="acct" id="acct"></div>
+</aside>
+
+
+<div class="main">
+<header class="bar">
+    <div><h1 id="titolo">Elenco</h1><div class="sub" id="sottotitolo"></div></div>
+    <div class="hdr">
+      <button class="ib" id="btn-info" type="button" title="Informazioni su Tesseract" aria-label="Informazioni"><svg class="i"><use href="#i-info"/></svg></button>
+      <button class="ind ok" id="ind" type="button"><span class="dot sg-ok"></span><span class="it">Salvato</span></button>
+      <div class="vm spl">
+        <button class="btn pri" id="btn-salva" type="button" title="Salva ora (Ctrl + S)"><svg class="i s"><use href="#i-save"/></svg><span class="bl">Salva</span></button><button class="btn" id="btn-file" type="button" aria-haspopup="true" aria-label="Altre azioni sul file" title="Altre azioni sul file"><span aria-hidden="true">&#9662;</span></button>
+        <div class="menu" id="menu-file" hidden>
+          <button data-fc="sov" type="button">Salva ora <kbd>Ctrl + S</kbd></button>
+          <button data-fc="bk" type="button">Crea backup ora</button>
+          <hr>
+          <button data-fc="drive" type="button">Apri da Drive…</button>
+          <button data-fc="recupera" type="button">Recupera da backup…</button>
+          <button data-fc="loc" type="button">Apri dal dispositivo…</button>
+          <button data-fc="copia" type="button">Salva con nome sul dispositivo… <kbd>Ctrl + Maiusc + S</kbd></button>
+          <hr>
+          <button data-fc="log" type="button">Registro modifiche</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="banner dstrip" id="demo-strip" hidden><span>Dati dimostrativi: non vengono salvati.</span><button class="btn sm" id="demo-x" type="button">Chiudi la demo</button></div>
+  <div class="banner" id="banner" hidden><span id="banner-t"></span><button class="btn sm" id="banner-b" type="button">Riconnetti</button></div>
+  <div class="viewport" id="viewport">
+    <div class="content" id="content"><div id="inner">
+
+
+<!-- ELENCO -->
+<section class="pane" id="p-fratelli">
+  <div class="split fr" id="split-fr">
+    <aside class="card dt" id="detail">
+      <div class="dth"><button class="ib dback" id="d-back" type="button" aria-label="Chiudi la scheda"><span aria-hidden="true">&larr;</span></button><b class="dtt">Scheda</b><span class="dtv">Scheda</span><button class="ib on" id="d-coll" type="button" title="Comprimi la scheda" aria-label="Comprimi o espandi la scheda"><svg class="i"><use href="#i-panel"/></svg></button></div>
+      <div id="detail-body"></div>
+    </aside>
+    <div class="frm" style="min-width:0">
+      <div class="ftb" id="f-tb">
+      <div class="tools r1" id="f-r1">
+        <div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div>
+        <button class="btn sm" id="f-filtri" type="button" aria-expanded="false" title="Filtri" aria-label="Filtri"><svg class="i s"><use href="#i-filter"/></svg><span class="bl">Filtri</span><span class="nb" id="f-nfilt" hidden></span></button>
+        <button class="btn sm" id="f-nuovo" type="button" title="Nuova persona" aria-label="Nuova persona"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
+        <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg></button>
+        <div class="amenu" id="f-amenu" hidden role="menu">
+          <div class="ah">Elenco</div>
+          <button class="btn sm" id="f-col" type="button" title="Colonne visibili e ordine"><svg class="i s"><use href="#i-cols"/></svg><span class="bl">Colonne</span></button>
+          <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
+          <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Importa ed esporta (CSV)</span></button>
+          <div class="ah">Ciclo di preparazione</div>
+          <button class="btn sm" id="f-azzciclo" type="button" title="Azzera il ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl">Azzera il ciclo di preparazione</span></button>
+          <div class="ah">Raccolta dati</div>
+          <button class="btn sm" id="f-raccolta" type="button" title="Invia il modulo alle persone e ricevi le risposte"><svg class="i s"><use href="#i-share"/></svg><span class="bl">Raccolta dati dalle persone…</span></button>
+          <input type="file" id="f-mods" accept=".txt,text/plain" multiple hidden>
+          <input type="file" id="f-gm" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <input type="file" id="f-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </div>
+      </div>
+      <div class="tools vrow" id="f-vrow">
+        <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
+        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco" title="Famiglia: le coppie sono in una sola riga. Persona: una riga per ogni persona."><button data-v="fam" type="button">Famiglia</button><button data-v="per" type="button">Persona</button></div>
+        <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
+        <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
+      </div>
+      <div class="tools r3" id="f-r3">
+        <span class="mut" id="f-conta" style="font-size:.8rem"></span>
+        <button class="btn sm gh" id="f-reset" type="button" hidden>Azzera i filtri</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="f-undo" type="button" title="Annulla" aria-label="Annulla" disabled><svg class="i s"><use href="#i-undo"/></svg></button>
+        <button class="btn sm" id="f-redo" type="button" title="Ripeti" aria-label="Ripeti" disabled><svg class="i s"><use href="#i-redo"/></svg></button>
+      </div></div>
+      <div class="fchips" id="f-chips"></div>
+      <div class="fpanel" id="f-panel">
+      <div class="tools frq"><span class="lbl">Frequenza</span><div class="rg" id="f-rng"></div></div>
+      <div class="tools" id="f-tiporow"><span class="lbl">Tipo</span><div class="seg sm" id="f-tipo" role="group" aria-label="Tutti, singoli o coppie"><button data-v="tutti" class="on" type="button">Tutti</button><button data-v="singoli" type="button">Solo singoli</button><button data-v="coppie" type="button">Solo coppie</button></div></div>
+      <div class="tools" id="f-ruoli"><span class="lbl">Ruoli</span><div class="seg sm" id="f-rmode" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></div><span class="row" id="f-ruoli-chips"></span></div>
+      <div class="tools" id="f-flags">
+        <button class="chip" data-fl="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-fl="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button><button class="chip" data-fl="escludi" type="button"><svg class="i s"><use href="#i-x"/></svg>Escludi</button><button class="chip" data-fl="forza" type="button"><svg class="i s"><use href="#i-star"/></svg>Forza</button><button class="chip" data-fl="idoneo" type="button"><svg class="i s"><use href="#i-idon"/></svg>Idoneo capogruppo</button><button class="chip" data-fl="ciclo" type="button"><svg class="i s"><use href="#i-ck"/></svg>Preparato nel ciclo</button><button class="chip" data-fl="dispS" type="button"><svg class="i s"><use href="#i-dS"/></svg><span data-inc="dispS">Disp. sabato</span></button><button class="chip" data-fl="dispM" type="button"><svg class="i s"><use href="#i-dM"/></svg><span data-inc="dispM">Disp. martedì</span></button>
+      </div>
+      </div>
+      <div class="note" id="f-modnote" hidden><svg class="i s"><use href="#i-info"/></svg><span>Modifica attiva: i tocchi sulla tabella cambiano i dati. Passa a «Dettaglio» per aprire le schede senza modificare.</span></div>
+      <div class="card lst"><div class="tw" id="f-tab"></div></div>
+      <div class="leg" id="f-leg"></div>
+    </div>
+  </div>
+</section>
+<div id="det-scrim" hidden></div>
+
+<!-- MAPPA -->
+<section class="pane" id="p-mappa" hidden>
+  <div class="mapgrid">
+    <div class="mapside">
+      <button class="btn" id="m-luobtn" type="button" style="justify-content:center"><svg class="i s"><use href="#i-map"/></svg>Luoghi della celebrazione</button>
+      <div class="card">
+        <div class="tools" style="margin-bottom:.5rem"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="m-q" placeholder="Cerca famiglia o via"></div></div>
+        <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Geocodifica indirizzi</button>
+        <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
+        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Persone</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
+        <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
+        <div class="lbl" style="margin:.6rem 0 .3rem">Ruoli <span class="seg sm" id="m-rmode" style="margin-left:.4rem" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></span></div>
+        <div class="row" id="m-ruoli"></div>
+        <div class="lbl" style="margin:.6rem 0 .3rem">Stile della mappa</div>
+        <div class="seg sm" id="m-stile" role="group" aria-label="Stile della mappa"><button data-v="standard" type="button">Standard</button><button data-v="sobrio" type="button" title="Pochi dettagli, colori tenui">Sobrio</button><button data-v="scuro" type="button">Scuro</button><button data-v="auto" type="button" title="Segue il tema dell'applicazione">Auto</button></div>
+      </div>
+      <div class="card det" id="m-det" hidden></div>
+      <div class="card maplist" id="m-lista"></div>
+    </div>
+    <div class="mapbox" id="mapbox"><div id="mapa"></div><div class="mapmsg" id="mapmsg"></div></div>
+  </div>
+  <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi della celebrazione">
+    <h2>Luoghi della celebrazione</h2>
+    <div id="m-luoghi"></div>
+    <div class="row" style="justify-content:space-between;margin-top:.9rem"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
+  </div></div>
+</section>
+
+<!-- SORTEGGIO -->
+<section class="pane" id="p-sorteggio" hidden>
+  <div class="bar2">
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Singolo<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button></div>
+  </div>
+  <div class="srt">
+    <aside class="card par" id="par-sab">
+      <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
+      <h3>Composizione</h3>
+      <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
+      <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <h3>Vincoli</h3>
+      <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo<small id="s-casa-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo<small id="s-cant-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="s-rc"><span>Referente del gruppo: una coppia</span></label>
+      <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
+      <h3>Abbinamenti</h3>
+      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare persone che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
+      <div id="s-abb-opz" hidden><div class="fld"><label for="s-orz">Orizzonte</label><select id="s-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
+      <h3>Ciclo di preparazione</h3>
+      <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
+      <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
+      <h3>Singolo</h3>
+      <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
+      <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
+      <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
+      <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
+      <div class="fld adv"><label>Periodo del contatore</label><div class="seg sm" id="s-per"><button data-m="6" type="button">6 mesi</button><button data-m="12" type="button">1 anno</button><button data-m="36" type="button">3 anni</button></div><small class="mut" style="font-size:.76rem">Conta le preparazioni di «Celebrazione» in questo periodo, più quelle precedenti inserite a mano.</small></div>
+      <label class="tg adv"><input type="checkbox" id="s-mc" checked><span>Mostra il contatore accanto ai nomi</span></label>
+      <div class="fld adv"><label for="s-eq">Priorità a chi ha preparato meno: <b id="s-eqv">50%</b></label><input type="range" id="s-eq" min="0" max="100" value="50"></div>
+      <div id="s-riep"></div>
+    </aside>
+    <aside class="card par" id="par-mar" hidden>
+      <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-mar" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
+      <h3>Composizione</h3>
+      <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
+      <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta i flag Escludi e Forza</span></label>
+      <h3>Vincoli</h3>
+      <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo<small id="m-casa-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
+      <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
+      <h3>Abbinamenti</h3>
+      <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>Le persone sono assegnate ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
+      <div id="m-abb-opz" hidden><div class="fld"><label for="m-orz">Orizzonte</label><select id="m-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
+      <h3>Distribuzione</h3>
+      <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Persone per gruppo</button></div>
+      <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
+      <div class="fld"><label for="m-nser">Sorteggi in serie</label><input type="number" id="m-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 distribuzioni consecutive, una per settimana: ciascuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti. Le distribuzioni si pubblicano insieme.</small></div>
+      <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
+      <div id="m-riep"></div>
+    </aside>
+    <div>
+      <div class="bar2">
+        <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
+        <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
+        <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
+        <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
+        <button class="btn" id="b-sost" type="button" title="Sostituisci una persona (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
+        <span class="sp"></span>
+        <button class="btn" id="b-reg" type="button" title="Registra il gruppo nel ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl t">Registra nel ciclo</span></button>
+        <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
+        <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
+      </div>
+      <div class="note" style="margin-bottom:.8rem"><svg class="i s"><use href="#i-info"/></svg><span>Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le persone bloccate restano al loro posto nei sorteggi successivi.</span></div>
+      <div id="b-sab"></div>
+      <div id="b-mar" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- CALENDARIO -->
+<section class="pane" id="p-calendario" hidden>
+  <div class="calhead">
+    <button class="btn sm" id="c-prev" type="button" aria-label="Precedente"><svg class="i s"><use href="#i-cl"/></svg></button>
+    <button class="btn sm" id="c-oggi" type="button">Oggi</button>
+    <button class="btn sm" id="c-next" type="button" aria-label="Successivo"><svg class="i s"><use href="#i-cr"/></svg></button>
+    <h2 id="c-tit"></h2>
+    <span style="flex:1"></span>
+    <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="agenda" type="button">Agenda</button></div>
+    <span class="mut" id="c-stato" style="font-size:.8rem"></span>
+    <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
+    <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
+    <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
+  </div>
+  <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
+  <div id="c-corpo"></div>
+  <div class="note cn" id="c-nota" style="margin-top:.8rem"></div>
+</section>
+
+<!-- IMPOSTAZIONI -->
+<section class="pane" id="p-abbinamenti" hidden>
+  <div class="abh">
+    <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Sabato</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Martedì</span></button><button data-v="tutti" type="button">Entrambi</button></div>
+    <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Persone</button></div>
+    <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per persona</button></div>
+    <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
+    <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
+    <button class="btn" id="ab-ctl" type="button" title="Elenco degli eventi considerati ed esclusi">Controllo dati</button>
+    <span class="abz" id="ab-zoom" role="group" aria-label="Zoom della matrice"><button class="btn sm" id="ab-zm" type="button" aria-label="Riduci" title="Riduci (Ctrl + rotella)">−</button><button class="btn sm" id="ab-zp" type="button" title="Ripristina la dimensione automatica">100%</button><button class="btn sm" id="ab-zpl" type="button" aria-label="Ingrandisci" title="Ingrandisci (Ctrl + rotella)">+</button><button class="btn sm" id="ab-zfit" type="button" title="Mostra l'intera matrice">Adatta</button></span>
+    <div class="mut" id="ab-info"></div>
+  </div>
+  <div class="abw" id="ab-wrap"><div class="abc" id="ab-corpo"></div>
+    <div class="zbr v" id="ab-sv" hidden><div class="zth"><i class="zh a"></i><i class="zh b"></i></div></div>
+    <div class="zbr h" id="ab-sh" hidden><div class="zth"><i class="zh a"></i><i class="zh b"></i></div></div></div>
+</section>
+<section class="pane" id="p-impostazioni" hidden>
+  <div class="impgrid">
+    <div class="card" id="i-account"></div>
+    <div class="card" id="i-file"></div>
+    <div class="card"><h2>Calendario Google</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
+      <div class="lbl" style="margin:.2rem 0 .3rem">Formato del testo nella descrizione degli eventi</div>
+      <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Esteso</button><button data-v="compatto" type="button">Compatto</button></div>
+      <small class="mut" id="i-fmt-d" style="display:block;margin:.4rem 0 .8rem;font-size:.78rem;line-height:1.45"></small>
+      <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
+      <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
+      <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
+      <input type="file" id="x-file" accept=".ics,.json,text/calendar,application/json" hidden>
+    </div>
+    <div class="card"><h2>Aspetto</h2>
+      <div class="fld"><label for="i-tema">Tema</label><select id="i-tema"></select></div>
+      <div class="fld"><label for="i-font">Carattere</label><select id="i-font"></select></div>
+      <label class="tg"><input type="checkbox" id="i-tex"><span>Texture decorative<small>Motivi ornamentali di sfondo: damasco dorato nel tema Pergamena, rami con foglie nello Scriptorium. Non incide sugli altri temi.</small></span></label>
+      <div class="fld"><label>Dimensione e disposizione</label>
+        <div class="vlist" id="menu-vista">
+          <button class="btn sm" data-cmd="zoom-" type="button" title="Riduci (Ctrl + rotella)">Riduci</button><button class="btn sm" data-cmd="zoom0" type="button">Zoom 100%</button><button class="btn sm" data-cmd="zoom+" type="button" title="Ingrandisci (Ctrl + rotella)">Ingrandisci</button>
+          <button class="btn sm" data-cmd="densita" type="button">Righe dell'elenco: <b id="v-dens">comode</b></button>
+          <button class="btn sm" data-cmd="dettaglio" type="button">Scheda laterale: <b id="v-det">espansa</b></button>
+          <button class="btn sm" data-cmd="barra" type="button">Barra laterale: <b id="v-barra">estesa</b></button>
+        </div>
+      </div>
+      <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
+    </div>
+    <div class="card"><h2>Mappa</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
+    </div>
+    <div class="card"><h2>Ciclo di preparazione</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Quando il gruppo di preparazione e celebrazione è considerato «preparato» e il contatore del ciclo aumenta.</div>
+      <div class="seg" id="i-reg" role="group" aria-label="Registrazione nel ciclo"><button data-v="sempre" type="button">Registra sempre</button><button data-v="chiedi" type="button">Chiedi ogni volta</button><button data-v="no" type="button">Non registrare</button></div>
+      <small class="mut" id="i-reg-d" style="display:block;margin-top:.5rem;font-size:.78rem;line-height:1.45"></small>
+    </div>
+    <div class="card"><h2>Incontri</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Nome e giorno della settimana dei due tipi di incontro. Il nome compare nelle etichette, nei filtri e nei testi; la sigla negli interruttori è la sua iniziale.</div>
+      <div class="inl"><div class="fld"><label for="i-ns">Singolo</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
+      <div class="inl"><div class="fld"><label for="i-nmar">Distribuzione</label><input type="text" id="i-nmar" maxlength="24"></div><div class="fld"><label for="i-dm">Giorno</label><select id="i-dm"></select></div></div>
+    </div>
+    <div class="card"><h2>Orari predefiniti</h2>
+      <div class="inl"><div class="fld"><label for="i-os">Singolo</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
+    </div>
+  </div>
+</section>
+
+
+    </div></div>
+    <div class="sb" id="sb" title="Trascina il corpo per scorrere; trascina le estremità rosse per ingrandire o ridurre"><div class="thumb" id="thumb"><span class="h t"></span><span class="h b"></span></div></div>
+  </div>
+  <div class="infobar" id="infobar" role="status" aria-live="polite"></div>
+</div>
+</div>
+
+<div id="host"></div>
+<div id="toast" hidden></div>
+<input type="file" id="file-in" accept=".json,application/json" hidden>
+
+
+<script>
+(()=>{'use strict';
+/*@js*/
+})();
+</script>
+</body>
+</html>

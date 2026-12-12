@@ -1,0 +1,38 @@
+# Tesseract
+
+Applicazione web per i gruppi e il calendario di una comunità: un **unico file `index.html`** pubblicato da GitHub Pages (`main`, radice), più `modulo.html` (modulo di raccolta anagrafica inviato alle persone) e `Ricevitore_Tesseract.gs` (script Google installato dalla comunità). Autore: Claudio Passari. Lingua del progetto: italiano (interfaccia, commenti, README, messaggi di commit).
+
+## Vincoli che non si violano
+
+- **Nessun dato reale nel repository**: nomi, telefoni, indirizzi, file `.tesseract`/`.json`/`.csv`/`.xlsx` delle persone non si scrivono, non si committano e non si usano nei test (vedi `.gitignore`). I test usano solo i dati dimostrativi (`caricaDemo`).
+- `index.html` resta **unico e autonomo**: nessuna fase di build che trasformi il codice, nessun `import`. Le sole risorse esterne ammesse sono quelle già caricate al bisogno con SRI (`RIS` in `src/js/13-mappa-pdf.js`: MapLibre, Leaflet, jsPDF) e i servizi attivati dall'utente (Google, geocodifica, tile delle mappe). Alla geocodifica si invia solo l'indirizzo, mai i nomi.
+- Nessuna chiave, ID client reale, indirizzo del ricevitore o codice del link nel codice: si inseriscono nelle Impostazioni e restano sul dispositivo.
+- Compatibilità dei file dati: un file salvato con una versione precedente deve aprirsi senza perdite. Ogni nuovo campo ha un valore predefinito in `normP`/`caricaDati` (`src/js/03-stato.js`); le migrazioni di schema sono esplicite e registrate.
+- Salvataggio condiviso (`src/js/19-sincronizzazione.js`): fusione a tre vie; qualsiasi modifica al formato va verificata anche contro `integraRemoto`/`mergeVal`.
+
+## Struttura
+
+- `src/template.html`: HTML, `<svg>` delle icone, segnaposto `/*@css*/`, `/*@css-v21*/` (secondo blocco `<style id="st-v21">`) e `/*@js*/`.
+- `src/css/NN-nome.css`, `src/css-v21/NN-nome.css`, `src/js/NN-nome.js`: moduli concatenati **in ordine di prefisso numerico**. Tutti i moduli JS stanno dentro un'unica funzione esterna `(()=>{'use strict'; ... })();` definita nel modello: condividono lo stesso ambito, non sono eseguibili da soli, e una funzione dichiarata in un modulo è visibile negli altri. L'ordine conta per `const`/`let` usati al caricamento.
+- `modulo.html` e `Ricevitore_Tesseract.gs` sono **sorgenti e file pubblicati insieme**: si modificano direttamente; la build li incorpora in `index.html` al posto di `/*@file modulo.html*/` e `/*@file Ricevitore_Tesseract.gs*/` (`src/js/07-condividi-modulo.js`). Se cambia il modulo, aumentare `MODULO_VER` nello stesso file.
+- `tools/build.js`: concatenazione senza trasformazioni → `index.html`. `--check` verifica che coincida con i sorgenti.
+- `tests/smoke.js` (Playwright, Chromium, rete bloccata): avvio senza errori, dati dimostrativi, integrità dei sorteggi sabato/martedì, `normNum`, coincidenza di `MODULO_HTML` con `modulo.html`, apertura di `modulo.html`. Gli agganci per i test sono in `window.__tesseract` (`src/js/30-finale.js`) e `window.__abb` (`src/js/29-abbinamenti.js`).
+
+Moduli JS principali: `01-base` (`$`, `esc`, `LS`, `toast`), `03-stato` (`S`, `SW_VER`, `normP`, `caricaDati`, `init`, `modificato`), `04..06` (elenco e scheda), `07..09` (modulo, raccolta dati, moduli compilati), `11/12` (CSV, Excel), `13/14` (mappa, PDF, geocodifica), `15/16` (motore dei sorteggi, simulazione e verifica), `17` (lavagna), `18..21` (Google Drive, sincronizzazione, backup, Calendar), `22/24` (calendario, ICS), `23` (finestre, account, salvataggi), `25` (temi, font, pannello Impostazioni), `26` (navigazione), `28` (avvio), `29` (abbinamenti). Il CSS a texture (`src/css/16-texture.css`, ~190 KB di SVG incorporati) non va letto per intero.
+
+## Flusso di lavoro
+
+1. Modifica solo `src/`, `modulo.html` e `Ricevitore_Tesseract.gs`. Mai `index.html` a mano.
+2. `node tools/build.js` dopo ogni modifica; `index.html` va nello stesso commit dei sorgenti (la CI fallisce se non coincidono).
+3. Test: `node tests/smoke.js` (stampa `pass N fail M`). Dipendenze: `npm ci`, `npx playwright install chromium`.
+4. Ogni nuova funzione rilevante ha un controllo in `tests/smoke.js` o in un nuovo `tests/*.js` con la stessa convenzione di uscita (aggiungerlo anche alla GitHub Action).
+5. Le righe dei moduli sono spesso lunghissime: cercare con `grep -n "function nome" src/js/*.js` e leggere solo l'intervallo necessario (`sed -n 'a,bp'` con `cut -c1-300`).
+
+## Versioni
+
+Per ogni rilascio, nello stesso commit:
+- `SW_VER` e `SW_DATA` (gg/mm/aaaa) in `src/js/03-stato.js`;
+- in `README.md`: riga «Versione del software» e nuova sezione `## Novità della vX.Y` in testa alle altre;
+- messaggio di commit `vX.Y: sintesi delle novità`.
+
+Modifiche che non cambiano il programma (test, documentazione, strumenti) non cambiano versione; messaggio di commit con prefisso descrittivo (es. `Test:`, `Sviluppo:`).

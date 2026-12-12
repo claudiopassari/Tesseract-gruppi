@@ -206,6 +206,14 @@ Barra di scorrimento: corpo per scorrere, estremità rosse per ingrandire o ridu
 2. Settings → Pages → Deploy from a branch → `main` / root.
 3. L'indirizzo sarà `https://NOME-UTENTE.github.io/tesseract-gruppi/`.
 
+## Sviluppo
+
+Il file `index.html` pubblicato è generato: il codice si modifica nei moduli di `src/` (`template.html`, `css/`, `css-v21/`, `js/`) e si ricompone con `node tools/build.js`, che concatena i moduli senza trasformarli e incorpora `modulo.html` e `Ricevitore_Tesseract.gs` (una sola copia di ciascuno). `index.html` va committato insieme ai sorgenti.
+
+- Verifica: `node tools/build.js --check` (index.html coincide con i sorgenti).
+- Test: `npm ci`, `npx playwright install chromium`, `node tests/smoke.js`.
+- La GitHub Action `Test` esegue verifica e test a ogni push. Regole complete in `CLAUDE.md`.
+
 ## Privacy
 
 Il ricevitore della raccolta online gira nell'account Google della comunità: i moduli compilati restano nel suo Drive. Lo script `Ricevitore_Tesseract.gs` pubblicato qui contiene solo codice e un segnaposto per la chiave; la chiave vera, l'indirizzo del ricevitore e il codice del link non vanno mai inseriti nel repository.

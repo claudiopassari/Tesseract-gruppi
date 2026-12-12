@@ -1,0 +1,13 @@
+{
+  "name": "tesseract-gruppi",
+  "private": true,
+  "description": "Strumenti di sviluppo di Tesseract (build e test). L'applicazione pubblicata non ha fase di build lato utente.",
+  "scripts": {
+    "build": "node tools/build.js",
+    "check": "node tools/build.js --check",
+    "test": "node tests/smoke.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

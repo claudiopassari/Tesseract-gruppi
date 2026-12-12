@@ -1,0 +1,35 @@
+/* Struttura */
+#app{display:grid;grid-template-columns:auto 1fr;height:100vh}
+.rail{width:4.7rem;background:var(--rail);border-right:1px solid var(--railbd);display:flex;flex-direction:column;padding:.8rem .5rem;gap:.25rem;overflow:hidden;transition:width .15s}
+#app.wide .rail{width:13.5rem}
+.brand{display:flex;align-items:center;gap:.6rem;padding:.2rem .35rem .9rem}
+.brand svg{width:2.2rem;height:2.2rem;flex:none}
+.brand b{font-size:1.15rem;letter-spacing:.02em;color:var(--railhi)}
+.brand small{display:block;font-size:.68rem;color:var(--railink);letter-spacing:.06em;text-transform:uppercase}
+#app:not(.wide) .brand div,#app:not(.wide) .nv span,#app:not(.wide) .nv kbd,#app:not(.wide) .acct .t{display:none}
+.nv{display:flex;align-items:center;gap:.75rem;border:0;background:none;padding:.65rem .75rem;border-radius:11px;color:var(--railink);font-weight:550;text-align:left;width:100%}
+.nv span{flex:1}
+.nv kbd{font:inherit;font-size:.66rem;opacity:.55}
+.nv:hover{background:var(--railhov);color:var(--railhi)}
+.nv[aria-current="page"]{background:var(--raila);color:var(--railai)}
+.rail .sp{flex:1}
+.acct{display:flex;align-items:center;gap:.6rem;padding:.5rem;border:1px solid var(--bd);border-radius:12px;background:var(--surf2);font-size:.8rem}
+.acct .dm{background:var(--acc);color:#fff;border-radius:8px;font-size:.62rem;font-weight:700;padding:.05rem .35rem;letter-spacing:.05em}
+.acct .t{line-height:1.2}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.main>*{flex:none}
+.main>.viewport{flex:1 1 0;min-height:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.4rem .4rem}
+.bar h1{font-size:1.5rem}
+.bar .sub{color:var(--mut);font-size:.82rem;margin-top:.1rem}
+.vm{position:relative}
+.viewport{position:relative;min-height:0;display:flex}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:.6rem 1.2rem 2.5rem 1.4rem}
+.content::-webkit-scrollbar{display:none}
+.sb{position:relative;width:.95rem;flex:none;touch-action:none;margin:.3rem .3rem .3rem 0}
+.thumb{position:absolute;left:.18rem;right:.18rem;background:var(--bd);border-radius:9px;cursor:grab;min-height:36px}
+.thumb:hover{background:var(--mut)}
+.thumb .h{position:absolute;left:0;right:0;height:.7rem;background:var(--acc);cursor:ns-resize;opacity:.85}
+.thumb .h.t{top:0;border-radius:9px 9px 3px 3px}
+.thumb .h.b{bottom:0;border-radius:3px 3px 9px 9px}
+
