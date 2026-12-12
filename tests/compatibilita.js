@@ -10,7 +10,7 @@ const FILE_V1 = {
   versione: 1, comunita: 'Comunità di prova',
   persone: [
     P(1, 'Uno', { sesso: 'F', livello: 4, campoFuturo: 'resta' }),
-    P(2, 'Due', { livello: 0 }),                 // schema < 3: 0 diventa -1 (Ha lasciato)
+    P(2, 'Due', { livello: 0, email: ' Due.Prova@Example.COM ' }), // schema < 3: 0 diventa -1 (Ha lasciato); email normalizzata
     P(3, 'Tre', { livello: -1 }),                // schema < 3: -1 diventa 0 (Salito al Padre)
     P(4, 'Quattro', { livello: 3, stato: 'perso' }),
     P(5, 'Cinque', { livello: 3, stato: 'padre' }),
@@ -39,6 +39,8 @@ esegui(c, async browser => {
   ok(p(6).livello === 2 && !('raro' in p(6)), '«raro» convertito');
   ok(p(7).livello === 3, 'livello non valido: valore predefinito');
   ok(p(1).dispS === true && p(1).dispM === true && p(1).casa === false && p(1).tel === '', 'valori predefiniti dei campi mancanti');
+  ok(s.persone.every(x => typeof x.email === 'string') && p(1).email === '' && p(8).email === '', 'email: file senza il campo, valore vuoto (v0.49)');
+  ok(p(2).email === 'due.prova@example.com', 'email: spazi tolti e minuscole all\'apertura: ' + p(2).email);
   ok(p(8).coppiaId === 5 && p(9).coppiaId === 5, 'coppia: numero convertito');
   ok(p(9).indirizzo === 'Via di prova 2' && p(9).casa === true, 'coppia: dati comuni allineati');
   ok(s.persone.filter(x => x.ruoli && x.ruoli.resp).length === 1, 'un solo responsabile');

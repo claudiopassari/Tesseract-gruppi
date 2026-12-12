@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.48** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.49** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.49
+
+- **Email per persona**: nuovo campo «Email» nella scheda, uno per ciascuna persona (marito e moglie hanno ciascuno il proprio; non è un dato comune della coppia). Facoltativo. Alla scrittura si tolgono gli spazi e si passa alle minuscole; un formato non valido produce un avviso, ma il valore è salvato comunque. Nessuna colonna nell'elenco.
+- **CSV ed Excel**: colonna «Email» in esportazione e in importazione; sono riconosciute senza distinzione di maiuscole le intestazioni Email, E-mail e Mail (utile per importare a mano i dati raccolti con Tally). Le righe con due nomi («Mario e Lucia») non assegnano l'email, con un avviso. Nell'importazione che sostituisce l'elenco, un file senza la colonna Email conserva le email già registrate.
+- **Condividi contatto**: il testo include l'email di ciascuna persona, se presente.
+- L'email non compare nel registro (si annota solo «Modifica email» con il nome), non è inviata alla geocodifica né scritta negli eventi del calendario. I file delle versioni precedenti si aprono con il campo vuoto; il salvataggio condiviso unisce le modifiche alle email come gli altri campi della persona.
 
 ## Novità della v0.48
 

@@ -37,6 +37,8 @@ function genera(){
   out.forEach(p=>{if(p.coppiaId!=null&&f()<.5)p.figli=sh(NM.concat(NF)).slice(0,1+Math.floor(f()*3)).map(n=>g2()<.6?`${n} (${z2(1+Math.floor(g2()*28))}/${z2(1+Math.floor(g2()*12))}/${2008+Math.floor(g2()*14)})`:n).join(', ')});
   out.forEach(p=>{const r=f();p.livello=r<.35?4:r<.65?3:r<.88?2:1;if(p._f!=null){p.livello=p._f;delete p._f}});
   out.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||(a.sesso<b.sesso?1:-1));
+  /* email dimostrative (solo @example.com), senza alterare la sequenza casuale */
+  out.forEach((p,i)=>{if(i%3===0){const s=x=>norm(x).replace(/[^a-z]/g,'');p.email=`${s(p.nome)}.${s(p.cognome)}@example.com`}});
   /* cronologia di esempio nel calendario */
   const byId=new Map(out.map(p=>[p.id,p]));
   const um=new Map();out.forEach(p=>{const k=p.coppiaId!=null?'c'+p.coppiaId:'s'+p.id;if(!um.has(k))um.set(k,[]);um.get(k).push(p.id)});

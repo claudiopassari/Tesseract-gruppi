@@ -2,8 +2,8 @@
 const ruoliTxt=p=>RUOLI.filter(r=>p.ruoli[r[0]]).map(r=>r[2]).join(', ');
 function testoContatto(f){const ps=f.ps.slice().sort((a,b)=>a.sesso===b.sesso?0:a.sesso==='M'?-1:1),a=ps[0],L=[];
   const riga=p=>`${p.nome} ${p.cognome}`.trim()+(ruoliTxt(p)?` (${ruoliTxt(p)})`:'');
-  if(ps.length>1){L.push(`Famiglia ${a.cognome}`);ps.forEach(p=>{L.push(riga(p));if(p.tel)L.push('Tel. '+p.tel)})}
-  else{L.push(riga(a));if(a.tel)L.push('Tel. '+a.tel)}
+  if(ps.length>1){L.push(`Famiglia ${a.cognome}`);ps.forEach(p=>{L.push(riga(p));if(p.tel)L.push('Tel. '+p.tel);if(p.email)L.push('Email: '+p.email)})}
+  else{L.push(riga(a));if(a.tel)L.push('Tel. '+a.tel);if(a.email)L.push('Email: '+a.email)}
   const ind=ps.map(p=>p.indirizzo).find(Boolean);if(ind)L.push('Indirizzo: '+ind);return L.join('\n')}
 async function condividi(titolo,testo){
   if(navigator.share){try{await navigator.share({title:titolo,text:testo});return}catch(e){if(e&&e.name==='AbortError')return}}

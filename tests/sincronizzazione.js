@@ -85,5 +85,19 @@ esegui(c, async browser => {
   // Terza integrazione senza modifiche remote: lo stato resta stabile.
   remoto = await file();
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m2')) === false, 'integrazione ripetuta: nessun cambiamento');
+
+  // Email per persona (v0.49): nello stesso intervallo l'utente remoto modifica l'email del marito,
+  // quello locale l'email della moglie. Entrambe accolte, e i due coniugi conservano ciascuno la propria.
+  remoto = JSON.parse(JSON.stringify(await file()));
+  const cid = remoto.persone.find(p => p.coppiaId != null).coppiaId;
+  const mar = remoto.persone.find(p => p.coppiaId === cid && p.sesso === 'M').id, mog = remoto.persone.find(p => p.coppiaId === cid && p.sesso === 'F').id;
+  remoto.persone.find(p => p.id === mar).email = 'marito.remoto@example.com';
+  await page.evaluate(id => { window.__tesseract.S.persone.find(p => p.id === id).email = 'moglie.locale@example.com'; }, mog);
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('m3')) === true, 'email dei coniugi: integrazione con cambiamenti');
+  const em = await page.evaluate(([m, f]) => { const { S } = window.__tesseract; return [S.byId.get(m).email, S.byId.get(f).email]; }, [mar, mog]);
+  ok(em[0] === 'marito.remoto@example.com', 'email del marito (modifica remota) accolta: ' + em[0]);
+  ok(em[1] === 'moglie.locale@example.com', 'email della moglie (modifica locale) conservata: ' + em[1]);
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('m4')) === false, 'email dei coniugi: stato stabile');
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

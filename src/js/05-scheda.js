@@ -35,6 +35,7 @@ function rendiDettaglio(){
     ${ps.map(p=>`<div class="pers" data-pid="${p.id}">
       <div class="dr3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}"><option value="M"${p.sesso==='M'?' selected':''}>Uomo</option><option value="F"${p.sesso==='F'?' selected':''}>Donna</option></select></div></div>
       <div class="dr2"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita</label>${dtHtml(`data-k="nasc" data-pid="${p.id}"`,p.nasc,'GG/MM/AAAA',{lab:'Calendario: data di nascita'})}</div></div>
+      <div class="fld"><label>Email</label><input type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="email" data-pid="${p.id}" value="${esc(p.email)}" placeholder="nome@esempio.it"></div>
       ${cp?`<div class="lbl">Opzioni di ${esc(p.nome||'questa persona')}</div>${tgGrp(PF.map(k=>tgD(k,p[k],p.id)).join(''),'Opzioni di '+(p.nome||'questa persona'))}<div class="lbl">Frequenza di ${esc(p.nome||'questa persona')}</div>${fslHtml(p.livello,`data-fs="p" data-pid="${p.id}"`,false)}`:''}
       <div class="lbl">Ruoli${cp?' <small class="mut">(Didascalo e Catechista valgono per la coppia)</small>':''}</div>${ruoliEd(p)}
       <div class="fld adv" style="margin-top:.5rem;max-width:12rem"><label>Preparazioni precedenti</label><input type="number" min="0" data-k="prec" data-pid="${p.id}" value="${p.prec||0}"></div>
@@ -46,7 +47,7 @@ function rendiDettaglio(){
     </div></details>`;
 }
 function campoInput(t,p0){const k=t.dataset.k,f=famDi(p0);
-  if(t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(!p)return;p[k]=k==='prec'?Math.max(0,Math.round(+t.value||0)):t.value}
+  if(t.dataset.pid){const p=S.byId.get(+t.dataset.pid);if(!p)return;p[k]=k==='prec'?Math.max(0,Math.round(+t.value||0)):k==='email'?normEmail(t.value):t.value}
   else if(t.type==='number')setU(f,k,Math.max(0,Math.round(+t.value||0)));
   else{if(k==='cognome'&&f.ps.length>1)f.ps[0].cognome=t.value;else setU(f,k,t.value);if(k==='indirizzo'){f.ps.forEach(p=>{p.lat=p.lng=null});const m=$('#d-maps');if(m){m.hidden=!t.value.trim();m.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.value)}}}
   if(k==='figli'){$$('[data-v=nfigli]').forEach(()=>{});const c=$(`#f-tab tr[data-id="${f.ps[0].id}"] [data-v=nfigli]`);if(c)c.textContent=nFigli(t.value);const d=$('#d-nf');if(d)d.textContent=nFigli(t.value)}
@@ -94,7 +95,8 @@ $('#detail-body').addEventListener('input',e=>{const t=e.target,p0=S.byId.get(S.
     if(j==null)return;e.preventDefault();fslApply(el,LVO[j]);const nb=$(`.fsl-s[data-lv="${LVO[j]}"]`,el);if(nb)nb.focus()});
   const cap=(e,on)=>{const t=e.target.closest&&e.target.closest('.tg2');if(!t)return;const c=t.closest('.tgg').querySelector('.tgcap');if(c)c.textContent=on?t.title:c.dataset.def};
   box.addEventListener('mouseover',e=>cap(e,true));box.addEventListener('mouseout',e=>cap(e,false));box.addEventListener('focusin',e=>cap(e,true));box.addEventListener('focusout',e=>cap(e,false))})();
-$('#detail-body').addEventListener('change',e=>{if(e.target.dataset.k==='nome'||e.target.dataset.k==='cognome'){ordina();rendiFratelli()}});
+$('#detail-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='nome'||t.dataset.k==='cognome'){ordina();rendiFratelli()}
+  if(t.dataset.k==='email'){t.value=normEmail(t.value);if(!emailOk(t.value))toast('Il formato dell\'email non sembra valido: il valore è stato salvato comunque, verificarlo.')}});
 $('#detail-body').addEventListener('click',async e=>{
   const tg=e.target.closest('.tg2');if(tg){const p0=S.byId.get(S.selId);if(!p0)return;const f=famDi(p0),k=tg.dataset.f||tg.dataset.pf,rp=tg.dataset.pf?[S.byId.get(+tg.dataset.pid)].filter(Boolean):f.ps;if(!rp.length)return;
     const v=!((k==='dispS'||k==='dispM')?rp.every(q=>q[k]):rp.some(q=>q[k]));rp.forEach(q=>{q[k]=v});

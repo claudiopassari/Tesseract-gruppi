@@ -55,7 +55,10 @@ const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
 const ordina=()=>{S.persone.sort((a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it')||(a.sesso<b.sesso?1:-1))};
 const nuovoId=()=>S.persone.reduce((m,p)=>Math.max(m,p.id),0)+1;
 const nuovaCoppia=()=>S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0)+1;
-function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':'M';p.tel=String(p.tel||'');p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
+/* Email della singola persona (v0.49): spazi tolti, minuscole. Il controllo del formato avvisa ma non blocca. Non è un dato comune ai coniugi. */
+const normEmail=s=>String(s==null?'':s).replace(/\s+/g,'').toLowerCase();
+const emailOk=s=>!s||/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(s);
+function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':'M';p.tel=String(p.tel||'');p.email=normEmail(p.email);p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
   p.ruoli=Object.assign(ruoliVuoti(),p.ruoli||{});Object.keys(p.ruoli).forEach(k=>{p.ruoli[k]=!!p.ruoli[k]});
   {let lv=+p.livello;if(![-1,0,1,2,3,4].includes(lv))lv=3;if(p.raro)lv=Math.min(lv,2);if(p.stato==='perso'){lv=-1;MIGR.perso++}else if(p.stato==='padre'){lv=0;MIGR.padre++}p.livello=lv;delete p.raro;delete p.stato}
   ['casa','auto','escludi','forza','idoneo'].forEach(k=>{p[k]=!!p[k]});p.dispS=p.dispS!==false;p.dispM=p.dispM!==false;p.ciclo=p.ciclo?1:0;
@@ -73,7 +76,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.48',SW_DATA='10/12/2026';
+const SW_VER='0.49',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
