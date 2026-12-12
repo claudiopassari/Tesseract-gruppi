@@ -38,3 +38,7 @@ Per ogni rilascio, nello stesso commit:
 - messaggio di commit `vX.Y: sintesi delle novità`.
 
 Modifiche che non cambiano il programma (test, documentazione, strumenti) non cambiano versione; messaggio di commit con prefisso descrittivo (es. `Test:`, `Sviluppo:`).
+
+## Piano di lavoro
+
+`TODO.md` contiene l'ordine delle versioni e le specifiche. Si lavora la prima versione non completata, una per sessione, e non si fa altro. A versione rilasciata si sposta la voce in «Fatto».
