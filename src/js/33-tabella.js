@@ -300,7 +300,7 @@ document.addEventListener('paste',e=>{if(!tbAppunti())return;let t='';try{t=e.cl
 /* ---- v0.61: riga «Aggiungi» in fondo. Clic (o Alt+Invio) crea una riga vuota e apre il Cognome; il fratello nasce
    quando cognome e nome sono scritti (con il controllo dei doppioni di «Nuovo fratello»); se si esce lasciandoli vuoti
    la riga si scarta. Il fratello appena creata resta visibile finché non cambiano i filtri (TB.nuovi). */
-function tbRigheNuove(cols){if(!modTab||vistaEl==='fig'||modoCard())return '';let h='';
+function tbRigheNuove(cols){if(!modTab||vistaEl==='fig'||modoCard()||modoComp())return '';let h='';
   if(TB.nuova)h+=`<tr data-r="nuova" data-id="" class="nuova" role="row"><td class="rn" role="rowheader" data-tip="Riga nuova: si crea scrivendo cognome e nome">*</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}${k==='cognome'||k==='nome'?'':' tbnv'}" data-c="${k}" role="gridcell" id="gcn-${i}" data-tip="${k==='cognome'||k==='nome'?COLM[k][1]+' della nuovo fratello (Invio, Tab)':'Si compila dopo aver scritto cognome e nome'}">${k==='cognome'||k==='nome'?`<span class="rd">${esc(TB.nuova[k])}</span>`:''}</td>`).join('')}</tr>`;
   return h+`<tr class="tbadd"><td colspan="${cols.length+1}"><button type="button" class="tbadd-b" data-tip="Aggiunge una riga vuota in fondo e apre il Cognome (Alt+Invio)">${ic('plus','s')}Aggiungi</button></td></tr>`}
 function tbAggiungi(){if(!modTab||vistaEl==='fig'){tbPerche('');return}

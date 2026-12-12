@@ -356,3 +356,25 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
 .fqp{display:inline-flex;align-items:center;margin-right:.35rem}
 .fqp .sx{margin-right:.1rem}
 tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(--mut);border-left:3px solid transparent}
+/* v0.65.2: vista Compatta: una famiglia per riga di tabella, su due righe di testo */
+.ft.compm td.cpt{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}
+.cpa{flex:0 0 7.5rem;min-width:0;display:flex;flex-direction:column;justify-content:center;height:3.8rem}
+.cpc{font-size:1rem;line-height:1.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpi{display:flex;align-items:center;height:1.9rem;gap:.15rem}
+.cpp{flex:1 1 17rem;min-width:0}
+.cpl{display:flex;align-items:center;gap:.6rem;height:1.9rem;min-width:0}
+.cpn{flex:0 1 9rem;min-width:5rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cpn .sx{margin-right:.2rem}
+.cpf{flex:none}.cpr{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.cpe{flex:none;width:2rem;text-align:right;color:var(--mut);font-size:.88rem}
+.cpS{display:flex;flex:none;align-items:stretch;margin-left:auto}
+.cps{display:flex;flex-direction:column;justify-content:center;align-items:center;width:2.1rem;height:3.8rem}
+.cps .tgl{display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;margin:0;padding:0}
+.cps.d .tgl.h{height:1.9rem}
+.cps .tgl svg{width:1.1rem;height:1.1rem}
+.cps.d .tgl.h svg{width:.95rem;height:.95rem}
+.cpi .cps{width:auto;height:1.9rem;flex-direction:row;gap:.1rem}
+.cpi .cps .tgl{width:1.7rem;height:1.7rem}
+.tgl.part{outline:1px dashed var(--acc,currentColor);outline-offset:-2px;border-radius:6px}
+.ft.compm td.cpt .cpl .rd{display:inline}
+@media(max-width:560px){.cpa{flex:1 1 40%}.cpp{flex:1 1 100%;order:3}.cpS{order:2;margin-left:0}.cpa{height:auto}}
