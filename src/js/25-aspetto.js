@@ -29,7 +29,7 @@ function aggInc(rendi){
 function leggiInc(){S.impost.inc=normInc({sab:{nome:$('#i-ns').value,dow:$('#i-ds').value},mar:{nome:$('#i-nmar').value,dow:$('#i-dm').value}})}
 ['#i-ds','#i-dm'].forEach(s=>{$(s).innerHTML=GIORNI.map((g,i)=>`<option value="${i}">${g}</option>`).join('')});
 ['#i-ns','#i-ds','#i-nmar','#i-dm'].forEach(s=>$(s).addEventListener('change',()=>{leggiInc();salvaImp();rendiImp();aggInc(true)}));
-const FMTD={esteso:'Una riga per persona, con il referente in maiuscolo e «(ref.)»: «Gruppo 1», poi «- NOME COGNOME (ref.)», «- Nome Cognome»…',compatto:'Una riga per gruppo, utile con molti gruppi e molte persone: «Gruppo 1: NOME COGNOME, Nome Cognome, …». Il primo nome, in maiuscolo, è il referente. Il formato si può cambiare anche per il singolo evento.'};
+const FMTD={esteso:'Un nome per riga: «Gruppo 1», poi «- Nome Cognome [ref.]», «- Nome Cognome»… Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.',compatto:'Tutti i nomi del gruppo sulla stessa riga, utile con molti gruppi: «Gruppo 1: Nome Cognome [ref.], Nome Cognome, …». Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.'};
 function impColl(){const P=$('#p-impostazioni'),cs=$$('.impgrid>.card',P);let st=LS.g('impColl',null);
   if(!Array.isArray(st))st=innerWidth<=760?cs.map((_,i)=>i).slice(1):[];
   cs.forEach((c,i)=>{c.classList.toggle('coll',st.includes(i));const h=c.querySelector(':scope>h2');if(h){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!c.classList.contains('coll')))}})}

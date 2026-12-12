@@ -124,7 +124,7 @@
       </div>
       <div class="tools vrow" id="f-vrow">
         <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
-        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco" title="Famiglia: le coppie sono in una sola riga. Persona: una riga per ogni persona."><button data-v="fam" type="button">Famiglia</button><button data-v="per" type="button">Persona</button></div>
+        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco"><button data-v="fam" type="button" title="Una riga per famiglia: le coppie sono in una sola riga">Famiglie</button><button data-v="per" type="button" title="Una riga per ogni membro della comunità">Membri</button><button data-v="fig" type="button" title="Una riga per ogni figlio, con nascita, età e genitori">Figli</button></div>
         <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
         <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
       </div>
@@ -295,7 +295,7 @@
     <div class="card"><h2>Calendario Google</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
       <div class="lbl" style="margin:.2rem 0 .3rem">Formato del testo nella descrizione degli eventi</div>
-      <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Esteso</button><button data-v="compatto" type="button">Compatto</button></div>
+      <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Nomi a capo</button><button data-v="compatto" type="button">Nomi in linea</button></div>
       <small class="mut" id="i-fmt-d" style="display:block;margin:.4rem 0 .8rem;font-size:.78rem;line-height:1.45"></small>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>

@@ -61,7 +61,7 @@ function listaF(){const q=norm(filt.q);
   return l}
 function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello')return filt.fmin!==1||filt.fmax!==4;return !!filt.col[k]}
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin!==1||filt.fmax!==4?1:0)+filt.fl.size+Object.keys(filt.col).length;
-let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
+let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per'&&vistaEl!=='fig')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
 const symS=p=>!p.sesso?`<b class="ri sx" role="img" aria-label="Sesso non indicato" title="Sesso non indicato">?</b>`:`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
@@ -102,14 +102,26 @@ function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.
   const rows=l.map(f=>{const ps=f.ps,v=valCol(f,'livello'),tl=(LIV.find(x=>x[0]===v)||[0,''])[1];
     return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqHtml(v,tl)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto','forza','escludi'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span></div></td></tr>`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
+/* ---- v0.58: vista Figli. Una riga per figlio, dalle famiglie che passano i filtri dell'elenco; sola lettura:
+   il clic apre la scheda della famiglia, dove i figli si modificano. ---- */
+function figliDi(l){const out=[];l.forEach(f=>{const fam=f.fam||f;if(out._k&&out._k.has(fam.key))return;(out._k=out._k||new Set()).add(fam.key);
+  parseFigli(fam.ps[0].figli).forEach((x,i)=>{let e=null;if(x.d&&x.d.a){const n=new Date();e=n.getFullYear()-x.d.a;if(x.d.m&&(n.getMonth()+1<x.d.m||(n.getMonth()+1===x.d.m&&n.getDate()<(x.d.g||1))))e--;if(e<0||e>130)e=null}
+    out.push({f:fam,i,nome:x.nome,d:x.d,e})})});
+  return out.sort((a,b)=>String(a.f.ps[0].cognome).localeCompare(String(b.f.ps[0].cognome),'it')||(a.d&&a.d.a||9999)-(b.d&&b.d.a||9999)||a.i-b.i)}
+function figliHtml(l){const fl=figliDi(l),sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
+  const dt=d=>d?[d.g&&z2(d.g),d.m&&z2(d.m),d.a].filter(Boolean).join('/'):'';
+  const rows=fl.map(x=>`<tr data-id="${x.f.ps[0].id}" class="${x.f.key===sk?'sel':''}"><td class="stk"><b>${esc(x.nome)}</b></td><td>${esc(x.f.ps[0].cognome)}</td><td>${x.d?esc(dt(x.d)):'<span class="mut" data-tip="Data di nascita non indicata">—</span>'}</td><td class="rd">${x.e==null?'<span class="mut">—</span>':x.e}</td><td>${esc(x.f.ps.map(p=>p.nome).join(' e '))}</td></tr>`).join('');
+  return `<table class="ft fig"><thead><tr><th class="stk"><span data-tip="Nome del figlio">Nome</span></th><th><span data-tip="Cognome della famiglia">Cognome</span></th><th><span data-tip="Data di nascita">Nascita</span></th><th><span data-tip="Età calcolata dalla data di nascita">Età</span></th><th><span data-tip="Genitori">Genitori</span></th></tr></thead><tbody>${rows||`<tr><td colspan="5"><div class="vuoto">${S.persone.length?'Nessun figlio nelle famiglie mostrate.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
   const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop;
+  if(vistaEl==='fig')box.innerHTML=figliHtml(l);else
   if(modoCard())box.innerHTML=cardHtml(l);else
   box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${larg(k)}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
   box.scrollLeft=sx;box.scrollTop=sy;
+  if(vistaEl==='fig'){const fl=figliDi(l),tot=figliDi(famiglie()).length;$('#f-conta').innerHTML=`${fl.length} di ${tot} figli · ${new Set(fl.map(x=>x.f.key)).size} famiglie`}else
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';
   rendiToolbar();aggiornaCompl();requestAnimationFrame(updSB)}

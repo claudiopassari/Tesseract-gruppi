@@ -58,10 +58,10 @@ function analizzaTesto(testo){const IX=S.persone.map(p=>({id:p.id,c:nrm(p.cognom
   const chiudi=()=>{if(cur&&cur.ids.length)gruppi.push(cur);cur=null};
   String(testo||'').split(/\n/).forEach(r0=>{const r=r0.replace(/^[\s\-•*·–]+|^\d+[.)]\s+/g,'').trim();if(!r)return;
     if(/^gruppo\b/i.test(r)){chiudi();cur={ids:[],resp:null};const rest=r.replace(/^gruppo(?:\s+di\s+\w+)?\s*\d*\s*[:\-–]?\s*/i,'').trim();
-      if(rest)rest.split(/\s*[,;]\s*/).filter(Boolean).forEach((pz,k)=>{const ids=riconosciRiga(pz,IX);if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(pz)||(k===0&&/[A-ZÀ-Ý]{2}/.test(pz)&&pz===pz.toUpperCase()))cur.resp=Math.min(...ids)}else if(pz.length>2&&pz.length<70)nonric.push(pz)});
+      if(rest)rest.split(/\s*[,;]\s*/).filter(Boolean).forEach((pz,k)=>{const ids=riconosciRiga(pz,IX);if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/[\[(](?:resp|ref)/i.test(pz)||(k===0&&/[A-ZÀ-Ý]{2}/.test(pz)&&pz===pz.toUpperCase()))cur.resp=Math.min(...ids)}else if(pz.length>2&&pz.length<70)nonric.push(pz)});
       return}
     const ids=riconosciRiga(r,IX);if(!cur)cur={ids:[],resp:null};
-    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(r)||/\b(?:resp|ref)\./i.test(r))cur.resp=Math.min(...ids)}
+    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/[\[(](?:resp|ref)/i.test(r)||/\b(?:resp|ref)\./i.test(r))cur.resp=Math.min(...ids)}
     else if(r.length>2&&!/^(\d{1,2}[\/.]\d{1,2}|ore\b|luogo|via\b|presso)/i.test(r)&&r.length<70)nonric.push(r)});
   chiudi();const tipo=gruppi.length>1?'martedi':'sabato';
   const gs=gruppi.map(g=>{const us=unitaDa(g.ids);const rk=g.resp!=null?us.findIndex(u=>u.includes(g.resp)):-1;if(rk>0)us.unshift(us.splice(rk,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}});

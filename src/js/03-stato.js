@@ -47,8 +47,9 @@ function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p
 function testoStruttura(e,fmt){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';const cmp=fmt==='compatto';
   if(e.tipo==='sabato'&&e.unita)return cmp?'Gruppo di preparazione: '+e.unita.map(u=>unitLabel(u)).join(', '):'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
   if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;
-    if(cmp)return `Gruppo ${i+1}: `+us.map(u=>u===r?unitLabel(u).toUpperCase():unitLabel(u)).join(', ');
-    return `Gruppo ${i+1}\n`+us.map(u=>'- '+(u===r?unitLabel(u).toUpperCase()+' (ref.)':unitLabel(u))).join('\n')}).join(cmp?'\n':'\n\n');
+    const lab=u=>u===r?unitLabel(u)+' [ref.]':unitLabel(u);
+    if(cmp)return `Gruppo ${i+1}: `+us.map(lab).join(', ');
+    return `Gruppo ${i+1}\n`+us.map(u=>'- '+lab(u)).join('\n')}).join(cmp?'\n':'\n\n');
   return '';
 }
 const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
@@ -82,7 +83,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.57',SW_DATA='12/12/2026';
+const SW_VER='0.58',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;

@@ -74,3 +74,7 @@ body.compatta .ft td{padding:.05rem .4rem}
 .mp-sobrio .leaflet-tile-pane{filter:grayscale(.9) contrast(.88) brightness(1.08)}
 .mp-scuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 .leaflet-container.mp-scuro{background:#1b1d21}
+/* v0.58: vista Figli */
+.ft.fig{width:100%;min-width:34rem}
+.ft.fig td{padding:.45rem .7rem}
+.ft.fig tbody tr{cursor:pointer}

@@ -6,10 +6,9 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.58** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
-| **v0.59** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
-| **v0.60** | Vista figli («famiglie, membri, figli»). Luoghi di celebrazione in nero con stella bianca. Testo degli eventi nel calendario: due soli layout (nomi a capo, nomi in linea), «[ref.]» dopo il primo nome; gli eventi già pubblicati su Google Calendar conservano il testo vecchio. | medio |
-| **v0.61** | Pannello «File e salvataggi»: ultimo backup automatico e manuale, nome del file e della cartella (non il percorso: il browser non lo vede). Poi, e solo dopo, eliminazione di «Ripristina dai gruppi». Glossario unico nell'interfaccia (membro, referente, marcatura, «Gruppo unico», «Sempre incluso/escluso»): si cambiano solo le etichette, mai i nomi interni (`forza`, `escludi`). | medio |
+| **v0.59** | Pannello «File e salvataggi»: ultimo backup automatico e manuale, nome del file e della cartella (non il percorso: il browser non lo vede). Poi, e solo dopo, eliminazione di «Ripristina dai gruppi». Glossario unico nell'interfaccia (membro, referente, marcatura, «Gruppo unico», «Sempre incluso/escluso»): si cambiano solo le etichette, mai i nomi interni (`forza`, `escludi`). | medio |
+| **v0.60** | Elenco come tabella a celle, parte 1: cella attiva, frecce, Invio, Tab, Esc, F2, scrittura diretta (specifica sotto). | alto |
+| **v0.61** | Elenco come tabella a celle, parte 2: selezione multipla (Ctrl, Maiusc, Alt), Canc, copia e incolla di celle, riga «Aggiungi» in fondo (specifica sotto). | medio-alto |
 | **v0.62** | Indirizzi: geocodifica automatica in sottofondo per ogni indirizzo nuovo o modificato (specifica sotto), geocodifica a cascata, completamento, civico sempre conservato. Preferenza per un Paese predefinito con ripiego, non «senza filtri geografici». Alla geocodifica si invia solo l'indirizzo. Cascata testata con risposte simulate; servizio vero provato a mano. **Stabile** dopo la prova con circa 60 persone. | medio-alto |
 | **v0.63** | Unione dei contatti simili: il programma propone, l'utente decide; confronto campo per campo e scelta del valore da tenere (specifica sotto). | alto |
 | **v0.64** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per membro e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
@@ -80,11 +79,11 @@ Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (per
 - **Fusione a tre vie**: unione su un dispositivo mentre l'altro modifica una delle due persone; la modifica non deve andare persa né resuscitare la persona eliminata (`sincronizzazione.js`).
 - Test `tests/unione.js`: candidati attesi sui dati dimostrativi (aggiungere un doppione voluto, segnato «DIFETTO»), nessuna proposta tra coniugi, rimappatura degli identificativi negli eventi, annullamento, proposta respinta che non ritorna.
 
-## Specifica: elenco come tabella a celle (v0.58 e v0.59)
+## Specifica: elenco come tabella a celle (v0.60 e v0.61)
 
 Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items-events.js`, `39-keyboard.js`, `37-appearance.js` per le descrizioni). Vale per la tabella dell'elenco su PC, in entrambe le viste (famiglie e persone); la vista a schede su telefono resta com'è. Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle, una per coniuge, attraversate dalle frecce come celle distinte.
 
-**v0.58, navigazione e modifica**
+**v0.60, navigazione e modifica**
 - **Cella attiva**: un clic su una cella la rende attiva (bordo evidenziato) e seleziona la riga, senza entrare in modifica. La scheda laterale segue la riga attiva, come oggi.
 - **Frecce**: spostano la cella attiva; ← e → non cambiano la scheda mostrata. In modifica le frecce muovono il cursore nel testo, come in VALICO.
 - **Modifica**: Invio, F2, doppio clic o il primo carattere digitato (che sostituisce il contenuto) aprono la modifica della cella attiva. Le celle sì/no (Casa, Auto, ...) si cambiano con Spazio o Invio; le celle con elenco (Sesso, Frequenza) aprono l'elenco.
@@ -97,7 +96,7 @@ Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items
 - **Guida dei tasti**: voce «Tasti dell'elenco» nel menu «Altri comandi» con l'elenco delle scorciatoie (in VALICO sono anche personalizzabili: qui non serve).
 - Test `tests/tabella.js`: percorso da tastiera completo su una coppia e su un singolo, Esc che ripristina, nessuna modifica senza conferma, Annulla.
 
-**v0.59, selezione e righe**
+**v0.61, selezione e righe**
 - **Selezione di righe**: colonna «#» stretta a sinistra con il numero di riga; clic seleziona la riga, Ctrl+clic aggiunge o toglie, Maiusc+clic (o Maiusc+frecce) seleziona l'intervallo, Alt+trascina seleziona ad area, Ctrl+A tutte le righe visibili, Esc deseleziona.
 - **Canc**: con righe selezionate elimina le persone, con una sola finestra di conferma che le elenca (la stessa della v0.50, al plurale; nella vista famiglie una riga sono entrambi i coniugi, detto esplicitamente). VALICO usa la finestra del browser (`window.confirm`) e chiede conferma solo per i gruppi: qui sempre, con la finestra del programma. Con una sola cella attiva svuota la cella, ma non nome e cognome (avviso). Un'unica voce di Annulla per tutta l'operazione.
 - **Copia e incolla di celle** (Ctrl+C, Ctrl+V), come in VALICO, anche da e verso Excel: una colonna di valori si incolla sulle righe selezionate o a partire dalla cella attiva. In più rispetto a VALICO: i valori passano dalla stessa normalizzazione della scrittura a mano (email, telefono, date) e un riepilogo indica le celle scartate e il motivo; un'unica voce di Annulla per tutto l'incolla.
@@ -175,3 +174,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.56**: dati dimostrativi con 60 persone (`?demo=60`, pulsante in Impostazioni; generatore ripetibile `aggiuntive` in `src/js/02-dati-fittizi.js`); test in `tests/smoke.js`.
 
 **v0.57**: Avvisi e notifiche (`src/js/32-notifiche.js`: «Da fare» con dati incompleti, sessione e salvataggio; cronologia dei messaggi sul dispositivo; campanella con contatore, Alt+N); test `tests/notifiche.js`. Il rifiuto delle proposte, salvato nel file dati, arriva con la v0.63.
+
+**v0.58**: vista Figli nell'elenco («Famiglie», «Membri», «Figli»); luoghi di celebrazione sulla mappa in nero con stella bianca; testo degli eventi in due formati, «Nomi a capo» e «Nomi in linea», con «[ref.]» dopo il primo nome e senza maiuscolo (il testo vecchio resta riconosciuto); test `tests/formati.js`.

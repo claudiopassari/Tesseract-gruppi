@@ -361,6 +361,10 @@ body.compatta .ft td{padding:.05rem .4rem}
 .mp-sobrio .leaflet-tile-pane{filter:grayscale(.9) contrast(.88) brightness(1.08)}
 .mp-scuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 .leaflet-container.mp-scuro{background:#1b1d21}
+/* v0.58: vista Figli */
+.ft.fig{width:100%;min-width:34rem}
+.ft.fig td{padding:.45rem .7rem}
+.ft.fig tbody tr{cursor:pointer}
 /* Mappa */
 .mapgrid{display:grid;grid-template-columns:21rem 1fr;gap:1rem;height:calc(100vh - 9rem);min-height:26rem}
 .mapside{display:flex;flex-direction:column;gap:.7rem;min-height:0}
@@ -427,7 +431,7 @@ body.compatta .ft td{padding:.05rem .4rem}
 .lu{border:1px solid var(--bd);border-radius:11px;padding:.45rem .5rem;margin-bottom:.5rem;display:flex;flex-direction:column;gap:.3rem}
 .lu.sel{border-color:var(--oro);background:var(--surf2)}
 .lu input{padding:.35rem .5rem;font-size:.9rem}
-.pin.lug{border-radius:.5rem;transform:none;background:var(--oro);color:#1b1a14;margin-bottom:.2rem;border-color:#fff}
+.pin.lug{border-radius:.5rem;transform:none;background:#111;color:#fff;margin-bottom:.2rem;border-color:#fff}
 .pin.lug span{transform:none;display:grid;place-items:center}
 .pin.lug.sel{width:2.2rem;height:2.2rem}
 @media (max-width:1000px){
@@ -1519,7 +1523,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
       </div>
       <div class="tools vrow" id="f-vrow">
         <button class="btn sm" id="f-pan" type="button" title="Mostra o nascondi la scheda laterale" aria-label="Scheda laterale"><svg class="i s"><use href="#i-panel"/></svg><span class="bl">Scheda</span></button>
-        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco" title="Famiglia: le coppie sono in una sola riga. Persona: una riga per ogni persona."><button data-v="fam" type="button">Famiglia</button><button data-v="per" type="button">Persona</button></div>
+        <div class="seg sm" id="f-vis" role="group" aria-label="Visualizzazione dell'elenco"><button data-v="fam" type="button" title="Una riga per famiglia: le coppie sono in una sola riga">Famiglie</button><button data-v="per" type="button" title="Una riga per ogni membro della comunità">Membri</button><button data-v="fig" type="button" title="Una riga per ogni figlio, con nascita, età e genitori">Figli</button></div>
         <div class="seg sm" id="f-prs" role="group" aria-label="Visualizzazione rapida" title="Base: dati essenziali e interruttori. Estesa: aggiunge ruoli, indirizzo, figli e contatore."><button data-v="base" type="button">Base</button><button data-v="estesa" type="button">Estesa</button><button data-v="pers" type="button" hidden disabled>Personalizzata</button></div>
         <div class="seg sm" id="f-mod" role="group" aria-label="Modalità della tabella" title="Dettaglio: il tocco su una riga apre la scheda. Modifica: i campi si modificano direttamente nella tabella."><button data-v="det" type="button">Dettaglio</button><button data-v="mod" type="button">Modifica</button></div>
       </div>
@@ -1690,7 +1694,7 @@ html[data-tema] .tgl.escludi.on{color:var(--ic-r)}
     <div class="card"><h2>Calendario Google</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
       <div class="lbl" style="margin:.2rem 0 .3rem">Formato del testo nella descrizione degli eventi</div>
-      <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Esteso</button><button data-v="compatto" type="button">Compatto</button></div>
+      <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Nomi a capo</button><button data-v="compatto" type="button">Nomi in linea</button></div>
       <small class="mut" id="i-fmt-d" style="display:block;margin:.4rem 0 .8rem;font-size:.78rem;line-height:1.45"></small>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
@@ -1918,8 +1922,9 @@ function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p
 function testoStruttura(e,fmt){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';const cmp=fmt==='compatto';
   if(e.tipo==='sabato'&&e.unita)return cmp?'Gruppo di preparazione: '+e.unita.map(u=>unitLabel(u)).join(', '):'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
   if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;
-    if(cmp)return `Gruppo ${i+1}: `+us.map(u=>u===r?unitLabel(u).toUpperCase():unitLabel(u)).join(', ');
-    return `Gruppo ${i+1}\n`+us.map(u=>'- '+(u===r?unitLabel(u).toUpperCase()+' (ref.)':unitLabel(u))).join('\n')}).join(cmp?'\n':'\n\n');
+    const lab=u=>u===r?unitLabel(u)+' [ref.]':unitLabel(u);
+    if(cmp)return `Gruppo ${i+1}: `+us.map(lab).join(', ');
+    return `Gruppo ${i+1}\n`+us.map(u=>'- '+lab(u)).join('\n')}).join(cmp?'\n':'\n\n');
   return '';
 }
 const riindicizza=()=>{S.byId=new Map(S.persone.map(p=>[p.id,p]))};
@@ -1953,7 +1958,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.57',SW_DATA='12/12/2026';
+const SW_VER='0.58',SW_DATA='12/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:3,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 function caricaDati(j){
   G.fitt=false;MIGR.perso=0;MIGR.padre=0;
@@ -2064,7 +2069,7 @@ function listaF(){const q=norm(filt.q);
   return l}
 function filtroAttivo(k){if(k==='ruoli')return filt.ruoli.size>0;if(k==='livello')return filt.fmin!==1||filt.fmax!==4;return !!filt.col[k]}
 const nFiltri=()=>(filt.q?1:0)+(filt.ruoli.size?1:0)+(filt.tipo!=='tutti'?1:0)+(filt.fmin!==1||filt.fmax!==4?1:0)+filt.fl.size+Object.keys(filt.col).length;
-let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per')vistaEl='fam';
+let vistaEl=LS.g('vistaElenco','fam');if(vistaEl!=='per'&&vistaEl!=='fig')vistaEl='fam';
 let modTab=LS.g('modTab',null);if(modTab===null)modTab=innerWidth>1000;
 const symS=p=>!p.sesso?`<b class="ri sx" role="img" aria-label="Sesso non indicato" title="Sesso non indicato">?</b>`:`<b class="ri sx ${p.sesso==='F'?'f':'m'}" role="img" aria-label="${p.sesso==='F'?'Donna':'Uomo'}">${p.sesso==='F'?'♀':'♂'}︎</b>`;
 const livNome=n=>(LIV.find(l=>l[0]===n)||[0,''])[1];
@@ -2105,14 +2110,26 @@ function cardHtml(l){const so=vista.sort,sk=S.byId.has(S.selId)?hk(S.byId.get(S.
   const rows=l.map(f=>{const ps=f.ps,v=valCol(f,'livello'),tl=(LIV.find(x=>x[0]===v)||[0,''])[1];
     return `<tr data-id="${ps[0].id}" class="${f.key===sk?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${v<=0?' off':''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f,'nome')}</span>${modTab?cella(f,'livello'):''}</div><div class="cm2">${modTab?'':fqHtml(v,tl)}<span class="cm-ro">${celleSola(f,'ruoli')}</span><span class="cm-ic">${['casa','auto','forza','escludi'].filter(k=>modTab||valCol(f,k)).map(k=>cella(f,k)).join('')}</span></div></td></tr>`}).join('');
   return `${bar}<table class="ft cardm"><tbody>${rows||`<tr><td><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
+/* ---- v0.58: vista Figli. Una riga per figlio, dalle famiglie che passano i filtri dell'elenco; sola lettura:
+   il clic apre la scheda della famiglia, dove i figli si modificano. ---- */
+function figliDi(l){const out=[];l.forEach(f=>{const fam=f.fam||f;if(out._k&&out._k.has(fam.key))return;(out._k=out._k||new Set()).add(fam.key);
+  parseFigli(fam.ps[0].figli).forEach((x,i)=>{let e=null;if(x.d&&x.d.a){const n=new Date();e=n.getFullYear()-x.d.a;if(x.d.m&&(n.getMonth()+1<x.d.m||(n.getMonth()+1===x.d.m&&n.getDate()<(x.d.g||1))))e--;if(e<0||e>130)e=null}
+    out.push({f:fam,i,nome:x.nome,d:x.d,e})})});
+  return out.sort((a,b)=>String(a.f.ps[0].cognome).localeCompare(String(b.f.ps[0].cognome),'it')||(a.d&&a.d.a||9999)-(b.d&&b.d.a||9999)||a.i-b.i)}
+function figliHtml(l){const fl=figliDi(l),sk=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
+  const dt=d=>d?[d.g&&z2(d.g),d.m&&z2(d.m),d.a].filter(Boolean).join('/'):'';
+  const rows=fl.map(x=>`<tr data-id="${x.f.ps[0].id}" class="${x.f.key===sk?'sel':''}"><td class="stk"><b>${esc(x.nome)}</b></td><td>${esc(x.f.ps[0].cognome)}</td><td>${x.d?esc(dt(x.d)):'<span class="mut" data-tip="Data di nascita non indicata">—</span>'}</td><td class="rd">${x.e==null?'<span class="mut">—</span>':x.e}</td><td>${esc(x.f.ps.map(p=>p.nome).join(' e '))}</td></tr>`).join('');
+  return `<table class="ft fig"><thead><tr><th class="stk"><span data-tip="Nome del figlio">Nome</span></th><th><span data-tip="Cognome della famiglia">Cognome</span></th><th><span data-tip="Data di nascita">Nascita</span></th><th><span data-tip="Età calcolata dalla data di nascita">Età</span></th><th><span data-tip="Genitori">Genitori</span></th></tr></thead><tbody>${rows||`<tr><td colspan="5"><div class="vuoto">${S.persone.length?'Nessun figlio nelle famiglie mostrate.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`}
 function rendiFratelli(){
   const l=listaF(),cols=colVis(),W=cols.reduce((s,k)=>s+parseFloat(larg(k)),0),selKey=S.byId.has(S.selId)?hk(S.byId.get(S.selId)):null;
   const th=cols.map((k,i)=>{const so=vista.sort.k===k;return `<th class="${i===0?'stk':''}" data-k="${k}" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLM[k][1]}${so?`<i class="sa">${vista.sort.d>0?'▲':'▼'}</i>`:''}</span><button type="button" class="hf${filtroAttivo(k)?' on':''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter','s')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`}).join('');
   const rows=l.map(f=>`<tr data-id="${f.ps[0].id}" class="${f.key===selKey?'sel':''}${vistaEl==='per'&&f.fam.ps.length>1?' cpr c'+colH(f.key):''}${Math.max(...f.ps.map(p=>p.livello))<=0?' off':''}">${cols.map((k,i)=>`<td class="${i===0?'stk':''}" data-c="${k}">${cella(f,k)}</td>`).join('')}</tr>`).join('');
   const box=$('#f-tab'),sx=box.scrollLeft,sy=box.scrollTop;
+  if(vistaEl==='fig')box.innerHTML=figliHtml(l);else
   if(modoCard())box.innerHTML=cardHtml(l);else
   box.innerHTML=`<table class="ft" style="width:${W}rem"><colgroup>${cols.map(k=>`<col style="width:${larg(k)}">`).join('')}</colgroup><thead><tr>${th}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}"><div class="vuoto">${S.persone.length?'Nessun risultato.':'Elenco vuoto. Aggiungi una persona oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
   box.scrollLeft=sx;box.scrollTop=sy;
+  if(vistaEl==='fig'){const fl=figliDi(l),tot=figliDi(famiglie()).length;$('#f-conta').innerHTML=`${fl.length} di ${tot} figli · ${new Set(fl.map(x=>x.f.key)).size} famiglie`}else
   {const tot=vistaEl==='per'?S.persone.length:famiglie().length,fuori=S.persone.filter(p=>p.livello<filt.fmin).length;$('#f-conta').innerHTML=`${l.length} di ${tot} righe · ${S.persone.filter(attiva).length} persone attive`+(fuori?` · ${fuori} fuori filtro <button type="button" class="lk" data-showin="1">Mostra</button>`:'')}
   $('#f-leg').innerHTML=RUOLI.map(([k,sg,t])=>`<span><i class="bd ${k}">${sg}</i>${t}</span>`).join('')+'<span class="mut">Interruttori: casa, auto, escludi (non sorteggiare), forza (sempre nel gruppo). Le frequenze «Ha lasciato» e «Salito al Padre» escludono dal sorteggio.</span>';
   rendiToolbar();aggiornaCompl();requestAnimationFrame(updSB)}
@@ -2332,7 +2349,7 @@ $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]')
 $$('.par>h2').forEach(h=>h.addEventListener('click',()=>{if(innerWidth<=760)h.parentElement.classList.toggle('coll')}));
 if(innerWidth<=760)$$('.par').forEach(p=>p.classList.add('coll'));
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});
-$('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'?'per':'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
+$('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'||b.dataset.v==='fig'?b.dataset.v:'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
 $('#f-prs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==='pers')return;applicaPreset(b.dataset.v)});
 let _cardPrev=modoCard();addEventListener('resize',()=>{const c=modoCard();if(c!==_cardPrev){_cardPrev=c;rendiFratelli()}});
 $('#f-pan').addEventListener('click',()=>{if(innerWidth<=1000)pannelloOv(!$('#detail').classList.contains('ov'));else comprimi()});
@@ -4223,7 +4240,7 @@ function apriEvento(id,def,agg){
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
     <div class="fld" id="ev-alt-w" ${inList?'hidden':''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList?'':esc(val.luogo)}"></div>
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
-    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Una riga per persona">Esteso</button><button data-v="compatto" type="button" title="Una riga per gruppo, referente in maiuscolo">Compatto</button></span><button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
+    <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga">Nomi in linea</button></span><button class="btn sm" id="ev-rig" type="button" title="Ricostruisce il testo dai gruppi e scarta le modifiche manuali">Ripristina dai gruppi</button>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
@@ -4432,10 +4449,10 @@ function analizzaTesto(testo){const IX=S.persone.map(p=>({id:p.id,c:nrm(p.cognom
   const chiudi=()=>{if(cur&&cur.ids.length)gruppi.push(cur);cur=null};
   String(testo||'').split(/\n/).forEach(r0=>{const r=r0.replace(/^[\s\-•*·–]+|^\d+[.)]\s+/g,'').trim();if(!r)return;
     if(/^gruppo\b/i.test(r)){chiudi();cur={ids:[],resp:null};const rest=r.replace(/^gruppo(?:\s+di\s+\w+)?\s*\d*\s*[:\-–]?\s*/i,'').trim();
-      if(rest)rest.split(/\s*[,;]\s*/).filter(Boolean).forEach((pz,k)=>{const ids=riconosciRiga(pz,IX);if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(pz)||(k===0&&/[A-ZÀ-Ý]{2}/.test(pz)&&pz===pz.toUpperCase()))cur.resp=Math.min(...ids)}else if(pz.length>2&&pz.length<70)nonric.push(pz)});
+      if(rest)rest.split(/\s*[,;]\s*/).filter(Boolean).forEach((pz,k)=>{const ids=riconosciRiga(pz,IX);if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/[\[(](?:resp|ref)/i.test(pz)||(k===0&&/[A-ZÀ-Ý]{2}/.test(pz)&&pz===pz.toUpperCase()))cur.resp=Math.min(...ids)}else if(pz.length>2&&pz.length<70)nonric.push(pz)});
       return}
     const ids=riconosciRiga(r,IX);if(!cur)cur={ids:[],resp:null};
-    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/\((?:resp|ref)/i.test(r)||/\b(?:resp|ref)\./i.test(r))cur.resp=Math.min(...ids)}
+    if(ids.length){ids.forEach(i=>{if(!cur.ids.includes(i))cur.ids.push(i)});if(/[\[(](?:resp|ref)/i.test(r)||/\b(?:resp|ref)\./i.test(r))cur.resp=Math.min(...ids)}
     else if(r.length>2&&!/^(\d{1,2}[\/.]\d{1,2}|ore\b|luogo|via\b|presso)/i.test(r)&&r.length<70)nonric.push(r)});
   chiudi();const tipo=gruppi.length>1?'martedi':'sabato';
   const gs=gruppi.map(g=>{const us=unitaDa(g.ids);const rk=g.resp!=null?us.findIndex(u=>u.includes(g.resp)):-1;if(rk>0)us.unshift(us.splice(rk,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}});
@@ -4498,7 +4515,7 @@ function aggInc(rendi){
 function leggiInc(){S.impost.inc=normInc({sab:{nome:$('#i-ns').value,dow:$('#i-ds').value},mar:{nome:$('#i-nmar').value,dow:$('#i-dm').value}})}
 ['#i-ds','#i-dm'].forEach(s=>{$(s).innerHTML=GIORNI.map((g,i)=>`<option value="${i}">${g}</option>`).join('')});
 ['#i-ns','#i-ds','#i-nmar','#i-dm'].forEach(s=>$(s).addEventListener('change',()=>{leggiInc();salvaImp();rendiImp();aggInc(true)}));
-const FMTD={esteso:'Una riga per persona, con il referente in maiuscolo e «(ref.)»: «Gruppo 1», poi «- NOME COGNOME (ref.)», «- Nome Cognome»…',compatto:'Una riga per gruppo, utile con molti gruppi e molte persone: «Gruppo 1: NOME COGNOME, Nome Cognome, …». Il primo nome, in maiuscolo, è il referente. Il formato si può cambiare anche per il singolo evento.'};
+const FMTD={esteso:'Un nome per riga: «Gruppo 1», poi «- Nome Cognome [ref.]», «- Nome Cognome»… Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.',compatto:'Tutti i nomi del gruppo sulla stessa riga, utile con molti gruppi: «Gruppo 1: Nome Cognome [ref.], Nome Cognome, …». Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.'};
 function impColl(){const P=$('#p-impostazioni'),cs=$$('.impgrid>.card',P);let st=LS.g('impColl',null);
   if(!Array.isArray(st))st=innerWidth<=760?cs.map((_,i)=>i).slice(1):[];
   cs.forEach((c,i)=>{c.classList.toggle('coll',st.includes(i));const h=c.querySelector(':scope>h2');if(h){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!c.classList.contains('coll')))}})}
@@ -4886,7 +4903,7 @@ const TIP_MAPPA=[
   ['[data-fa="drive"],[data-fc="drive"]','Apre un file dati dalla cartella dei dati su Drive'],['[data-fa="recupera"],[data-fc="recupera"]','Sostituisce i dati con un backup scelto dall\'elenco'],
   ['[data-fa="loc"],[data-fc="loc"]','Apre un file dati salvato sul dispositivo'],['[data-fa="copia"],[data-fc="copia"]','Scarica una copia del file dati sul dispositivo'],
   ['[data-fa="demo"]','Carica circa 20 persone fittizie per provare il programma; non vengono salvate'],['[data-fa="demo60"]','Carica 60 persone fittizie, per provare il programma alla scala reale; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
-  ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con una riga per persona'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con una riga per gruppo'],
+  ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con un nome per riga'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con i nomi di ogni gruppo sulla stessa riga'],
   ['#x-ics','Esporta gli eventi in un file .ics, leggibile da qualsiasi calendario'],['#x-json','Esporta gli eventi in un file .json'],['#x-imp','Importa eventi da un file .ics o .json'],
   ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],
   ['[data-cmd="zoom0"]','Riporta lo zoom al 100%'],['[data-cmd="densita"]','Alterna righe dell\'elenco comode e compatte'],

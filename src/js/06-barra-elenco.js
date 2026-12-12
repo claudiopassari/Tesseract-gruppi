@@ -14,7 +14,7 @@ $('#f-ruoli').addEventListener('click',e=>{const b=e.target.closest('[data-rk]')
 $$('.par>h2').forEach(h=>h.addEventListener('click',()=>{if(innerWidth<=760)h.parentElement.classList.toggle('coll')}));
 if(innerWidth<=760)$$('.par').forEach(p=>p.classList.add('coll'));
 $('#f-tipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt.tipo=b.dataset.v;rendiFratelli()}});
-$('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'?'per':'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
+$('#f-vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vistaEl=b.dataset.v==='per'||b.dataset.v==='fig'?b.dataset.v:'fam';LS.s('vistaElenco',vistaEl);rendiFratelli()});
 $('#f-prs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==='pers')return;applicaPreset(b.dataset.v)});
 let _cardPrev=modoCard();addEventListener('resize',()=>{const c=modoCard();if(c!==_cardPrev){_cardPrev=c;rendiFratelli()}});
 $('#f-pan').addEventListener('click',()=>{if(innerWidth<=1000)pannelloOv(!$('#detail').classList.contains('ov'));else comprimi()});
