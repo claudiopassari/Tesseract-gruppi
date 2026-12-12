@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Si lavora una sola versione per sessione, la prima non completata, nell'ordine sotto. Regole generali in `CLAUDE.md`. Una funzione nuova ha un test; una modifica ai dati aggiorna `tests/compatibilita.js`; una modifica alla fusione tra utenti aggiorna `tests/sincronizzazione.js`. Rischio: basso, medio, alto (stime a fiducia media).
+Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nell'ordine sotto; regola completa e condizioni di arresto in `CLAUDE.md`, «Piano di lavoro». Regole generali in `CLAUDE.md`. Una funzione nuova ha un test; una modifica ai dati aggiorna `tests/compatibilita.js`; una modifica alla fusione tra utenti aggiorna `tests/sincronizzazione.js`. Rischio: basso, medio, alto (stime a fiducia media).
 
 ## Ordine
 
@@ -15,6 +15,16 @@ Si lavora una sola versione per sessione, la prima non completata, nell'ordine s
 | **v0.66** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
 | **v0.67** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.68** | Portale dei membri. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
+
+## Lotti
+
+| Lotto | Versioni | Dopo il lotto |
+|---|---|---|
+| 1 (fatto) | v0.58 (vista Figli, luoghi, testo degli eventi), v0.59 (File e salvataggi, glossario) | — |
+| **2** | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
+| 3 | v0.62 (indirizzi e geocodifica automatica) e v0.63 (unione dei contatti) | prova a mano con circa 60 persone; v0.62 **stabile** |
+| 4 | v0.64 (marcatura e storico) e v0.65 (serie e mese) | prova a mano; v0.64 **stabile** |
+| da soli | v0.66 revisione grafica (prima si sceglie tra bozze), v0.67 cruscotto, v0.68 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
@@ -80,12 +90,13 @@ Un contatto aggiunto può essere in realtà l'integrazione di uno esistente (per
 
 ## Specifica: elenco come tabella a celle (v0.60 e v0.61)
 
-Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items-events.js`, `39-keyboard.js`, `37-appearance.js` per le descrizioni). Vale per la tabella dell'elenco su PC, in entrambe le viste (famiglie e persone); la vista a schede su telefono resta com'è. Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle, una per coniuge, attraversate dalle frecce come celle distinte.
+Modello: la tabella del pannello Item di VALICO (`src/js/13-items.js`, `15-items-events.js`, `39-keyboard.js`, `37-appearance.js` per le descrizioni). Vale per la tabella dell'elenco su PC, nelle viste «Famiglie» e «Membri»; nella vista «Figli» (v0.58, dati ricavati dal campo Figli dei genitori) solo cella attiva e frecce, senza modifica, che si fa nella scheda dei genitori. La vista a schede su telefono resta com'è. Una cella di una coppia con due valori (nome, sesso, telefono, nascita) ha due sottocelle, una per coniuge, attraversate dalle frecce come celle distinte.
 
 **v0.60, navigazione e modifica**
 - **Cella attiva**: un clic su una cella la rende attiva (bordo evidenziato) e seleziona la riga, senza entrare in modifica. La scheda laterale segue la riga attiva, come oggi.
 - **Frecce**: spostano la cella attiva; ← e → non cambiano la scheda mostrata. In modifica le frecce muovono il cursore nel testo, come in VALICO.
 - **Modifica**: Invio, F2, doppio clic o il primo carattere digitato (che sostituisce il contenuto) aprono la modifica della cella attiva. Le celle sì/no (Casa, Auto, ...) si cambiano con Spazio o Invio; le celle con elenco (Sesso, Frequenza) aprono l'elenco.
+- **F2** (deciso): dentro la tabella, con una cella attiva, F2 apre la modifica di quella cella e il gestore della tabella ferma l'evento; altrove F2 resta la scorciatoia della pagina Elenco (descrizione in `TIP_MAPPA`). Nessun conflitto: chi è nella tabella è già nell'Elenco.
 - **Conferma e uscita**: Invio conferma e passa alla riga sotto, Maiusc+Invio conferma e resta, Tab e Maiusc+Tab confermano e passano alla cella successiva o precedente, Esc annulla la modifica e ripristina il valore. Ogni conferma è una voce di Annulla (Ctrl+Z).
 - **Descrizioni**: ogni cella e ogni comando della tabella mostra la descrizione della v0.53 con la scorciatoia relativa.
 - **Celle sì/no**: oltre a Spazio, «s» imposta sì e «n» imposta no (in VALICO un carattere apre sempre la modifica del testo).

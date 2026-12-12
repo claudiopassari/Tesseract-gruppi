@@ -41,4 +41,8 @@ Modifiche che non cambiano il programma (test, documentazione, strumenti) non ca
 
 ## Piano di lavoro
 
-`TODO.md` contiene l'ordine delle versioni e le specifiche. Si lavora la prima versione non completata, una per sessione, e non si fa altro. A versione rilasciata si sposta la voce in «Fatto».
+`TODO.md` contiene l'ordine delle versioni, i **lotti** e le specifiche. Regola: **un lotto per comando**. Un lotto è una sequenza di versioni contigue che si eseguono di seguito, senza chiedere conferma tra l'una e l'altra; non si fa altro.
+
+- Ogni versione del lotto si rilascia da sola: build, tutti i test verdi, documenti (sezione «Versioni»), commit, push. Poi si passa alla successiva.
+- Ci si ferma e si chiede solo se: (1) un test fallisce e non si corregge senza cambiare la specifica; (2) un'ambiguità della specifica cambia il risultato; (3) serve una modifica del formato dei dati non prevista dalla specifica.
+- A versione rilasciata si toglie la riga da «Ordine», si aggiunge la voce in «Fatto» e si segna la specifica «(vX.Y, fatta)». A fine lotto si aggiorna «Lotti» in `TODO.md` e si riassume all'utente cosa è stato fatto e cosa resta da provare a mano.
