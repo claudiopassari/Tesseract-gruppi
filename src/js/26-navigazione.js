@@ -1,6 +1,6 @@
 /* ================= Navigazione, vista, tastiera ================= */
 const TAB=['fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
-const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano le persone'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte le persone hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
+const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
 function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
 document.body.classList.toggle('avanz',false);
 let ixT=0;
@@ -66,7 +66,7 @@ $('#ind').addEventListener('click',()=>salva('sov'));
 /* ---- Informazioni: revisione del software ---- */
 /* v0.59: glossario unico. Le etichette dell'interfaccia usano questi termini; i nomi interni (forza, escludi, dispS, ...) non cambiano. */
 const GLOSSARIO=[
-  ['Fratello','Ogni persona dell\'elenco della comunità (fratello o sorella).'],
+  ['Fratello','Ogni fratello dell\'elenco della comunità (fratello o sorella).'],
   ['Famiglia','Un fratello singolo oppure una coppia: nell\'elenco è una riga, nei sorteggi un\'unità che non si separa.'],
   ['Referente','Il fratello che guida un gruppo. Nel testo degli eventi è il primo nome del gruppo, seguito da «[ref.]».'],
   ['Idoneo come referente','Fratello che può fare da referente di un gruppo.'],
@@ -78,7 +78,7 @@ const GLOSSARIO=[
   ['Marcatura','Segnare come «Preparato nel ciclo» i fratelli di un gruppo che ha preparato.'],
   ['Frequenza','Quanto spesso il fratello partecipa: assiduo, regolare, saltuario, occasionale; «Ha lasciato» e «Salito al Padre» lo escludono dai sorteggi.']];
 $('#btn-info').addEventListener('click',()=>modale(`<div class="row" style="margin-bottom:.8rem">${LOGO}<div><h2 style="margin:0">Tesseract</h2><div class="mut" style="font-size:.85rem">Versione ${SW_VER} · ${SW_DATA}</div></div></div>
-  <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione delle persone della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>
+  <p style="margin:.3rem 0 .7rem;line-height:1.5">Gestione dei fratelli della comunità: elenco, mappa, sorteggio dei gruppi e calendario.</p>
   <p style="margin:.3rem 0 .7rem;line-height:1.5"><b>Autore:</b> Claudio Passari</p>
   <details class="glos" id="inf-glos"><summary>Glossario</summary><dl>${GLOSSARIO.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>
   <p class="mut" style="margin:.3rem 0 1rem;font-size:.8rem;line-height:1.5"><b>Riservatezza e diritti.</b> © 2026 Claudio Passari. Tutti i diritti riservati. Il codice è visibile perché pubblicato, ma non è concesso in licenza: copia, modifica e ridistribuzione sono vietate senza autorizzazione dell'autore. L'uso è gratuito e revocabile. I dati restano nel Drive di chi accede: l'autore non li raccoglie e non vi ha accesso; chi usa il programma è responsabile dei dati che vi inserisce. Il programma è fornito «così com'è».</p>

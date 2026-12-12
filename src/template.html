@@ -106,7 +106,7 @@
       <div class="tools r1" id="f-r1">
         <div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="f-q" placeholder="Cerca per nome, cognome, via o figli"></div>
         <button class="btn sm" id="f-filtri" type="button" aria-expanded="false" title="Filtri" aria-label="Filtri"><svg class="i s"><use href="#i-filter"/></svg><span class="bl">Filtri</span><span class="nb" id="f-nfilt" hidden></span></button>
-        <button class="btn sm" id="f-nuovo" type="button" title="Nuova persona" aria-label="Nuova persona"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
+        <button class="btn sm" id="f-nuovo" type="button" title="Nuovo fratello" aria-label="Nuovo fratello"><svg class="i s"><use href="#i-plus"/></svg><span class="bl">Nuovo</span></button>
         <button class="btn sm" id="f-altro" type="button" title="Altri comandi" aria-label="Altri comandi" aria-haspopup="true" aria-expanded="false"><svg class="i s"><use href="#i-more"/></svg><span class="nb nbq" id="f-ncompl" hidden></span></button>
         <div class="amenu" id="f-amenu" hidden role="menu">
           <div class="ah">Elenco</div>
@@ -114,12 +114,12 @@
           <button class="btn sm" id="f-tasti" type="button" title="Scorciatoie da tastiera della tabella: cella attiva, modifica, selezione"><svg class="i s"><use href="#i-grid"/></svg><span class="bl">Tasti dell'elenco</span></button>
           <button class="btn sm" id="f-comp" type="button" title="Compleanni del mese"><svg class="i s"><use href="#i-cal"/></svg><span class="bl">Compleanni</span></button>
           <button class="btn sm" id="f-compl" type="button" title="Campi mancanti o da verificare, scheda per scheda"><svg class="i s"><use href="#i-search"/></svg><span class="bl">Completezza dei dati…</span><span class="nb nbq" id="f-ncompl-m" hidden></span></button>
-          <button class="btn sm" id="f-unione" type="button" title="Cerca schede che potrebbero essere la stessa persona (stesso telefono o email, nome simile) e propone di unirle; decidi tu"><svg class="i s"><use href="#i-search"/></svg><span class="bl">Cerca doppioni…</span><span class="nb nbq" id="f-nunio" hidden></span></button>
+          <button class="btn sm" id="f-unione" type="button" title="Cerca schede che potrebbero essere lo stesso fratello (stesso telefono o email, nome simile) e propone di unirle; decidi tu"><svg class="i s"><use href="#i-search"/></svg><span class="bl">Cerca doppioni…</span><span class="nb nbq" id="f-nunio" hidden></span></button>
           <button class="btn sm" id="f-csv" type="button" title="Importa ed esporta (CSV)"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Importa ed esporta (CSV)</span></button>
           <div class="ah">Ciclo di preparazione</div>
           <button class="btn sm" id="f-azzciclo" type="button" title="Azzera il ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl">Azzera il ciclo di preparazione</span></button>
           <div class="ah">Raccolta dati</div>
-          <button class="btn sm" id="f-raccolta" type="button" title="Invia il modulo alle persone e ricevi le risposte"><svg class="i s"><use href="#i-share"/></svg><span class="bl">Raccolta dati dalle persone…</span></button>
+          <button class="btn sm" id="f-raccolta" type="button" title="Invia il modulo ai fratelli e ricevi le risposte"><svg class="i s"><use href="#i-share"/></svg><span class="bl">Raccolta dati dai fratelli…</span></button>
           <input type="file" id="f-mods" accept=".txt,text/plain" multiple hidden>
           <input type="file" id="f-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </div>
@@ -163,7 +163,7 @@
         <div class="tools" style="margin-bottom:.5rem"><div class="srch"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="m-q" placeholder="Cerca famiglia o via"></div></div>
         <button class="btn sm" id="m-geo" type="button" style="margin-bottom:.6rem" hidden>Georeferenzia indirizzi</button>
         <div class="lbl" style="margin:0 0 .3rem">Visibili sulla mappa</div>
-        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Persone</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
+        <div class="row" id="m-vis" style="margin-bottom:.6rem"><button class="chip on" data-vis="fr" type="button">Fratelli</button><button class="chip on" data-vis="lu" type="button">Luoghi di celebrazione</button></div>
         <div class="row" id="m-flags"><button class="chip" data-mf="casa" type="button"><svg class="i s"><use href="#i-home"/></svg>Casa</button><button class="chip" data-mf="auto" type="button"><svg class="i s"><use href="#i-car"/></svg>Auto</button></div>
         <div class="lbl" style="margin:.6rem 0 .3rem">Ruoli <span class="seg sm" id="m-rmode" style="margin-left:.4rem" title="Con più ruoli scelti: «Almeno uno» mostra chi ne ha almeno uno, «Tutti» chi li ha tutti"><button data-v="O" class="on" type="button">Almeno uno</button><button data-v="E" type="button">Tutti</button></span></div>
         <div class="row" id="m-ruoli"></div>
@@ -191,9 +191,9 @@
     <aside class="card par" id="par-sab">
       <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
       <h3>Composizione</h3>
-      <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due fratelli e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
-      <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche i fratelli con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
       <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo<small id="s-casa-n"></small></span></label>
@@ -201,13 +201,13 @@
       <label class="tg"><input type="checkbox" id="s-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
-      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare persone che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare fratelli che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
       <div id="s-abb-opz" hidden><div class="fld"><label for="s-orz">Orizzonte</label><select id="s-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
       <h3>Gruppo unico</h3>
-      <div class="fld"><label for="s-dim">Persone nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di una persona il numero indicato.</small></div>
+      <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
       <div class="fld"><label for="s-nser">Sorteggi in serie</label><input type="number" id="s-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 sorteggi consecutivi: ogni sorteggio evita, finché possibile, chi è già stato estratto nella serie, sia in modalità «Ciclo» sia in modalità «Libero». I gruppi si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
       <div class="fld adv"><label for="s-livf">Intensità: <b id="s-livfv">70%</b></label><input type="range" id="s-livf" min="0" max="100" value="70"></div>
@@ -219,9 +219,9 @@
     <aside class="card par" id="par-mar" hidden>
       <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-mar" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
       <h3>Composizione</h3>
-      <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due persone e non viene divisa.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due fratelli e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
-      <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche le persone con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche i fratelli con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
       <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo<small id="m-casa-n"></small></span></label>
@@ -229,10 +229,10 @@
       <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
-      <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>Le persone sono assegnate ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>I fratelli sono assegnate ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
       <div id="m-abb-opz" hidden><div class="fld"><label for="m-orz">Orizzonte</label><select id="m-orz"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36" selected>Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option></select></div><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Sabati e martedì</option><option value="sabato" data-inc="fonte-sab">Solo sabati</option><option value="martedi" data-inc="fonte-mar">Solo martedì</option></select><small class="mut" style="font-size:.76rem">Ogni evento pesa meno quanto più è vecchio, fino a zero al limite dell'orizzonte.</small></div></div>
       <h3>Distribuzione</h3>
-      <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Persone per gruppo</button></div>
+      <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
       <div class="fld"><label for="m-nser">Sorteggi in serie</label><input type="number" id="m-nser" min="1" max="10" value="1"><small class="mut" style="font-size:.76rem">Da 2 a 10 distribuzioni consecutive, una per settimana: ciascuna evita, finché possibile, gli abbinamenti di famiglie già fatti nella serie e i referenti già scelti. Le distribuzioni si pubblicano insieme.</small></div>
       <label class="tg adv"><input type="checkbox" id="m-liv" checked><span>Bilancia le frequenze tra i gruppi<small>Assidui e occasionali sono distribuiti in modo omogeneo; il referente è scelto preferibilmente tra i più presenti.</small></span></label>
@@ -244,7 +244,7 @@
         <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
         <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
         <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
-        <button class="btn" id="b-sost" type="button" title="Sostituisci una persona (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
+        <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
         <span class="sp"></span>
         <button class="btn" id="b-reg" type="button" title="Registra il gruppo nel ciclo di preparazione"><svg class="i s"><use href="#i-ck"/></svg><span class="bl t">Registra nel ciclo</span></button>
         <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
@@ -280,7 +280,7 @@
   <div class="abh">
     <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Sabato</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Martedì</span></button><button data-v="tutti" type="button">Entrambi</button></div>
     <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Fratelli</button></div>
-    <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per persona</button></div>
+    <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per fratello</button></div>
     <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto il periodo caricato</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
     <button class="btn" id="ab-ctl" type="button" title="Elenco degli eventi considerati ed esclusi">Controllo dati</button>
@@ -323,7 +323,7 @@
     <div class="card"><h2>Mappa</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi di celebrazione si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
       <label class="tg"><input type="checkbox" id="i-geo" checked><span>Georeferenzia automaticamente i nuovi indirizzi<small>Gli indirizzi aggiunti o modificati su questo dispositivo sono posizionati sulla mappa in sottofondo. Il testo dell'indirizzo, civico compreso, non viene mai modificato. Impostazione salvata su questo dispositivo.</small></span></label>
-      <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati delle persone.</div>
+      <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati dei fratelli.</div>
     </div>
     <div class="card"><h2>Ciclo di preparazione</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Quando il gruppo di preparazione e celebrazione è considerato «preparato» e il contatore del ciclo aumenta.</div>

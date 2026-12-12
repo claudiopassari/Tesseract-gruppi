@@ -1,7 +1,7 @@
 /* ---- File dati unico per account, riconciliazione e recupero dai backup (v0.42) ---- */
 const fmtBk=i=>{const d=new Date(i);return isNaN(d)?'':`${z2(d.getDate())}/${z2(d.getMonth()+1)}/${d.getFullYear()} ${z2(d.getHours())}:${z2(d.getMinutes())}`};
 const kbTxt=n=>n==null||n===''?'':(+n<1024?`${+n} B`:`${(+n/1024).toFixed(1).replace('.',',')} kB`);
-const nPers=n=>n==null?'persone non leggibili':`${n} ${n===1?'persona':'persone'}`;
+const nPers=n=>n==null?'fratelli non leggibili':`${n} ${n===1?'fratello':'fratelli'}`;
 const tipoBk=n=>/_sicurezza\.json$/.test(n||'')?'automatico di sicurezza':/_manuale\.json$/.test(n||'')?'manuale':/_duplicato\.json$/.test(n||'')?'file dati duplicato':RE_BKM.test(n||'')?'automatico mensile':'backup';
 async function spostaInBackup(f){const bk=await cartella('backup'),base=await cartella('dati'),d=new Date(f.modifiedTime||Date.now());
   const nome=`TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_duplicato.json`;
@@ -24,7 +24,7 @@ function bkDaLista(l){const m={};(l||[]).forEach(f=>{const k=bkChiave(f.name);if
 async function backupLista(){const bk=await cartella('backup'),l=await driveLista(`'${bk}' in parents and trashed=false and mimeType='application/json'`,'id,name,modifiedTime,size');bkDaLista(l);return l.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))}
 async function ripristinaBackup(f,j){
   try{if(!j)j=await driveLeggi(f.id)}catch(e){errore(e);return}
-  if(!j||!Array.isArray(j.persone)){toast('Il backup non contiene un elenco di persone di Tesseract.');return}
+  if(!j||!Array.isArray(j.persone)){toast('Il backup non contiene un elenco di fratelli di Tesseract.');return}
   const n=j.persone.length,cur=S.persone.length;
   if(!await conferma('Recupera da backup',`Il backup del ${fmtBk(f.modifiedTime)} (${nPers(n)}) sostituirà i dati correnti (${nPers(cur)}) e sarà salvato nel file dati.${cur?' Prima viene creato un backup di sicurezza dei dati correnti.':''}${n===0?' <b>Attenzione: il backup è vuoto.</b>':''}`,'Recupera'))return;
   chiudiHost();
@@ -53,7 +53,7 @@ async function apriDaDrive(){
   try{if(!await confermaScarto())return;const f=l.length>1?await riconciliaFile(l):l[0];await caricaDaDrive(f);registra('file','Aperto '+G.fileName);aggiornaIndicatore();toast('Aperto: '+G.fileName)}catch(er){errore(er)}}
 async function apriLocale(file){
   let j;try{j=JSON.parse(await file.text())}catch(e){toast('Il file non è un JSON valido.');return}
-  if(!j||!Array.isArray(j.persone)){toast('Il file non contiene un elenco di persone di Tesseract.');return}
+  if(!j||!Array.isArray(j.persone)){toast('Il file non contiene un elenco di fratelli di Tesseract.');return}
   if(G.stato==='google'&&!G.fitt){
     if(!await conferma('Apri dal dispositivo','Il contenuto del file sostituirà i dati correnti e sarà salvato subito su Drive nel file di lavoro. Prima viene creato un backup di sicurezza. Continuare?','Sostituisci'))return;
     chiudiHost();try{await backupSicurezza('prima di aprire '+file.name)}catch(e){errore(e);toast('Backup di sicurezza non riuscito: file non aperto.');return}
@@ -79,7 +79,7 @@ setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMens
 async function caricaDemo(silent,n){
   if(G.stato==='google'){toast('Con l\'account Google collegato i dati dimostrativi non sono disponibili.');return false}
   if(!silent&&(S.persone.length||G.sporco)){if(!await conferma('Carica dati dimostrativi','I dati attualmente in memoria saranno sostituiti da dati fittizi, che non vengono mai salvati. Il file originale non viene modificato. Continuare?','Carica'))return false}
-  init(n>20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} persone): non vengono salvati.`);return true}
+  init(n>20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} fratelli): non vengono salvati.`);return true}
 /* ---- Avvio e uscita ---- */
 async function avviaGoogle(){
   let lista=await fileDati();let nuovo=false,vuoto=false;

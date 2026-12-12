@@ -1,4 +1,4 @@
-// v0.64: maschera di inserimento rapido («+ Nuovo»). Solo dati dimostrativi; nessuna rete.
+// v0.65: maschera di inserimento a passi («+ Nuovo»). Solo dati dimostrativi; nessuna rete.
 'use strict';
 const { contatore, apri, esegui } = require('./lib');
 const c = contatore();
@@ -11,92 +11,119 @@ esegui(c, async browser => {
   const n0 = await ev(() => window.__tesseract.S.persone.length);
   const riempi = async o => { for (const [k, v] of Object.entries(o)) await page.fill(`#ins-w [data-c="${k}"]`, v); };
   const msg = () => ev(() => { const e = document.getElementById('ins-e'); return e.hidden ? '' : e.textContent; });
+  const campi = () => ev(() => [...document.querySelectorAll('#ins-body [data-c]')].map(x => x.dataset.c).join(','));
+  const avanti = () => page.click('#ins-w [data-a="avanti"]');
+  const lista = () => ev(() => [...document.querySelectorAll('#ins-l li')].map(x => x.textContent));
 
-  // ---- Apertura ----
+  // ---- Apertura: prima la scelta Famiglia o Singolo ----
   await page.click('#f-nuovo');
-  c.ok(await ev(() => !!document.getElementById('ins-w') && /Nuova persona/.test(document.querySelector('#ins-w h2').textContent)), '«+ Nuovo» apre la maschera');
-  c.ok(await ev(() => document.querySelector('#ins-tipo .on').dataset.t === 'fam'), 'tipo predefinito: Famiglia');
-  c.ok(await ev(() => [...document.querySelectorAll('#ins-w [data-c]')].map(x => x.dataset.c).join(',') === 'fam_cognome,indirizzo,casa,auto,figli,m_nome,m_tel,m_nasc,f_nome,f_cognome,f_tel,f_nasc'), 'Famiglia: campi nell\'ordine del modulo');
-  c.ok(await ev(() => document.activeElement && document.activeElement.dataset.c === 'fam_cognome'), 'il primo campo ha il fuoco');
+  c.ok(await ev(() => !!document.getElementById('ins-w')), '«+ Nuovo» apre la maschera');
+  c.ok(await ev(() => document.querySelectorAll('#ins-body [data-s]').length === 2 && document.querySelectorAll('#ins-body [data-c]').length === 0), 'primo passo: solo la scelta Famiglia o Singolo');
   c.ok(await ev(() => document.querySelectorAll('.modal.ntf, #np-n').length === 0), 'la vecchia finestra «Nuova persona» non si apre');
+  c.ok(await ev(() => /Nessuno ancora/.test(document.getElementById('ins-l').textContent)), 'colonna degli inseriti: vuota all\'inizio');
 
-  // ---- Obbligatori e controlli ----
-  await page.click('#ins-ok');
-  c.ok(/cognome della famiglia/.test(await msg()), 'senza cognome: bloccato ' + await msg());
-  await riempi({ fam_cognome: 'Provetti' });
-  await page.click('#ins-ok');
-  c.ok(/almeno il nome/.test(await msg()), 'senza nomi: bloccato');
-  await riempi({ m_nome: 'Aldo', m_nasc: '31/02/1980' });
-  await page.click('#ins-ok');
-  c.ok(/Data di nascita/.test(await msg()) && await ev(() => document.activeElement.dataset.c === 'm_nasc'), 'data non valida: bloccato, fuoco sul campo');
-  c.ok(await ev(n => window.__tesseract.S.persone.length === n, n0), 'nulla è stato salvato dai tentativi bloccati');
+  // ---- Famiglia: comuni, marito, moglie, figli, riepilogo ----
+  await page.click('#ins-body [data-s="fam"]');
+  c.ok(await campi() === 'fam_cognome,indirizzo,casa,auto', 'passo 1: dati comuni ' + await campi());
+  c.ok(await ev(() => document.activeElement.dataset.c === 'fam_cognome'), 'il primo campo ha il fuoco');
+  await avanti();
+  c.ok(/cognome della famiglia/.test(await msg()), 'senza cognome: non si prosegue');
+  await riempi({ fam_cognome: 'Provetti', indirizzo: 'Via Prova 1, Città' });
+  await avanti();
+  c.ok(await campi() === 'm_nome,m_tel,m_nasc', 'passo 2: marito');
+  await riempi({ m_nome: 'Aldo', m_tel: '3331112233', m_nasc: '31/02/1980' });
+  await avanti();
+  c.ok(/Data di nascita/.test(await msg()) && await campi() === 'm_nome,m_tel,m_nasc', 'data non valida: si resta nel passo, con il messaggio');
+  await riempi({ m_nasc: '12/03/1980' });
+  await avanti();
+  c.ok(await campi() === 'f_nome,f_cognome,f_tel,f_nasc', 'passo 3: moglie');
+  await riempi({ f_nome: 'Bruna', f_nasc: '05/06/1982' });
+  await avanti();
+  c.ok(await campi() === 'c_nome,c_nasc', 'passo 4: figli, uno alla volta');
+  await riempi({ c_nome: 'Carlo', c_nasc: '01/01/2015' });
+  await page.click('#ins-w [data-a="figlio"]');
+  c.ok(await ev(() => /Già indicati:.*Carlo \(01\/01\/2015\)/.test(document.querySelector('.ins-fl').textContent) && !document.querySelector('[data-c="c_nome"]').value), '«Aggiungi un altro figlio»: il primo è registrato, i campi si svuotano');
+  await riempi({ c_nome: 'Dora' });
+  await avanti();
+  c.ok(await ev(() => /Carlo/.test(document.getElementById('ins-body').textContent) && /Dora/.test(document.getElementById('ins-body').textContent) && !!document.querySelector('[data-a="altro"]')), 'riepilogo con entrambi i figli e i due comandi di salvataggio');
+  c.ok(await ev(n => window.__tesseract.S.persone.length === n, n0), 'nulla è stato salvato prima della conferma');
 
-  // ---- Salva e nuovo, in serie: famiglia con coppia, indirizzo e figli ----
-  await riempi({ m_nasc: '12/03/1980', m_tel: '3331112233', f_nome: 'Bruna', f_nasc: '05/06/1982', indirizzo: 'Via Prova 1, Città', figli: 'Carlo (01/01/2015)' });
-  await page.click('#ins-sn');
-  const a = await ev(n => { const T = window.__tesseract, S = T.S, ps = S.persone.slice(); const m = ps.find(p => p.nome === 'Aldo' && p.cognome === 'Provetti'), f = ps.find(p => p.nome === 'Bruna');
+  // ---- Salva e aggiungi un altro: si torna alla scelta ----
+  await page.click('#ins-w [data-a="altro"]');
+  const a = await ev(n => { const S = window.__tesseract.S, ps = S.persone.slice(); const m = ps.find(p => p.nome === 'Aldo' && p.cognome === 'Provetti'), f = ps.find(p => p.nome === 'Bruna');
     return { n: ps.length - n, coppia: !!m && !!f && m.coppiaId != null && m.coppiaId === f.coppiaId, ses: m && m.sesso + f.sesso, f: f && [f.cognome, f.indirizzo, f.figli, f.casa, f.auto, f.nasc], m: m && [m.tel, m.nasc] }; }, n0);
-  c.ok(a.n === 2 && a.coppia && a.ses === 'MF', 'famiglia: due persone in coppia (marito e moglie) ' + JSON.stringify(a));
-  c.ok(JSON.stringify(a.f) === JSON.stringify(['Provetti', 'Via Prova 1, Città', 'Carlo (01/01/2015)', true, true, '05/06/1982']), 'dati comuni su entrambi, cognome della moglie dalla famiglia: ' + JSON.stringify(a.f));
+  c.ok(a.n === 2 && a.coppia && a.ses === 'MF', 'famiglia: due persone in coppia ' + JSON.stringify(a));
+  c.ok(JSON.stringify(a.f) === JSON.stringify(['Provetti', 'Via Prova 1, Città', 'Carlo (01/01/2015), Dora', true, true, '05/06/1982']), 'dati comuni e figli su entrambi: ' + JSON.stringify(a.f));
   c.ok(a.m[0] === '3331112233' && a.m[1] === '12/03/1980', 'telefono e nascita del marito');
-  c.ok(await ev(() => !!document.getElementById('ins-w') && document.activeElement.dataset.c === 'fam_cognome' && [...document.querySelectorAll('#ins-w input[data-c]')].every(x => !x.value)), 'Salva e nuovo: maschera svuotata, fuoco sul primo campo');
-  c.ok(await ev(() => /Inseriti in questa serie: 1 · ultimo: Aldo Provetti e Bruna Provetti/.test(document.getElementById('ins-c').textContent)), 'contatore della serie e ultimo inserito');
-  c.ok(await ev(() => document.querySelector('#ins-tipo .on').dataset.t === 'fam'), 'la scelta Famiglia si conserva');
+  c.ok(await ev(() => !!document.getElementById('ins-w') && document.querySelectorAll('#ins-body [data-s]').length === 2), 'dopo «Salva e aggiungi un altro» si torna alla scelta Famiglia o Singolo');
+  c.ok((await lista()).length === 1 && /Aldo e Bruna Provetti|Aldo Provetti e Bruna Provetti/.test((await lista())[0]) && /2 figli/.test((await lista())[0]), 'colonna degli inseriti: la famiglia salvata ' + JSON.stringify(await lista()));
 
-  // Invio passa al campo successivo; Ctrl+Invio vale «Salva e nuovo».
-  await page.focus('#ins-w [data-c="fam_cognome"]');
+  // ---- Famiglia con la sola moglie; Invio passa al campo successivo; Indietro conserva ----
+  await page.keyboard.press('f');
+  c.ok(await campi() === 'fam_cognome,indirizzo,casa,auto', 'tasto F: sceglie Famiglia');
   await page.keyboard.type('Seriali'); await page.keyboard.press('Enter');
   c.ok(await ev(() => document.activeElement.dataset.c === 'indirizzo'), 'Invio: passa al campo successivo');
-  await page.focus('#ins-w [data-c="f_nome"]');
-  await page.keyboard.type('Elsa');
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  c.ok(await campi() === 'm_nome,m_tel,m_nasc', 'Invio sull\'ultimo campo: passo successivo');
+  await avanti();
+  await avanti();
+  c.ok(/almeno il nome/.test(await msg()), 'né marito né moglie: non si prosegue');
+  await page.fill('#ins-w [data-c="f_nome"]', 'Elsa');
+  await page.click('#ins-w [data-a="indietro"]');
+  await page.click('#ins-w [data-a="avanti"]');
+  c.ok(await ev(() => document.querySelector('[data-c="f_nome"]').value === 'Elsa'), 'Indietro e Avanti conservano i dati');
+  await avanti();
+  await avanti();
+  c.ok(await ev(() => !!document.querySelector('[data-a="salva"]')), 'senza figli si arriva al riepilogo');
   await page.keyboard.press('Control+Enter');
-  c.ok(await ev(() => { const p = window.__tesseract.S.persone.find(x => x.nome === 'Elsa'); return !!p && p.cognome === 'Seriali' && p.coppiaId == null && p.sesso === 'F'; }), 'Ctrl+Invio: salva e riparte; solo la moglie: persona singola');
-  c.ok(await ev(() => /Inseriti in questa serie: 2/.test(document.getElementById('ins-c').textContent)), 'contatore a 2');
+  c.ok(await ev(() => { const p = window.__tesseract.S.persone.find(x => x.nome === 'Elsa'); return !!p && p.cognome === 'Seriali' && p.coppiaId == null && p.sesso === 'F' && p.figli === ''; }), 'Ctrl+Invio nel riepilogo: salva; solo la moglie, senza coppia');
+  c.ok((await lista()).length === 2, 'colonna degli inseriti: due voci');
 
-  // ---- Singolo ----
-  await page.click('#ins-tipo [data-t="sing"]');
-  c.ok(await ev(() => [...document.querySelectorAll('#ins-w [data-c]')].map(x => x.dataset.c).join(',') === 's_nome,s_cognome,s_sesso,s_tel,s_nasc,indirizzo,casa,auto,figli'), 'Singolo: campi nell\'ordine del modulo');
+  // ---- Singolo: un solo fratello ----
+  await page.click('#ins-body [data-s="sing"]');
+  c.ok(await campi() === 's_nome,s_cognome,s_sesso,s_tel,s_nasc,indirizzo,casa,auto', 'Singolo: un solo fratello, nessun passo per figli');
+  await avanti();
+  c.ok(/Nome e cognome/.test(await msg()), 'singolo senza nome: non si prosegue');
   await riempi({ s_nome: 'Carla', s_cognome: 'Soli' });
   await page.selectOption('#ins-w [data-c="s_sesso"]', 'F');
-  await page.click('#ins-sn');
+  await avanti();
+  await page.click('#ins-w [data-a="altro"]');
   c.ok(await ev(() => { const p = window.__tesseract.S.persone.find(x => x.nome === 'Carla'); return !!p && p.coppiaId == null && p.sesso === 'F' && p.casa && p.auto; }), 'singolo salvato, senza coppia');
-  c.ok(await ev(() => document.querySelector('#ins-tipo .on').dataset.t === 'sing'), 'la scelta Singolo si conserva nella serie');
 
-  // ---- Doppione: avvisa e permette di inserire comunque ----
+  // ---- Nessun controllo dei doppioni nella maschera; la proposta di unione arriva dopo ----
+  await page.click('#ins-body [data-s="sing"]');
   await riempi({ s_nome: 'Carla', s_cognome: 'Soli' });
-  await page.click('#ins-ok');
-  c.ok(/Esiste già una persona con questo nome e cognome/.test(await msg()) && await ev(() => !!document.getElementById('ins-w')), 'doppione: avviso, la maschera resta aperta');
-  c.ok(await ev(() => window.__tesseract.S.persone.filter(x => x.nome === 'Carla').length === 1), 'doppione: non ancora inserito');
-  await page.click('#ins-ok');
-  c.ok(await ev(() => !document.getElementById('ins-w') && window.__tesseract.S.persone.filter(x => x.nome === 'Carla').length === 2), 'doppione: inserito alla seconda conferma, maschera chiusa');
-
-  // Il controllo dei doppioni della v0.63 vale anche per l'inserimento rapido.
+  await avanti();
+  await page.click('#ins-w [data-a="salva"]');
+  c.ok(await ev(() => !document.getElementById('ins-w') && window.__tesseract.S.persone.filter(x => x.nome === 'Carla').length === 2), 'doppione: nessun blocco né conferma, inserito e maschera chiusa');
   await page.waitForTimeout(900);
   c.ok(await ev(() => window.__tesseract.UN.prop.length >= 1 && window.__tesseract.daFare().some(x => x.id === 'unioni')), 'doppione inserito: proposta di unione tra le cose da fare');
 
-  // ---- Fine serie: la lista mostra l'ultima persona; ogni salvataggio è annullabile ----
-  c.ok(await ev(() => { const T = window.__tesseract, p = T.S.persone.filter(x => x.nome === 'Carla').pop(); return T.S.selId === p.id && !!document.querySelector(`#f-tab tr[data-id="${p.id}"]`); }), 'a fine serie la persona inserita è selezionata nell\'elenco');
+  // ---- Fine serie: la lista mostra l'ultimo inserito; ogni salvataggio è annullabile ----
+  c.ok(await ev(() => { const T = window.__tesseract, p = T.S.persone.filter(x => x.nome === 'Carla').pop(); return T.S.selId === p.id && !!document.querySelector(`#f-tab tr[data-id="${p.id}"]`); }), 'a fine serie la persona inserita per ultima è selezionata nella lista');
   const nTot = await ev(() => window.__tesseract.S.persone.length);
   await ev(() => window.__tesseract.annullaDati());
   c.ok(await ev(n => window.__tesseract.S.persone.length === n - 1, nTot), 'Ctrl+Z annulla un solo salvataggio della serie');
   await ev(() => window.__tesseract.annullaDati());
   c.ok(await ev(() => !window.__tesseract.S.persone.some(x => x.nome === 'Carla')) && await ev(() => window.__tesseract.S.persone.some(x => x.nome === 'Elsa')), 'gli altri salvataggi restano annullabili uno per volta');
-  c.ok(await ev(() => window.__tesseract.S.registro.filter(r => /Inserimento rapido/.test(r.m)).length >= 4), 'una voce di registro per salvataggio');
+  c.ok(await ev(() => window.__tesseract.S.registro.filter(r => /Inserimento: /.test(r.m)).length >= 4), 'una voce di registro per salvataggio');
 
-  // ---- Esc e Annulla: con dati scritti chiede conferma ----
+  // ---- Esc e Chiudi: con dati scritti chiede conferma ----
   await page.click('#f-nuovo');
+  await page.keyboard.press('f');
   await page.keyboard.type('Bozza');
   await page.keyboard.press('Escape');
   c.ok(await ev(() => !!document.getElementById('ins-w')) && /dati non salvati/.test(await msg()), 'Esc con dati scritti: chiede conferma');
   await page.keyboard.press('Escape');
   c.ok(await ev(() => !document.getElementById('ins-w') && !window.__tesseract.S.persone.some(x => x.cognome === 'Bozza')), 'seconda pressione: chiude senza salvare');
   await page.click('#f-nuovo');
+  c.ok(await ev(() => /Nessuno ancora/.test(document.getElementById('ins-l').textContent)), 'una nuova sessione riparte con la colonna vuota');
   await page.keyboard.press('Escape');
-  c.ok(await ev(() => !document.getElementById('ins-w')), 'Esc con la maschera vuota: chiude subito');
+  c.ok(await ev(() => !document.getElementById('ins-w')), 'Esc senza dati: chiude subito');
 
   // ---- Il completamento dell'indirizzo non tocca la persona selezionata ----
   const sel = await ev(() => { const T = window.__tesseract, p = T.S.persone[0]; T.S.selId = p.id; return [p.id, p.lat, p.lng, p.indirizzo]; });
-  await page.click('#f-nuovo');
+  await page.click('#f-nuovo'); await page.click('#ins-body [data-s="sing"]');
   await ev(() => { const i = document.querySelector('#ins-w [data-c="indirizzo"]'); i.focus(); i.value = 'Via Ignota 7'; const T = window.__tesseract; T.acMostra(i, [{ t: 'Via Ignota, 20100 Milano', lat: 1.5, lng: 2.5 }]); T.acScegli(0); });
   const dopo = await ev(() => ({ v: document.querySelector('#ins-w [data-c="indirizzo"]').value, g: document.querySelector('#ins-w [data-c="indirizzo"]')._geo, p: (p => [p.id, p.lat, p.lng, p.indirizzo])(window.__tesseract.S.byId.get(window.__tesseract.S.selId)) }));
   c.ok(dopo.v === 'Via Ignota 7, 20100 Milano' && dopo.g === null, 'completamento: il civico digitato resta nel testo; posizione non assegnata (solo via): ' + dopo.v);

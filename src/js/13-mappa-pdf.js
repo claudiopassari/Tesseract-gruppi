@@ -50,7 +50,7 @@ function modComp(o){
   L.forEach(e=>Object.assign(e,compOcc(e,oggi,'anno')));
   const cn=(a,b)=>a.cog.localeCompare(b.cog,'it')||a.nome.localeCompare(b.nome,'it');
   L.sort(o.ord==='cog'?(a,b)=>cn(a,b)||a.d.m-b.d.m||a.d.g-b.d.g:(a,b)=>a.d.m-b.d.m||a.d.g-b.d.g||cn(a,b));
-  const rel=e=>e.t==='f'?'Persona':'Figlio di '+e.genit;
+  const rel=e=>e.t==='f'?'Fratello':'Figlio di '+e.genit;
   const body=[];let mc=-1;
   L.forEach(e=>{if(o.ord!=='cog'&&e.d.m!==mc){mc=e.d.m;body.push({g:MESI_IT[mc-1]})}
     body.push([`${e.d.g} ${MESI_IT[e.d.m-1].toLowerCase()}`,`${e.cog} ${e.nome}`,rel(e),...(o.eta?[e.eta!=null?String(e.eta):'-']:[])])});
@@ -60,50 +60,67 @@ function modComp(o){
     note:o.eta?[`L'età indicata è quella che si compie nell'anno ${y}; «-» indica che l'anno di nascita non è noto.`]:[],
     coda:senza.length?`Senza data di nascita (${senza.length}): `+senza.map(e=>e.t==='f'?`${e.cog} ${e.nome}`:`${e.nome} ${e.cog} (figlio di ${e.genit})`).join('; ')+'.':'',
     piede:'Documento riservato: contiene dati personali',vuoto:!L.length}}
+/* v0.65: colonne dell'esportazione dell'elenco, tutte selezionabili. [chiave nell'opzione, intestazione, larghezza, predefinita, descrizione] */
+const PDF_COL=[['tel','Telefono',19,true],['ind','Indirizzo',24,true],['fig','Figli',20,true],['ruo','Ruoli',16,true],['nas','Date di nascita',14,false,'Anche dei figli, se indicate.'],
+  ['ses','Sesso',9,false],['eta','Età',9,false],['liv','Frequenza',17,false],['casa','Casa',9,false,'Disponibilità della casa per i gruppi.'],['auto','Auto',9,false],['prec','Preparazioni precedenti',14,false],['cont','Contatore',12,false,'Preparazioni nel periodo considerato dal programma.']];
 function modElenco(o){
   const inc=p=>o.ina||p.livello>=1;
   const F=famiglie().map(f=>({f,ps:f.ps.filter(inc)})).filter(x=>x.ps.length);
   F.sort((a,b)=>a.ps[0].cognome.localeCompare(b.ps[0].cognome,'it')||a.ps[0].nome.localeCompare(b.ps[0].nome,'it'));
-  const cols=[['N.',4,()=>''],['Famiglia',20,null],...(o.tel?[['Telefono',19,null]]:[]),...(o.ind?[['Indirizzo',24,null]]:[]),...(o.fig?[['Figli',20,null]]:[]),...(o.ruo?[['Ruoli',16,null]]:[]),...(o.nas?[['Nascita',14,null]]:[])];
+  const att=PDF_COL.filter(c=>o[c[0]]);
+  const cols=[['N.',4],['Famiglia',20],...att.map(c=>[c[1],c[2]])];
   const st=p=>p.livello===0?' (salito al Padre)':p.livello<0?' (ha lasciato)':'';
+  /* Un valore per fratello: se i coniugi hanno valori uguali una sola riga, altrimenti «Nome: valore». */
+  const per=(ps,fn)=>{const v=ps.map(p=>[p,String(fn(p)==null?'':fn(p))]).filter(x=>x[1]);if(!v.length)return '';
+    if(v.length===ps.length&&new Set(v.map(x=>x[1])).size===1)return v[0][1];return v.map(([p,s])=>(ps.length>1?p.nome+': ':'')+s).join('\n')};
+  const CELLA={
+    tel:(f,ps)=>{const tp=ps.filter(p=>p.tel);return tp.length>1&&new Set(tp.map(p=>p.tel)).size>1?tp.map(p=>`${p.nome}: ${p.tel}`).join('\n'):(tp[0]?tp[0].tel:'')},
+    ind:(f,ps)=>f.ind||(ps.find(p=>p.indirizzo)||{}).indirizzo||'',
+    fig:f=>parseFigli(f.ps.map(p=>p.figli).find(Boolean)).map(c=>c.nome+(o.nas&&c.d?` (${fmtNasc(c.d)})`:'')).join(', '),
+    ruo:(f,ps)=>ps.map(p=>{const r=RUOLI.filter(([k])=>p.ruoli[k]).map(([k,s,tt])=>k==='carisma'&&p.carismaNota?`${tt} (${p.carismaNota})`:tt);return r.length?(ps.length>1?p.nome+': ':'')+r.join(', '):''}).filter(Boolean).join('\n'),
+    nas:(f,ps)=>ps.map(p=>{const d=p.nasc?nascParse(p.nasc):null;const s=d?fmtNasc(d):(p.nasc||'');return s?(ps.length>1?p.nome+' ':'')+s:''}).filter(Boolean).join('\n'),
+    ses:(f,ps)=>per(ps,p=>p.sesso==='M'?'M':p.sesso==='F'?'F':''),
+    eta:(f,ps)=>per(ps,p=>{const e=etaP(p);return e==null?'':e}),
+    liv:(f,ps)=>per(ps,p=>{const l=LIV.find(x=>x[0]===p.livello);return l?l[1]:p.livello<0?'Ha lasciato':'Salito al Padre'}),
+    casa:(f,ps)=>per(ps,p=>p.casa?'sì':'no'),auto:(f,ps)=>per(ps,p=>p.auto?'sì':'no'),
+    prec:(f,ps)=>per(ps,p=>p.prec),cont:(f,ps)=>per(ps,p=>cont(p))};
   let np=0;
   const body=F.map(({f,ps},i)=>{np+=ps.length;
     const lab=ps.map((p,k)=>(k>0&&p.cognome===ps[0].cognome?p.nome:`${p.cognome} ${p.nome}`)+st(p)).join(' e ');
-    const tp=ps.filter(p=>p.tel),tel=tp.length>1&&new Set(tp.map(p=>p.tel)).size>1?tp.map(p=>`${p.nome}: ${p.tel}`).join('\n'):(tp[0]?tp[0].tel:'');
-    const ind=f.ind||(ps.find(p=>p.indirizzo)||{}).indirizzo||'';
-    const fig=parseFigli(f.ps.map(p=>p.figli).find(Boolean)).map(c=>c.nome+(o.nas&&c.d?` (${fmtNasc(c.d)})`:'')).join(', ');
-    const ruo=ps.map(p=>{const r=RUOLI.filter(([k])=>p.ruoli[k]).map(([k,s,tt])=>k==='carisma'&&p.carismaNota?`${tt} (${p.carismaNota})`:tt);return r.length?(ps.length>1?p.nome+': ':'')+r.join(', '):''}).filter(Boolean).join('\n');
-    const nas=ps.map(p=>{const d=p.nasc?nascParse(p.nasc):null;const s=d?fmtNasc(d):(p.nasc||'');return s?(ps.length>1?p.nome+' ':'')+s:''}).filter(Boolean).join('\n');
-    return [String(i+1),lab,...(o.tel?[tel]:[]),...(o.ind?[ind]:[]),...(o.fig?[fig]:[]),...(o.ruo?[ruo]:[]),...(o.nas?[nas]:[])]});
+    return [String(i+1),lab,...att.map(c=>CELLA[c[0]](f,ps))]});
   const com=String(S.impost.comunita||'').trim();
-  return {titolo:'Elenco della comunità'+(com?' '+com:''),sotto:`${F.length} famiglie · ${np} persone · emesso il ${dataOggiIt()}${o.ina?' · comprende anche chi è salito al Padre o ha lasciato':''}`,orient:'l',head:cols.map(c=>c[0]),w:cols.map(c=>c[1]),body,note:[],coda:'',
+  return {titolo:'Elenco della comunità'+(com?' '+com:''),sotto:`${F.length} famiglie · ${np} fratelli · emesso il ${dataOggiIt()}${o.ina?' · comprende anche chi è salito al Padre o ha lasciato':''}`,orient:'l',head:cols.map(c=>c[0]),w:cols.map(c=>c[1]),body,note:[],coda:'',
     piede:'Documento riservato: contiene dati personali, non diffondere',vuoto:!F.length}}
 const tgl=(id,on,tx,sm)=>`<label class="tg"><input type="checkbox" id="${id}"${on?' checked':''}><span>${tx}${sm?`<small>${sm}</small>`:''}</span></label>`;
 function apriPdfComp(){
   const sel=(id,v)=>`<select id="${id}">${MESI_IT.map((x,i)=>`<option value="${i}"${i===v?' selected':''}>${x}</option>`).join('')}</select>`;
   modale(`<div class="pdfo"><h2>Compleanni in PDF</h2><h3>Periodo</h3><div class="row"><span>dal</span>${sel('pc-da',compMese)}<span>al</span>${sel('pc-a',compMese)}<button class="btn sm" id="pc-y" type="button">Anno intero</button></div>
-  <h3>Persone incluse</h3>${tgl('pc-fr',compFil!=='fi','Persone')}${tgl('pc-fi',compFil!=='fr','Figli','I figli sono quelli indicati nella scheda dei genitori, con la data di nascita tra parentesi.')}
+  <h3>Fratelli inclusi</h3>${tgl('pc-fr',compFil!=='fi','Fratelli')}${tgl('pc-fi',compFil!=='fr','Figli','I figli sono quelli indicati nella scheda dei genitori, con la data di nascita tra parentesi.')}
   <h3>Ordinamento</h3><div class="row"><select id="pc-o"><option value="data">Per data (raggruppati per mese)</option><option value="cog">Per cognome</option></select></div>
   <h3>Contenuto</h3>${tgl('pc-e',true,'Mostra l\'età che si compie','Indicata solo se l\'anno di nascita è noto.')}
-  <p class="mut" style="font-size:.8rem;margin-top:.8rem">Formato A4 verticale, con titolo, data di emissione e numero di pagina. In fondo sono elencate le persone prive di data di nascita.</p>
+  <p class="mut" style="font-size:.8rem;margin-top:.8rem">Formato A4 verticale, con titolo, data di emissione e numero di pagina. In fondo sono elencate i fratelli prive di data di nascita.</p>
   <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="pc-go" type="button">Crea PDF</button></div></div>`,h=>{
     $('#pc-y',h).addEventListener('click',()=>{$('#pc-da',h).value='0';$('#pc-a',h).value='11'});
     $('#pc-go',h).addEventListener('click',()=>{
       let da=+$('#pc-da',h).value,a=+$('#pc-a',h).value;if(da>a)[da,a]=[a,da];
       const o={da,a,fr:$('#pc-fr',h).checked,fi:$('#pc-fi',h).checked,ord:$('#pc-o',h).value,eta:$('#pc-e',h).checked};
-      if(!o.fr&&!o.fi){toast('Selezionare almeno una categoria di persone.');return}
+      if(!o.fr&&!o.fi){toast('Selezionare almeno una categoria di fratelli.');return}
       const M=modComp(o);if(M.vuoto&&!M.coda){toast('Nessun compleanno nel periodo scelto.');return}
       chiudiHost();creaDoc(M,`tesseract-compleanni-${bollo()}.pdf`)})})}
 function apriPdfElenco(){
-  modale(`<div class="pdfo"><h2>Elenco della comunità in PDF</h2><p class="mut" style="font-size:.84rem;margin:.2rem 0 .4rem">Una riga per famiglia, in ordine alfabetico; i coniugi sono riuniti. Formato A4 orizzontale, adatto alla stampa.</p>
-  <h3>Colonne</h3>${tgl('pe-tel',true,'Telefono')}${tgl('pe-ind',true,'Indirizzo')}${tgl('pe-fig',true,'Figli')}${tgl('pe-ruo',true,'Ruoli')}${tgl('pe-nas',false,'Date di nascita','Anche dei figli, se indicate.')}
-  <h3>Persone incluse</h3>${tgl('pe-ina',false,'Includi chi è salito al Padre o ha lasciato','Per impostazione predefinita sono esclusi.')}
-  <p class="mut" style="font-size:.8rem;margin-top:.8rem">Il documento contiene dati personali: disattivare le colonne non necessarie prima di distribuirlo.</p>
+  const sv=LS.g('pdfElenco',{}),on=c=>sv[c[0]]!=null?!!sv[c[0]]:c[3];
+  modale(`<div class="pdfo"><h2>Elenco dei fratelli in PDF</h2><p class="mut" style="font-size:.84rem;margin:.2rem 0 .4rem">Una riga per famiglia, in ordine alfabetico; i coniugi sono riuniti. Formato A4 orizzontale, adatto alla stampa.</p>
+  <h3>Colonne</h3><div class="row" style="gap:.4rem;margin-bottom:.3rem"><button class="btn sm" id="pe-tutte" type="button">Tutte</button><button class="btn sm" id="pe-nessuna" type="button">Nessuna</button></div>${PDF_COL.map(c=>tgl('pe-'+c[0],on(c),c[1],c[4])).join('')}
+  <h3>Fratelli inclusi</h3>${tgl('pe-ina',false,'Includi chi è salito al Padre o ha lasciato','Per impostazione predefinita sono esclusi.')}
+  <p class="mut" style="font-size:.8rem;margin-top:.8rem">Il documento contiene dati personali: disattivare le colonne non necessarie prima di distribuirlo. La scelta delle colonne è ricordata su questo dispositivo.</p>
   <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="pe-go" type="button">Crea PDF</button></div></div>`,h=>{
+    const tutte=v=>PDF_COL.forEach(c=>{$('#pe-'+c[0],h).checked=v});
+    $('#pe-tutte',h).addEventListener('click',()=>tutte(true));$('#pe-nessuna',h).addEventListener('click',()=>tutte(false));
     $('#pe-go',h).addEventListener('click',()=>{
-      const g=i=>$('#'+i,h).checked,o={tel:g('pe-tel'),ind:g('pe-ind'),fig:g('pe-fig'),ruo:g('pe-ruo'),nas:g('pe-nas'),ina:g('pe-ina')};
-      const M=modElenco(o);if(M.vuoto){toast('Nessuna persona da elencare.');return}
-      chiudiHost();creaDoc(M,`tesseract-elenco-comunita-${bollo()}.pdf`)})})}
+      const o={ina:$('#pe-ina',h).checked};PDF_COL.forEach(c=>{o[c[0]]=$('#pe-'+c[0],h).checked});
+      const M=modElenco(o);if(M.vuoto){toast('Nessun fratello da elencare.');return}
+      const s={};PDF_COL.forEach(c=>{s[c[0]]=o[c[0]]});LS.s('pdfElenco',s);
+      chiudiHost();creaDoc(M,`tesseract-elenco-fratelli-${bollo()}.pdf`)})})}
 const etichetta=(t,a)=>{const d=document.createElement('div');d.className='pinlbl';d.innerHTML=`<b>${esc(t)}</b>${a?`<small>${esc(a)}</small>`:''}`;return d};
 const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:false,fam:[],lug:[],
   webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}},
@@ -164,7 +181,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
 function rendiMapLista(){
   const fam=Mappa.pronto&&Mappa.fam.length?Mappa.fam:famiglieAttive();
   const l=S.mapVis.fr?fam.filter(f=>Mappa.filtrata(f)):[];const nvis=l.filter(f=>!MAPH.has(f.key)).length;
-  $('#m-lista').innerHTML=(l.length?`<div class="mselbar"><button class="btn sm" data-mall="1" type="button">Seleziona tutto</button><button class="btn sm" data-mnone="1" type="button">Deseleziona tutto</button><small class="mut" title="Spunta per mostrare un nome sulla mappa. Maiusc + clic: intervallo. Ctrl + clic: selezione multipla (se tutti sono visibili, mostra solo quello scelto).">${nvis} di ${l.length} sulla mappa</small></div>`:'')+l.map(f=>{const [c,t]=Mappa.colore(f);return `<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><label class="mck" title="Mostra sulla mappa (Maiusc: intervallo; Ctrl: selezione multipla)"><input type="checkbox" data-vk="${f.key}"${MAPH.has(f.key)?'':' checked'}><span></span></label><span class="av" style="background:${c};color:${t}">${f.ps.length}</span><div><b>${esc(unitLabelF(f))}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`}).join('')||`<div class="vuoto">${S.mapVis.fr?(S.persone.length?'Nessun risultato.':'Nessuna persona nell\'elenco.'):'Persone nascoste dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
+  $('#m-lista').innerHTML=(l.length?`<div class="mselbar"><button class="btn sm" data-mall="1" type="button">Seleziona tutto</button><button class="btn sm" data-mnone="1" type="button">Deseleziona tutto</button><small class="mut" title="Spunta per mostrare un nome sulla mappa. Maiusc + clic: intervallo. Ctrl + clic: selezione multipla (se tutti sono visibili, mostra solo quello scelto).">${nvis} di ${l.length} sulla mappa</small></div>`:'')+l.map(f=>{const [c,t]=Mappa.colore(f);return `<div class="mapitem${S.mapSel===f.key?' sel':''}" data-k="${f.key}"><label class="mck" title="Mostra sulla mappa (Maiusc: intervallo; Ctrl: selezione multipla)"><input type="checkbox" data-vk="${f.key}"${MAPH.has(f.key)?'':' checked'}><span></span></label><span class="av" style="background:${c};color:${t}">${f.ps.length}</span><div><b>${esc(unitLabelF(f))}</b><small>${f.ind?esc(f.ind):'senza indirizzo'}${f.lat==null&&f.ind?' · senza posizione':''}</small></div></div>`}).join('')||`<div class="vuoto">${S.mapVis.fr?(S.persone.length?'Nessun risultato.':'Nessun fratello nell\'elenco.'):'Fratelli nascosti dalla mappa. <button class="btn sm" data-mostra="fr" type="button">Mostra</button>'}</div>`;
   const senza=fam.filter(f=>f.lat==null&&f.ind.trim()).length+S.luoghi.filter(x=>x.lat==null&&x.ind.trim()).length,g=$('#m-geo');g.hidden=!senza;if(!g.disabled)g.textContent=`Georeferenzia indirizzi (${senza})`;
   const d=$('#m-det');
   if(S.mapSel&&S.mapSel[0]==='L'){const lu=S.luoghi.find(x=>'L'+x.id===S.mapSel);

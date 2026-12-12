@@ -121,7 +121,7 @@ async function acCerca(q){const m=S.impost.mappa,k=encodeURIComponent(m.chiave||
   else{const j=await get(`https://photon.komoot.io/api/?q=${e}&limit=10${c?`&lat=${c.lat}&lon=${c.lng}&location_bias_scale=0.5`:''}`);
     l=(j.features||[]).filter(f=>f.properties&&f.geometry).map(f=>{const p=f.properties,via=p.street||(p.osm_key==='highway'?p.name:''),nome=p.street?p.name:(p.osm_key==='highway'?'':p.name);return {t:comp(nome,via,p.housenumber,p.postcode,p.city||p.district||p.county),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],it:p.countrycode==='IT'}})}
   const v=new Set();l=l.filter(x=>x.t&&!v.has(x.t)&&v.add(x.t));return [...l.filter(x=>x.it),...l.filter(x=>!x.it)].slice(0,6)}
-/* Il civico scritto dalla persona non si perde: se il suggerimento scelto non lo ha, si reinserisce dopo la via. */
+/* Il civico scritto dal fratello non si perde: se il suggerimento scelto non lo ha, si reinserisce dopo la via. */
 function acConCivico(dig,sug){const P=geoParti(dig),Q=geoParti(sug);if(!P.civ||Q.civ||!Q.via)return null;return [Q.via+' '+P.civ,Q.resto].filter(Boolean).join(', ')}
 function acMostra(inp,l){acChiudi();if(!l.length)return;AC.inp=inp;AC.items=l;const b=document.createElement('div');b.className='acbox';b.setAttribute('role','listbox');
   b.innerHTML=l.map((x,i)=>`<button type="button" role="option" data-i="${i}">${esc(x.t)}</button>`).join('')+'<div class="acfn">Suggerimenti da un servizio esterno di geocodifica</div>';

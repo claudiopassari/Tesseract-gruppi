@@ -54,7 +54,7 @@ function genera(n){
 }
 
 
-/* v0.56: variante con più persone (?demo=60), per provare il programma alla scala reale (60-70 persone).
+/* v0.56: variante con più fratelli (?demo=60), per provare il programma alla scala reale (60-70 fratelli).
    Famiglie e singoli generati con una casualità ripetibile e separata da quella del calendario, così i primi
    20 restano identici. Solo dati inventati: telefoni +39 000…, email @example.com, numeri civici casuali.
    Pochi difetti voluti (commentati «DIFETTO»), in proporzione a quelli dei primi 20. */

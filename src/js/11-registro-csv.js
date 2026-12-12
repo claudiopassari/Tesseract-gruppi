@@ -30,15 +30,15 @@ const XCOLS=[
  {k:'figli',h:'Figli',w:44},
  {k:'prec',h:'Preparazioni precedenti',w:14,al:'c'}];
 const hintCol=c=>({
- id:'Numero progressivo, utile per ordinare l\'elenco. Lasciare vuoto per una nuova persona.',
+ id:'Numero progressivo, utile per ordinare l\'elenco. Lasciare vuoto per una nuovo fratello.',
  nome:'Nome di battesimo. Obbligatorio.',cognome:'Cognome. Obbligatorio.',sesso:'M oppure F.',
  coppia:'Solo per i coniugi: scrivere lo stesso testo (ad esempio «Rossi») nelle due righe. Vuoto per i singoli.',
- telefono:'Numero di telefono (facoltativo).',email:'Indirizzo email della persona (facoltativo). Ciascun coniuge ha il proprio.',indirizzo:'Via, numero civico, CAP e città: serve per la mappa. Per i coniugi è lo stesso.',
+ telefono:'Numero di telefono (facoltativo).',email:'Indirizzo email del fratello (facoltativo). Ciascun coniuge ha il proprio.',indirizzo:'Via, numero civico, CAP e città: serve per la mappa. Per i coniugi è lo stesso.',
  nasc:'GG/MM/AAAA, oppure GG/MM se l\'anno non è noto.',
  livello:'Scegliere dall\'elenco: '+LIV.map(l=>l[1]).join(', ')+'.',
  ruoli:'Uno o più ruoli separati da «+». Ruoli: '+RUOLI.map(r=>r[2]).join(', ')+'.',
  casa:'sì se mette a disposizione la casa. Vuoto = no.',auto:'sì se dispone di un\'automobile. Vuoto = no.',
- escludi:'Sempre escluso: sì perché la persona non sia mai sorteggiata. Vuoto = no.',forza:'Sempre incluso: sì perché la persona entri in ogni sorteggio. Vuoto = no.',
+ escludi:'Sempre escluso: sì perché il fratello non sia mai sorteggiata. Vuoto = no.',forza:'Sempre incluso: sì perché il fratello entri in ogni sorteggio. Vuoto = no.',
  idoneo:'sì se può fare da referente di un gruppo. Vuoto = no.',
  dispS:'Disponibile per il sorteggio Gruppo unico ('+incNome('sab')+'): sì o no. Vuoto = sì.',
  dispM:'Disponibile per il sorteggio Distribuzione ('+incNome('mar')+'): sì o no. Vuoto = sì.',
@@ -88,7 +88,7 @@ function csvLeggiRighe(righe){
     if(l.length===1)avvisi.push(`Famiglia «${k}»: una sola riga, trattata come singolo.`);
     else if(l.length>2)avvisi.push(`Famiglia «${k}»: ${l.length} righe con lo stesso valore, abbinate a due a due nell'ordine del file${l.length%2?' (l\'ultima resta singola)':''}.`);
     for(let i=0;i+1<l.length;i+=2){nc++;l[i].coppiaId=l[i+1].coppiaId=nc;if(l[i].sesso&&l[i].sesso===l[i+1].sesso)ss.push(k)}});
-  {if(ss.length)avvisi.push(`${ss.length} coppie con persone dello stesso sesso (${ss.slice(0,3).join('; ')}): verificare il sesso dopo l'importazione.`)}
+  {if(ss.length)avvisi.push(`${ss.length} coppie con fratelli dello stesso sesso (${ss.slice(0,3).join('; ')}): verificare il sesso dopo l'importazione.`)}
   if(ncp)avvisi.unshift(`${ncp} righe con due nomi separati da «e» sono state trasformate in coppie (ruoli e dati comuni applicati a entrambi).`+(doppi?` In ${doppi} casi il sesso non era deducibile dai nomi: assunti marito e moglie.`:' Il sesso è dedotto dai nomi: da verificare.'));
   if(emErr.length)avvisi.push(`Email dal formato non valido (importate comunque, da verificare) alle righe ${emErr.slice(0,10).join(', ')}${emErr.length>10?'…':''}.`);
   if(emSc)avvisi.push(`${emSc} righe con due nomi avevano un'email: non è stata importata, perché ogni coniuge ha la propria.`);
@@ -105,9 +105,9 @@ function applicaImport(nuovi,modo,cols){
     let nx=Math.max(0,...S.persone.map(p=>p.id),...nuovi.map(p=>p.id))+1;nuovi.forEach(n=>{if(!n.id)n.id=nx++});S.persone=nuovi}
   else{nuovi.forEach(n=>{delete n._id});const ex=new Set(S.persone.map(chiaveP));let nx=nuovoId(),off=S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0),sal=0;const mp=new Map();
     nuovi.forEach(n=>{if(ex.has(chiaveP(n))){sal++;return}n.id=nx++;if(n.coppiaId!=null){if(!mp.has(n.coppiaId))mp.set(n.coppiaId,++off);n.coppiaId=mp.get(n.coppiaId)}S.persone.push(n)});
-    if(sal)toast(`${sal} persone già presenti sono state saltate.`)}
+    if(sal)toast(`${sal} fratelli già presenti sono stati saltati.`)}
   S.persone.forEach(p=>{if(p.coppiaId!=null&&S.persone.filter(q=>q.coppiaId===p.coppiaId).length!==2)p.coppiaId=null});
   const du=unicitaRuoli();sincronizzaCoppie();
-  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} persone`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
+  ordina();riindicizza();S.selId=null;S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();modificato(`Importazione da file (${modo}): ${nuovi.length} fratelli`);rendiFratelli();rendiDettaglio();rendiBoard('sab');rendiBoard('mar');
   if(du)toast('Responsabile e vice duplicati nel file: mantenuto il primo di ciascuno.')}
 function scarica(nome,testo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}

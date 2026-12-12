@@ -32,7 +32,7 @@ $('#f-figli').addEventListener('click',()=>{conFigli=!conFigli;LS.s('conFigli',c
 
 /* ---- Completezza dei dati (v0.51): campi mancanti o da verificare, scheda per scheda. Avvio manuale, nessuna finestra automatica. ---- */
 const COMPL_LIV=[['grave','Grave'],['imp','Importante'],['utile','Utile'],['dubbi','Da verificare']];
-/* [id, livello, etichetta, campo della scheda, ambito: p = persona, f = famiglia] */
+/* [id, livello, etichetta, campo della scheda, ambito: p = fratello, f = famiglia] */
 const COMPL_CAMPI=[['nome','grave','Nome','nome','p'],['cognome','grave','Cognome','cognome','p'],
   ['sesso','imp','Sesso (singolo)','sesso','p'],['tel','imp','Telefono','tel','p'],['ind','imp','Indirizzo','indirizzo','f'],['geo','dubbi','Indirizzo non ancora sulla mappa','indirizzo','f'],
   ['nasc','utile','Data di nascita','nasc','p'],['anno','utile','Anno di nascita','nasc','p'],['email','utile','Email','email','p'],

@@ -1,5 +1,5 @@
 /* ---- v0.63: unione dei contatti simili. Il programma propone, l'utente decide. ----
-   Dati nel file: S.unite = [{da,a}] (la persona «da» è stata unita ad «a»: l'identificativo eliminato resta risolvibile ovunque compaia,
+   Dati nel file: S.unite = [{da,a}] (il fratello «da» è stata unita ad «a»: l'identificativo eliminato resta risolvibile ovunque compaia,
    anche negli eventi del calendario, che stanno su Google e non vengono riscritti) e S.respinti = ['a-b'] (coppie dichiarate diverse).
    Il resto (proposte in attesa) è solo di sessione e si ricalcola con «Cerca doppioni». ---- */
 const UN={noti:new Set(),prop:[],t:0,dlg:null};
@@ -23,7 +23,7 @@ function unRimappaEv(e,m){m=m||unAlias();if(!e||!(e.unita||e.gruppi||e.orig))ret
   if(cl.unita)e.unita=cl.unita;if(cl.gruppi)e.gruppi=cl.gruppi;
   e.membri=e.unita?e.unita.flat():(e.gruppi||[]).flatMap(g=>g.unita).flat()}
 function unRimappaTutti(){const m=unAlias();S.eventi.forEach(e=>unRimappaEv(e,m))}
-/* ---- Confronto di due persone ---- */
+/* ---- Confronto di due fratelli ---- */
 const unN=s=>nrm(s);
 function unLev(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>1)return 2;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
@@ -36,7 +36,7 @@ function unNomeSim(a,b){a=unN(a);b=unN(b);if(!a||!b)return null;if(a===b)return 
 const unCogEq=(a,b)=>{a=unN(a).replace(/ /g,'');b=unN(b).replace(/ /g,'');return !!a&&a===b};
 function unGenere(p,q){return !p.sesso||!q.sesso||p.sesso===q.sesso}
 const unVuota=p=>!unN(p.nome)&&!unN(p.cognome);
-/* null se le due persone non sono candidate; altrimenti {liv:'forte'|'media', deb, motivi}. Mai tra i coniugi della stessa coppia. */
+/* null se le due fratelli non sono candidate; altrimenti {liv:'forte'|'media', deb, motivi}. Mai tra i coniugi della stessa coppia. */
 function unConfronta(p,q){if(!p||!q||p.id===q.id)return null;if(p.coppiaId!=null&&p.coppiaId===q.coppiaId)return null;if(unVuota(p)||unVuota(q)||!unGenere(p,q))return null;
   const mot=[];let forte=false,media=false;
   const tp=normNum(p.tel),tq=normNum(q.tel);if(tp&&tq&&tp===tq){forte=true;mot.push('stesso telefono')}
@@ -47,9 +47,9 @@ function unConfronta(p,q){if(!p||!q||p.id===q.id)return null;if(p.coppiaId!=null
   let deb=false;const ia=unN(p.indirizzo),ib=unN(q.indirizzo);
   if(ia&&ia===ib){deb=true;mot.push('stesso indirizzo')}else if(p.lat!=null&&q.lat!=null&&Math.abs(p.lat-q.lat)<1e-5&&Math.abs(p.lng-q.lng)<1e-5){deb=true;mot.push('stesse coordinate')}
   return {liv:forte?'forte':'media',deb,motivi:mot}}
-/* Tutte le coppie candidate tra due gruppi di persone (xs contro tutte le altre se ys è omesso). */
+/* Tutte le coppie candidate tra due gruppi di fratelli (xs contro tutte le altre se ys è omesso). */
 function unCerca(xs,ys){const out=new Map();(ys||S.persone).forEach(y=>xs.forEach(x=>{if(x===y)return;const k=unChiave(x.id,y.id);if(out.has(k)||unRespinto(x.id,y.id))return;const c=unConfronta(x,y);if(c)out.set(k,{a:Math.min(x.id,y.id),b:Math.max(x.id,y.id)})}));return [...out.values()]}
-/* Proposte ancora valide (le persone esistono, non respinte, ancora simili): sparisce da sola quando il problema è risolto. */
+/* Proposte ancora valide (i fratelli esistono, non respinte, ancora simili): sparisce da sola quando il problema è risolto. */
 function unValide(){UN.prop=UN.prop.filter(x=>{const p=S.byId.get(x.a),q=S.byId.get(x.b);return p&&q&&!unRespinto(x.a,x.b)&&unConfronta(p,q)});return UN.prop}
 function unAvviso(){let n=0;try{n=unValide().length}catch(e){}
   if(!n){avviso('unioni');return}
@@ -102,14 +102,14 @@ function unDlg(c,inv,sc0){const st=unStato(c,inv);if(sc0)Object.keys(sc0).forEac
     <div class="mut" style="font-size:.84rem;margin-bottom:.5rem">Scheda tenuta: <b>${esc(nomeC(K))}</b> (${esc(fam(K))}), perché ${esc(st.mot)}. Verrà eliminata: ${esc(nomeC(R))} (${esc(fam(R))}). <button class="lk" type="button" id="un-inv">Inverti</button></div>
     ${righe?`<div class="un-sc"><table class="unt"><thead><tr><th>Campo</th><th>Tieni da ${esc(nomeC(K))}</th><th>Prendi da ${esc(nomeC(R))}</th><th></th></tr></thead><tbody>${righe}</tbody></table></div>`:'<div class="mut" style="margin:.4rem 0">I dati compilati coincidono.</div>'}
     ${righeUg?`<details class="un-ug"><summary>Dati uguali (${ug.length})</summary><table class="unt"><tbody>${righeUg}</tbody></table></details>`:''}
-    <div class="row" style="justify-content:space-between;margin-top:.8rem;flex-wrap:wrap;gap:.4rem"><div class="row"><button class="btn" id="un-no" type="button" title="Le due schede restano e la proposta non si ripresenta">Non sono la stessa persona</button></div><div class="row"><button class="btn" id="un-x" type="button">Chiudi</button><button class="btn pri" id="un-ok" type="button" title="Unisce le due schede; si annulla con Ctrl+Z">Unisci</button></div></div></div>`,h=>{
+    <div class="row" style="justify-content:space-between;margin-top:.8rem;flex-wrap:wrap;gap:.4rem"><div class="row"><button class="btn" id="un-no" type="button" title="Le due schede restano e la proposta non si ripresenta">Non sono lo stesso fratello</button></div><div class="row"><button class="btn" id="un-x" type="button">Chiudi</button><button class="btn pri" id="un-ok" type="button" title="Unisce le due schede; si annulla con Ctrl+Z">Unisci</button></div></div></div>`,h=>{
     const leggi=()=>{$$('input[type=radio]:checked',h).forEach(i=>{st.sc[i.name.slice(3)]=i.value})};
     $('#un-inv',h).addEventListener('click',()=>{leggi();unDlg(c,!st.inv)});
     $('#un-x',h).addEventListener('click',()=>{UN.dlg=null;chiudiHost()});
     $('#un-no',h).addEventListener('click',()=>{UN.dlg=null;unRespingi(c.a,c.b);unProssima()});
     $('#un-ok',h).addEventListener('click',async()=>{leggi();const b=$('#un-ok',h);b.disabled=true;const ok=await unUnisci(st.K.id,st.R.id,st.sc);if(!ok){b.disabled=false;return}unProssima()})})}
 function unProssima(){chiudiHost();const v=unValide();if(v.length)unDlg(v[0]);else unAvviso()}
-function unRespingi(a,b){const k=unChiave(a,b);if(!S.respinti.includes(k))S.respinti.push(k);const p=S.byId.get(a),q=S.byId.get(b);UN.prop=UN.prop.filter(x=>!(x.a===a&&x.b===b));modificato(`Proposta di unione respinta: ${p?nomeC(p):a} e ${q?nomeC(q):b} non sono la stessa persona`);unAvviso();aggNotifiche()}
+function unRespingi(a,b){const k=unChiave(a,b);if(!S.respinti.includes(k))S.respinti.push(k);const p=S.byId.get(a),q=S.byId.get(b);UN.prop=UN.prop.filter(x=>!(x.a===a&&x.b===b));modificato(`Proposta di unione respinta: ${p?nomeC(p):a} e ${q?nomeC(q):b} non sono lo stesso fratello`);unAvviso();aggNotifiche()}
 /* ---- Unione ---- */
 function unApplicaCampi(K,R,sc){
   Object.entries(sc).forEach(([k,v])=>{if(v==='k')return;
@@ -134,7 +134,7 @@ async function unUnisci(idK,idR,sc){const K=S.byId.get(idK),R=S.byId.get(idR);if
   sincronizzaCoppie();unicitaRuoli();ordina();riindicizza();
   S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();S.sel=null;S.selId=K.id;
   unRimappaTutti();UN.prop=UN.prop.filter(x=>x.a!==R.id&&x.b!==R.id);UN.noti.delete(R.id);
-  {const sp=S.persone.find(q=>q!==K&&K.coppiaId!=null&&q.coppiaId===K.coppiaId);if(sp&&sp.sesso&&sp.sesso===K.sesso)avv=(avv?avv+' ':'')+'La coppia risulta ora formata da due persone dello stesso sesso: verificare il sesso.'}
+  {const sp=S.persone.find(q=>q!==K&&K.coppiaId!=null&&q.coppiaId===K.coppiaId);if(sp&&sp.sesso&&sp.sesso===K.sesso)avv=(avv?avv+' ':'')+'La coppia risulta ora formata da due fratelli dello stesso sesso: verificare il sesso.'}
   modificato(`Unione di contatti: ${nR} unito a ${nK}`);registra('dati',`Identificativo ${R.id} sostituito da ${K.id} negli eventi del calendario e nei gruppi`);
   renderSicuro();unAvviso();aggNotifiche();toast(`Unione completata: ${nR} unito a ${nK}. Ctrl+Z annulla.`);if(avv)toast(avv);return true}
 /* ---- Comando «Cerca doppioni» ---- */

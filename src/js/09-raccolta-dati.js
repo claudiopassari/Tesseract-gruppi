@@ -1,13 +1,13 @@
-/* ---- Raccolta dati dalle persone (v0.45): un solo pannello per inviare e ricevere ---- */
+/* ---- Raccolta dati dai fratelli (v0.45): un solo pannello per inviare e ricevere ---- */
 const rdVoce=(id,tit,desc)=>`<button class="rdi" id="${id}" type="button"><span class="rdt">${tit}</span><small>${desc}</small></button>`;
 function apriRaccoltaDati(){
   const on=raccOk(),r=S.impost.racc;
   const stato=()=>!on?'Link online non collegato (facoltativo): le altre modalità funzionano senza alcun programma esterno.':!r.codice?'Link online collegato. La raccolta non è ancora stata aperta.':raccTesto(r);
-  modale(`<h2>Raccolta dati dalle persone</h2>
+  modale(`<h2>Raccolta dati dai fratelli</h2>
     <div class="note" style="margin:.4rem 0 .6rem"><svg class="i s"><use href="#i-info"/></svg><span id="rd-st">${esc(stato())}</span></div>
     <h3 class="rdh">Invia</h3>
     <div class="rdl">
-      ${rdVoce('rd-msg','Messaggio a una persona','Prepara il testo con i campi da compilare, da inviare per WhatsApp, SMS o email.')}
+      ${rdVoce('rd-msg','Messaggio a un fratello','Prepara il testo con i campi da compilare, da inviare per WhatsApp, SMS o email.')}
       ${rdVoce('rd-link','Copia il link del modulo','Pagina web del modulo: si apre da qualsiasi telefono, anche iPhone. Chi compila ti rimanda un file o un testo. Include le istruzioni da inviare e, se vuoi, il tuo numero per aprire la chat.')}
       ${rdVoce('rd-file','Scarica il modulo (file)','Per chi non riesce ad aprire il link: il file si compila sul telefono e restituisce un file di testo. Include il testo delle istruzioni da inviare prima.')}
       ${on?rdVoce('rd-onl','Raccolta online…','Apri o chiudi la raccolta, imposta la scadenza, copia il link: le risposte arrivano da sole.'):rdVoce('rd-inst','Collega il link online (facoltativo)…','Richiede di installare una sola volta un piccolo programma nell\'account Google della comunità.')}

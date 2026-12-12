@@ -6,7 +6,7 @@ $('#m-luobtn').addEventListener('click',()=>{$('#m-luomod').hidden=false;rendiLu
 $('#m-luomod-ok').addEventListener('click',()=>{$('#m-luomod').hidden=true;Mappa.sporca=true;Mappa.mostra()});
 $('#m-luomod').addEventListener('click',e=>{if(e.target.id==='m-luomod')$('#m-luomod-ok').click()});
 /* v0.54: testi informativi lunghi delle pagine, mostrati come descrizione di un'icona «i» (barra di stato; su telefono nella barra dei comandi). */
-const NOTA_LAV="Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le persone bloccate restano al loro posto nei sorteggi successivi.";
+const NOTA_LAV="Trascina i nomi da un gruppo all'altro, oppure su un altro nome per scambiarli. Con Ctrl o Maiusc più clic selezioni più nomi e li sposti insieme; su telefono usa il menu del nome (Aggiungi alla selezione, Sposta in…). Le fratelli bloccati restano al loro posto nei sorteggi successivi.";
 const iNota=t=>`<button type="button" class="ib-i" data-tip="${esc(t)}" aria-label="${esc(t)}">${ic('info','s')}</button>`;
 function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)return;const sep='<span class="sep">\u00b7</span>';let h='';
   switch(S.tab){
@@ -14,7 +14,7 @@ function aggInfo(){rendiAvvisi();const ib=$('#ib-pag');if(!ib||innerWidth<=760)r
     case 'sorteggio':{if(innerWidth<=1000){h='<span class="sp"></span>'+iNota(NOTA_LAV);break}const s=bEl(S.mode).querySelector('.bsum');h=(s?s.innerHTML:'Nessun sorteggio effettuato.')+'<span class="sp"></span><span>'+riepCompatto(S.mode)+'</span>'+iNota(NOTA_LAV);break}
     case 'calendario':h=($('#c-stato').textContent?'<span>'+esc($('#c-stato').textContent)+'</span>':'')+($('#c-nota').textContent.trim()?iNota($('#c-nota').textContent.trim()):'');break;
     case 'abbinamenti':h=$('#ab-info').innerHTML;break;
-    case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa delle persone e dei luoghi della celebrazione.')+'</span>';break;
+    case 'mappa':h='<span>'+esc($('#mapmsg').textContent||'Mappa dei fratelli e dei luoghi della celebrazione.')+'</span>';break;
     default:h='<span>Tesseract '+SW_VER+'</span>'}
   if(ib._h!==h){ib._h=h;ib.innerHTML=h}}
 {let t=0;const sch=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;aggInfo()})};
@@ -35,7 +35,7 @@ $$('.ixb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();apriCas
 $('#b-reg').addEventListener('click',()=>{const b=S.board.sab;if(!b)return;if(b.reg)annullaCiclo(b);else registraCiclo(boardSab())});
 $('#f-azzciclo').addEventListener('click',async()=>{$('#f-amenu').hidden=true;$('#f-altro').setAttribute('aria-expanded','false');
   const n=S.persone.filter(p=>p.ciclo).length;
-  const r=await chiediScelta('Azzerare il ciclo?',`Il ciclo riparte da zero: oggi ${n} persone risultano già preparate.`,[['si','Azzera','pri'],['annulla','Annulla']]);if(r!=='si')return;
+  const r=await chiediScelta('Azzerare il ciclo?',`Il ciclo riparte da zero: oggi ${n} fratelli risultano già preparate.`,[['si','Azzera','pri'],['annulla','Annulla']]);if(r!=='si')return;
   S.persone.forEach(p=>{p.ciclo=0});modificato('Ciclo di preparazione azzerato','ciclo');rendiFratelli();rendiDettaglio();aggIxD()});
 /* ---- v0.17: Mappa, filtri e visibilita' per nome ---- */
 $('#m-ruoli').innerHTML=RUOLI.map(([k,sg,t])=>`<button class="chip" data-rk="${k}" type="button" aria-pressed="false">${t}</button>`).join('');

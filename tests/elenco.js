@@ -18,7 +18,7 @@ esegui(c, async browser => {
 
   // Annulla: nessuna modifica.
   await apri();
-  ok(await page.locator('#host .modal h2', { hasText: 'Elimina persona' }).count() === 1, 'finestra di conferma aperta');
+  ok(await page.locator('#host .modal h2', { hasText: 'Elimina fratello' }).count() === 1, 'finestra di conferma aperta');
   const testo = await page.locator('#host .modal p').innerText();
   const nomi = await page.evaluate(([a, b]) => { const { S } = window.__tesseract; return [S.byId.get(a), S.byId.get(b)].map(p => p.nome + ' ' + p.cognome); }, ids);
   ok(testo.includes(nomi[0]) && testo.includes(nomi[1]) && /coppia viene sciolta/.test(testo), 'il testo nomina la persona e il coniuge: ' + testo);

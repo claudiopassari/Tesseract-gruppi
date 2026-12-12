@@ -30,7 +30,7 @@ function matrice(c,D,V){
   const mai=new Map(V.map(v=>[v.k,V.filter(w=>w.k!==v.k&&!pv(D,v.k,w.k)).length])),ord=V.slice();
   if(AB.ord==='mai')ord.sort((a,b)=>mai.get(b.k)-mai.get(a.k)||a.l.localeCompare(b.l,'it'));
   let mx=1;D.par.forEach(v=>{if(v>mx)mx=v});
-  let h=`<table class="abt"><thead><tr><th class="ab-c0 ab-r"></th><th class="ab-n" title="Gruppi in cui è presente">Gr.</th><th class="ab-n" title="Persone con cui non ha mai preparato">Mai</th>${ord.map(v=>`<th class="ab-h" title="${esc(v.l)}"><span>${esc(v.c)}</span></th>`).join('')}</tr></thead><tbody>`;
+  let h=`<table class="abt"><thead><tr><th class="ab-c0 ab-r"></th><th class="ab-n" title="Gruppi in cui è presente">Gr.</th><th class="ab-n" title="Fratelli con cui non ha mai preparato">Mai</th>${ord.map(v=>`<th class="ab-h" title="${esc(v.l)}"><span>${esc(v.c)}</span></th>`).join('')}</tr></thead><tbody>`;
   ord.forEach(r=>{const z=mai.get(r.k);h+=`<tr><th class="ab-r" data-k="${esc(r.k)}" title="Dettaglio di ${esc(r.l)}">${esc(r.l)}</th><td class="ab-n">${D.cnt.get(r.k)||0}</td><td class="ab-n${z?' z':''}">${z}</td>`;
     ord.forEach(cl=>{if(cl.k===r.k){h+='<td class="ab-d"></td>';return}
       const n=pv(D,r.k,cl.k);
@@ -38,16 +38,16 @@ function matrice(c,D,V){
     h+='</tr>'});
   c.innerHTML=h+'</tbody></table>'}
 function fratello(c,D,V){
-  const sel=V.find(v=>v.k===AB.sel)||V[0];if(!sel){c.innerHTML='<div class="abv">Nessuna persona attiva.</div>';return}AB.sel=sel.k;
+  const sel=V.find(v=>v.k===AB.sel)||V[0];if(!sel){c.innerHTML='<div class="abv">Nessun fratello attiva.</div>';return}AB.sel=sel.k;
   const li=V.filter(v=>v.k!==sel.k).map(v=>({v,n:pv(D,sel.k,v.k),u:D.ult.get(pk2(sel.k,v.k))||''}));
   const L=(a,b)=>a.v.l.localeCompare(b.v.l,'it');
   li.sort(AB.ordF==='cnt'?(a,b)=>a.n-b.n||a.u.localeCompare(b.u)||L(a,b):AB.ordF==='alf'?L:(a,b)=>a.u.localeCompare(b.u)||a.n-b.n||L(a,b));
   const z=li.filter(x=>!x.n).length;let mx=1;li.forEach(x=>{if(x.n>mx)mx=x.n});
-  c.innerHTML=`<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo==='fam'?'Famiglia':'Persona'}</label><select id="ab-sel">${V.map(v=>`<option value="${esc(v.k)}"${v.k===sel.k?' selected':''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k)||0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x=>`<div class="abr${x.n?'':' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round(100*x.n/mx)}%"></i></span><b>${x.n||'mai'}</b><small class="abu">${x.u?mesiFa(x.u):'—'}</small></div>`).join('')}</div>`}
+  c.innerHTML=`<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo==='fam'?'Famiglia':'Fratello'}</label><select id="ab-sel">${V.map(v=>`<option value="${esc(v.k)}"${v.k===sel.k?' selected':''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k)||0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x=>`<div class="abr${x.n?'':' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round(100*x.n/mx)}%"></i></span><b>${x.n||'mai'}</b><small class="abu">${x.u?mesiFa(x.u):'—'}</small></div>`).join('')}</div>`}
 function controllo(){
   const D=calcola(),rows=D.lista.slice().sort((a,b)=>b.d.localeCompare(a.d)),inc=rows.filter(r=>r.st==='incluso').length;
   modale(`<h2>Controllo dei dati</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Eventi di tipo «${NM[AB.tipo]}» presenti nel calendario caricato: <b>${inc}</b> considerati, <b>${rows.length-inc}</b> esclusi. Gli eventi di altro tipo non sono considerati. Un evento senza composizione dei gruppi riconosciuta non produce abbinamenti.</div>
-    <div class="cands" style="max-height:52vh;overflow:auto"><table class="abk"><thead><tr><th>Data</th><th>Tipo</th><th>Titolo</th><th>Persone</th><th>Gruppi</th><th>Esito</th></tr></thead><tbody>${rows.slice(0,400).map(r=>`<tr><td>${fmtD(r.d)}</td><td>${esc(incTipoNome(r.e.tipo))}</td><td>${esc(r.e.titolo||'')}</td><td>${r.np}</td><td>${r.ng}</td><td${r.st==='incluso'?'':' class="x"'}>${r.st==='incluso'?'Considerato':'Escluso: '+esc(r.mot)}</td></tr>`).join('')}</tbody></table></div>${rows.length>400?'<div class="mut" style="font-size:.78rem;margin-top:.4rem">Sono mostrati i 400 eventi più recenti.</div>':''}
+    <div class="cands" style="max-height:52vh;overflow:auto"><table class="abk"><thead><tr><th>Data</th><th>Tipo</th><th>Titolo</th><th>Fratelli</th><th>Gruppi</th><th>Esito</th></tr></thead><tbody>${rows.slice(0,400).map(r=>`<tr><td>${fmtD(r.d)}</td><td>${esc(incTipoNome(r.e.tipo))}</td><td>${esc(r.e.titolo||'')}</td><td>${r.np}</td><td>${r.ng}</td><td${r.st==='incluso'?'':' class="x"'}>${r.st==='incluso'?'Considerato':'Escluso: '+esc(r.mot)}</td></tr>`).join('')}</tbody></table></div>${rows.length>400?'<div class="mut" style="font-size:.78rem;margin-top:.4rem">Sono mostrati i 400 eventi più recenti.</div>':''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn pri" data-x="1" type="button">Chiudi</button></div>`)}
 function rendi(){
   const c=$('#ab-corpo');if(!c)return;const D=calcola(),V=voci();
@@ -56,8 +56,8 @@ function rendi(){
   const oo=AB.vista==='matrice'?[['alf','Ordine alfabetico'],['mai','Più abbinamenti mancanti']]:[['ult','Ultima volta più lontana'],['cnt','Meno volte insieme'],['alf','Ordine alfabetico']],cur=AB.vista==='matrice'?AB.ord:AB.ordF;
   $('#ab-ord').innerHTML=oo.map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('');
   const tot=V.length*(V.length-1)/2,set=new Set(V.map(v=>v.k));let pres=0;D.par.forEach((n,k)=>{const [a,b]=k.split('|');if(set.has(a)&&set.has(b))pres++});
-  $('#ab-info').innerHTML=D.n?`${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo==='fam'?'di famiglie':'di persone'} mai abbinate: <b>${tot-pres}</b> su ${tot}${tot?' ('+Math.round(100*(tot-pres)/tot)+'%)':''}${D.esc?` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)`:''}`:'';
-  if(!S.persone.length){c.innerHTML='<div class="abv">Nessuna persona nell\'elenco: aprire un file o importare un elenco.</div>';return}
+  $('#ab-info').innerHTML=D.n?`${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo==='fam'?'di famiglie':'di fratelli'} mai abbinate: <b>${tot-pres}</b> su ${tot}${tot?' ('+Math.round(100*(tot-pres)/tot)+'%)':''}${D.esc?` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)`:''}`:'';
+  if(!S.persone.length){c.innerHTML='<div class="abv">Nessun fratello nell\'elenco: aprire un file o importare un elenco.</div>';return}
   if(!D.n){c.innerHTML=`<div class="abv">Nessun evento con la composizione dei gruppi nel periodo scelto${D.esc?` (${D.esc} eventi senza composizione, esclusi)`:''}. Gli abbinamenti sono ricavati dagli eventi del calendario: occorre aver pubblicato i sorteggi o aver caricato il calendario. «Controllo dati» elenca gli eventi presenti.</div>`;return}
   if(AB.vista==='matrice')matrice(c,D,V);else fratello(c,D,V);abPost()}
 const P=$('#p-abbinamenti');

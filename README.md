@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.64** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.65** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.65
+
+- **Maschera di inserimento a passi**: «+ Nuovo» chiede prima «Famiglia» o «Singolo». Singolo: i dati di un solo fratello. Famiglia: dati comuni (cognome, indirizzo, casa, auto), poi il marito, poi la moglie, poi i figli uno alla volta («Aggiungi un altro figlio»), infine un riepilogo con «Salva» o «Salva e aggiungi un altro» (Ctrl+Invio), che riporta alla scelta iniziale. Invio passa al campo successivo, «Indietro» conserva i dati, i tasti F e S scelgono Famiglia o Singolo.
+- **Colonna degli inseriti**: accanto alla maschera, l'elenco di chi è stato inserito nella sessione, così si vede a colpo d'occhio chi è già dentro.
+- **Doppioni dopo l'inserimento**: nella maschera non c'è più nessun blocco né conferma; il controllo della v0.63 propone l'unione dopo il salvataggio.
+- **Lessico «fratello/sorella»** in tutti i testi visibili al posto di «persona/persone» (pulsanti, avvisi, finestre, descrizioni, sorteggio, abbinamenti, calendario). «Sorella» compare dove il fratello è uno solo e di sesso femminile (ad esempio alla cancellazione). Restano invariati il foglio Excel «Persone» e gli eventi già pubblicati su Google Calendar; i testi nuovi scritti negli eventi usano «fratelli».
+- **Esportazione PDF dell'elenco**: tutte le colonne sono selezionabili (telefono, indirizzo, figli, ruoli, date di nascita, sesso, età, frequenza, casa, auto, preparazioni precedenti, contatore), con «Tutte» e «Nessuna»; la scelta è ricordata sul dispositivo.
 
 ## Novità della v0.64
 

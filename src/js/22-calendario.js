@@ -99,7 +99,7 @@ function apriEvento(id,def,agg){
   const inList=!val.luogo||S.luoghi.some(l=>l.nome+(l.ind?', '+l.ind:'')===val.luogo);
   const nPers=st?(st.unita?st.unita.flat().length:st.gruppi.flatMap(g=>g.unita).flat().length):0;
   const dr=`<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo?(st?'Inserisci nel calendario':'Nuovo evento'):'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
-    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Preparazione e celebrazione':'Distribuzione in gruppi'}: ${nPers} persone. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
+    ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Preparazione e celebrazione':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
     ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="fld"><label>${tipo==='altro'?'Data o intervallo di date':'Data'}</label>${dpHtml('ev-data',val.data,val.data2,{single:tipo!=='altro',idEnd:'ev-data2',label:'Data dell\'evento'})}</div>

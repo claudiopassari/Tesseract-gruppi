@@ -76,7 +76,7 @@ function dlgPersona(o){return new Promise(res=>{let dup=false;
     ok.addEventListener('click',()=>{const nv=n.value.trim(),cv=c.value.trim();
       if(!nv||!cv){msg('Nome e cognome sono entrambi obbligatori.');(!nv?n:c).focus();return}
       const ex=S.persone.find(q=>norm(q.nome)===norm(nv)&&norm(q.cognome)===norm(cv));
-      if(ex&&!dup){dup=true;ok.textContent='Aggiungi comunque';msg('Esiste già una persona con questo nome e cognome: '+nomeC(ex)+'. Premere «Aggiungi comunque» per inserirlo ugualmente.');return}
+      if(ex&&!dup){dup=true;ok.textContent='Aggiungi comunque';msg('Esiste già un fratello con questo nome e cognome: '+nomeC(ex)+'. Premere «Aggiungi comunque» per inserirlo ugualmente.');return}
       const s=o.sesso||$('#np-s',h).value;if(!s){msg('Indicare il sesso.');$('#np-s',h).focus();return}chiudiHost();res({nome:nv,cognome:cv,sesso:s})})},true)})}
 function rimuoviPersone(ids){const set=new Set(ids);S.persone.forEach(p=>{if(set.has(p.id)){const c=partner(p);if(c&&!set.has(c.id))c.coppiaId=null}});S.persone=S.persone.filter(x=>!set.has(x.id));riindicizza();S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();if(set.has(S.selId))S.selId=null}
 async function controlloVuote(){const v=S.persone.filter(p=>!String(p.nome).trim()&&!String(p.cognome).trim());if(!v.length)return;
@@ -104,7 +104,7 @@ function cgRiga(e,v){
   const eta=e.eta!=null?`${e.eta} anni`:'età n.d.';
   let nome,sub;
   if(e.t==='f'){const p=e.p,tel=String(p.tel||'').trim();
-    nome=`<b>${esc(p.cognome)}</b> ${esc(p.nome)}<span class="cg-t">Persona</span>`;
+    nome=`<b>${esc(p.cognome)}</b> ${esc(p.nome)}<span class="cg-t">Fratello</span>`;
     sub=`${symS(p)}${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,''))}">${esc(tel)}</a>`:''}${fqHtml(p.livello,livNome(p.livello))}<span>${esc(livNome(p.livello))}</span>${badgeR(p)}`}
   else{nome=`<b>${esc(e.cog)}</b> ${esc(e.nome)}<span class="cg-t">Figlio</span>`;sub=`<span>figlio di ${esc(e.genit)}</span>`}
   return `<div class="cg-r${e.diff===0?' oggi':''}">${dl}<div class="cg-n">${nome}<div class="cg-s">${sub}</div></div><div class="cg-a"><b>${eta}</b><small>${quando}</small></div></div>`}
@@ -126,9 +126,9 @@ function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null
   else corpo=L.map(e=>cgRiga(e,v)).join('');
   const ch=(a,k,cur,t)=>`<button class="chip${k===cur?' on':''}" data-${a}="${k}" type="button">${t}</button>`;
   modale(`<div class="cg-top">${nav?`<button class="btn sm" data-cm="-1" type="button" aria-label="Mese precedente">${ic('cl','s')}</button>`:''}<h2>${tit}</h2>${nav?`<button class="btn sm" data-cm="1" type="button" aria-label="Mese successivo">${ic('cr','s')}</button>`:''}<button class="btn" data-x="1" type="button">Chiudi</button></div>
-  <div class="cg-bar" style="margin-top:.6rem">${ch('cv','mese',v,'Mese')}<span class="cg-vcal">${ch('cv','cal',v,'Calendario')}</span>${ch('cv','prox',v,'Prossimi 30 giorni')}${ch('cv','anno',v,'Anno intero')}<span class="sep"></span>${ch('cf','tutti',compFil,'Tutti')}${ch('cf','fr',compFil,'Persone')}${ch('cf','fi',compFil,'Figli')}<span class="sep"></span><button class="btn sm" id="cg-pdf" type="button">PDF…</button></div>
+  <div class="cg-bar" style="margin-top:.6rem">${ch('cv','mese',v,'Mese')}<span class="cg-vcal">${ch('cv','cal',v,'Calendario')}</span>${ch('cv','prox',v,'Prossimi 30 giorni')}${ch('cv','anno',v,'Anno intero')}<span class="sep"></span>${ch('cf','tutti',compFil,'Tutti')}${ch('cf','fr',compFil,'Fratelli')}${ch('cf','fi',compFil,'Figli')}<span class="sep"></span><button class="btn sm" id="cg-pdf" type="button">PDF…</button></div>
   <div class="cg${(v==='mese'||v==='prox')&&L.length>6?' dc':''}">${corpo}</div>
-  <div class="mut" style="font-size:.78rem">${nF} persone${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} persone senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda della persona (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
+  <div class="mut" style="font-size:.78rem">${nF} persone${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} fratelli senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
   <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
     $('.modal',h).classList.add('modg');$('#scr',h).classList.add('scg');
     if(compH)h.removeEventListener('click',compH);

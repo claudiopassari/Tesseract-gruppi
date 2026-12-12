@@ -60,6 +60,17 @@ esegui(c, async browser => {
   c.ok(!/Idoneo capogruppo/.test(html) && /Idoneo come referente/.test(html), '«Idoneo come referente»');
   c.ok(await ev(() => document.querySelector('#ab-modo [data-v="per"]').textContent === 'Fratelli'), 'Abbinamenti: «Fratelli»');
   // «Membro» è sostituito da «fratello» nei testi visibili (le proprietà interne degli eventi non contano).
+  c.ok(await ev(() => { const x = document.body.cloneNode(true); x.querySelectorAll('script,style').forEach(e => e.remove()); return !/\bpersone?\b/i.test(x.innerHTML.replace(/ data-[a-z-]+="[^"]*"/g, '')); }), 'nessun «persona» o «persone» nei testi della pagina (v0.65)');
+  // Testi generati dal codice: nessuna occorrenza di «persona/persone/membro/membri» tra le stringhe dei moduli (eccezioni: foglio Excel «Persone», identificatori, commenti).
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'src', 'js');
+  const resid = [];
+  for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.js'))) fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((l, i) => {
+    const s = l.replace(/ogni persona nel foglio «Persone»|per le nuove persone resta vuoto|sheet name="Persone"|Persone!\$/g, '');
+    if (/^\s*(\/\*|\*|\/\/)/.test(s)) return;
+    const m = s.match(/(^|[ >"'(«`])(persona|persone|membro|membri)([ ,.;:!?)»<"'`]|$)/gi);
+    if (m && !/function completezza\(/.test(s) && !/\/\*.*\*\/\s*$/.test(s.slice(s.indexOf('/*')))) resid.push(f + ':' + (i + 1) + ' ' + m.join('|'));
+  });
+  c.ok(resid.length === 0, 'nessuna occorrenza di persona/persone/membro/membri nei testi dei moduli: ' + resid.slice(0, 5).join('; '));
   c.ok(await ev(() => { const x = document.body.cloneNode(true); x.querySelectorAll('script,style').forEach(e => e.remove()); return !/\bmembr[oi]\b/i.test(x.innerHTML.replace(/ data-[a-z-]+="[^"]*"/g, '')); }), 'nessun «membro» o «membri» nella pagina');
   c.ok(await ev(() => document.querySelector('#f-vis [data-v="per"]').textContent === 'Fratelli'), 'vista dell\'elenco: «Fratelli»');
   await page.click('#btn-info');

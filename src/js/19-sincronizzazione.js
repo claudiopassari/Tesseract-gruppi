@@ -27,7 +27,7 @@ function unisciLista(b,l,r){
     else if(L){if(B&&eqJ(L,B))return;out.push(L)}      /* eliminata altrove e non modificata qui: resta eliminata; altrimenti si conserva */
     else if(R){if(B&&eqJ(R,B))return;out.push(R)}});   /* eliminata qui e non modificata altrove: resta eliminata; altrimenti si conserva */
   return out}
-/* Due utenti che aggiungono una persona nello stesso momento ottengono lo stesso numero: la versione locale riceve un nuovo numero. */
+/* Due utenti che aggiungono un fratello nello stesso momento ottengono lo stesso numero: la versione locale riceve un nuovo numero. */
 function rimappaCollisioni(b,l,r){
   const bi=new Set(b.persone.map(x=>x.id)),mr=new Map(r.persone.map(x=>[x.id,x])),mapId=new Map();
   let mx=Math.max(0,...l.persone.map(x=>x.id),...r.persone.map(x=>x.id),...b.persone.map(x=>x.id));
@@ -44,7 +44,7 @@ function unisciReg(a,b){const m=new Map();[...b,...a].forEach(x=>{if(x&&x.m)m.se
 /* v0.63: elenchi di chiavi (unite, respinti) a tre vie: presente se è in entrambi, oppure se è nuovo da una parte; tolto da una parte e già presente nella base, resta tolto. */
 function unisciChiavi(b,l,r,kf){const mk=a=>new Map((a||[]).map(x=>[kf(x),x])),B=mk(b),L=mk(l),R=mk(r),out=[];
   new Set([...L.keys(),...R.keys()]).forEach(k=>{const inL=L.has(k),inR=R.has(k),inB=B.has(k);if((inL&&inR)||(inL&&!inB)||(inR&&!inB))out.push(L.get(k)||R.get(k))});return out}
-/* Una persona unita su un dispositivo e modificata su un altro: la modifica passa alla persona conservata e la persona eliminata non risorge. */
+/* Un fratello unita su un dispositivo e modificata su un altro: la modifica passa al fratello conservata e la fratello eliminato non risorge. */
 function fondiUnite(u,base){let n=0;(u.unite||[]).forEach(r=>{const i=u.persone.findIndex(p=>p.id===r.da),K=u.persone.find(p=>p.id===r.a);if(i<0||!K)return;
     const X=u.persone[i],B=(base.persone||[]).find(p=>p.id===r.da);if(!B)return;
     Object.keys(X).forEach(k=>{if(['id','coppiaId'].includes(k)||eqJ(X[k],B[k]))return;
@@ -70,7 +70,7 @@ async function integraRemoto(m){
   const mp=rimappaCollisioni(base,loc,rem);
   const u={comunita:mergeVal(base.comunita,loc.comunita,rem.comunita),persone:unisciLista(base.persone,loc.persone,rem.persone),luoghi:unisciLista(base.luoghi,loc.luoghi,rem.luoghi),impost:mergeVal(base.impost,loc.impost,rem.impost),registro:unisciReg(S.registro,rem.registro)};
   u.unite=unisciChiavi(base.unite,loc.unite,rem.unite,x=>x.da);u.respinti=unisciChiavi(base.respinti,loc.respinti,rem.respinti,x=>x);
-  const ripristinate=fondiUnite(u,base);if(ripristinate)registra('file',`${ripristinate} ${ripristinate===1?'modifica':'modifiche'} a persone unite su un altro dispositivo passate alla persona conservata`);
+  const ripristinate=fondiUnite(u,base);if(ripristinate)registra('file',`${ripristinate} ${ripristinate===1?'modifica':'modifiche'} a fratelli uniti su un altro dispositivo passate al fratello conservata`);
   sanaCoppie(u.persone);
   const cambiato=!eqJ({c:u.comunita,p:u.persone,l:u.luoghi,i:u.impost,u:u.unite,r:u.respinti},{c:loc.comunita,p:loc.persone,l:loc.luoghi,i:loc.impost,u:loc.unite,r:loc.respinti});
   if(cambiato){applicaUnione(u);if(S.selId!=null&&mp.has(S.selId))S.selId=mp.get(S.selId)}

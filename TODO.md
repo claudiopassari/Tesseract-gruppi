@@ -6,7 +6,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 | Versione | Contenuto | Rischio |
 |---|---|---|
-| **v0.65** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
+| **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
 | **v0.66** | Marcatura alla pubblicazione nel calendario (interruttore attivo di default, conferma, annullamento, tasto manuale). Storico delle pubblicazioni, per fratello e generale, che alimenta gli Abbinamenti: lista propria con identificatore su ogni voce (non il registro, limitato a 500), schema dati nuovo con conversione e test su un file vecchio prima del codice. Animazione della marcatura per ultima (si può tagliare). **Stabile.** | medio-alto |
 | **v0.67** | Serie e mese: un gruppo alla volta, scambio tra gruppi, fine ciclo. Modifica il motore dei sorteggi: test nuovi sullo scambio. | alto |
 | **v0.68** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
@@ -21,7 +21,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 2 (fatto) | v0.60 e v0.61: elenco come tabella a celle | prova a mano su PC |
 | 3 (fatto) | v0.62 (indirizzi e georeferenziazione automatica) | prova a mano con circa 60 persone; v0.62 **stabile** |
 | 4 (fatto) | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
-| **5** | v0.65 (revisione inserimento, lessico, colonne PDF) | prova a mano |
+| 5 (fatto) | v0.65 (revisione inserimento, lessico, colonne PDF) | prova a mano |
 | **6** | v0.66 (marcatura e storico) e v0.67 (serie e mese) | prova a mano; v0.66 **stabile** |
 | da soli | v0.68 revisione grafica (prima si sceglie tra bozze), v0.69 cruscotto, v0.70 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
@@ -57,11 +57,12 @@ Problema: avvisi e note compaiono tra i comandi e i dati e spezzano la continuit
 - Aspetto: il CSS cambia di proposito. `confronta-stili` serve solo a verificare che le altre pagine non cambino: le differenze attese sono limitate alla barra, alle fasce rimosse e ai messaggi.
 - Test `tests/avvisi.js`: a 390, 800 e 1280 px nessuna nota tra la barra dell'elenco e la tabella con «Modifica» attiva; a 390 px icona flottante presente solo con avvisi, riquadro che si apre e si chiude, «Riconnetti» raggiungibile; a 1280 px avviso di connessione persa nella barra con il pulsante; messaggi impilati; demo chiudibile.
 
-## Specifica: revisione dell'inserimento e del lessico (v0.65)
+## Specifica: revisione dell'inserimento e del lessico (v0.65, fatta)
 
 Decisioni dell'utente. Non si toccano né gli eventi già pubblicati su Google Calendar né il foglio Excel «Persone» (eventuali conversioni in seguito).
 
 - **Maschera a passi**: «+» chiede «Famiglia» o «Singolo». Singolo: i dati di un solo fratello. Famiglia: prima i dati comuni (cognome, indirizzo, casa, auto), poi il marito, poi la moglie, poi i figli uno alla volta («Aggiungi un altro figlio» finché serve). Alla fine «Salva» o «Salva e aggiungi un altro»; dopo il salvataggio la maschera torna alla scelta «Famiglia o Singolo». Resta annullabile (Ctrl+Z), con il contatore della serie e la conferma all'uscita con dati scritti.
+- **Colonna degli inseriti** (aggiunta): accanto alla maschera, l'elenco dei nominativi inseriti nella sessione, per vedere chi è già dentro senza controlli.
 - **Doppioni**: nessun blocco né conferma nella maschera. Al termine della serie parte il controllo della v0.63 sui nuovi inseriti e propone l'unione. Nessun intervento sul telefono condiviso tra coniugi (già escluso).
 - **Lessico**: «persona/persone» diventa «fratello/fratelli» in tutti i testi visibili (pulsanti, chip, avvisi, finestre, glossario, descrizioni). «Sorella» solo dove la persona è una sola e il sesso è noto; plurale «fratelli» (misto o ignoto), «sorelle» solo se tutte donne. Prima del codice: elenco delle occorrenze, rivisto una per una. Test: nessuna occorrenza di «persona/persone/membro/membri» nei testi visibili, con elenco esplicito delle eccezioni.
 - **Calendario**: i testi che il programma scrive da ora negli eventi usano fratello/fratelli/sorelle, mai membro/membri. Eventi già pubblicati non riscritti. Nomi interni invariati.
@@ -244,3 +245,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.63**: unione dei contatti simili (`src/js/34-unione.js`: rilevamento forte, medio e debole sulle sole persone nuove, comando «Cerca doppioni…» nel menu dell'elenco, finestra di confronto campo per campo, rimappatura degli identificativi con la tabella `unite` nel file dati e `e.orig` negli eventi, rifiuti in `respinti`, fusione a tre vie con `unisciChiavi` e `fondiUnite`); test in `tests/unione.js`, `tests/sincronizzazione.js` e `tests/compatibilita.js`.
 
 **v0.64**: maschera di inserimento rapido (`src/js/35-inserimento.js`, «+ Nuovo»: Famiglia o Singolo, «Salva e nuovo», Ctrl+Invio, contatore della serie), interruttore «Con i figli» nella vista dei fratelli (`figliRighe` in `04-elenco.js`), correzioni della vista Figli, «membro» → «fratello» nei testi visibili; test in `tests/inserimento.js`, `tests/formati.js`, `tests/salvataggi.js`.
+
+**v0.65**: maschera a passi (`35-inserimento.js`: Famiglia/Singolo, figli uno alla volta, riepilogo, «Salva e aggiungi un altro», colonna degli inseriti, nessun controllo dei doppioni), lessico «fratello/sorella» al posto di «persona/persone» nei testi visibili (foglio Excel «Persone» e eventi già pubblicati invariati), colonne selezionabili nell'esportazione PDF dell'elenco (`PDF_COL` in `13-mappa-pdf.js`); test in `tests/inserimento.js`, `tests/pdfelenco.js`, `tests/salvataggi.js`.

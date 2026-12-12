@@ -16,7 +16,7 @@ function tbTab(){return $('#f-tab table.gr')}
 function tbModificabile(k){return modTab&&vistaEl!=='fig'&&!!tbTipo(k)}
 /* Nella riga nuova (non ancora creata) si scrivono solo cognome e nome. */
 function tbModCella(c){return !!c&&(c.r==='nuova'?modTab&&(c.k==='cognome'||c.k==='nome'):tbModificabile(c.k))}
-function tbTipRn(){return 'Clic: seleziona la riga; Ctrl+clic: aggiunge o toglie; Maiusc+clic: intervallo; Alt+trascina: area. Con righe selezionate Canc elimina le persone, dopo conferma (Canc)'}
+function tbTipRn(){return 'Clic: seleziona la riga; Ctrl+clic: aggiunge o toglie; Maiusc+clic: intervallo; Alt+trascina: area. Con righe selezionate Canc elimina i fratelli, dopo conferma (Canc)'}
 /* Avvisi della tabella: passano da avviso() e si tolgono alla prossima azione sulla tabella. */
 function tbAvvisa(t,d){avviso('tabella',{liv:'avv',pag:'fratelli',t,d})}
 /* Descrizione al passaggio di una cella, con la scorciatoia (v0.53). */
@@ -97,7 +97,7 @@ function tbApriEd(o){o=o||{};const c=TB.cur,x=tbTrova(c);if(!x)return;const k=c.
   if(TB.ed)tbChiudiEd('resta',true,true);
   const p=nv?null:f.ps[x.s]||f.ps[0],orig=nv?TB.nuova[k]:tbValore(f,k,x.s),el=document.createElement('input');
   el.type='text';el.className='ced';el.autocomplete='off';el.dataset.k=k;el.dataset.ed='1';if(p&&(SUBK.includes(k)||vistaEl==='per'))el.dataset.pid=p.id;
-  el.value=o.car!=null?o.car:orig;el.setAttribute('aria-label',`${COLM[k][1]}${x.sub&&p?' di '+(p.nome||'senza nome'):''}${nv?' della nuova persona':''}: Invio conferma, Esc annulla`);
+  el.value=o.car!=null?o.car:orig;el.setAttribute('aria-label',`${COLM[k][1]}${x.sub&&p?' di '+(p.nome||'senza nome'):''}${nv?' della nuovo fratello':''}: Invio conferma, Esc annulla`);
   if(k==='indirizzo')el.placeholder='Via, numero, CAP Milano';else if(k==='nasc')el.placeholder='GG/MM/AAAA';
   const host=x.sub||x.td;host.textContent='';host.appendChild(el);x.td.classList.add('ed');if(x.sub)x.sub.classList.add('ed');
   TB.ed={r:c.r,k,s:x.s,el,orig,ac:null,geo:nv?[]:(f.fam||f).ps.map(q=>[q.id,q.lat,q.lng])};
@@ -216,27 +216,27 @@ function tbTastiSel(e){const k=e.key,mod=e.ctrlKey||e.metaKey;
 function tbCanc(){if(!modTab||vistaEl==='fig'){tbPerche(TB.cur?TB.cur.k:'');return}
   if(TB.rs&&TB.sel.size){tbElimina();return}
   tbSvuota()}
-/* Elimina le persone delle righe selezionate, con una sola conferma e una sola voce di Annulla. */
+/* Elimina i fratelli delle righe selezionate, con una sola conferma e una sola voce di Annulla. */
 async function tbElimina(){const v=tbRigheVis().filter(r=>TB.sel.has(r)),ps=[];
   v.forEach(r=>{const f=tbRiga(tbTrRiga(r));if(f)f.ps.forEach(p=>{if(!ps.includes(p))ps.push(p)})});if(!ps.length)return;
   const ids=new Set(ps.map(p=>p.id)),sciolte=ps.map(partner).filter((q,i,a)=>q&&!ids.has(q.id)&&a.indexOf(q)===i);
   const coppie=vistaEl!=='per'&&v.some(r=>{const f=tbRiga(tbTrRiga(r));return f&&f.ps.length>1});
   const nomi=ps.map(p=>`<span>${esc(nomeC(p))}</span>`).join(''),uno=ps.length===1;
-  const testo=(uno?`Eliminare <b>${esc(nomeC(ps[0]))}</b> dall'elenco?`:`Eliminare dall'elenco queste ${ps.length} persone?<span class="tbel">${nomi}</span>`)
+  const testo=(uno?`Eliminare <b>${esc(nomeC(ps[0]))}</b> dall'elenco?`:`Eliminare dall'elenco questi ${ps.length} fratelli?<span class="tbel">${nomi}</span>`)
     +(coppie?` Nella vista «Famiglie» una riga è la famiglia intera: per ogni coppia si eliminano <b>entrambi i coniugi</b>.`:'')
     +(sciolte.length?(sciolte.length===1&&uno?` La coppia viene sciolta: <b>${esc(nomeC(sciolte[0]))}</b> resta nell'elenco come singolo.`:` Le coppie vengono sciolte: ${sciolte.map(q=>`<b>${esc(nomeC(q))}</b>`).join(', ')} ${sciolte.length===1?'resta':'restano'} nell'elenco come ${sciolte.length===1?'singolo':'singoli'}.`):'')
     +((S.board.sab||S.board.mar)?' I sorteggi in corso vengono azzerati.':'')+` L'eliminazione si può annullare con Annulla (Ctrl + Z).`;
-  if(!await conferma(uno?'Elimina persona':`Elimina ${ps.length} persone`,testo,'Elimina')){tbFuoco();return}
+  if(!await conferma(uno?'Elimina fratello':`Elimina ${ps.length} fratelli`,testo,'Elimina')){tbFuoco();return}
   if(!ps.every(p=>S.byId.has(p.id)))return;
   const k0=TB.cur&&TB.cur.r!=='nuova'?TB.cur.k:'cognome';
   const rv=tbRigheVis(),i0=Math.max(0,Math.min(...v.map(r=>rv.indexOf(r))));
   sciolte.forEach(q=>{q.coppiaId=null});S.persone=S.persone.filter(p=>!ids.has(p.id));riindicizza();
   S.board={sab:null,mar:null};S.serie={b:[],i:0};S.serieM={b:[],i:0};S.lock.clear();
   if(ids.has(S.selId))S.selId=null;
-  modificato(uno?'Eliminato: '+nomeC(ps[0]):`Eliminate ${ps.length} persone: ${ps.slice(0,3).map(nomeC).join(', ')}${ps.length>3?'…':''}`);
+  modificato(uno?'Eliminato: '+nomeC(ps[0]):`Eliminati ${ps.length} fratelli: ${ps.slice(0,3).map(nomeC).join(', ')}${ps.length>3?'…':''}`);
   TB.sel.clear();TB.rs=false;rendiFratelli();rendiDettaglio();
   const r2=tbRigheVis();if(r2.length)tbAttiva({r:r2[Math.min(i0,r2.length-1)],k:k0,s:0});else tbFuoco();
-  toast(uno?'Persona eliminata.':ps.length+' persone eliminate.')}
+  toast(uno?(ps[0].sesso==='F'?'Sorella eliminata.':'Fratello eliminato.'):ps.length+' fratelli eliminati.')}
 /* Svuota la cella attiva (o la stessa colonna delle righe selezionate): non nome e cognome, non i valori da elenco. */
 function tbSvuota(){const c=TB.cur,x=tbTrova(c);if(!x||c.r==='nuova')return;const k=c.k,tipo=tbTipo(k);
   if(k==='nome'||k==='cognome'){tbAvvisa('Nome e cognome non si svuotano','Sono obbligatori: per cambiarli si scrive il nuovo valore (Invio o F2).');return}
@@ -297,11 +297,11 @@ function tbIncolla(txt){if(!TB.cur)return;if(!modTab||vistaEl==='fig'){tbPerche(
 document.addEventListener('copy',e=>{if(!tbAppunti())return;const t=tbCopiaTesto();if(!t)return;try{e.clipboardData.setData('text/plain',t);e.preventDefault()}catch(x){return}
   const n=t.split('\n').length;toast(n===1&&!(TB.rs&&TB.sel.size)?'Cella copiata.':n+(TB.rs&&TB.sel.size?(n===1?' riga copiata.':' righe copiate.'):' celle copiate.'))});
 document.addEventListener('paste',e=>{if(!tbAppunti())return;let t='';try{t=e.clipboardData.getData('text/plain')}catch(x){return}e.preventDefault();tbIncolla(t)});
-/* ---- v0.61: riga «Aggiungi» in fondo. Clic (o Alt+Invio) crea una riga vuota e apre il Cognome; la persona nasce
-   quando cognome e nome sono scritti (con il controllo dei doppioni di «Nuova persona»); se si esce lasciandoli vuoti
-   la riga si scarta. La persona appena creata resta visibile finché non cambiano i filtri (TB.nuovi). */
+/* ---- v0.61: riga «Aggiungi» in fondo. Clic (o Alt+Invio) crea una riga vuota e apre il Cognome; il fratello nasce
+   quando cognome e nome sono scritti (con il controllo dei doppioni di «Nuovo fratello»); se si esce lasciandoli vuoti
+   la riga si scarta. Il fratello appena creata resta visibile finché non cambiano i filtri (TB.nuovi). */
 function tbRigheNuove(cols){if(!modTab||vistaEl==='fig'||modoCard())return '';let h='';
-  if(TB.nuova)h+=`<tr data-r="nuova" data-id="" class="nuova" role="row"><td class="rn" role="rowheader" data-tip="Riga nuova: si crea scrivendo cognome e nome">*</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}${k==='cognome'||k==='nome'?'':' tbnv'}" data-c="${k}" role="gridcell" id="gcn-${i}" data-tip="${k==='cognome'||k==='nome'?COLM[k][1]+' della nuova persona (Invio, Tab)':'Si compila dopo aver scritto cognome e nome'}">${k==='cognome'||k==='nome'?`<span class="rd">${esc(TB.nuova[k])}</span>`:''}</td>`).join('')}</tr>`;
+  if(TB.nuova)h+=`<tr data-r="nuova" data-id="" class="nuova" role="row"><td class="rn" role="rowheader" data-tip="Riga nuova: si crea scrivendo cognome e nome">*</td>${cols.map((k,i)=>`<td class="${i===0?'stk':''}${k==='cognome'||k==='nome'?'':' tbnv'}" data-c="${k}" role="gridcell" id="gcn-${i}" data-tip="${k==='cognome'||k==='nome'?COLM[k][1]+' della nuovo fratello (Invio, Tab)':'Si compila dopo aver scritto cognome e nome'}">${k==='cognome'||k==='nome'?`<span class="rd">${esc(TB.nuova[k])}</span>`:''}</td>`).join('')}</tr>`;
   return h+`<tr class="tbadd"><td colspan="${cols.length+1}"><button type="button" class="tbadd-b" data-tip="Aggiunge una riga vuota in fondo e apre il Cognome (Alt+Invio)">${ic('plus','s')}Aggiungi</button></td></tr>`}
 function tbAggiungi(){if(!modTab||vistaEl==='fig'){tbPerche('');return}
   if(!colVis().includes('cognome')||!colVis().includes('nome')){$('#f-nuovo').click();return}
@@ -310,10 +310,10 @@ function tbAggiungi(){if(!modTab||vistaEl==='fig'){tbPerche('');return}
 function tbScartaNuova(){if(!TB.nuova)return;TB.nuova=null;if(TB.cur&&TB.cur.r==='nuova')TB.cur=null;rendiFratelli()}
 async function tbCreaNuova(modo,noF){const n=TB.nuova;if(!n)return;
   const ex=S.persone.find(q=>norm(q.nome)===norm(n.nome)&&norm(q.cognome)===norm(n.cognome));
-  if(ex){rendiFratelli();if(!await conferma('Nuova persona',`Esiste già una persona con questo nome e cognome: <b>${esc(nomeC(ex))}</b>. Aggiungerla comunque?`,'Aggiungi comunque')){if(TB.nuova){rendiFratelli();tbAttiva({r:'nuova',k:'nome',s:0});tbApriEd()}return}}
+  if(ex){rendiFratelli();if(!await conferma('Nuovo fratello',`Esiste già un fratello con questo nome e cognome: <b>${esc(nomeC(ex))}</b>. Aggiungerla comunque?`,'Aggiungi comunque')){if(TB.nuova){rendiFratelli();tbAttiva({r:'nuova',k:'nome',s:0});tbApriEd()}return}}
   if(TB.nuova!==n)return;
   const p=normP({id:nuovoId(),nome:n.nome,cognome:n.cognome,sesso:'',casa:true,auto:true});S.persone.push(p);riindicizza();ordina();
-  TB.nuova=null;TB.nuovi.add(p.id);modificato('Nuova persona: '+nomeC(p));S.selId=p.id;rendiFratelli();rendiDettaglio();
+  TB.nuova=null;TB.nuovi.add(p.id);modificato('Nuovo fratello: '+nomeC(p));S.selId=p.id;rendiFratelli();rendiDettaglio();
   const r=vistaEl==='per'?'p'+p.id:hk(p);tbAttiva({r,k:'nome',s:0},{fuoco:!noF});
   if(modo==='succ'){const nx=tbVicina(1);if(nx){tbAttiva(nx);if(tbTipo(nx.k)==='testo')tbApriEd()}}}
 /* ---- Eventi ---- */
@@ -366,6 +366,6 @@ function apriTastiElenco(){modale(`<h2>Tasti dell'elenco</h2><div class="mut" st
   <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn pri" id="tbk-ok" type="button">Chiudi</button></div>`,h=>{$('#tbk-ok',h).addEventListener('click',chiudiHost)})}
 $('#f-tasti').addEventListener('click',apriTastiElenco);
 tbAggiungiTasti('Selezionare e aggiungere righe',[['Clic sul numero (#)','seleziona la riga'],['Ctrl+clic','aggiunge o toglie una riga'],['Maiusc+clic, Maiusc+frecce','selezionano un intervallo'],['Alt+trascina','seleziona le righe dell\'area'],['Ctrl+A','seleziona tutte le righe visibili'],['Esc','deseleziona'],
-  ['Canc','con righe selezionate dal numero (#) elimina le persone, dopo conferma; altrimenti svuota la cella (non nome e cognome)'],['Ctrl+C, Ctrl+V','copiano e incollano celle, anche da e verso Excel: un valore su tutte le righe selezionate, una colonna sulle righe selezionate o dalla cella attiva in giù'],
+  ['Canc','con righe selezionate dal numero (#) elimina i fratelli, dopo conferma; altrimenti svuota la cella (non nome e cognome)'],['Ctrl+C, Ctrl+V','copiano e incollano celle, anche da e verso Excel: un valore su tutte le righe selezionate, una colonna sulle righe selezionate o dalla cella attiva in giù'],
   ['Alt+Invio, riga «Aggiungi»','nuova riga in fondo: si scrivono cognome e nome; lasciandoli vuoti la riga si scarta']]);
 Object.assign(window.__tesseract,{TB,tbAttiva,tbMuovi,tbApriEd,tbChiudiEd,tbNorm,tbVicina,tbTrova,apriTastiElenco,TB_TASTI,renderSicuro,tbCopiaTesto,tbIncolla,tbAggiungi,tbCanc});

@@ -279,12 +279,12 @@ esegui(c, async browser => {
   await tasto('Delete');
   const conf = await ev(() => { const m = document.querySelector('#host .modal'); return m ? m.querySelector('h2').textContent + '|' + m.querySelector('p').textContent : ''; });
   const nomi3 = await ev(ids => ids.map(id => { const p = window.__tesseract.S.byId.get(id); return p.nome + ' ' + p.cognome; }), fam.ids);
-  ok(/^Elimina 3 persone\|/.test(conf) && nomi3.every(n => conf.includes(n)) && /entrambi i coniugi/.test(conf), 'Canc: una conferma che elenca le 3 persone e dice dei coniugi: ' + conf.slice(0, 160));
+  ok(/^Elimina 3 fratelli\|/.test(conf) && nomi3.every(n => conf.includes(n)) && /entrambi i coniugi/.test(conf), 'Canc: una conferma che elenca i 3 fratelli e dice dei coniugi: ' + conf.slice(0, 160));
   await page.click('#cf-n');
   ok(await ev(() => window.__tesseract.S.persone.length) === n0, 'conferma annullata: nessuna eliminazione');
   await page.click(rn(fam.cp)); await page.click(rn(fam.sg), { modifiers: ['Control'] });
   await tasto('Delete'); await page.click('#cf-y');
-  ok(await ev(() => window.__tesseract.S.persone.length) === n0 - 3, 'Canc confermato: 3 persone eliminate');
+  ok(await ev(() => window.__tesseract.S.persone.length) === n0 - 3, 'Canc confermato: 3 fratelli eliminati');
   ok((await sel()).length === 0 && !!(await cur()), 'dopo l\'eliminazione la selezione si azzera e resta una cella attiva');
   await tasto('Control+z');
   ok(await ev(ids => ids.every(id => window.__tesseract.S.byId.has(id)), fam.ids) && await ev(() => window.__tesseract.S.persone.length) === n0, 'una sola voce di Annulla ripristina tutte le persone');

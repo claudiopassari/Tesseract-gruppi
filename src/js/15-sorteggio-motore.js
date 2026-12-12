@@ -28,13 +28,13 @@ function criteri(o){const c=[],cg=[];
   if(o.casa)c.push({n:'casa',fs:[i=>i.casa]},{n:'macchina',fs:[i=>i.auto]});
   if(o.cant)c.push({n:'cantore',fs:[i=>i.cant]});
   return c}
-/* Controllo di integrità: ogni unità dell'universo compare una sola volta, nessuna persona è doppia. */
+/* Controllo di integrità: ogni unità dell'universo compare una sola volta, nessun fratello è doppia. */
 function integrita(b){const err=[],seen=new Map(),pid=new Map();
   b.cont.forEach(c=>c.unita.forEach(u=>{const k=uk(u);seen.set(k,(seen.get(k)||0)+1);u.forEach(id=>pid.set(id,(pid.get(id)||0)+1))}));
   const univ=new Set(b.univ||[]);
   univ.forEach(k=>{const n=seen.get(k)||0;if(!n)err.push('omesso '+k);else if(n>1)err.push('duplicato '+k)});
   seen.forEach((n,k)=>{if(!univ.has(k))err.push('estraneo '+k)});
-  pid.forEach((n,id)=>{if(n>1)err.push('persona duplicata '+id)});
+  pid.forEach((n,id)=>{if(n>1)err.push('fratello duplicato '+id)});
   return err}
 function conIntegrita(gen){let b,er=[];for(let i=0;i<5;i++){b=gen();if(b.chiedi)return b;er=integrita(b);if(!er.length)return b}throw new Error('Controllo di integrità non superato: '+er.slice(0,3).join(', '))}
 /* Co-preparazione per famiglia, pesata con l'età: ogni evento pesa 1 se è di oggi e cala linearmente fino a 0 al limite dell'orizzonte. */
@@ -63,8 +63,8 @@ function genSab(o,st,opz){opz=opz||{};
   const cOn=o.ciclo||!!opz.serie;
   if(cOn){const da=lib.filter(u=>u.every(id=>!st.get(id))),nDa=da.reduce((s,u)=>s+u.length,0);
     if(nDa<dim-tot){
-      if(opz.wrap==='no'){pool=da;msg.push(`Gruppo ridotto: restano solo ${nDa} persone da preparare nel ciclo.`)}
-      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));msg.push(o.ciclo?(nDa?`Il ciclo si conclude con questo gruppo (${nDa} persone rimanenti incluse); ne inizia uno nuovo.`:'Il ciclo era concluso: ne inizia uno nuovo.'):(nDa?`Nella serie restano solo ${nDa} persone non ancora estratte: sono incluse e il gruppo è completato con persone già estratte.`:'Nella serie sono state estratte tutte le persone disponibili: si riparte da capo.'))}
+      if(opz.wrap==='no'){pool=da;msg.push(`Gruppo ridotto: restano solo ${nDa} fratelli da preparare nel ciclo.`)}
+      else if(opz.wrap==='si'||nDa===0){wrap=true;rem=da;gr.push(...da);tot+=nDa;pool=lib.filter(u=>!da.includes(u));msg.push(o.ciclo?(nDa?`Il ciclo si conclude con questo gruppo (${nDa} fratelli rimanenti incluse); ne inizia uno nuovo.`:'Il ciclo era concluso: ne inizia uno nuovo.'):(nDa?`Nella serie restano solo ${nDa} fratelli non ancora estratti: sono incluse e il gruppo è completato con fratelli già estratti.`:'Nella serie sono state estratte tutte i fratelli disponibili: si riparte da capo.'))}
       else return {chiedi:nDa}}
     else pool=da}
   const dentro=u=>gr.includes(u),lim=u=>tot+u.length<=dim+o.tol;
@@ -78,12 +78,12 @@ function genSab(o,st,opz){opz=opz||{};
       if(gr.some(u=>f(ii(u)))){fatto=true;uso=k;break}
       let cand=pool.filter(u=>!dentro(u)&&f(ii(u))&&lim(u)),fb=false;
       if(!cand.length&&cOn){cand=lib.filter(u=>!dentro(u)&&f(ii(u))&&lim(u));fb=cand.length>0}
-      if(cand.length){const u=pk(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da una persona ${o.ciclo?'che ha già preparato nel ciclo':'già estratto nella serie'}.`)}}
+      if(cand.length){const u=pk(cand);gr.push(u);tot+=u.length;fatto=true;uso=k;if(fb)msg.push(`Vincolo «${c.n}» soddisfatto da un fratello ${o.ciclo?'che ha già preparato nel ciclo':'già estratto nella serie'}.`)}}
     if(!fatto)msg.push(`Vincolo «${c.n}» non soddisfatto: nessun candidato.`);
     else if(uso>0&&c.n==='referente')msg.push('Nessuna coppia idonea disponibile: la precedenza va all\'idoneità.')}
   if(AFF){while(tot<dim){const r=pool.filter(u=>!dentro(u));if(!r.length)break;const u=pk(r);gr.push(u);tot+=u.length}}
   else for(const u of shuffle(pool.filter(u=>!dentro(u)))){if(tot>=dim)break;gr.push(u);tot+=u.length}
-  if(tot<dim)msg.push(`Gruppo di ${tot} persone: candidati insufficienti per arrivare a ${dim}.`);
+  if(tot<dim)msg.push(`Gruppo di ${tot} fratelli: candidati insufficienti per arrivare a ${dim}.`);
   const cgc=criteri(o).find(c=>c.n==='referente');let resp=null;
   if(cgc){for(const f of cgc.fs){const c=gr.filter(u=>f(ii(u)));if(c.length){resp=rnd(c);break}}}
   const inG=new Set(gr.map(uk));let us=ordCogn(gr);
@@ -133,12 +133,12 @@ function annullaCiclo(b){if(!b||!b.reg)return;const stamp=b.reg.stamp,prev=new M
   modificato('Registrazione nel ciclo annullata','ciclo');rinfresca();stato();aggIxD();toast('Registrazione annullata.')}
 async function dopoPubblica(lista){lista=lista.filter(b=>b&&!b.reg);if(!lista.length)return;const mod=S.impost.regCiclo||'chiedi';
   if(mod==='no')return;
-  if(mod==='chiedi'){const r=await chiediScelta('Registrare nel ciclo?',lista.length>1?`Registro i ${lista.length} gruppi come «già preparati» nel ciclo di preparazione?`:'Registro le persone di questo gruppo come «già preparate» nel ciclo di preparazione?',[['si','Registra','pri'],['no','Non registrare']]);if(r!=='si')return}
+  if(mod==='chiedi'){const r=await chiediScelta('Registrare nel ciclo?',lista.length>1?`Registro i ${lista.length} gruppi come «già preparati» nel ciclo di preparazione?`:'Registro i fratelli di questo gruppo come «già preparate» nel ciclo di preparazione?',[['si','Registra','pri'],['no','Non registrare']]);if(r!=='si')return}
   registraCiclo(lista)}
 function boardSab(){const se=S.serie;if(se.b[se.i])se.b[se.i].board=S.board.sab;return se.b.length>1?se.b.map(e=>e.board):[S.board.sab]}
 /* Esecuzione del sorteggio */
 async function sorteggia(){
-  if(!S.persone.some(attiva)){toast('Nessuna persona attiva nell\'elenco: aprire un file o importare un elenco.');return}
+  if(!S.persone.some(attiva)){toast('Nessun fratello attiva nell\'elenco: aprire un file o importare un elenco.');return}
   if(S.mode==='sab'){const o=parSab(),n=Math.max(1,Math.min(10,Math.round(+$('#s-nser').value||1)));$('#s-nser').value=n;
     try{
       if(n>1){const st=o.ciclo?statoCiclo():new Map(S.persone.map(p=>[p.id,0])),date=sabatiSerie(n),b=[],vist=new Set(),abb=o.abb?new Map(coprepPesi(o.fonte||'tutti',o.orz||36)):null;
@@ -150,7 +150,7 @@ async function sorteggia(){
       else{S.serie={b:[],i:0};
         const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
         let bd=gen();
-        if(bd.chiedi){const r=await chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${bd.chiedi}</b> persone che non hanno ancora preparato nel ciclo, meno dei <b>${o.dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti, il ciclo si conclude e ne inizia uno nuovo; il gruppo è completato con altre persone.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']]);if(r==='annulla')return;bd=gen(r)}
+        if(bd.chiedi){const r=await chiediScelta('Ciclo di preparazione quasi concluso',`Restano <b>${bd.chiedi}</b> fratelli che non hanno ancora preparato nel ciclo, meno dei <b>${o.dim}</b> richiesti.<br><br><b>Sì</b>: li includo tutti, il ciclo si conclude e ne inizia uno nuovo; il gruppo è completato con altri fratelli.<br><b>No</b>: estraggo solo fra i rimanenti, con un gruppo più piccolo.`,[['si','Sì','pri'],['no','No'],['annulla','Annulla']]);if(r==='annulla')return;bd=gen(r)}
         S.board.sab=bd;S.hist.sab={u:[],r:[]}}
     }catch(e){errore(e);return}}
   else{const o=parMar(),n=Math.max(1,Math.min(10,Math.round(+$('#m-nser').value||1)));$('#m-nser').value=n;
@@ -167,6 +167,6 @@ async function sorteggia(){
         S.serieM={b,i:0};S.board.mar=b[0].board;S.hist.mar=b[0].hist}
       else{S.serieM={b:[],i:0};S.board.mar=conIntegrita(()=>genMar(o,{prev:S.board.mar,locks:S.lock}));S.hist.mar={u:[],r:[]}}
     }catch(e){errore(e);return}}
-  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} persone`):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni in gruppi`:`Distribuzione in ${b.cont.length-1} gruppi`));aggiornaIndicatore()}
+  S.sel=null;MULTI.clear();{const b=S.board[S.mode];registra('sorteggio',S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} sorteggi per la preparazione e la celebrazione`:`Sorteggio per la preparazione e la celebrazione: ${b.cont[0].unita.flat().length} fratelli`):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni in gruppi`:`Distribuzione in ${b.cont.length-1} gruppi`));aggiornaIndicatore()}
   if(innerWidth<=760)$$('.par').forEach(x=>x.classList.add('coll'));rendiBoard(S.mode);
   toast(S.mode==='sab'?(S.serie.b.length>1?`Serie di ${S.serie.b.length} gruppi estratta.`:'Gruppo estratto.'):(S.serieM.b.length>1?`Serie di ${S.serieM.b.length} distribuzioni creata.`:'Gruppi creati.'))}
