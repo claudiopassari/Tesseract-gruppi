@@ -24,7 +24,7 @@ function colHTML(m,b,ci){
   return `<section class="col ${pool?'p':'c'+(ci%6)}${pool&&m==='mar'?' esc':''}" data-cont="${ci}" data-mode="${m}"><header><b>${nomeCont(m,b,ci)}</b><span>${ps.length} fratelli</span></header>${pool&&c.unita.length>6?'<input class="pq" type="text" placeholder="Cerca nell\'elenco">':''}<div class="meta">${meta}</div><div class="cl">${c.unita.map((u,ui)=>chipHTML(m,ci,ui,u,c,pool)).join('')||'<div class="mut" style="font-size:.8rem;padding:.5rem .2rem">Nessuno</div>'}</div></section>`}
 function rendiBoard(m){
   const ser=serAttiva()&&m===S.mode;
-  if(ser){serSalva();aggModoVis();if(S.serie.fase==='prog'){serieRighe();$('#b-ser').innerHTML=serieCal();stato();return}}
+  if(ser){serSalva();aggModoVis();serieTocca();if(S.serie.fase==='prog'){serieRighe();$('#b-ser').innerHTML=serieCal();stato();return}}
   {const hs=$('#b-ser');if(hs&&m===S.mode){hs.hidden=!serAttiva();hs.innerHTML=serAttiva()?serieTesta():'';if(serAttiva()){iniDP(hs);if(lavBloccata())$$('.dpb',hs).forEach(b=>{b.disabled=true})}}}
   const b=S.board[m],el=bEl(m);if(b&&(m==='mar'||(b.par&&b.par.rsp)))sincResp(b);
   el.classList.toggle('lavro',ser&&lavBloccata());

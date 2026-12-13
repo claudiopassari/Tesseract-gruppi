@@ -115,6 +115,31 @@ esegui(c, async browser => {
   ok(sv('ev:d4').ev === 'd4', 'storico: voce senza identificatore, ricavato dall\'evento');
   ok(JSON.stringify(st.w) === JSON.stringify(st.l), 'storico: scritto nel file come letto');
 
+  // v0.67.3: serie in corso nel file dati. I file precedenti non l'hanno; valori non validi scartati; alias e fratelli non più nell'elenco.
+  const sr = await page.evaluate(f => { const T = window.__tesseract, { S, caricaDati, datiFile } = T;
+    caricaDati(JSON.parse(JSON.stringify(f))); const senza = { mem: S.serie, file: datiFile().serie, z: JSON.parse(T.contenuto()).z };
+    const bd = u => ({ cont: [{ unita: u, resp: null }, { unita: [], resp: null }], eventoId: null, par: { dim: 2 }, futuro: 'resta' });
+    const g = JSON.parse(JSON.stringify(f)); g.versione = 4;
+    g.serie = { t: '2026-12-10T09:00:00.000Z', fase: 'esec', i: 3, blocco: 1, campoFuturo: 1, b: [
+      { tipo: 'mar', data: '2026-12-22', board: null, lock: [], conf: false },
+      { tipo: 'sab', data: '2026-12-19', board: bd([[1], [3, 4]]), lock: [1, 'x'], conf: true },
+      { tipo: 'sab', data: 'non è una data', board: bd([[2]]) },
+      { tipo: 'altro', data: '2026-12-26', board: bd([[9]]), conf: true },
+      { tipo: 'sab', data: '2027-01-02', board: bd([[77]]), conf: true },
+      { tipo: 'sab', data: '2027-01-09', board: { cont: 'x' }, conf: true }, null] };
+    caricaDati(g); const letto = JSON.parse(JSON.stringify(datiFile().serie));
+    T.azzeraSessione(); const dopo = JSON.parse(JSON.stringify(datiFile().serie));
+    caricaDati(JSON.parse(JSON.stringify(Object.assign({}, g, { serie: dopo })))); T.azzeraSessione();
+    const idem = JSON.stringify(datiFile().serie) === JSON.stringify(dopo);
+    return { senza, letto, dopo, idem, rip: S.serie.ripresa }; }, FILE_V3);
+  ok(sr.senza.mem === null && sr.senza.file === null && sr.senza.z === null, 'serie: file senza serie, nessuna serie in corso');
+  ok(sr.letto.b.length === 5 && sr.letto.b.map(p => p.data).join(',') === '2026-12-19,2026-12-22,2026-12-26,2027-01-02,2027-01-09', 'serie: righe senza data valida scartate, ordine di data: ' + sr.letto.b.map(p => p.data).join(','));
+  ok(sr.letto.b[2].tipo === 'sab' && sr.letto.b[4].board === null && !sr.letto.b[4].conf && JSON.stringify(sr.letto.b[0].lock) === '[1]', 'serie: tipo, sorteggio e blocchi non validi corretti');
+  ok(sr.letto.t === '2026-12-10T09:00:00.000Z' && sr.letto.fase === 'esec' && sr.letto.blocco === 1 && sr.letto.b[0].board.futuro === 'resta' && !('hist' in sr.letto.b[0]), 'serie: ora, fase, blocco e campi della lavagna conservati, senza cronologia');
+  ok(JSON.stringify(sr.dopo.b[2].board.cont[0].unita) === '[[2]]', 'serie: fratello unito tradotto con l\'alias (9 → 2)');
+  ok(sr.dopo.b[3].board !== null && sr.dopo.b[3].board.cont[0].unita.length === 0 && JSON.stringify(sr.dopo.b[0].board.cont[0].unita) === '[[1],[3,4]]', 'serie: fratello non più nell\'elenco tolto dal sorteggio, che resta; gli altri invariati');
+  ok(sr.idem && sr.rip === true, 'serie: riapertura senza cambiamenti, ripresa segnalata');
+
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });

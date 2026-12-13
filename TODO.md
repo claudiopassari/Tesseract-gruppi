@@ -7,9 +7,10 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
+| **v0.68** | Regole grafiche comuni prima del cruscotto: due o tre misure di pulsante, spaziature, stile dei riquadri, posizione del comando principale; correzione dei casi più evidenti a partire dai Sorteggi. Prima una bozza da approvare (specifica sotto). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
-| **v0.70** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
+| **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
+| **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
 ## Lotti
 
@@ -22,7 +23,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 5 (fatto) | v0.65 (revisione inserimento, lessico, colonne PDF) | prova a mano |
 | 6 (fatto) | v0.66 (marcatura e storico) e v0.67 (serie) | prova a mano (3 persone, una con iPhone, poi circa 60); v0.66 **stabile** |
 | 7 (fatto) | v0.67.1 (frequenza, targhette, sigle) e v0.67.2 (serie in due fasi) | prova a mano, telefono compreso |
-| da soli | v0.68 revisione grafica (prima si sceglie tra bozze), v0.69 cruscotto, v0.70 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
+| 8 (fatto) | v0.67.3 (serie salvata nel file dati) | prova a mano tra due dispositivi (ufficio e casa) |
+| da soli | v0.68 regole grafiche comuni (prima la bozza), v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
@@ -117,7 +119,21 @@ Decisioni dell'utente (dicembre 2026).
 - Tolti «Conferma l'ultimo» e il doppio «Conferma e prosegui».
 - Test in `tests/serie.js`.
 
-## Specifica: revisione grafica (v0.68)
+## Specifica: serie salvata nel file dati (v0.67.3, fatta)
+
+Decisioni dell'utente (dicembre 2026): la serie in corso si salva nel file dati principale (non in un file dedicato), così con Drive la si sospende in ufficio e la si riprende a casa.
+
+- Campo facoltativo `serie` nel file (schema 4 invariato; i file precedenti si aprono con serie vuota): `{t, fase, i, blocco, b:[{tipo, data, board, lock, conf}]}`. Senza cronologia di annulla/ripeti né selezione. Una serie interamente pubblicata, o mai modificata (anche dopo «Ricomincia»), non si salva (campo null).
+- Ripresa automatica entrando in «Serie», con messaggio e ora dell'ultima modifica nella programmazione; nessun pulsante «Riprendi» separato.
+- Fusione tra utenti: blocco unico; vale la parte che l'ha modificata; se entrambe, la più recente (`t`), con messaggio; una serie pubblicata (null) prevale. Rinumerazione per collisione e alias dei fratelli uniti applicati anche alla serie.
+- Elenco cambiato (fratello tolto o unito): la serie resta; il fratello si toglie dai sorteggi, con messaggio se era in un gruppo estratto.
+- Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.
+- Cronologia di annulla e ripeti nel file: non inclusa (domanda dell'utente aperta: possibile con un limite di voci per sorteggio).
+
+## Specifica: regole grafiche comuni (v0.68) e revisione grafica completa (v0.70)
+
+Decisione dell'utente (dicembre 2026): la revisione si divide. Prima del cruscotto (v0.68) solo le regole comuni (misure dei pulsanti, spaziature, riquadri, posizione del comando principale) con una bozza da approvare e la correzione dei casi più evidenti; dopo il cruscotto (v0.70) la revisione completa qui sotto, cruscotto compreso.
+
 
 Dopo «Serie e mese» (v0.67), che cambia la pagina dei Sorteggi: rivederla prima vorrebbe dire rifarla.
 
@@ -320,3 +336,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.1**: frequenza media del gruppo con colore relativo alla comunità e rapportato alla dimensione del gruppo (`38-frequenza.js`: `fmCom`, `fmGruppo`, `fmHtml`, `fmRiep`), targhette con una riga per fratello (`chipPers`), sigle dei nomi (`sigleMappa`, `sigla`, `siglaU`) sulla lavagna e in «Copia testo» (`testoStruttura(e,fmt,true)`); test `tests/frequenza.js`.
 
 **v0.67.2**: serie in due fasi in `37-serie.js`: programmazione (righe, «+ Aggiungi un sorteggio», «− Togli l'ultimo», «Ricomincia», «Avvia la serie») con calendario interattivo `serieCal`/`serieCalClick` (aggiunta con tipo dal giorno dell'incontro, selezione, spostamento); esecuzione nella stessa scheda con barra dei sorteggi, intestazione con tipo e data modificabili e un solo comando principale `serieAvanti` (Sorteggia → Conferma e prosegui → Pubblica la serie), «Rifai il sorteggio», «Torna alla programmazione»; cambio di tipo con conferma e sorteggio da rifare, rinumerazione con messaggio, date occupate rifiutate; tolti «Conferma l'ultimo» e il secondo «Conferma e prosegui». Test in `tests/serie.js`.
+
+**v0.67.3**: serie in corso nel file dati (campo `serie`, `serieFile`/`normSerie`/`serieDaDati` in `37-serie.js`), ripresa automatica con ora dell'ultima modifica, fusione a tre vie come blocco unico (`unisciSerie`, `rimappaSerie`), fratelli tolti o uniti tradotti senza perdere la serie (`serieVerifica`); `serieAzzera` non cancella più la serie. Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.

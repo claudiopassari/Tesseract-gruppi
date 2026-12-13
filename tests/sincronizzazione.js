@@ -44,7 +44,7 @@ esegui(c, async browser => {
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
     return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt }, registro: S.registro })); });
+      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m0')) === false, 'prima integrazione: nessun cambiamento');
@@ -185,6 +185,45 @@ esegui(c, async browser => {
   ok(hs.marc === 'si' && hs.ciclo === 1, 'storico: marcatura remota accolta insieme al ciclo');
   remoto = await file();
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('h2')) === false, 'storico: stato stabile');
+  // E) serie in corso (v0.67.3): blocco unico. Creata qui → resta; modificata solo altrove → arriva qui; modificata da entrambi → la più
+  // recente; pubblicata altrove → sparisce anche qui; fratello aggiunto qui con numero già usato altrove → la serie segue il nuovo numero.
+  remoto = await file();
+  await page.evaluate(() => window.__tesseract.integraRemoto('s0'));
+  const sid = await page.evaluate(() => window.__tesseract.S.persone.filter(p => p.livello >= 1).slice(0, 2).map(p => p.id));
+  const bd = u => ({ cont: [{ unita: u, resp: null }, { unita: [], resp: null }], eventoId: null, par: { dim: 2 } });
+  await page.evaluate(([b0]) => { const T = window.__tesseract, se = T.serieNuova(2); se.b[0].board = b0; se.t = '2026-12-13T08:00:00.000Z'; T.S.serie = se; }, [bd([[sid[0]]])]);
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('s1')) === false && await page.evaluate(() => !!window.__tesseract.S.serie && window.__tesseract.S.serie.b.length === 2), 'serie creata qui, file senza serie: resta');
+  remoto = await file();
+  ok(remoto.serie && remoto.serie.b.length === 2 && JSON.stringify(remoto.serie.b[0].board.cont[0].unita) === JSON.stringify([[sid[0]]]), 'serie scritta nel file con i sorteggi');
+  await page.evaluate(() => window.__tesseract.integraRemoto('s2'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.serie.b[1].data = '2027-03-02'; remoto.serie.b[1].board = bd([[sid[1]]]); remoto.serie.t = '2026-12-13T09:00:00.000Z';
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('s3')) === true, 'serie modificata solo altrove: integrazione con cambiamenti');
+  ok(await page.evaluate(([d, id]) => { const b = window.__tesseract.S.serie.b; return b[1].data === d && b[1].board.cont[0].unita[0][0] === id; }, ['2027-03-02', sid[1]]), 'serie modificata solo altrove: arriva qui (data e sorteggio)');
+  // Entrambi: qui più recente → resta la locale; poi altrove più recente → arriva la remota.
+  await page.evaluate(() => window.__tesseract.integraRemoto('s4'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.serie.b[0].conf = true; remoto.serie.t = '2026-12-13T10:00:00.000Z';
+  await page.evaluate(() => { const se = window.__tesseract.S.serie; se.fase = 'esec'; se.t = '2026-12-13T11:00:00.000Z'; });
+  await page.evaluate(() => window.__tesseract.integraRemoto('s5'));
+  ok(await page.evaluate(() => { const se = window.__tesseract.S.serie; return se.fase === 'esec' && se.b[0].conf === false; }), 'serie modificata da entrambi: prevale la modifica più recente (qui)');
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('s6'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.serie.fase = 'prog'; remoto.serie.t = '2026-12-13T13:00:00.000Z';
+  await page.evaluate(() => { const se = window.__tesseract.S.serie; se.i = 1; se.t = '2026-12-13T12:00:00.000Z'; });
+  await page.evaluate(() => window.__tesseract.integraRemoto('s7'));
+  ok(await page.evaluate(() => { const se = window.__tesseract.S.serie; return se.fase === 'prog' && se.i === 0; }), 'serie modificata da entrambi: prevale la modifica più recente (altrove)');
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('s8')) === false, 'serie: stato stabile');
+  // Fratello aggiunto qui con un numero usato anche altrove: il numero cambia e la serie lo segue.
+  const nn = await page.evaluate(() => Math.max(...window.__tesseract.S.persone.map(p => p.id)) + 1);
+  remoto = JSON.parse(JSON.stringify(remoto));
+  remoto.persone.push(Object.assign(JSON.parse(JSON.stringify(remoto.persone.find(p => p.id === sid[0]))), { id: nn, nome: 'RemotaS', coppiaId: null }));
+  await page.evaluate(([n, b0]) => { const { S, normP, riindicizza } = window.__tesseract; S.persone.push(normP({ id: n, nome: 'LocaleS', cognome: 'Serie', sesso: 'M', livello: 3 })); riindicizza();
+    S.serie.b[0].board = b0; S.serie.t = '2026-12-13T14:00:00.000Z'; }, [nn, bd([[nn]])]);
+  await page.evaluate(() => window.__tesseract.integraRemoto('s9'));
+  ok(await page.evaluate(() => { const { S } = window.__tesseract, id = S.serie.b[0].board.cont[0].unita[0][0], p = S.byId.get(id); return !!p && p.nome === 'LocaleS'; }), 'serie: fratello rinumerato per collisione, la serie segue il nuovo numero');
+  // Pubblicata altrove (serie tolta dal file), qui nessuna modifica: sparisce anche qui.
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('s10'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.serie = null;
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('s11')) === true && await page.evaluate(() => window.__tesseract.S.serie === null), 'serie pubblicata altrove: tolta anche qui');
   ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

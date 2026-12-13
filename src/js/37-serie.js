@@ -11,20 +11,22 @@ function serProssima(tipo,dopo){const d=dopo?new Date(dopo+'T12:00:00'):new Date
 function serPasso(tipo,data){return {tipo,data,board:null,hist:{u:[],r:[]},lock:[],conf:false}}
 /* Righe predefinite: tipi alternati (prima la distribuzione), date dal giorno impostato per ciascun tipo, poi in ordine di data. */
 function serieNuova(n){const b=[],ult={sab:null,mar:null};for(let k=0;k<n;k++){const t=k%2?'sab':'mar',d=serProssima(t,ult[t]);ult[t]=d;b.push(serPasso(t,d))}
-  b.sort((x,y)=>x.data.localeCompare(y.data));return {b,i:0,blocco:-1,fase:'prog',sp:null}}
+  b.sort((x,y)=>x.data.localeCompare(y.data));const se={b,i:0,blocco:-1,fase:'prog',sp:null,t:null};se.firma=serFirma(se);return se}
 function serAttiva(){return S.srt==='ser'}
 function serCorr(){return S.serie.b[S.serie.i]||null}
 /* Il passo aperto vive in S.board/S.hist/S.lock: prima di ogni operazione sulla serie lo si riporta nel passo. */
-function serSalva(){const p=serCorr();if(!p||!serAttiva())return;p.board=S.board[p.tipo];p.hist=S.hist[p.tipo];p.lock=[...S.lock]}
+function serSalva(){if(!serAttiva()||!S.serie)return;const p=serCorr();if(!p)return;p.board=S.board[p.tipo];p.hist=S.hist[p.tipo];p.lock=[...S.lock]}
 function serCarica(i){const se=S.serie;se.i=Math.max(0,Math.min(i,se.b.length-1));const p=se.b[se.i];S.mode=p.tipo;
   S.board={sab:null,mar:null};S.hist={sab:{u:[],r:[]},mar:{u:[],r:[]}};S.board[p.tipo]=p.board;S.hist[p.tipo]=p.hist;S.lock.clear();(p.lock||[]).forEach(k=>S.lock.add(k));S.sel=null;MULTI.clear();aggModoVis()}
 function boardValido(b){return !b||b.cont.every(c=>c.unita.every(u=>u.every(id=>S.byId.has(id))))}
 function serieEntra(){if(serAttiva())return;S.sing={board:S.board,hist:S.hist,lock:[...S.lock],mode:S.mode};S.srt='ser';
   if(!S.serie||!Array.isArray(S.serie.b)||!S.serie.b.length)S.serie=serieNuova(SER_MIN);if(S.serie.blocco==null)S.serie.blocco=-1;if(!S.serie.fase)S.serie.fase='prog';
   S.serie.b.forEach(p=>{if(!boardValido(p.board)){p.board=null;p.conf=false;p.hist={u:[],r:[]}}});
-  serCarica(S.serie.i||0)}
-/* Azzeramento dei sorteggi (elenco cambiato, nuovo file): si esce dalla serie senza ripristinare i sorteggi singoli. */
-function serieAzzera(){if(serAttiva()){S.srt='sab';S.mode='sab';S.sing=null;try{aggModoVis()}catch(e){}}S.serie=null}
+  serCarica(S.serie.i||0);
+  if(S.serie.ripresa){S.serie.ripresa=false;toast(`Ripresa la serie in corso${S.serie.t?', ultima modifica il '+serOra(S.serie.t):''}.`)}}
+/* Azzeramento dei sorteggi (elenco cambiato, nuovo file): si esce dalla serie senza ripristinare i sorteggi singoli.
+   v0.67.3: la serie resta (è nel file dati); si scartano solo i sorteggi con fratelli non più nell'elenco. */
+function serieAzzera(){if(serAttiva()){S.srt='sab';S.mode='sab';S.sing=null;try{aggModoVis()}catch(e){}}serieVerifica(true)}
 function serieEsci(m){if(!serAttiva())return;serSalva();S.srt=m||'sab';const g=S.sing||{board:{sab:null,mar:null},hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:[]};
   S.board=g.board;S.hist=g.hist;['sab','mar'].forEach(t=>{if(!boardValido(S.board[t])){S.board[t]=null;S.hist[t]={u:[],r:[]}}});S.lock.clear();g.lock.forEach(k=>S.lock.add(k));S.sing=null;S.sel=null;MULTI.clear()}
 /* ---- Analisi: marcatura provvisoria in ordine di data, fine del ciclo e conflitti (chi preparerebbe due volte nello stesso ciclo) ----
@@ -149,6 +151,7 @@ function serieRighe(){if(!serAttiva())return;const se=S.serie,an=serieAnalisi(),
       <span class="sxd">${dpHtml(null,p.data,null,{single:true,attr:`data-sxd="${j}"`,label:'Data del sorteggio '+(j+1)})}</span>
       <small class="sxs">${serStatoTxt(p,j)}${a&&a.r.chiude?' · fine ciclo':''}${nc?` · <b class="w">${nc} due volte</b>`:''}</small></div>`}).join('');
   iniDP(el);el.querySelectorAll('[data-sxd]').forEach(x=>{const w=x.closest('.dp'),b=w&&w.querySelector('.dpb');if(b&&+x.dataset.sxd<=se.blocco)b.disabled=true});
+  {const inf=$('#sx-info');if(inf)inf.textContent=se.t?`Ultima modifica il ${serOra(se.t)}. La serie si salva nel file dati con il resto dei dati e si riprende anche da un altro dispositivo.`:'La serie si salva nel file dati con il resto dei dati e si riprende anche da un altro dispositivo.'}
   const fatti=se.b.filter(p=>p.board).length;$('#sx-avvia').textContent=fatti?`Riprendi la serie (${fatti} di ${se.b.length} estratti)`:'Avvia la serie'}
 /* Calendario della programmazione: mesi dal primo all'ultimo sorteggio (almeno due), sorteggi colorati per tipo e numerati,
    eventi già nel calendario in grigio, sorteggio selezionato evidenziato. */
@@ -210,4 +213,51 @@ function pubblicaSerieX(){serSalva();const se=S.serie;if(se.b.some(p=>!p.board))
       const v=e.target.closest('[data-sxv]');if(v){serieVai(+v.dataset.sxv);return}if(e.target.closest('#sx-sblocca')){serieSblocca();return}
       const x=e.target.closest('[data-sxa]');if(x){const a=x.dataset.sxa;if(a==='pri')serieAvanti();else if(a==='ind')serieIndietro();else if(a==='prog')serieProg();else if(a==='rif')sorteggia()}});
     bs.addEventListener('change',cambio)}}
-Object.assign(window.__tesseract,{serieNuova,serieEntra,serieEsci,serieAnalisi,serieSorteggia,serieVai,serieConferma,serieIndietro,serieSblocca,serieNumero,serieTipo,serieData,serStatoPrima,segniSab,pubblicaSerieX,lavBloccata,impostaModo,chiediFineCiclo,marcaGruppo,serieAzzera,serPrimoVuoto,idCiclo,costruisciUnita,aggInc,serieAvvia,serieProg,serieRicomincia,serieCalClick,serieAvanti,serieAggiungi});
+/* ---- v0.67.3: la serie in corso nel file dati (campo «serie») ----
+   Formato: {t, fase, i, blocco, b:[{tipo, data, board, lock, conf}]}; t = ultima modifica (ISO). Non si salvano la cronologia di
+   annulla/ripeti né la selezione. Una serie interamente pubblicata, o mai modificata (t nullo), non si salva (campo null). Nella fusione tra utenti la serie
+   è un blocco unico: vale la parte che l'ha modificata; se l'hanno modificata entrambe, la modifica più recente (una serie pubblicata
+   prevale). Gli identificativi passano da unAlias; i sorteggi con fratelli non più nell'elenco si scartano. */
+function serOra(t){const d=new Date(t);return isNaN(d)?'':`${z2(d.getDate())}/${z2(d.getMonth()+1)} alle ${z2(d.getHours())}:${z2(d.getMinutes())}`}
+function serieDati(se,conT){if(!se||!Array.isArray(se.b)||!se.b.length)return null;if(se.b.every(p=>p.board&&p.board.eventoId))return null;
+  const o={fase:se.fase==='esec'?'esec':'prog',i:se.i||0,blocco:se.blocco==null?-1:se.blocco,b:se.b.map(p=>({tipo:p.tipo,data:p.data,board:p.board||null,lock:[...(p.lock||[])],conf:!!p.conf}))};
+  return conT?Object.assign({t:se.t||null},o):o}
+function serieFile(){if(serAttiva())serSalva();return S.serie&&S.serie.t?serieDati(S.serie,true):null}  /* una serie mai modificata non si salva */
+function serFirma(se){const d=serieDati(se,false);return d?JSON.stringify(d):''}
+function serBoardOk(b){return !!b&&typeof b==='object'&&Array.isArray(b.cont)&&b.cont.length>0&&b.cont.every(c=>c&&Array.isArray(c.unita)&&c.unita.every(u=>Array.isArray(u)&&u.length&&u.every(id=>Number.isFinite(id))))}
+/* Normalizzazione di quanto letto dal file (stessa forma di serieDati, così la fusione confronta valori omogenei). */
+function normSerie(x){if(!x||typeof x!=='object'||!Array.isArray(x.b))return null;
+  const b=x.b.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.data))).slice(0,SER_MAX).map(p=>{const bd=serBoardOk(p.board)?JSON.parse(JSON.stringify(p.board)):null;
+    return {tipo:p.tipo==='mar'?'mar':'sab',data:String(p.data),board:bd,lock:bd&&Array.isArray(p.lock)?p.lock.filter(k=>Number.isFinite(k)):[],conf:!!(bd&&p.conf)}});
+  if(!b.length)return null;b.sort((p,q)=>p.data.localeCompare(q.data));
+  const i=Math.max(0,Math.min(b.length-1,Math.round(+x.i||0))),bl=Math.max(-1,Math.min(b.length-1,Math.round(x.blocco==null?-1:+x.blocco)));
+  return {t:typeof x.t==='string'?x.t:null,fase:x.fase==='esec'?'esec':'prog',i,blocco:Number.isFinite(bl)?bl:-1,b}}
+function serieDaDati(d,ripresa){if(!d)return null;const se={b:d.b.map(p=>({tipo:p.tipo,data:p.data,board:p.board?JSON.parse(JSON.stringify(p.board)):null,hist:{u:[],r:[]},lock:[...p.lock],conf:p.conf})),
+  i:d.i,blocco:d.blocco,fase:d.fase,sp:null,t:d.t||null,ripresa:!!ripresa};se.firma=serFirma(se);return se}
+/* Dopo ogni disegno della serie: se è cambiata, aggiorna l'ora dell'ultima modifica e segnala i dati da salvare. */
+function serieTocca(){const se=S.serie;if(!se)return;const f=serFirma(se);if(f===se.firma)return;se.firma=f;se.t=new Date().toISOString();try{aggiornaIndicatore()}catch(e){}}
+/* Identificativi dei fratelli uniti tradotti; i fratelli non più nell'elenco si tolgono dai sorteggi (che restano). Se erano in un
+   gruppo estratto, un messaggio indica i sorteggi da controllare. */
+function serieVerifica(avvisa){const se=S.serie;if(!se||!Array.isArray(se.b))return 0;const m=unAlias(),f=id=>m.has(id)?m.get(id):id,toc=[];
+  se.b.forEach((p,j)=>{if(!p.board)return;const b=p.board,visti=new Set();let tolti=false;
+    b.cont.forEach((c,ci)=>{const gr=ci<b.cont.length-1;
+      c.unita=c.unita.map(u=>u.map(f).filter(id=>{const ok=S.byId.has(id)&&!visti.has(id);if(ok)visti.add(id);else if(gr)tolti=true;return ok})).filter(u=>u.length);
+      if(c.resp!=null&&!c.unita.some(u=>uk(u)===c.resp))c.resp=f(c.resp);if(c.resp!=null&&!c.unita.some(u=>uk(u)===c.resp))c.resp=gr&&c.unita.length?uk(c.unita[0]):null});
+    const chiavi=new Set(b.cont.flatMap(c=>c.unita.map(uk)));
+    if(Array.isArray(b.univ))b.univ=[...new Set(b.univ.map(f))].filter(k=>chiavi.has(k));
+    if(Array.isArray(b.remIds))b.remIds=[...new Set(b.remIds.map(f))].filter(id=>S.byId.has(id));
+    p.lock=[...new Set((p.lock||[]).map(f))].filter(k=>chiavi.has(k));
+    const ok=x=>{try{return boardValido(JSON.parse(x))}catch(e){return false}};p.hist={u:(p.hist&&p.hist.u||[]).filter(ok),r:(p.hist&&p.hist.r||[]).filter(ok)};
+    if(tolti)toc.push(j+1)});
+  if(serAttiva()){const p=serCorr();if(p){S.board[p.tipo]=p.board;S.hist[p.tipo]=p.hist;S.lock.clear();p.lock.forEach(k=>S.lock.add(k))}}
+  if(toc.length&&avvisa)toast(`Fratelli non più nell'elenco tolti anche ${toc.length===1?'dal sorteggio '+toc[0]:'dai sorteggi '+toc.join(', ')} della serie: controlla i gruppi.`);
+  serieTocca();return toc.length}
+/* Fusione a tre vie della serie come blocco unico. */
+function unisciSerie(b,l,r){b=b||null;l=l||null;r=r||null;if(eqJ(l,r))return l;if(eqJ(l,b))return r;if(eqJ(r,b))return l;
+  if(!l||!r)return null;const v=String(r.t||'')>String(l.t||'')?r:l;
+  if(v===r)toast('La serie in corso è stata modificata anche su un altro dispositivo: si tiene la versione modificata per ultima.');return v}
+function rimappaSerie(d,mp){if(!d||!mp||!mp.size)return;const f=id=>mp.has(id)?mp.get(id):id;
+  d.b.forEach(p=>{if(!p.board)return;p.board.cont.forEach(c=>{c.unita=c.unita.map(u=>u.map(f));if(c.resp!=null)c.resp=f(c.resp)});if(Array.isArray(p.board.univ))p.board.univ=p.board.univ.map(f);p.lock=p.lock.map(f)})}
+/* Serie arrivata da un altro dispositivo: se è aperta, si esce e si rientra sulla nuova. */
+function serieApplica(d){const att=serAttiva();if(att)serieEsci(S.mode);S.serie=serieDaDati(d,false);if(S.serie)serieVerifica(false);if(att&&S.serie){serieEntra();S.srt='ser'}try{aggModoVis()}catch(e){}}
+Object.assign(window.__tesseract,{azzeraSessione,renderTutto,init,rimuoviPersone,serieFile,normSerie,unisciSerie,serieVerifica,serieDaDati,serieNuova,serieEntra,serieEsci,serieAnalisi,serieSorteggia,serieVai,serieConferma,serieIndietro,serieSblocca,serieNumero,serieTipo,serieData,serStatoPrima,segniSab,pubblicaSerieX,lavBloccata,impostaModo,chiediFineCiclo,marcaGruppo,serieAzzera,serPrimoVuoto,idCiclo,costruisciUnita,aggInc,serieAvvia,serieProg,serieRicomincia,serieCalClick,serieAvanti,serieAggiungi});

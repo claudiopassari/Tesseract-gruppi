@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.3
+
+- **La serie si salva nel file dati.** La serie in corso (sorteggi, tipi, date, gruppi estratti, conferme, blocco di fine ciclo e fase) entra nel file dati insieme al resto e, con Google collegato, si salva da sola su Drive. Si può sospendere il lavoro su un dispositivo e riprenderlo su un altro: entrando in «Serie» la si ritrova com'era, con il messaggio «Ripresa la serie in corso, ultima modifica il …»; nella programmazione è indicata l'ora dell'ultima modifica. Non si salva la cronologia di annulla e ripeti.
+- Una serie interamente pubblicata esce dal file dati; anche dopo «Ricomincia» il file non contiene serie finché la nuova non viene modificata. Aprire la scheda «Serie» senza modificare nulla non scrive niente nel file.
+- **Più dispositivi.** Se la serie è stata modificata da una sola parte, vale quella modifica; se è stata modificata da entrambe nello stesso intervallo, si tiene la modifica più recente e un messaggio lo dice. Una serie pubblicata su un altro dispositivo sparisce anche dagli altri.
+- **Elenco cambiato.** Togliere o unire fratelli non cancella più la serie: chi non è più nell'elenco viene tolto dai sorteggi, i fratelli uniti sono tradotti, e se un gruppo estratto cambia un messaggio indica i sorteggi da controllare.
+- I file delle versioni precedenti si aprono senza differenze; una versione precedente dell'app che salva il file scarta la serie in corso (non le pubblicazioni): conviene aggiornare l'app su tutti i dispositivi.
 
 ## Novità della v0.67.2
 

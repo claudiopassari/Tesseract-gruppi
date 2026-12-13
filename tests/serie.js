@@ -40,6 +40,7 @@ esegui(c, async browser => {
   await page.click('#srt-mode [data-m="ser"]');
   ok(await T(() => !document.querySelector('#par-ser').hidden && document.querySelector('#par-sab').hidden && document.querySelector('#par-mar').hidden && document.querySelector('#srt-mode [data-m="ser"]').classList.contains('on')), 'scheda Serie: pannello delle righe visibile');
   let s = await serie();
+  ok(await T(() => window.__tesseract.datiFile().serie === null && window.__tesseract.S.serie.t === null), 'serie predefinita mai modificata: non entra nel file dati');
   ok(s.n === 2 && s.tipi.includes('sab') && s.tipi.includes('mar'), 'due righe predefinite, un gruppo unico e una distribuzione ' + JSON.stringify(s.tipi));
   ok(await fase() === 'prog' && await T(() => document.querySelectorAll('#sx-righe .sxr').length === 2 && document.querySelector('#sx-num').value === '2'), 'fase di programmazione: righe disegnate e numero nel campo');
   ok(await T(() => !!document.querySelector('#b-ser .sxcal') && document.querySelectorAll('#b-ser .sxcal .scm').length >= 2 && document.querySelectorAll('#b-ser .scd.sc-sab, #b-ser .scd.sc-mar').length === 2), 'calendario della serie: almeno due mesi, sorteggi colorati per tipo');
@@ -182,6 +183,27 @@ esegui(c, async browser => {
   await page.click('#srt-mode [data-m="ser"]');
   ok((await serie()).n === 4 && await fase() === 'esec', 'rientro: la serie è conservata, nella fase in cui era');
 
+  // ---- v0.67.3: la serie si salva nel file dati e si riprende alla riapertura (ad esempio su un altro dispositivo) ----
+  const prima3 = await serie();
+  const sf = await T(() => { const { datiFile, contenuto, S } = window.__tesseract; return { f: datiFile().serie, z: JSON.parse(contenuto()).z, t: S.serie.t }; });
+  ok(sf.f && sf.f.b.length === 4 && sf.f.fase === 'esec' && sf.f.b.filter(p => p.board).length === prima3.board.filter(Boolean).length && !JSON.stringify(sf.f).includes('"hist"'), 'serie nel file dati: passi, fase e sorteggi, senza la cronologia');
+  ok(!!sf.t && JSON.stringify(sf.z) === JSON.stringify(sf.f), 'serie: ora dell\'ultima modifica e confronto per il salvataggio automatico');
+  const fileSerie = await T(() => JSON.parse(JSON.stringify(window.__tesseract.datiFile())));
+  await page.click('#srt-mode [data-m="sab"]');
+  await T(f => { const T_ = window.__tesseract; T_.init(false); T_.azzeraSessione(); T_.caricaDati(f); T_.azzeraSessione(); T_.renderTutto(); }, fileSerie);
+  await page.click('#srt-mode [data-m="ser"]');
+  s = await serie();
+  ok(s.n === 4 && JSON.stringify(s.date) === JSON.stringify(prima3.date) && JSON.stringify(s.board) === JSON.stringify(prima3.board) && s.blocco === prima3.blocco && await fase() === 'esec', 'riapertura del file: la serie riprende com\'era');
+  ok(await toastHa('Ripresa la serie in corso, ultima modifica il'), 'riapertura: messaggio di ripresa con l\'ora');
+  await page.click('#b-ser [data-sxa="prog"]');
+  ok(await T(() => /Ultima modifica il/.test(document.querySelector('#sx-info').textContent)), 'programmazione: ora dell\'ultima modifica');
+  // Un fratello tolto dall'elenco: solo i sorteggi che lo contengono vanno rifatti.
+  const tolto = await T(() => { const { S } = window.__tesseract, k = S.serie.b.findIndex(p => p.board); return S.serie.b[k].board.cont[0].unita.flat()[0]; });
+  await T(id => { const { rimuoviPersone } = window.__tesseract; rimuoviPersone([id]); }, tolto);
+  s = await serie();
+  ok(JSON.stringify(s.board) === JSON.stringify(prima3.board) && await T(id => window.__tesseract.S.serie.b.every(p => !p.board || !p.board.cont.some(c => c.unita.flat().includes(id))), tolto) && await toastHa('tolti anche da'), 'fratello tolto dall\'elenco: la serie e i sorteggi restano, senza di lui, con l\'invito a controllare');
+  await page.click('#srt-mode [data-m="ser"]'); await T(() => window.__tesseract.serieAvvia()); await page.waitForTimeout(150); await sceltaHost('si', 400);
+
   // ---- Completamento con il solo comando principale e pubblicazione unica ----
   await T(() => window.__tesseract.serieVai(0));
   for (let g = 0; g < 12; g++) {
@@ -211,6 +233,7 @@ esegui(c, async browser => {
   ok(pub.ev === nEv0 + 4 && pub.ids.every(Boolean), 'quattro eventi pubblicati');
   ok(pub.st.every((x, k) => x === (pub.tipi[k] === 'sab' ? 'si' : 'no')), 'storico: quattro voci, marcati i gruppi unici e non la distribuzione ' + JSON.stringify(pub));
   ok(JSON.stringify(await ciclo()) === JSON.stringify(atteso), 'marcature reali scritte alla pubblicazione, in ordine di data, uguali alla marcatura provvisoria');
+  ok(await T(() => window.__tesseract.datiFile().serie === null), 'serie pubblicata: tolta dal file dati');
   await page.click('#b-ser [data-sxa="prog"]');
   ok(await T(() => [...document.querySelectorAll('#sx-righe .sxs')].every(e => /pubblicato/.test(e.textContent)) && document.querySelectorAll('#b-ser .scd.cev').length >= 4), 'righe: stato «pubblicato»; nel calendario i giorni con eventi');
   await page.click('#sx-reset');

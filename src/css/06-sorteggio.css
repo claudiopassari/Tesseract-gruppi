@@ -109,6 +109,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 }
 /* v0.67: serie (pannello delle righe, intestazione della lavagna) e segni del ciclo sui fratelli del gruppo unico */
 #par-ser .sxi{display:block;font-size:.76rem;line-height:1.45;margin:.2rem 0 .7rem}
+#par-ser .sxinfo{display:block;font-size:.74rem;line-height:1.4;margin:-.3rem 0 .7rem;font-style:italic}
 .sxnum{display:flex;gap:.35rem;align-items:center}
 .sxnum input{width:4.2rem;text-align:center}
 #sx-righe{display:flex;flex-direction:column;gap:.35rem;margin:.6rem 0}
