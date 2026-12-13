@@ -50,7 +50,7 @@ button.chip:hover{border-color:var(--mut)}
 .seg button{border:0;background:none;padding:.2rem .9rem;border-radius:6px;font-size:var(--fb);font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
 .seg button small{display:block;font-weight:450;font-size:.7rem;opacity:.8}
 .seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.bd{display:inline-block;min-width:1.45rem;text-align:center;font-size:.66rem;font-weight:700;padding:.08rem .3rem;border-radius:6px;color:#fff;margin-right:.18rem;line-height:1.25}
+.bd{display:inline-block;white-space:nowrap;min-width:1.45rem;text-align:center;font-size:.66rem;font-weight:700;padding:.08rem .3rem;border-radius:6px;color:#fff;margin-right:.18rem;line-height:1.25}
 .bd.resp{background:var(--g2)}
 .bd.vice{background:var(--g3)}
 .bd.cat{background:var(--g0)}
@@ -95,6 +95,7 @@ button.chip:hover{border-color:var(--mut)}
 .bd.capoc{background:color-mix(in srgb,var(--g4) 55%,#000)}
 .bd.ost{background:var(--g7)}
 .bd.lett{background:color-mix(in srgb,var(--g1) 60%,#000)}
+.bd.capol{background:color-mix(in srgb,var(--g1) 35%,#000)}
 .bd.pres{background:var(--g6)}
 .bd.carisma{background:var(--oro);color:#1b1a14}
 .bd.corr{background:var(--g1)}
@@ -136,6 +137,8 @@ span.tgl{pointer-events:none}
 .chip[data-rk="cat"]{--rc:var(--rk-cat);--rt:var(--rt-cat)}
 .bd.capoc{background:var(--rk-capoc);color:var(--rt-capoc)}
 .chip[data-rk="capoc"]{--rc:var(--rk-capoc);--rt:var(--rt-capoc)}
+.bd.capol{background:var(--rk-capol);color:var(--rt-capol)}
+.chip[data-rk="capol"]{--rc:var(--rk-capol);--rt:var(--rt-capol)}
 .bd.cant{background:var(--rk-cant);color:var(--rt-cant)}
 .chip[data-rk="cant"]{--rc:var(--rk-cant);--rt:var(--rt-cant)}
 .bd.ost{background:var(--rk-ost);color:var(--rt-ost)}

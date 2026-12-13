@@ -29,12 +29,12 @@ const nomeC=p=>(`${p.nome} ${p.cognome}`).trim()||'Senza nome';
 const upers=u=>u.map(P).filter(Boolean);
 function unitLabelC(u){return unitLabel(u)}
 function unitLabel(u){const ps=upers(u);if(!ps.length)return'';return ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].nome} e ${ps[1].nome} ${ps[0].cognome}`:ps.map(nomeC).join(' e ')}
-const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['capoc','Capo','Capo-cantore'],['cant','Cant','Cantore'],['ost','Ost','Ostiario'],['did','Did','Didascalo'],['lett','Lett','Lettore'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
+const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['capoc','C-cant','Capo-cantore'],['cant','Cant','Cantore'],['ost','Ost','Ostiario'],['did','Did','Didascalo'],['capol','C-let','Capo-lettore'],['lett','Lett','Lettore'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
 const RUOLI_COPPIA=['did','cat'];
 const nomeRuolo=k=>(RUOLI.find(r=>r[0]===k)||[0,0,k])[2];
 const eCant=p=>!!(p.ruoli.cant||p.ruoli.capoc);
 /* v0.68.1: famiglie di ruoli per il vincolo «Almeno un ruolo per gruppo»: [chiave, nome plurale, nome singolare, ruoli compresi, descrizione].
-   «capol» (Capo-lettore) è previsto per la v0.68.3: finché non esiste come ruolo vale falso. Esclusi catechisti, presbiteri, carisma. */
+   «capol» (Capo-lettore) dalla v0.68.3. Esclusi catechisti, presbiteri, carisma. */
 function ruoliFam(){return [['resp','Responsabili','responsabile',['resp','vice','corr'],'Responsabile, vice responsabile, corresponsabile'],['cant','Cantori','cantore',['cant','capoc'],'Cantore e capo-cantore'],['lett','Lettori','lettore',['lett','capol'],'Lettore e capo-lettore'],['ost','Ostiari','ostiario',['ost'],'Ostiario'],['did','Didascali','didascalo',['did'],'Didascalo']]}
 const haFam=(p,k)=>{const f=ruoliFam().find(x=>x[0]===k);return !!f&&f[3].some(r=>p.ruoli[r])};
 const ruoliVuoti=()=>Object.fromEntries(RUOLI.map(r=>[r[0],false]));
@@ -89,7 +89,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68.2',SW_DATA='13/12/2026';
+const SW_VER='0.68.3',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}

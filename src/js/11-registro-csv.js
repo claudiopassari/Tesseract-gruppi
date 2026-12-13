@@ -57,9 +57,9 @@ function csvParse(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';
   return rows.filter(x=>x.some(v=>v.trim()!==''))}
 const csvCella=v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const sino=v=>/^(s|si|sì|x|1|true|vero|y|yes)$/i.test(String(v||'').trim());
-const RUOLI_RE=[['resp',/^resp/],['vice',/^vice/],['corr',/^corr/],['cat',/^cat/],['capoc',/^capo/],['cant',/^cant/],['ost',/^ost/],['did',/^did/],['lett',/^lett/],['pres',/^pres/],['carisma',/^caris/]];
+const RUOLI_RE=[['resp',/^resp/],['vice',/^vice/],['corr',/^corr/],['cat',/^cat/],['capoc',/^(capo|capoc|c-?cant)$/],['capol',/^(capol|c-?let)$/],['cant',/^cant/],['ost',/^ost/],['did',/^did/],['lett',/^lett/],['pres',/^pres/],['carisma',/^caris/]];
 function ruoliDa(v){const r=ruoliVuoti();const ap=w=>{let ok=false;RUOLI_RE.forEach(([k,re])=>{if(re.test(w)){r[k]=true;ok=true}});return ok};
-  norm(v).replace(/vice[\s-]+responsabile/g,'vice').replace(/co[\s-]*responsabile/g,'corr').replace(/capo[\s-]+cantore/g,'capo').split(/[+,;/\s]+/).filter(Boolean).forEach(ap);return r}
+  norm(v).replace(/vice[\s-]+responsabile/g,'vice').replace(/co[\s-]*responsabile/g,'corr').replace(/capo[\s-]+cantore/g,'capo').replace(/capo[\s-]+lettore/g,'capol').split(/[+,;/\s]+/).filter(Boolean).forEach(ap);return r}
 const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|cie)/.test(s)?'padre':'attivo'};
 function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(ha lasc|lasc|usc|pers)/.test(s))return -1;if(/^(salit|al padre|padre|def|mort)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^reg/.test(s))return 3;if(/^salt/.test(s))return 2;if(/^(occ|lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];

@@ -41,7 +41,7 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 @media (min-width:2200px){
 :root{--rowp:.36rem}
 }
-:root{--rk-resp:#7a1020;--rt-resp:#fff;--rk-vice:#c4262e;--rt-vice:#fff;--rk-corr:#e0675e;--rt-corr:#2a0707;--rk-cat:#2f7d47;--rt-cat:#fff;--rk-capoc:#1d3a78;--rt-capoc:#fff;--rk-cant:#47a5e6;--rt-cant:#04223d;--rk-ost:#b98a0c;--rt-ost:#1b1500;--rk-lett:#7b3fa3;--rt-lett:#fff;--rk-pres:#ee8a2b;--rt-pres:#2a1604;--rk-did:#f4a7c6;--rt-did:#3a0f22;--rk-carisma:#f5c400;--rt-carisma:#1b1500}
+:root{--rk-resp:#7a1020;--rt-resp:#fff;--rk-vice:#c4262e;--rt-vice:#fff;--rk-corr:#e0675e;--rt-corr:#2a0707;--rk-cat:#2f7d47;--rt-cat:#fff;--rk-capoc:#1d3a78;--rt-capoc:#fff;--rk-capol:#45205f;--rt-capol:#fff;--rk-cant:#47a5e6;--rt-cant:#04223d;--rk-ost:#b98a0c;--rt-ost:#1b1500;--rk-lett:#7b3fa3;--rt-lett:#fff;--rk-pres:#ee8a2b;--rt-pres:#2a1604;--rk-did:#f4a7c6;--rt-did:#3a0f22;--rk-carisma:#f5c400;--rt-carisma:#1b1500}
 body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 :root{--rk-resp:#df210c;--rt-resp:#fff;--rk-vice:#c72b23;--rt-vice:#fff;--rk-corr:#b94646;--rt-corr:#fff;--sym:#9a1224;--symx:#c4151c}
 :root{--ic-v:var(--ok);--ic-v2:#1e8a4c;--ic-r:#c4151c;--ic-b:#2a6db0;--ic-g:#9a1224}
@@ -177,7 +177,7 @@ button.chip:hover{border-color:var(--mut)}
 .seg button{border:0;background:none;padding:.2rem .9rem;border-radius:6px;font-size:var(--fb);font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
 .seg button small{display:block;font-weight:450;font-size:.7rem;opacity:.8}
 .seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.bd{display:inline-block;min-width:1.45rem;text-align:center;font-size:.66rem;font-weight:700;padding:.08rem .3rem;border-radius:6px;color:#fff;margin-right:.18rem;line-height:1.25}
+.bd{display:inline-block;white-space:nowrap;min-width:1.45rem;text-align:center;font-size:.66rem;font-weight:700;padding:.08rem .3rem;border-radius:6px;color:#fff;margin-right:.18rem;line-height:1.25}
 .bd.resp{background:var(--g2)}
 .bd.vice{background:var(--g3)}
 .bd.cat{background:var(--g0)}
@@ -222,6 +222,7 @@ button.chip:hover{border-color:var(--mut)}
 .bd.capoc{background:color-mix(in srgb,var(--g4) 55%,#000)}
 .bd.ost{background:var(--g7)}
 .bd.lett{background:color-mix(in srgb,var(--g1) 60%,#000)}
+.bd.capol{background:color-mix(in srgb,var(--g1) 35%,#000)}
 .bd.pres{background:var(--g6)}
 .bd.carisma{background:var(--oro);color:#1b1a14}
 .bd.corr{background:var(--g1)}
@@ -263,6 +264,8 @@ span.tgl{pointer-events:none}
 .chip[data-rk="cat"]{--rc:var(--rk-cat);--rt:var(--rt-cat)}
 .bd.capoc{background:var(--rk-capoc);color:var(--rt-capoc)}
 .chip[data-rk="capoc"]{--rc:var(--rk-capoc);--rt:var(--rt-capoc)}
+.bd.capol{background:var(--rk-capol);color:var(--rt-capol)}
+.chip[data-rk="capol"]{--rc:var(--rk-capol);--rt:var(--rt-capol)}
 .bd.cant{background:var(--rk-cant);color:var(--rt-cant)}
 .chip[data-rk="cant"]{--rc:var(--rk-cant);--rt:var(--rt-cant)}
 .bd.ost{background:var(--rk-ost);color:var(--rt-ost)}
@@ -2289,12 +2292,12 @@ const nomeC=p=>(`${p.nome} ${p.cognome}`).trim()||'Senza nome';
 const upers=u=>u.map(P).filter(Boolean);
 function unitLabelC(u){return unitLabel(u)}
 function unitLabel(u){const ps=upers(u);if(!ps.length)return'';return ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].nome} e ${ps[1].nome} ${ps[0].cognome}`:ps.map(nomeC).join(' e ')}
-const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['capoc','Capo','Capo-cantore'],['cant','Cant','Cantore'],['ost','Ost','Ostiario'],['did','Did','Didascalo'],['lett','Lett','Lettore'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
+const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['capoc','C-cant','Capo-cantore'],['cant','Cant','Cantore'],['ost','Ost','Ostiario'],['did','Did','Didascalo'],['capol','C-let','Capo-lettore'],['lett','Lett','Lettore'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
 const RUOLI_COPPIA=['did','cat'];
 const nomeRuolo=k=>(RUOLI.find(r=>r[0]===k)||[0,0,k])[2];
 const eCant=p=>!!(p.ruoli.cant||p.ruoli.capoc);
 /* v0.68.1: famiglie di ruoli per il vincolo «Almeno un ruolo per gruppo»: [chiave, nome plurale, nome singolare, ruoli compresi, descrizione].
-   «capol» (Capo-lettore) è previsto per la v0.68.3: finché non esiste come ruolo vale falso. Esclusi catechisti, presbiteri, carisma. */
+   «capol» (Capo-lettore) dalla v0.68.3. Esclusi catechisti, presbiteri, carisma. */
 function ruoliFam(){return [['resp','Responsabili','responsabile',['resp','vice','corr'],'Responsabile, vice responsabile, corresponsabile'],['cant','Cantori','cantore',['cant','capoc'],'Cantore e capo-cantore'],['lett','Lettori','lettore',['lett','capol'],'Lettore e capo-lettore'],['ost','Ostiari','ostiario',['ost'],'Ostiario'],['did','Didascali','didascalo',['did'],'Didascalo']]}
 const haFam=(p,k)=>{const f=ruoliFam().find(x=>x[0]===k);return !!f&&f[3].some(r=>p.ruoli[r])};
 const ruoliVuoti=()=>Object.fromEntries(RUOLI.map(r=>[r[0],false]));
@@ -2349,7 +2352,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68.2',SW_DATA='13/12/2026';
+const SW_VER='0.68.3',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -3446,9 +3449,9 @@ function csvParse(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';
   return rows.filter(x=>x.some(v=>v.trim()!==''))}
 const csvCella=v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const sino=v=>/^(s|si|sì|x|1|true|vero|y|yes)$/i.test(String(v||'').trim());
-const RUOLI_RE=[['resp',/^resp/],['vice',/^vice/],['corr',/^corr/],['cat',/^cat/],['capoc',/^capo/],['cant',/^cant/],['ost',/^ost/],['did',/^did/],['lett',/^lett/],['pres',/^pres/],['carisma',/^caris/]];
+const RUOLI_RE=[['resp',/^resp/],['vice',/^vice/],['corr',/^corr/],['cat',/^cat/],['capoc',/^(capo|capoc|c-?cant)$/],['capol',/^(capol|c-?let)$/],['cant',/^cant/],['ost',/^ost/],['did',/^did/],['lett',/^lett/],['pres',/^pres/],['carisma',/^caris/]];
 function ruoliDa(v){const r=ruoliVuoti();const ap=w=>{let ok=false;RUOLI_RE.forEach(([k,re])=>{if(re.test(w)){r[k]=true;ok=true}});return ok};
-  norm(v).replace(/vice[\s-]+responsabile/g,'vice').replace(/co[\s-]*responsabile/g,'corr').replace(/capo[\s-]+cantore/g,'capo').split(/[+,;/\s]+/).filter(Boolean).forEach(ap);return r}
+  norm(v).replace(/vice[\s-]+responsabile/g,'vice').replace(/co[\s-]*responsabile/g,'corr').replace(/capo[\s-]+cantore/g,'capo').replace(/capo[\s-]+lettore/g,'capol').split(/[+,;/\s]+/).filter(Boolean).forEach(ap);return r}
 const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|cie)/.test(s)?'padre':'attivo'};
 function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(ha lasc|lasc|usc|pers)/.test(s))return -1;if(/^(salit|al padre|padre|def|mort)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^reg/.test(s))return 3;if(/^salt/.test(s))return 2;if(/^(occ|lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];
@@ -3742,7 +3745,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
   colore(f){const k=RUOLI.map(r=>r[0]).find(k=>f.ps.some(p=>p.ruoli[k]));return k?[`var(--rk-${k})`,`var(--rt-${k})`]:['#8b8b86','#fff']},
   filtrata(f){const q=S.mapQ.trim().toLowerCase();if(q&&!(f.ps.map(nomeC).join(' ')+' '+f.ind).toLowerCase().includes(q))return false;
     for(const k of S.mapF){if(k==='casa'&&!f.ps.some(p=>p.casa))return false;if(k==='auto'&&!f.ps.some(p=>p.auto))return false}
-    if(S.mapR.size){const t=k=>k==='cant'?f.ps.some(eCant):f.ps.some(p=>p.ruoli[k]);const ks=[...S.mapR];if(S.mapRM==='E'?!ks.every(t):!ks.some(t))return false}
+    if(S.mapR.size){const t=k=>k==='cant'||k==='lett'?f.ps.some(p=>haFam(p,k)):f.ps.some(p=>p.ruoli[k]);const ks=[...S.mapR];if(S.mapRM==='E'?!ks.every(t):!ks.some(t))return false}
     return true},
   visibile(f){return this.filtrata(f)&&!MAPH.has(f.key)},
   async avvia(){

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.68.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.68.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -13,7 +13,7 @@ Versione del software: **v0.68.2** (visibile nella finestra Informazioni, icona 
 - **Coppie**: una coppia è formata da un uomo e da una donna (vincolo applicato a «Forma coppia» e al cambio di sesso; le coppie esistenti dello stesso sesso sono segnalate, non modificate).
 - **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (preparazione e celebrazione, sabato) e «Parola» (distribuzione, martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
 - **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
-- **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Cantore, Didascalo, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
+- **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Capo-cantore (sigla C-cant), Cantore, Ostiario, Didascalo, Capo-lettore (sigla C-let, dalla v0.68.3), Lettore, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
 - **Mappa**: fratelli e luoghi degli incontri, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema. Stile selezionabile: Standard (OpenStreetMap), Sobrio (pochi dettagli) e Scuro (entrambi OpenFreeMap, gratuito e senza chiave), Auto (segue il tema). Gli indirizzi nuovi o modificati si posizionano da soli in sottofondo (georeferenziazione automatica, v0.62), in Italia e all'estero, senza mai cambiare il testo dell'indirizzo.
 - **Sorteggio**: tre schede, «Gruppo unico» (un solo gruppo), «Distribuzione» (gruppi delle case) e «Serie» (più sorteggi in sequenza, dalla v0.67), con modifica manuale. I parametri comuni (Composizione, Vincoli, Abbinamenti) hanno lo stesso ordine nelle due schede; seguono le sezioni specifiche. Il periodo del contatore (da 3 mesi a 100 anni) si regola nei parametri di «Singolo».
 - **Abbinamenti**: la matrice si adatta alla larghezza disponibile e ha uno zoom proprio (pulsanti, Ctrl + rotella, pizzico su telefono) con barre di scorrimento a maniglie: il corpo scorre, le estremità ingrandiscono o riducono. «Adatta» mostra l'intera matrice, la percentuale ripristina la dimensione automatica.
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.68.3
+
+Nuovo ruolo **Capo-lettore**, sigla **C-let**, nella famiglia dei lettori come il Capo-cantore in quella dei cantori.
+
+- Si assegna come gli altri ruoli (scheda, elenco a celle, inserimento), compare nella legenda, nei filtri dell'Elenco e della mappa, nel CSV, nell'Excel e nel PDF, con il colore del Lettore più intenso.
+- Nel sorteggio, «Almeno un ruolo per gruppo» → Lettori comprende il Capo-lettore; nel filtro della mappa «Lettore» comprende il Capo-lettore, come «Cantore» comprende il Capo-cantore.
+- Il Capo-cantore ha la sigla **C-cant** al posto di «Capo»; le altre sigle non cambiano.
+- Importazione CSV ed Excel: «Capo-lettore», «Capo lettore» e «C-let» danno il Capo-lettore; «Capo-cantore», «C-cant» e la vecchia sigla «Capo» danno il Capo-cantore (prima ogni parola che iniziava con «capo» era letta come Capo-cantore).
+- File dati: nuovo ruolo con valore predefinito «no»; i file precedenti si aprono senza modifiche. Il modulo inviato ai fratelli non contiene i ruoli e non cambia.
 
 ## Novità della v0.68.2
 

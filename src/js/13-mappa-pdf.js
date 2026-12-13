@@ -140,7 +140,7 @@ const Mappa={eng:null,map:null,els:new Map(),mk:new Map(),pronto:false,sporca:fa
   colore(f){const k=RUOLI.map(r=>r[0]).find(k=>f.ps.some(p=>p.ruoli[k]));return k?[`var(--rk-${k})`,`var(--rt-${k})`]:['#8b8b86','#fff']},
   filtrata(f){const q=S.mapQ.trim().toLowerCase();if(q&&!(f.ps.map(nomeC).join(' ')+' '+f.ind).toLowerCase().includes(q))return false;
     for(const k of S.mapF){if(k==='casa'&&!f.ps.some(p=>p.casa))return false;if(k==='auto'&&!f.ps.some(p=>p.auto))return false}
-    if(S.mapR.size){const t=k=>k==='cant'?f.ps.some(eCant):f.ps.some(p=>p.ruoli[k]);const ks=[...S.mapR];if(S.mapRM==='E'?!ks.every(t):!ks.some(t))return false}
+    if(S.mapR.size){const t=k=>k==='cant'||k==='lett'?f.ps.some(p=>haFam(p,k)):f.ps.some(p=>p.ruoli[k]);const ks=[...S.mapR];if(S.mapRM==='E'?!ks.every(t):!ks.some(t))return false}
     return true},
   visibile(f){return this.filtrata(f)&&!MAPH.has(f.key)},
   async avvia(){

@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68.3** | Ruolo Capo-lettore nella famiglia «lettori» (specifica sotto). | basso-medio (modulo esterno) |
 | **v0.68.4** | Nomi degli incontri (Eucaristia, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
@@ -200,7 +199,7 @@ Richiesta dell'utente (dicembre 2026, sessione 5): nel Gruppo unico e nella Seri
   4. Per ogni voce data dell'ultima preparazione (`pubblicazioni()`), ordine dal più lontano, «mai» in cima; comando «Copia l'elenco».
   5. Base di calcolo identica al contatore «Ancora da preparare» (`idCiclo`); test nuovo `tests/ciclo.js`.
 
-## Specifica: Capo-lettore (v0.68.3)
+## Specifica: Capo-lettore (v0.68.3, fatta)
 
 Decisione dell'utente (sessione 6): il Capo-lettore esiste nella comunità ed è un ruolo vero, nella famiglia «lettori». Nuova voce in `RUOLI` (sigla, colore della targhetta), CSV ed Excel, modulo (`MODULO_VER` aumentato), PDF, legenda e filtro della mappa (la famiglia «lettori» comprende il Capo-lettore come `cant` comprende `capoc`). Nel file dati nuovo campo di `p.ruoli`, predefinito falso: `compatibilita.js`. Sigle decise (sessione 6): Capo-lettore **C-let**, Capo-cantore **C-cant** (oggi «Capo»); invariate Lett, Cant, Resp, Vice, Corr (il prefisso «C-» vale «capo», quindi non si usa per i responsabili per non confonderlo con «co-»). Colore del Capo-lettore: quello del Lettore, più intenso, come Cantore/Capo-cantore. Attenzione all'importazione CSV: `RUOLI_RE` in `11-registro-csv.js` riconosce oggi `/^capo/` come Capo-cantore, quindi «Capo-lettore» e «C-let» vanno riconosciuti prima; le sigle vecchie («Capo») restano riconosciute. Lotto successivo al 13, insieme alla v0.68.4.
 
@@ -444,3 +443,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.68.1**: «Almeno un cantore per gruppo» diventa «Almeno un ruolo per gruppo» (responsabili, cantori, lettori, ostiari, didascali; ogni ruolo un vincolo; coppie con il ruolo di un coniuge; numeri e avviso sotto l'opzione; avvisi e numeri nella lavagna); nessuna modifica al file dati; test in `tests/ruoli.js`.
 
 **v0.68.2**: finestra «Chi manca alla chiusura del ciclo» (`42-mancanti.js`: `mancanti`, `apriMancanti`, `mancantiTesto`): bigliettini, fratelli, percentuale, elenco dall'ultima preparazione più lontana, «previsto» nella serie, «Non sorteggiabili»; accessi da Parametri, pannello della Serie, barra di stato, menu «Altro» al telefono; test in `tests/ciclo.js`.
+
+**v0.68.3**: ruolo Capo-lettore (`capol`, sigla C-let, colore `--rk-capol`) nella famiglia «lettori» (sorteggio e filtro della mappa); Capo-cantore con sigla C-cant; `RUOLI_RE` del CSV con «capo» non più ambiguo; sigle senza a capo (`.bd` nowrap); modulo invariato; test in `tests/ruoli.js` e `compatibilita.js`.

@@ -44,6 +44,7 @@ esegui(c, async browser => {
   ok(p(8).coppiaId === 5 && p(9).coppiaId === 5, 'coppia: numero convertito');
   ok(p(9).indirizzo === 'Via di prova 2' && p(9).casa === true, 'coppia: dati comuni allineati');
   ok(s.persone.filter(x => x.ruoli && x.ruoli.resp).length === 1, 'un solo responsabile');
+  ok(await page.evaluate(() => window.__tesseract.S.persone.every(p => p.ruoli.capol === false) && window.__tesseract.S.persone.find(p => p.id === 1).ruoli.lett === false), 'v0.68.3: Capo-lettore assente nei file precedenti, falso per tutti');
   ok(s.luoghi.length === 2 && s.luoghi[0].id === 1 && s.luoghi[1].id === 2 && s.luoghi[1].lat === 45.1 && s.luoghi[1].lng === null, 'luoghi dal vecchio impost.luoghi');
   ok(s.mesi === 3, 'finestra «mese» convertita in 3 mesi');
   ok(s.comunita === 'Comunità di prova', 'nome della comunità');

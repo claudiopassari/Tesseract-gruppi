@@ -90,6 +90,21 @@ esegui(c, async browser => {
   r = await T(() => { const t = window.__tesseract, o = t.parSab(); return t.criteri(o).map(x => x.n).join(','); });
   ok(r === 'responsabile,cantore,lettore,ostiario,didascalo', 'ordine dei vincoli: ' + r);
 
+  // 12. v0.68.3: Capo-lettore come ruolo (sigla C-let) nella famiglia dei lettori; Capo-cantore con la sigla C-cant; importazione CSV.
+  r = await T(() => { const t = window.__tesseract, S = t.S, p = S.persone[0]; const R = window.__tesseract.ruoliDa;
+    p.ruoli.capol = true;
+    const cl = R('Capo-lettore'), cc = R('Capo-cantore'), c2 = R('C-let + C-cant'), c3 = R('Capo cantore, Lettore'), c4 = R('capo');
+    return { fam: t.haFam(p, 'lett'), cl: [cl.capol, cl.capoc, cl.lett], cc: [cc.capoc, cc.capol, cc.cant], c2: [c2.capol, c2.capoc], c3: [c3.capoc, c3.lett, c3.capol], c4: [c4.capoc, c4.capol] }; });
+  ok(r.fam, 'Capo-lettore nella famiglia dei lettori');
+  ok(JSON.stringify(r.cl) === '[true,false,false]' && JSON.stringify(r.cc) === '[true,false,false]', 'CSV: «Capo-lettore» e «Capo-cantore» distinti ' + JSON.stringify(r));
+  ok(JSON.stringify(r.c2) === '[true,true]' && JSON.stringify(r.c3) === '[true,true,false]' && JSON.stringify(r.c4) === '[true,false]', 'CSV: sigle C-let e C-cant, vecchia sigla «Capo» = Capo-cantore');
+  await T(() => window.__tesseract.mostra('fratelli'));
+  r = await T(() => { const leg = document.querySelector('#f-leg').textContent; return { leg, chip: !!document.querySelector('#f-ruoli-chips [data-rk="capol"]'), mappa: !!document.querySelector('#m-ruoli [data-rk="capol"]') }; });
+  ok(/C-letCapo-lettore/.test(r.leg) && /C-cantCapo-cantore/.test(r.leg) && !/CapoCapo-cantore/.test(r.leg), 'legenda dei ruoli con le sigle C-let e C-cant');
+  ok(r.chip && r.mappa, 'Capo-lettore nei filtri dell\'Elenco e della mappa');
+  r = await T(() => getComputedStyle(document.documentElement).getPropertyValue('--rk-capol').trim());
+  ok(/^#/.test(r), 'colore del Capo-lettore definito (' + r + ')');
+
   ok(errori.length === 0, 'nessun errore nella pagina: ' + errori.join(' | '));
 });
 
