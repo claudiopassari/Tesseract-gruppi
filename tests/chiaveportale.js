@@ -16,7 +16,10 @@ esegui(c, async browser => {
     if (rotto) return js({ error: { message: 'Backend Error' } }, 500);
     if (m === 'GET' && /drive\/v3\/files\?q=/.test(decodeURIComponent(u))) return js({ files: /ChiavePortale/.test(decodeURIComponent(u)) ? (file != null ? [{ id: 'KFILE', name: 'TesserACT_ChiavePortale.json' }] : []) : [] });
     if (m === 'GET' && /files\/KFILE\?alt=media/.test(u)) { r.fulfill({ status: 200, contentType: 'application/json', body: file }); return true; }
-    if (m === 'POST' && /uploadType=multipart/.test(u)) { if (/ChiavePortale/.test(b)) file = b.split('\r\n\r\n').slice(-1)[0].split('\r\n--')[0]; return js({ id: 'KFILE', name: 'x', modifiedTime: new Date().toISOString() }); }
+    if (m === 'POST' && /uploadType=multipart/.test(u)) { if (/ChiavePortale/.test(b)) { file = b.split('\r\n\r\n').slice(-1)[0].split('\r\n--')[0]; return js({ id: 'KFILE', name: 'x', modifiedTime: new Date().toISOString() }); } return js({ id: 'PNUOVO', name: 'TesserACT_Portale.json', modifiedTime: new Date().toISOString() }); }
+    if (/\/permissions/.test(u)) return js({ id: 'any' });
+    if (m === 'DELETE') { r.fulfill({ status: 204, body: '' }); return true; }
+    if (m === 'PATCH' && /files\/PFILE[^?]*\?uploadType=media/.test(u)) return js({ modifiedTime: new Date().toISOString() });
     if (m === 'PATCH' && /files\/KFILE\?uploadType=media/.test(u)) { file = b; return js({ modifiedTime: new Date().toISOString() }); }
     if (m === 'POST' && /drive\/v3\/files\?fields=id/.test(u)) return js({ id: 'CART' + req.length });
     return js({});
@@ -48,7 +51,7 @@ esegui(c, async browser => {
   file = 'testo non json'; ok(await carica() === 'errore' && await chiave() === '', 'file illeggibile: errore ignorato, nessuna eccezione');
 
   // 5. Nessun file e nessuna chiave locale: nulla da fare
-  file = null; await imposta(''); req.length = 0;
+  file = null; await imposta(''); await T(() => { const P = window.__tesseract.portImp(); P.fid = ''; P.k = ''; }); req.length = 0;
   ok(await carica() === 'nessuna' && !req.some(r => r.m !== 'GET'), 'né file né chiave: nessuna scrittura su Drive');
 
   // 6. Senza accesso Google non fa nulla; con Drive in errore non solleva eccezioni
@@ -66,6 +69,41 @@ esegui(c, async browser => {
   ok(await chiave() === K2 && file && JSON.parse(file).apiKey === K2, 'chiave incollata: salvata sul dispositivo e su Drive');
   await page.fill(inp, K1); await page.press(inp, 'Tab'); await page.waitForTimeout(300);
   ok(await chiave() === K1 && JSON.parse(file).apiKey === K1 && req.some(r => r.m === 'PATCH'), 'nuova chiave: il file su Drive viene aggiornato');
+
+
+  // 9. v0.72.4: configurazione del portale condivisa fra dispositivi
+  const KC = 'k'.repeat(43), KD = 'd'.repeat(43), cfg = o => JSON.stringify({ tesseract: 'chiave-portale', apiKey: K1, portale: o });
+  const reset = async (loc) => { await imposta(loc); await T(() => { const P = window.__tesseract.portImp(); P.fid = ''; P.k = ''; P.pin = ''; P.url = ''; P.imp = ''; return true; }); };
+  const P = () => T(() => { const p = window.__tesseract.portImp(); return { fid: p.fid, k: p.k, pin: p.pin, url: p.url, link: window.__tesseract.portaleLink() }; });
+  file = cfg({ fid: 'PFILE', k: KC, pin: '1234', url: 'https://esempio.test/p.html' }); await reset('');
+  ok(await carica() === 'portale', 'secondo dispositivo: configurazione del portale letta dal file');
+  const p9 = await P();
+  ok(p9.fid === 'PFILE' && p9.k === KC && p9.pin === '1234' && p9.url === 'https://esempio.test/p.html' && decodeURIComponent(p9.link).includes('f=PFILE&k=' + KC) && decodeURIComponent(p9.link).includes('a=' + K1), 'stesso link: file, chiave di cifratura, codice, indirizzo e chiave API');
+  await reset(K2); await T(() => { const p = window.__tesseract.portImp(); p.fid = 'ALTRO'; p.k = 'z'.repeat(43); });
+  ok(await carica() === 'portale' && (await P()).fid === 'PFILE' && await chiave() === K2, 'la configurazione su Drive prevale su quella del dispositivo; la chiave API locale resta');
+  await reset(K1); await T(k => { const p = window.__tesseract.portImp(); p.fid = 'PFILE'; p.k = k; }, KD);
+  file = JSON.stringify({ tesseract: 'chiave-portale', apiKey: K1 });   // file della v0.72.3, senza portale
+  ok(await carica() === 'locale' && JSON.parse(file).portale && JSON.parse(file).portale.k === KD, 'file senza portale: ci scrive quello del dispositivo');
+  file = JSON.stringify({ tesseract: 'chiave-portale', apiKey: K1, portale: { fid: '', k: 'x' } }); await reset('');
+  ok(await carica() !== 'portale' && (await P()).fid === '', 'configurazione non valida nel file: ignorata');
+
+  // «Crea il portale» non crea un secondo portale se sul Drive c'è già
+  file = cfg({ fid: 'PFILE', k: KC, pin: '', url: '' }); await reset(K1); req.length = 0;
+  ok(await T(() => window.__tesseract.portaleCrea()) === true && (await P()).fid === 'PFILE' && !req.some(r => r.m === 'POST' && /uploadType=multipart/.test(r.u)), '«Crea il portale»: adotta quello esistente, nessun nuovo file');
+  // Senza portale su Drive lo crea e lo scrive nel file
+  file = JSON.stringify({ tesseract: 'chiave-portale', apiKey: K1 }); await reset(K1); req.length = 0;
+  ok(await T(() => window.__tesseract.portaleCrea()) === true, '«Crea il portale»: creato');
+  await page.waitForTimeout(300);
+  const f9 = JSON.parse(file).portale, p10 = await P();
+  ok(f9 && f9.fid === p10.fid && f9.k === p10.k && f9.fid === 'PNUOVO', 'il nuovo portale è scritto nel file privato');
+  // Codice di accesso e indirizzo seguono
+  await T(() => { window.__tesseract.mostra('impostazioni'); window.__tesseract.portImpInit(); window.__tesseract.rendiPortaleImp(); });
+  await page.fill('#po-pin', '4321'); await page.press('#po-pin', 'Tab'); await page.waitForTimeout(400);
+  ok(JSON.parse(file).portale.pin === '4321', 'codice di accesso aggiornato anche nel file');
+  // Eliminazione: il file non porta più il portale
+  await T(() => { window.__tesseract.portaleElimina(); });
+  await page.waitForSelector('#cf-y'); await page.click('#cf-y'); await page.waitForTimeout(400);
+  ok((await P()).fid === '' && JSON.parse(file).portale === null, 'eliminazione: portale tolto anche dal file');
 
   // 8. La chiave non è nel codice
   const src = await T(() => document.documentElement.outerHTML);

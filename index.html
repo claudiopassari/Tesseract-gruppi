@@ -2564,7 +2564,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.72.3',SW_DATA='13/12/2026';
+const SW_VER='0.72.4',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -7745,22 +7745,34 @@ async function portDecifra(env,k,pin){const key=await portChiave(k,env.pin?pin:'
 function portPagina(){const P=portImp();if(P.url)return P.url;try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname))return new URL('portale.html',location.href).href}catch(e){}return LINK_PORTALE}
 function portaleLink(){const P=portImp();if(!P.fid||!P.k)return '';const a=((S.impost.google&&S.impost.google.apiKey)||'').trim();
   return portPagina().split('#')[0]+'#f='+encodeURIComponent(P.fid)+'&k='+P.k+(a?'&a='+encodeURIComponent(a):'')}
-/* ---- Chiave API condivisa tramite Drive (v0.72.3) ----
-   La chiave API del portale non sta nel codice: la prima volta si incolla nelle Impostazioni e l'app la salva in un piccolo file
-   privato (non condiviso) nella cartella del portale. Chi accede con lo stesso account la trova da solo, se sul dispositivo non ne ha una.
-   Il permesso `drive.file` legge solo i file creati dall'app: il file non si crea a mano. Errori ignorati (resta la chiave locale). */
+/* ---- Configurazione condivisa tramite Drive (v0.72.3 chiave API, v0.72.4 portale) ----
+   Un piccolo file privato (non condiviso) `TesserACT_ChiavePortale.json` nella cartella del portale porta la chiave API di Google e,
+   se il portale esiste, la sua configurazione (`fid`, chiave di cifratura `k`, codice, indirizzo): chi accede con lo stesso account
+   la trova da solo, con lo stesso link su ogni dispositivo. Il permesso `drive.file` legge solo i file creati dall'app: il file non si crea
+   a mano. Regole: la configurazione del portale su Drive prevale su quella del dispositivo; la chiave API locale non si sovrascrive;
+   se sul Drive manca qualcosa che il dispositivo ha, lo si scrive. Errori ignorati (resta la configurazione locale). */
 function portApiLoc(){return String((S.impost.google&&S.impost.google.apiKey)||'').trim()}
 function portChiaveOk(k){return /^AIza[0-9A-Za-z_-]{30,60}$/.test(String(k||'').trim())}
 async function portChiaveTrova(){return driveLista(`name='${PORT_CHIAVE_FILE}' and trashed=false`,'id,name')}
-async function portChiaveScrivi(k){const l=await portChiaveTrova(),t=JSON.stringify({tesseract:'chiave-portale',apiKey:k});
+function portCfgLoc(){const P=portImp();return P.fid&&P.k?{fid:P.fid,k:P.k,pin:P.pin,url:P.url}:null}
+function portCfgOk(c){return !!(c&&typeof c==='object'&&typeof c.fid==='string'&&c.fid&&typeof c.k==='string'&&/^[A-Za-z0-9_-]{20,}$/.test(c.k))}
+const portCfgUguali=(a,b)=>!!a&&!!b&&a.fid===b.fid&&a.k===b.k&&(a.pin||'')===(b.pin||'')&&(a.url||'')===(b.url||'');
+/* Scrive sul Drive lo stato del dispositivo (chiave API e configurazione del portale). */
+async function portCfgScrivi(){const l=await portChiaveTrova(),t=JSON.stringify({tesseract:'chiave-portale',apiKey:portApiLoc(),portale:portCfgLoc()});
   if(l.length){await driveScrivi(l[0].id,t);l.slice(1).forEach(f=>api(`${DRV}/${f.id}`,{method:'DELETE'}).catch(()=>{}));return 'aggiornato'}
   await driveCrea(PORT_CHIAVE_FILE,t,await cartella('portale'));return 'creato'}
+var portChiaveScrivi=portCfgScrivi;
+function portCfgSalva(){if(portScrivibile())portCfgScrivi().catch(()=>{})}
 async function portChiaveCarica(){if(!portScrivibile())return 'no';
-  try{const l=await portChiaveTrova(),loc=portApiLoc();
-    if(!l.length)return portChiaveOk(loc)?await portChiaveScrivi(loc):'nessuna';
-    if(loc)return 'locale';
-    const j=await driveLeggi(l[0].id),k=String((j&&j.apiKey)||'').trim();if(!portChiaveOk(k))return 'non valida';
-    S.impost.google=Object.assign({},S.impost.google,{apiKey:k});salvaImp(false);registra('sistema','Chiave API del portale letta dal file su Drive');try{rendiPortaleImp()}catch(e){}return 'letta'}
+  try{const l=await portChiaveTrova(),loc=portApiLoc(),P=portImp(),cl=portCfgLoc();
+    if(!l.length)return (portChiaveOk(loc)||cl)?await portCfgScrivi():'nessuna';
+    const j=await driveLeggi(l[0].id)||{},k=String(j.apiKey||'').trim(),cf=portCfgOk(j.portale)?j.portale:null;let es=[];
+    if(!loc&&portChiaveOk(k)){S.impost.google=Object.assign({},S.impost.google,{apiKey:k});es.push('chiave')}
+    if(cf&&!portCfgUguali(cf,cl)){P.fid=cf.fid;P.k=cf.k;P.pin=String(cf.pin||'');P.url=String(cf.url||'');P.imp='';P.ora='';portSt().nuovo=false;es.push('portale')}
+    if(es.length){salvaImp(false);registra('sistema','Letto dal file su Drive: '+es.join(' e '));try{rendiPortaleImp()}catch(e){}try{aggNotifiche()}catch(e){}if(es.includes('portale'))portaleProgramma(1500)}
+    const ap=portApiLoc(),pr=portCfgLoc();
+    if((!portChiaveOk(k)&&portChiaveOk(ap))||(!cf&&pr))await portCfgScrivi();   /* manca sul Drive qualcosa che il dispositivo ha */
+    return es.includes('portale')?'portale':es.includes('chiave')?'letta':(!portChiaveOk(k)&&!cf?'non valida':'locale')}
   catch(e){return 'errore'}}
 /* ---- Scrittura su Drive ---- */
 async function portTesto(P,d){return JSON.stringify(await portCifra(Object.assign({agg:new Date().toISOString()},d),P.k,P.pin))}
@@ -7768,13 +7780,14 @@ async function portCreaFile(P,d){const padre=await cartella('portale'),r=await d
   await api(`${DRV}/${r.id}/permissions?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})});return r.id}
 function portFatto(P,d){P.imp=portImpronta(d);P.ora=new Date().toISOString();const st=portSt();st.err='';salvaImp(false);try{rendiPortaleImp()}catch(e){}try{aggNotifiche()}catch(e){}}
 async function portaleCrea(){if(!portScrivibile()){toast('Per creare il portale accedi con l\'account Google.');return false}
-  const P=portImp(),d=portaleDati(),st=portSt();if(st.inCorso)return false;st.inCorso=true;
-  try{P.k=portNuovaChiave();P.fid=await portCreaFile(P,d);st.nuovo=false;portFatto(P,d);registra('sistema','Creato il portale dei fratelli su Drive');return true}
+  const P=portImp(),d=portaleDati(),st=portSt();
+  if(!P.fid){await portChiaveCarica();if(P.fid){toast('Il portale esiste già su Drive: adottato, il link è lo stesso.');return true}}   /* v0.72.4: mai due portali */if(st.inCorso)return false;st.inCorso=true;
+  try{P.k=portNuovaChiave();P.fid=await portCreaFile(P,d);st.nuovo=false;portFatto(P,d);registra('sistema','Creato il portale dei fratelli su Drive');portCfgSalva();return true}
   catch(e){P.fid='';P.k='';salvaImp(false);errore(e);return false}finally{st.inCorso=false;try{rendiPortaleImp()}catch(e){}}}
 /* Aggiornamento: scrive solo se il contenuto è cambiato (o `forza`). File sparito: lo ricrea e segnala che il link è cambiato. */
 async function portaleAggiorna(forza){const P=portImp(),st=portSt();if(!P.fid||!portScrivibile()||st.inCorso)return 'no';
   const d=portaleDati();if(!forza&&portImpronta(d)===P.imp&&!st.err)return 'uguale';st.inCorso=true;
-  try{try{await driveScrivi(P.fid,await portTesto(P,d))}catch(e){if(e.status!==404)throw e;P.fid=await portCreaFile(P,d);st.nuovo=true;registra('sistema','Il file del portale mancava ed è stato ricreato: il link è cambiato');toast('Il file del portale è stato ricreato: invia il nuovo link.')}
+  try{try{await driveScrivi(P.fid,await portTesto(P,d))}catch(e){if(e.status!==404)throw e;P.fid=await portCreaFile(P,d);st.nuovo=true;portCfgSalva();registra('sistema','Il file del portale mancava ed è stato ricreato: il link è cambiato');toast('Il file del portale è stato ricreato: invia il nuovo link.')}
     portFatto(P,d);return 'scritto'}
   catch(e){if(e instanceof ErrSess)st.err='sessione';else st.err=e.message||'errore';try{aggNotifiche()}catch(x){}return 'errore'}finally{st.inCorso=false}}
 function portaleProgramma(ms){const st=portSt();if(!portAttivo()||!portScrivibile()||!st.pronto)return;clearTimeout(PORT_T);PORT_T=setTimeout(()=>{PORT_T=0;portaleAggiorna(false)},ms==null?2500:ms)}
@@ -7786,7 +7799,7 @@ async function portaleNuovoLink(){const P=portImp();if(!P.fid)return portaleCrea
 async function portaleElimina(){const P=portImp();if(!P.fid)return;
   if(!await conferma('Elimina il portale','Il file del portale viene eliminato da Drive e il link inviato smette di funzionare. Il calendario non cambia. Continuare?','Elimina'))return;
   try{if(portScrivibile())await api(`${DRV}/${P.fid}`,{method:'DELETE'})}catch(e){if(e.status!==404&&e.status!==410){errore(e);return}}
-  P.fid='';P.k='';P.imp='';P.ora='';const st=portSt();st.err='';st.nuovo=false;salvaImp(false);registra('sistema','Portale dei fratelli eliminato');rendiPortaleImp();try{aggNotifiche()}catch(e){}toast('Portale eliminato.')}
+  P.fid='';P.k='';P.imp='';P.ora='';const st=portSt();st.err='';st.nuovo=false;salvaImp(false);registra('sistema','Portale dei fratelli eliminato');portCfgSalva();rendiPortaleImp();try{aggNotifiche()}catch(e){}toast('Portale eliminato.')}
 async function portaleCopia(){const l=portaleLink();if(!l)return;portSt().nuovo=false;await copiaTesto(l,'Link del portale copiato: incollalo nel gruppo.');try{aggNotifiche()}catch(e){}}
 /* ---- «Da fare» ---- */
 function portDaFare(){const P=portImp(),st=portSt();if(!P.fid)return null;
@@ -7824,11 +7837,11 @@ function portImpInit(){const b=document.getElementById('i-portale');if(!b||b.dat
       S.impost.google=Object.assign({},S.impost.google,{apiKey:v});salvaImp(false);
       let sal='';if(v&&portScrivibile()){try{await portChiaveScrivi(v);sal=' Salvata anche su Drive: gli altri dispositivi la trovano da soli.'}catch(er){sal=' Non è stato possibile salvarla su Drive: resta su questo dispositivo.'}}
       rendiPortaleImp();toast('Chiave salvata.'+sal+(P.fid?' Copia di nuovo il link e invialo nel gruppo.':''))}
-    else if(t.id==='po-url'){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('L\'indirizzo deve iniziare con https://');t.value=P.url;return}P.url=v;salvaImp(false);rendiPortaleImp();if(P.fid)toast('Indirizzo salvato: copia di nuovo il link e invialo nel gruppo.')}
-    else if(t.id==='po-pin'){const v=t.value.trim();if(v&&!/^\d{4,6}$/.test(v)){toast('Il codice deve avere da 4 a 6 cifre.');t.value=P.pin;return}if(v===P.pin)return;P.pin=v;salvaImp(false);
+    else if(t.id==='po-url'){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('L\'indirizzo deve iniziare con https://');t.value=P.url;return}P.url=v;salvaImp(false);portCfgSalva();rendiPortaleImp();if(P.fid)toast('Indirizzo salvato: copia di nuovo il link e invialo nel gruppo.')}
+    else if(t.id==='po-pin'){const v=t.value.trim();if(v&&!/^\d{4,6}$/.test(v)){toast('Il codice deve avere da 4 a 6 cifre.');t.value=P.pin;return}if(v===P.pin)return;P.pin=v;salvaImp(false);portCfgSalva();
       if(P.fid){const r=await portaleAggiorna(true);toast(r==='scritto'?(v?'Codice impostato: comunicalo ai fratelli.':'Codice tolto.'):'Codice salvato, ma il portale non è stato aggiornato: riprova con «Aggiorna ora».')}rendiPortaleImp()}})}
 /* Agganci per i test (tests/portale.js). */
-Object.assign(window.__tesseract,{ymd,nomeC,datiFile,eliminaEvento,portaleDati,portImpronta,portCifra,portDecifra,portaleCrea,portaleAggiorna,portaleLink,portaleProgramma,portalePronto,portaleNuovoLink,portaleElimina,portSt,portImp,portDaFare,portLuogo,portPagina,portChiaveCarica,portChiaveScrivi,portChiaveOk,rendiPortaleImp,portImpInit,LINK_PORTALE,PORT_FILE});
+Object.assign(window.__tesseract,{ymd,nomeC,datiFile,eliminaEvento,portaleDati,portImpronta,portCifra,portDecifra,portaleCrea,portaleAggiorna,portaleLink,portaleProgramma,portalePronto,portaleNuovoLink,portaleElimina,portSt,portImp,portDaFare,portLuogo,portPagina,portChiaveCarica,portChiaveScrivi,portCfgScrivi,portCfgLoc,portChiaveOk,rendiPortaleImp,portImpInit,LINK_PORTALE,PORT_FILE});
 })();
 </script>
 </body>

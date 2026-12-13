@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.72.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.72.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.72.4
+
+Portale gestibile da più dispositivi.
+- Il file privato `TesserACT_ChiavePortale.json` (cartella `Tesseract/Portale`, non condiviso) porta anche la configurazione del portale: identificativo del file, chiave di cifratura, codice di accesso e indirizzo della pagina.
+- All'accesso, un dispositivo adotta la configurazione che trova su Drive: il portale e il link sono gli stessi su ogni dispositivo. La configurazione su Drive prevale su quella del dispositivo; la chiave API locale, se c'è già, non si sovrascrive; se su Drive manca qualcosa che il dispositivo ha, lo si scrive.
+- «Crea il portale» controlla prima Drive: se il portale esiste già lo adotta e non ne crea un altro. Creazione, nuovo link, file ricreato, codice, indirizzo ed eliminazione aggiornano il file.
+- Resta una limitazione: due dispositivi che cambiano il portale nello stesso momento (per esempio «Nuovo link» insieme) → vince l'ultima scrittura.
 
 ## Novità della v0.72.3
 
