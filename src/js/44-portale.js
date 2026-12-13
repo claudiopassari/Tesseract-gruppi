@@ -5,6 +5,7 @@
    Mai telefoni, email, indirizzi, figli o compleanni. Impostazioni sul dispositivo (`S.impost.portale`), non nel file dati.
    Il modulo può essere chiamato prima di essere eseguito (da `salvaEvento`, `caricaStorico`, `daFare`): solo `function` e `var`. */
 var PORT_FILE='TesserACT_Portale.json',PORT_MESI=6,PORT_IT=200000,LINK_PORTALE='https://claudiopassari.github.io/Tesseract-gruppi/portale.html';
+var PORT_CHIAVE_FILE='TesserACT_ChiavePortale.json';
 var PORT_ST=null,PORT_T=0;
 function portSt(){if(!PORT_ST)PORT_ST={pronto:false,inCorso:false,err:'',nuovo:false};return PORT_ST}
 function portImp(){const P=S.impost.portale||(S.impost.portale={});['fid','k','pin','url','imp','ora'].forEach(x=>{if(typeof P[x]!=='string')P[x]=''});return P}
@@ -44,6 +45,23 @@ async function portDecifra(env,k,pin){const key=await portChiave(k,env.pin?pin:'
 function portPagina(){const P=portImp();if(P.url)return P.url;try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname))return new URL('portale.html',location.href).href}catch(e){}return LINK_PORTALE}
 function portaleLink(){const P=portImp();if(!P.fid||!P.k)return '';const a=((S.impost.google&&S.impost.google.apiKey)||'').trim();
   return portPagina().split('#')[0]+'#f='+encodeURIComponent(P.fid)+'&k='+P.k+(a?'&a='+encodeURIComponent(a):'')}
+/* ---- Chiave API condivisa tramite Drive (v0.72.3) ----
+   La chiave API del portale non sta nel codice: la prima volta si incolla nelle Impostazioni e l'app la salva in un piccolo file
+   privato (non condiviso) nella cartella del portale. Chi accede con lo stesso account la trova da solo, se sul dispositivo non ne ha una.
+   Il permesso `drive.file` legge solo i file creati dall'app: il file non si crea a mano. Errori ignorati (resta la chiave locale). */
+function portApiLoc(){return String((S.impost.google&&S.impost.google.apiKey)||'').trim()}
+function portChiaveOk(k){return /^AIza[0-9A-Za-z_-]{30,60}$/.test(String(k||'').trim())}
+async function portChiaveTrova(){return driveLista(`name='${PORT_CHIAVE_FILE}' and trashed=false`,'id,name')}
+async function portChiaveScrivi(k){const l=await portChiaveTrova(),t=JSON.stringify({tesseract:'chiave-portale',apiKey:k});
+  if(l.length){await driveScrivi(l[0].id,t);l.slice(1).forEach(f=>api(`${DRV}/${f.id}`,{method:'DELETE'}).catch(()=>{}));return 'aggiornato'}
+  await driveCrea(PORT_CHIAVE_FILE,t,await cartella('portale'));return 'creato'}
+async function portChiaveCarica(){if(!portScrivibile())return 'no';
+  try{const l=await portChiaveTrova(),loc=portApiLoc();
+    if(!l.length)return portChiaveOk(loc)?await portChiaveScrivi(loc):'nessuna';
+    if(loc)return 'locale';
+    const j=await driveLeggi(l[0].id),k=String((j&&j.apiKey)||'').trim();if(!portChiaveOk(k))return 'non valida';
+    S.impost.google=Object.assign({},S.impost.google,{apiKey:k});salvaImp(false);registra('sistema','Chiave API del portale letta dal file su Drive');try{rendiPortaleImp()}catch(e){}return 'letta'}
+  catch(e){return 'errore'}}
 /* ---- Scrittura su Drive ---- */
 async function portTesto(P,d){return JSON.stringify(await portCifra(Object.assign({agg:new Date().toISOString()},d),P.k,P.pin))}
 async function portCreaFile(P,d){const padre=await cartella('portale'),r=await driveCrea(PORT_FILE,await portTesto(P,d),padre);
@@ -89,7 +107,7 @@ function rendiPortaleImp(){const b=document.getElementById('i-portale');if(!b)re
       <input type="text" id="po-link" readonly value="${esc(link)}" aria-label="Link del portale" style="width:100%;font-size:.78rem">`
     :`<div class="row"><button class="btn pri" id="po-crea" type="button"${gg?'':' disabled'}>Crea il portale</button></div>${gg?'':nota('Disponibile con l\'account Google collegato (non con i dati dimostrativi).')}`}
     <h3>Lettura dalla pagina</h3>
-    <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Resta su questo dispositivo ed entra nel link.</small></div>
+    <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Si incolla una volta sola: l'app la salva in un file privato nel Drive dell'account e gli altri dispositivi la trovano da soli all'accesso. Entra nel link.</small></div>
     <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>
     <h3>Codice di accesso (facoltativo)</h3>
     <div class="fld"><label for="po-pin">Codice da 4 a 6 cifre</label><input type="text" id="po-pin" inputmode="numeric" maxlength="6" value="${esc(P.pin)}" placeholder="nessuno" autocomplete="off"><small class="mut" style="font-size:.76rem">Chiesto una volta sola su ogni telefono. Protezione debole: utile solo contro chi vede il link ma non il codice; invialo in un messaggio separato.</small></div>`;
@@ -102,9 +120,12 @@ function portImpInit(){const b=document.getElementById('i-portale');if(!b||b.dat
     else if(x.id==='po-nuovo'){if(await portaleNuovoLink())await portaleCopia();rendiPortaleImp()}
     else if(x.id==='po-elim')portaleElimina()});
   b.addEventListener('change',async e=>{const t=e.target,P=portImp();
-    if(t.id==='po-api'){S.impost.google=Object.assign({},S.impost.google,{apiKey:t.value.trim()});salvaImp(false);rendiPortaleImp();if(P.fid)toast('Chiave salvata: copia di nuovo il link e invialo nel gruppo.')}
+    if(t.id==='po-api'){const v=t.value.trim();if(v&&!portChiaveOk(v)){toast('La chiave non sembra valida: inizia con «AIza».');t.value=portApiLoc();return}
+      S.impost.google=Object.assign({},S.impost.google,{apiKey:v});salvaImp(false);
+      let sal='';if(v&&portScrivibile()){try{await portChiaveScrivi(v);sal=' Salvata anche su Drive: gli altri dispositivi la trovano da soli.'}catch(er){sal=' Non è stato possibile salvarla su Drive: resta su questo dispositivo.'}}
+      rendiPortaleImp();toast('Chiave salvata.'+sal+(P.fid?' Copia di nuovo il link e invialo nel gruppo.':''))}
     else if(t.id==='po-url'){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('L\'indirizzo deve iniziare con https://');t.value=P.url;return}P.url=v;salvaImp(false);rendiPortaleImp();if(P.fid)toast('Indirizzo salvato: copia di nuovo il link e invialo nel gruppo.')}
     else if(t.id==='po-pin'){const v=t.value.trim();if(v&&!/^\d{4,6}$/.test(v)){toast('Il codice deve avere da 4 a 6 cifre.');t.value=P.pin;return}if(v===P.pin)return;P.pin=v;salvaImp(false);
       if(P.fid){const r=await portaleAggiorna(true);toast(r==='scritto'?(v?'Codice impostato: comunicalo ai fratelli.':'Codice tolto.'):'Codice salvato, ma il portale non è stato aggiornato: riprova con «Aggiorna ora».')}rendiPortaleImp()}})}
 /* Agganci per i test (tests/portale.js). */
-Object.assign(window.__tesseract,{ymd,nomeC,datiFile,eliminaEvento,portaleDati,portImpronta,portCifra,portDecifra,portaleCrea,portaleAggiorna,portaleLink,portaleProgramma,portalePronto,portaleNuovoLink,portaleElimina,portSt,portImp,portDaFare,portLuogo,portPagina,rendiPortaleImp,portImpInit,LINK_PORTALE,PORT_FILE});
+Object.assign(window.__tesseract,{ymd,nomeC,datiFile,eliminaEvento,portaleDati,portImpronta,portCifra,portDecifra,portaleCrea,portaleAggiorna,portaleLink,portaleProgramma,portalePronto,portaleNuovoLink,portaleElimina,portSt,portImp,portDaFare,portLuogo,portPagina,portChiaveCarica,portChiaveScrivi,portChiaveOk,rendiPortaleImp,portImpInit,LINK_PORTALE,PORT_FILE});

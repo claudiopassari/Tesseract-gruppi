@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.72.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.72.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.72.3
+
+Chiave API del portale condivisa tramite Drive.
+- La chiave API di Google del portale non sta nel codice né nel repository: si incolla una sola volta in Impostazioni → «Portale dei fratelli». L'app la salva anche in un piccolo file **privato** (`TesserACT_ChiavePortale.json`, non condiviso) nella cartella `Tesseract/Portale` del Drive dell'account.
+- Chi accede con lo stesso account trova il file all'accesso e la chiave si compila da sola, se sul dispositivo non ne ha già una. Se il dispositivo ne ha una diversa, resta la sua; se il file non c'è ma la chiave sì, il file viene creato.
+- Il file lo crea l'app (il permesso `drive.file` legge solo i file creati dall'app): non va creato a mano. Un formato non valido («AIza…») viene rifiutato; errori di Drive ignorati.
 
 ## Novità della v0.72.2
 

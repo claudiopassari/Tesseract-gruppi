@@ -90,6 +90,7 @@ async function avviaGoogle(){
     else{S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();vuoto=true}}
   G.stato='google';G.fitt=false;S.eventi=[];LS.s('googleUsato',true);
   try{await caricaStorico()}catch(e){errore(e)}
+  portChiaveCarica();  /* v0.72.3: chiave API del portale dal file su Drive, senza attendere */
   chiudiHost();renderTutto();setTimeout(()=>{compVerificaAccesso()},1500);  /* v0.67.7: verifica dei compleanni, in sola lettura */mostra('dashboard');toast('Collegato come '+(G.email||'account Google')+'.');
   registra('sistema','Accesso Google: '+(G.email||''));
   if(nuovo){G.snap='';aggiornaIndicatore();await salva('sov')}
