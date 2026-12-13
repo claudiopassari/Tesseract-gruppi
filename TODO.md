@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68.4** | Nomi degli incontri (Eucaristia, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -29,7 +28,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 11 (fatto) | v0.67.6 (colori e simboli, Impostazioni del calendario, compleanni nell'app) e v0.67.7 (compleanni nel calendario della comunità, CSV di Contatti) | prova a mano con Google; spegnere i compleanni di Contatti in Google Calendar |
 | 12 (fatto) | v0.68 (regole grafiche comuni, Sorteggio, Calendario, telefono) | prova a mano: Sorteggio e Calendario su PC e telefono, in tutti i temi |
 | 13 (fatto) | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prova a mano di Gruppo unico, Distribuzione e Serie |
-| 14 | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prima il briefing |
+| 14 (fatto) | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prova a mano: ruoli e sigle, CSV con i ruoli, Impostazioni → Incontri con nomi e giorni diversi |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -203,7 +202,7 @@ Richiesta dell'utente (dicembre 2026, sessione 5): nel Gruppo unico e nella Seri
 
 Decisione dell'utente (sessione 6): il Capo-lettore esiste nella comunità ed è un ruolo vero, nella famiglia «lettori». Nuova voce in `RUOLI` (sigla, colore della targhetta), CSV ed Excel, modulo (`MODULO_VER` aumentato), PDF, legenda e filtro della mappa (la famiglia «lettori» comprende il Capo-lettore come `cant` comprende `capoc`). Nel file dati nuovo campo di `p.ruoli`, predefinito falso: `compatibilita.js`. Sigle decise (sessione 6): Capo-lettore **C-let**, Capo-cantore **C-cant** (oggi «Capo»); invariate Lett, Cant, Resp, Vice, Corr (il prefisso «C-» vale «capo», quindi non si usa per i responsabili per non confonderlo con «co-»). Colore del Capo-lettore: quello del Lettore, più intenso, come Cantore/Capo-cantore. Attenzione all'importazione CSV: `RUOLI_RE` in `11-registro-csv.js` riconosce oggi `/^capo/` come Capo-cantore, quindi «Capo-lettore» e «C-let» vanno riconosciuti prima; le sigle vecchie («Capo») restano riconosciute. Lotto successivo al 13, insieme alla v0.68.4.
 
-## Specifica: nomi degli incontri al posto di sabato e martedì (v0.68.4, da confermare)
+## Specifica: nomi degli incontri al posto di sabato e martedì (v0.68.4, fatta)
 
 Osservazione dell'utente (sessione 6): sabato e martedì sono un uso della comunità; altre comunità hanno giorni diversi. I due incontri sono **Eucaristia** (oggi «sab») e **Parola** (oggi «mar»); «Celebrazione» è generico e non si usa (si celebrano sia l'Eucaristia sia la Parola).
 - Esiste già: `S.impost.inc` (`INC0`/`normInc` in `03-stato.js`, `incT`/`aggInc` in `25-aspetto.js`) con nome e giorno configurabili nelle Impostazioni; i testi con `data-inc` e le etichette `dispS`/`dispM` li seguono. Nomi predefiniti invariati: «Eucaristia», «Parola».
@@ -445,3 +444,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.68.2**: finestra «Chi manca alla chiusura del ciclo» (`42-mancanti.js`: `mancanti`, `apriMancanti`, `mancantiTesto`): bigliettini, fratelli, percentuale, elenco dall'ultima preparazione più lontana, «previsto» nella serie, «Non sorteggiabili»; accessi da Parametri, pannello della Serie, barra di stato, menu «Altro» al telefono; test in `tests/ciclo.js`.
 
 **v0.68.3**: ruolo Capo-lettore (`capol`, sigla C-let, colore `--rk-capol`) nella famiglia «lettori» (sorteggio e filtro della mappa); Capo-cantore con sigla C-cant; `RUOLI_RE` del CSV con «capo» non più ambiguo; sigle senza a capo (`.bd` nowrap); modulo invariato; test in `tests/ruoli.js` e `compatibilita.js`.
+
+**v0.68.4**: verificato che con nomi e giorni diversi nessun testo visibile nomina «sabato» o «martedì» (i testi seguivano già `S.impost.inc`); valori iniziali del modello e di `FLAGS`/`COLT`/`COLS` con i nomi predefiniti; commento in `03-stato.js` sui nomi interni `sab`/`mar`, non rinominati; README; test in `tests/incontri.js`.

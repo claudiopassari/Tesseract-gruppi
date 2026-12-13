@@ -4,14 +4,14 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.68.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.68.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
 - **Elenco**: tabella modificabile direttamente, una riga per famiglia (le coppie condividono casa, auto, indirizzo, figli, frequenza). Filtri per colonna, ordinamento, colonne spostabili e visibili a scelta, filtri per ruolo e frequenza, selettore singoli/tutti/coppie, scheda laterale comprimibile, annulla e ripeti, registro di sistema. Importazione ed esportazione CSV dall'icona del file. Su PC e tablet la tabella funziona a celle, come un foglio di calcolo: cella attiva, frecce, modifica con Invio, F2, doppio clic o scrivendo, selezione di righe, Canc, copia e incolla anche con Excel, riga «Aggiungi» (guida in «Altri comandi», «Tasti dell'elenco»). L'interruttore **Dettaglio / Modifica** sceglie se la tabella è in sola lettura e il tocco su una riga apre la scheda (predefinito su telefono) o se le celle si modificano (predefinito su PC); su telefono i filtri si aprono dal pulsante «Filtri».
 - **Frequenza**: Assiduo, Regolare, Saltuario, Occasionale (poi Salito al Padre e Ha lasciato, esclusi dal sorteggio). Dalla v0.29 «Regolare» è il livello intermedio e «Lontano» è stato sostituito da «Occasionale»: i valori interni non cambiano, solo le etichette. Gli Occasionali sono sempre inseriti nei gruppi; l'opzione li sposta a riempimento per una struttura più solida.
 - **Coppie**: una coppia è formata da un uomo e da una donna (vincolo applicato a «Forma coppia» e al cambio di sesso; le coppie esistenti dello stesso sesso sono segnalate, non modificate).
-- **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (preparazione e celebrazione, sabato) e «Parola» (distribuzione, martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
+- **Incontri**: i due tipi di incontro si chiamano «Eucaristia» (Gruppo unico: preparazione e celebrazione; giorno predefinito il sabato) e «Parola» (Distribuzione; giorno predefinito il martedì); nome e giorno sono modificabili in Impostazioni → Incontri e sono salvati nel file dati.
 - **Stato**: Attivo, Perso, Salito al Padre. Le persone Perse o Salite al Padre restano nell'elenco (nascoste dalla vista predefinita, visibili con il filtro «Persi e saliti al Padre»), non entrano mai nei sorteggi, non sono contate né mostrate sulla mappa. Nelle coppie lo stato è per persona.
 - **Ruoli**: Responsabile e Vice (uno solo ciascuno), Corresponsabile, Catechista, Capo-cantore (sigla C-cant), Cantore, Ostiario, Didascalo, Capo-lettore (sigla C-let, dalla v0.68.3), Lettore, Presbitero, Carisma (con nota libera; di norma non partecipano: l'opzione «Includi anche i fratelli con carisma» nei parametri dei sorteggi li ammette).
 - **Mappa**: fratelli e luoghi degli incontri, con interruttori di visibilità. MapLibre (WebGL), poi Leaflet, poi schema. Stile selezionabile: Standard (OpenStreetMap), Sobrio (pochi dettagli) e Scuro (entrambi OpenFreeMap, gratuito e senza chiave), Auto (segue il tema). Gli indirizzi nuovi o modificati si posizionano da soli in sottofondo (georeferenziazione automatica, v0.62), in Italia e all'estero, senza mai cambiare il testo dell'indirizzo.
@@ -27,10 +27,10 @@ Il file dati è unico per account e si chiama `TesserACT.json` (cartella `Tesser
 
 ## Come funziona il sorteggio
 
-**Sabato.** Candidati = tutti, meno i bloccati, gli esclusi e i forzati (questi entrano sempre). Probabilità di estrazione proporzionale a `(1 + max − contatore)^(2·equità)` per il contatore del periodo scelto, moltiplicata, se attiva l'opzione, per un fattore della frequenza (1; 0,55; 0,2; 0,04) elevato all'intensità. I Lontani entrano solo a riempimento (se l'opzione è attiva); i fratelli con carisma sono esclusi salvo l'opzione di inclusione; persi e saliti al Padre non sono mai considerati, se serve per raggiungere la dimensione. Con «Coppie unite» una coppia conta come un'unità; se uno dei due è escluso, lo è l'unità intera.
+**Eucaristia (Gruppo unico).** Candidati = tutti, meno i bloccati, gli esclusi e i forzati (questi entrano sempre). Probabilità di estrazione proporzionale a `(1 + max − contatore)^(2·equità)` per il contatore del periodo scelto, moltiplicata, se attiva l'opzione, per un fattore della frequenza (1; 0,55; 0,2; 0,04) elevato all'intensità. I Lontani entrano solo a riempimento (se l'opzione è attiva); i fratelli con carisma sono esclusi salvo l'opzione di inclusione; persi e saliti al Padre non sono mai considerati, se serve per raggiungere la dimensione. Con «Coppie unite» una coppia conta come un'unità; se uno dei due è escluso, lo è l'unità intera.
 L'**indice di casualità** va da 0 (gruppo scelto interamente per priorità) a 100 (equivalente a un'estrazione senza priorità); 0 e 100 sono i due estremi calcolati sullo stesso insieme di candidati.
 
-**Martedì (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un fratello per ciascun ruolo scelto in «Almeno un ruolo per gruppo», un referente in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
+**Parola (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un fratello per ciascun ruolo scelto in «Almeno un ruolo per gruppo», un referente in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
 
 ## Accesso Google: come si configura
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.68.4
+
+Nomi degli incontri al posto dei giorni.
+
+- I due incontri si chiamano «Eucaristia» (Gruppo unico) e «Parola» (Distribuzione), con il giorno scelto in Impostazioni → Incontri: una comunità che si incontra in altri giorni non vede mai «sabato» o «martedì» nell'interfaccia, nelle descrizioni o nelle finestre (verificato da un test con nomi e giorni diversi).
+- I testi iniziali, mostrati prima che si applichino le Impostazioni, usano già i nomi predefiniti («Disp. Eucaristia», «Eucaristia e Parola»).
+- Nessun cambiamento ai file dati né agli eventi già pubblicati: i nomi interni restano quelli di prima.
 
 ## Novità della v0.68.3
 

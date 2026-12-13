@@ -13,6 +13,10 @@ const S={persone:[],byId:new Map(),eventi:[],luoghi:[],unite:[],respinti:[],stor
   cal:{mese:new Date(),vista:'mese',caricati:new Set(),sel:null},mapSel:null,mapQ:'',mapF:new Set(),mapR:new Set(),mapRM:'O',mapVis:{fr:true,lu:true}};
 const MAPH=new Set();let MAPANC=null;
 TEX=LS.g('tex',true);
+/* I due incontri: nomi e giorni si scelgono nelle Impostazioni (S.impost.inc). I nomi interni restano quelli storici, legati ai giorni
+   della comunità d'origine, e non si mostrano mai: «sab» (tipo di evento «sabato», campo dispS, parSab, #s-*) è l'incontro «Eucaristia»,
+   Gruppo unico; «mar» («martedi», dispM, parMar, #m-*) è l'incontro «Parola», Distribuzione. Non si rinominano: sono nel file dati, nelle
+   proprietà nascoste degli eventi già pubblicati su Google Calendar e nella fusione (v0.68.4). I testi visibili usano incNome/incCol/incT. */
 const INC0={sab:{nome:'Eucaristia',dow:6},mar:{nome:'Parola',dow:2}};
 function normInc(x){const o={};['sab','mar'].forEach(m=>{const s=(x&&x[m])||{},d=INC0[m],w=parseInt(s.dow,10);o[m]={nome:String(s.nome||'').trim().slice(0,24)||d.nome,dow:w>=0&&w<=6?w:d.dow}});return o}
 const incNome=m=>S.impost.inc[m].nome,incDow=m=>S.impost.inc[m].dow,incKey=t=>t==='sabato'?'sab':'mar',incTipoNome=t=>incNome(incKey(t));
@@ -89,7 +93,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68.3',SW_DATA='13/12/2026';
+const SW_VER='0.68.4',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
