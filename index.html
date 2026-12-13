@@ -776,6 +776,23 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .ruo-opz{margin:calc(-1*var(--sp1)) 0 var(--sp2) var(--sp5);padding-left:var(--sp2);border-left:2px solid var(--bd)}
 .ruo-opz .tg{margin:var(--sp1) 0}
 .tg small .avv{color:var(--acc);font-weight:600}
+/* v0.68.2: chi manca alla chiusura del ciclo */
+.mnc-b{margin:0 0 var(--sp2)}
+#par-ser .mnc-b{margin:var(--sp2) 0}
+.ib-l{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.ib-l:hover,.ib-l:focus-visible{color:var(--acc)}
+.mnc-riep{font-size:.86rem}
+.mnc-riep .mnc-sub{color:var(--mut);font-size:.78rem;font-weight:400}
+.mnc-bar{height:6px;border-radius:99px;background:var(--bd);overflow:hidden;margin:var(--sp2) 0 var(--sp3)}
+.mnc-bar i{display:block;height:100%;background:var(--acc)}
+.mnc-ser{font-size:.84rem;margin:0 0 var(--sp2)}
+.mnc-h{margin:var(--sp3) 0 var(--sp1)}
+.mnc-l{max-height:44vh;overflow:auto}
+.mnc-ult{font-size:.8rem}
+.mnc-prev{display:inline-block;font-size:.72rem;padding:0 var(--sp1);border-radius:99px;background:var(--accs);color:var(--acc);cursor:help}
+.mnc-non{margin-top:var(--sp3)}
+.mnc-non summary{cursor:pointer;font-size:.86rem;font-weight:600}
+.mnc-non .cdr{font-size:.84rem}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -1955,6 +1972,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
+      <button class="btn sm mnc-b" id="s-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo, con la data dell'ultima preparazione">Chi manca alla chiusura del ciclo…</button>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
@@ -1990,6 +2008,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <h2>Programmazione della serie</h2>
       <small class="mut sxi">Scegli quanti sorteggi, il tipo e la data di ciascuno, anche toccando i giorni del calendario; poi «Avvia la serie» e sorteggia uno alla volta. Chi è già uscito in un gruppo unico della serie è escluso dai successivi finché il ciclo non si conclude. Le marcature si scrivono solo alla pubblicazione, unica per tutta la serie. I parametri sono quelli delle schede «Gruppo unico» e «Distribuzione».</small>
       <small class="mut sxinfo" id="sx-info"></small>
+      <button class="btn sm mnc-b" id="sx-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo; segnati quelli già previsti nella serie">Chi manca alla chiusura del ciclo…</button>
       <div id="sx-righe"></div>
       <div class="sxadd"><button class="btn sm" id="sx-piu" type="button">+ Aggiungi un sorteggio</button><button class="btn sm" id="sx-meno" type="button">− Togli l'ultimo</button><button class="btn sm" id="sx-ord" type="button" title="Mette i sorteggi in ordine di data, dal più vicino al più lontano; quelli senza data restano in fondo">Ordina per data</button><label class="sxnl">Sorteggi <input type="number" id="sx-num" min="2" max="20" value="2" aria-label="Numero di sorteggi della serie"></label></div>
       <div class="row sxbar"><button class="btn" id="sx-reset" type="button">Ricomincia</button><button class="btn pri" id="sx-avvia" type="button">Avvia la serie</button></div>
@@ -2330,7 +2349,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68.1',SW_DATA='13/12/2026';
+const SW_VER='0.68.2',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -4096,7 +4115,7 @@ function aggRiep(){
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
     const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);{const x=$('#'+p+'-ruo-n');if(x)x.innerHTML=r.txt.ruo}h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
-function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
+function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>a==='Ancora da preparare'?`<button type="button" class="ib-l" data-avv="manca" title="Chi manca alla chiusura del ciclo">${a} <b>${v}</b></button>`:`${a} <b>${v}</b>`).join(' · ')}
 /* Simulazione della casualità e verifica */
 function simula(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),tutte=costruisciUnita(o.unite,o.flag),okU=tutte.filter(u=>!motivoNo(u,o,m)),lab=new Map(tutte.map(u=>[uk(u),unitLabel(u)]));
   const cnt=new Map(),pair=new Map();let somma=0;
@@ -4289,8 +4308,9 @@ $('#b-go').addEventListener('click',sorteggia);
 /* v0.68: al telefono i comandi secondari stanno nel menu «Altro» (le azioni restano quelle dei pulsanti nascosti) */
 $('#b-altro').addEventListener('click',e=>{e.stopPropagation();const t=$('#b-cal .t');
   const v=[['b-sost','Sostituisci un fratello'],['b-copia','Copia testo'],['b-cal',t?t.textContent:'Inserisci nel calendario'],['b-info','Come funziona il sorteggio']].filter(([id])=>!$('#'+id).hidden);
-  const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join(''),e.currentTarget,'alt');
-  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();$('#'+b.dataset.b).click()})});
+  const mc=S.srt==='sab'||S.srt==='ser';  /* v0.68.2 */
+  const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join('')+(mc?'<button type="button" data-b="manca">Chi manca alla chiusura del ciclo</button>':''),e.currentTarget,'alt');
+  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();if(b.dataset.b==='manca')apriMancanti();else $('#'+b.dataset.b).click()})});
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
 $('#b-cal').addEventListener('click',()=>{if(serAttiva())pubblicaSerieX();else pubblicaDaBoard(S.mode)});
@@ -7090,6 +7110,45 @@ function compCsvMostra(w,L,nr){const da=L.map((x,i)=>Object.assign({i},x)).filte
   w.innerHTML=`<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">${nr} contatti con il compleanno: ${da.length} da applicare, ${n('uguale')} già uguali, ${n('nessuno')+n('ambiguo')+n('doppia')} non abbinati${n('ambiguo')?` (${n('ambiguo')} con più fratelli possibili)`:''}.</div>
     <div class="cc-l">${da.map(riga).join('')||'<div class="mut">Nessuna data da aggiungere.</div>'}</div>`}
 Object.assign(window.__tesseract,{chiudiHost,compAggImpCom,normComp,compIdEv,compDesiderati,compConfronta,compVerifica,compVerificaAccesso,compApplica,compAnteprima,compDaFare,compImposta,compTogliTutti,compCsvRighe,compCsvAbbina,compCsvApri,compStatoTesto,compPersone,compVoce,compAnno,compGiornoVis,compPrefVista,compOpz,evVisibile,evCompleanno,compData});
+/* ================= Chi manca alla chiusura del ciclo (v0.68.2) =================
+   Finestra di sola lettura per il Gruppo unico e la Serie: bigliettini (unità del sorteggio: famiglie o singoli) e fratelli ancora
+   da preparare, percentuale di completamento, elenco con la data dell'ultima preparazione (dal più lontano), segno su chi è già
+   previsto in un gruppo unico della serie non ancora pubblicato, sezione «Non sorteggiabili» con il motivo.
+   Base di calcolo identica a «Ancora da preparare» del riepilogo (riepilogo('sab') in 16-sorteggio-verifica.js). */
+function mncData(iso){const s=String(iso||'');return s.length>=10?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):''}
+function mancanti(){
+  const o=parSab(),st=statoCiclo(),us=costruisciUnita(o.unite,o.flag);
+  const ok=us.filter(u=>!motivoNo(u,o,'sab')),no=us.filter(u=>motivoNo(u,o,'sab'));
+  const da=ok.filter(u=>u.every(id=>!st.get(id))),nOk=ok.flat().length,nDa=da.flat().length;
+  const ult=new Map();pubblicazioni().forEach(e=>{if(e.tipo!=='sabato')return;(e.membri||[]).forEach(id=>{const v=ult.get(id);if(!v||e.inizio>v)ult.set(id,e.inizio)})});
+  const prev=new Map();
+  if(serAttiva()&&S.serie&&Array.isArray(S.serie.b)){if(S.serie.fase==='esec')try{serSalva()}catch(e){}
+    S.serie.b.forEach((p,j)=>{if(p.tipo!=='sab'||!p.board||p.board.eventoId)return;p.board.cont[0].unita.flat().forEach(id=>{if(!prev.has(id))prev.set(id,{j,data:p.data})})})}
+  const voci=da.map(u=>{const d=u.map(id=>ult.get(id)||'').sort().pop()||'',pv=u.map(id=>prev.get(id)).filter(Boolean).sort((a,b)=>a.j-b.j)[0]||null;
+    return {u,ult:d,prev:pv,lab:unitLabel(u)}}).sort((a,b)=>a.ult.localeCompare(b.ult)||a.lab.localeCompare(b.lab,'it'));
+  return {nOk,nDa,nPrep:nOk-nDa,pct:nOk?Math.floor((nOk-nDa)/nOk*100):100,bigl:da.length,fam:da.filter(u=>u.length>1).length,sing:da.filter(u=>u.length===1).length,
+    voci,nPrev:voci.filter(v=>v.prev).length,serie:prev.size>0||serAttiva(),non:no.map(u=>({u,lab:unitLabel(u),mot:motivoNo(u,o,'sab')})).sort((a,b)=>a.lab.localeCompare(b.lab,'it')),disc:discCiclo().length}}
+function mancantiTesto(r){const oggi=new Date().toISOString();
+  return `Chi manca alla chiusura del ciclo (${mncData(oggi)})\nBigliettini: ${r.bigl} (${r.fam} famiglie, ${r.sing} singoli) · Fratelli: ${r.nDa} · Completamento: ${r.pct}%\n\n`+
+    r.voci.map(v=>`- ${v.lab} (ultima preparazione: ${v.ult?mncData(v.ult):'mai'}${v.prev?'; previsto nella serie'+(v.prev.data?' il '+mncData(v.prev.data):''):''})`).join('\n')}
+function apriMancanti(){
+  if(!S.persone.some(attiva)){toast('Nessun fratello attivo nell\'elenco.');return}
+  const r=mancanti(),pl=(n,a,b)=>n===1?a:b;
+  const testa=`<div class="riep mnc-riep"><span>Bigliettini mancanti</span><b>${r.bigl}</b><span class="mnc-sub">famiglie · singoli</span><b class="mnc-sub">${r.fam} · ${r.sing}</b><span>Fratelli da preparare</span><b>${r.nDa}</b><span>Già preparati nel ciclo</span><b>${r.nPrep} su ${r.nOk}</b><span>Completamento del ciclo</span><b>${r.pct}%</b></div>
+    <div class="mnc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.pct}" aria-label="Completamento del ciclo"><i style="width:${r.pct}%"></i></div>`;
+  const ser=r.serie?`<div class="mnc-ser">Mancano ${r.bigl} ${pl(r.bigl,'bigliettino','bigliettini')}, di cui <b>${r.nPrev}</b> già ${pl(r.nPrev,'previsto','previsti')} nella serie.</div>`:'';
+  const disc=r.disc?`<button type="button" class="rwb" data-avv="ciclo">${r.disc} ${pl(r.disc,'coppia con dati','coppie con dati')} del ciclo discordanti: contate come già preparate <b>Verifica</b></button>`:'';
+  const tipPrev='Previsione: il gruppo della serie non è ancora pubblicato e può essere sorteggiato di nuovo.';
+  const lista=r.voci.length?r.voci.map(v=>`<div class="cdr mnc-r"><div><b>${esc(v.lab)}</b>${v.u.length>1?' <span class="mut">(famiglia)</span>':''}${v.prev?` <span class="mnc-prev" title="${esc(tipPrev)}">previsto${v.prev.data?' il '+esc(dCorta(v.prev.data)):''}</span>`:''}</div><span class="mut mnc-ult">${v.ult?'Ultima preparazione: '+mncData(v.ult):'Mai preparato'}</span></div>`).join('')
+    :'<div class="mut" style="padding:var(--sp2) 0">Nessuno: il ciclo è completo.</div>';
+  const non=r.non.length?`<details class="mnc-non"><summary>Non sorteggiabili (${r.non.length})</summary>${r.non.map(x=>`<div class="cdr"><b>${esc(x.lab)}</b><span class="mut">${esc(x.mot)}</span></div>`).join('')}</details>`:'';
+  modale(`<h2>Chi manca alla chiusura del ciclo</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">Fratelli disponibili per «${esc(incNome('sab'))}» che non hanno ancora preparato nel ciclo, dal più lontano dall'ultima preparazione. Le opzioni «Coppie unite», carisma e «Sempre escluso» sono quelle dei Parametri.</div>
+    ${testa}${ser}${disc}<h3 class="mnc-h">Da preparare (${r.bigl})</h3><div class="cands mnc-l">${lista}</div>${non}
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn" type="button" id="mnc-copia">Copia l'elenco</button><button class="btn pri" type="button" data-x>Chiudi</button></div>`,
+    h=>{$('#mnc-copia',h).addEventListener('click',()=>copiaTesto(mancantiTesto(r),'Elenco copiato negli appunti.'))})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-avv="manca"]'))apriMancanti()});
+{const a=document.getElementById('s-manca'),b=document.getElementById('sx-manca');if(a)a.addEventListener('click',apriMancanti);if(b)b.addEventListener('click',apriMancanti)}
+if(window.__tesseract)Object.assign(window.__tesseract,{mancanti,apriMancanti,mancantiTesto});
 })();
 </script>
 </body>

@@ -32,7 +32,7 @@ function aggRiep(){
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
     const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);{const x=$('#'+p+'-ruo-n');if(x)x.innerHTML=r.txt.ruo}h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
-function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
+function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>a==='Ancora da preparare'?`<button type="button" class="ib-l" data-avv="manca" title="Chi manca alla chiusura del ciclo">${a} <b>${v}</b></button>`:`${a} <b>${v}</b>`).join(' · ')}
 /* Simulazione della casualità e verifica */
 function simula(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),tutte=costruisciUnita(o.unite,o.flag),okU=tutte.filter(u=>!motivoNo(u,o,m)),lab=new Map(tutte.map(u=>[uk(u),unitLabel(u)]));
   const cnt=new Map(),pair=new Map();let somma=0;

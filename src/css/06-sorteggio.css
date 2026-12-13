@@ -227,3 +227,20 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .ruo-opz{margin:calc(-1*var(--sp1)) 0 var(--sp2) var(--sp5);padding-left:var(--sp2);border-left:2px solid var(--bd)}
 .ruo-opz .tg{margin:var(--sp1) 0}
 .tg small .avv{color:var(--acc);font-weight:600}
+/* v0.68.2: chi manca alla chiusura del ciclo */
+.mnc-b{margin:0 0 var(--sp2)}
+#par-ser .mnc-b{margin:var(--sp2) 0}
+.ib-l{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.ib-l:hover,.ib-l:focus-visible{color:var(--acc)}
+.mnc-riep{font-size:.86rem}
+.mnc-riep .mnc-sub{color:var(--mut);font-size:.78rem;font-weight:400}
+.mnc-bar{height:6px;border-radius:99px;background:var(--bd);overflow:hidden;margin:var(--sp2) 0 var(--sp3)}
+.mnc-bar i{display:block;height:100%;background:var(--acc)}
+.mnc-ser{font-size:.84rem;margin:0 0 var(--sp2)}
+.mnc-h{margin:var(--sp3) 0 var(--sp1)}
+.mnc-l{max-height:44vh;overflow:auto}
+.mnc-ult{font-size:.8rem}
+.mnc-prev{display:inline-block;font-size:.72rem;padding:0 var(--sp1);border-radius:99px;background:var(--accs);color:var(--acc);cursor:help}
+.mnc-non{margin-top:var(--sp3)}
+.mnc-non summary{cursor:pointer;font-size:.86rem;font-weight:600}
+.mnc-non .cdr{font-size:.84rem}

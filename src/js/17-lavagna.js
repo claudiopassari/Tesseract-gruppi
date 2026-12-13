@@ -136,8 +136,9 @@ $('#b-go').addEventListener('click',sorteggia);
 /* v0.68: al telefono i comandi secondari stanno nel menu «Altro» (le azioni restano quelle dei pulsanti nascosti) */
 $('#b-altro').addEventListener('click',e=>{e.stopPropagation();const t=$('#b-cal .t');
   const v=[['b-sost','Sostituisci un fratello'],['b-copia','Copia testo'],['b-cal',t?t.textContent:'Inserisci nel calendario'],['b-info','Come funziona il sorteggio']].filter(([id])=>!$('#'+id).hidden);
-  const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join(''),e.currentTarget,'alt');
-  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();$('#'+b.dataset.b).click()})});
+  const mc=S.srt==='sab'||S.srt==='ser';  /* v0.68.2 */
+  const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join('')+(mc?'<button type="button" data-b="manca">Chi manca alla chiusura del ciclo</button>':''),e.currentTarget,'alt');
+  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();if(b.dataset.b==='manca')apriMancanti();else $('#'+b.dataset.b).click()})});
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
 $('#b-cal').addEventListener('click',()=>{if(serAttiva())pubblicaSerieX();else pubblicaDaBoard(S.mode)});

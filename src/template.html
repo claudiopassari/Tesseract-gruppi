@@ -220,6 +220,7 @@
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
+      <button class="btn sm mnc-b" id="s-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo, con la data dell'ultima preparazione">Chi manca alla chiusura del ciclo…</button>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
       <label class="tg adv"><input type="checkbox" id="s-liv" checked><span>Priorità secondo la frequenza<small>Chi viene più spesso ha più probabilità; gli Occasionali sono usati solo a riempimento.</small></span></label>
@@ -255,6 +256,7 @@
       <h2>Programmazione della serie</h2>
       <small class="mut sxi">Scegli quanti sorteggi, il tipo e la data di ciascuno, anche toccando i giorni del calendario; poi «Avvia la serie» e sorteggia uno alla volta. Chi è già uscito in un gruppo unico della serie è escluso dai successivi finché il ciclo non si conclude. Le marcature si scrivono solo alla pubblicazione, unica per tutta la serie. I parametri sono quelli delle schede «Gruppo unico» e «Distribuzione».</small>
       <small class="mut sxinfo" id="sx-info"></small>
+      <button class="btn sm mnc-b" id="sx-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo; segnati quelli già previsti nella serie">Chi manca alla chiusura del ciclo…</button>
       <div id="sx-righe"></div>
       <div class="sxadd"><button class="btn sm" id="sx-piu" type="button">+ Aggiungi un sorteggio</button><button class="btn sm" id="sx-meno" type="button">− Togli l'ultimo</button><button class="btn sm" id="sx-ord" type="button" title="Mette i sorteggi in ordine di data, dal più vicino al più lontano; quelli senza data restano in fondo">Ordina per data</button><label class="sxnl">Sorteggi <input type="number" id="sx-num" min="2" max="20" value="2" aria-label="Numero di sorteggi della serie"></label></div>
       <div class="row sxbar"><button class="btn" id="sx-reset" type="button">Ricomincia</button><button class="btn pri" id="sx-avvia" type="button">Avvia la serie</button></div>

@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68.2** | Sorteggio: finestra «Chi manca alla chiusura del ciclo» per Gruppo unico e Serie (specifica sotto). | basso |
 | **v0.68.3** | Ruolo Capo-lettore nella famiglia «lettori» (specifica sotto). | basso-medio (modulo esterno) |
 | **v0.68.4** | Nomi degli incontri (Eucaristia, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
@@ -30,7 +29,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 10 (fatto) | v0.67.5 (festività civili italiane e cristiane nel calendario e nella serie) | controllo a mano delle festività dell'anno |
 | 11 (fatto) | v0.67.6 (colori e simboli, Impostazioni del calendario, compleanni nell'app) e v0.67.7 (compleanni nel calendario della comunità, CSV di Contatti) | prova a mano con Google; spegnere i compleanni di Contatti in Google Calendar |
 | 12 (fatto) | v0.68 (regole grafiche comuni, Sorteggio, Calendario, telefono) | prova a mano: Sorteggio e Calendario su PC e telefono, in tutti i temi |
-| 13 | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prima il briefing con le risposte alle domande aperte; poi prova a mano di Gruppo unico, Distribuzione e Serie |
+| 13 (fatto) | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prova a mano di Gruppo unico, Distribuzione e Serie |
+| 14 | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prima il briefing |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -188,7 +188,7 @@ Richiesta dell'utente (dicembre 2026, sessione 5). Oggi l'opzione «Almeno un ca
   5. Accendendo l'opzione **nessun ruolo è selezionato**; senza ruoli l'opzione non ha effetto. Conversione dei file: `cant:true` → `['cant']`, altrimenti nessun ruolo.
 - **Rischio noto**: con più ruoli accesi in Distribuzione gli ultimi vincoli in ordine di priorità sono violati più spesso (avviso sulla lavagna, non errore).
 
-## Specifica: chi manca alla chiusura del ciclo (v0.68.2)
+## Specifica: chi manca alla chiusura del ciclo (v0.68.2, fatta)
 
 Richiesta dell'utente (dicembre 2026, sessione 5): nel Gruppo unico e nella Serie (i sorteggi che gestiscono il ciclo di preparazione) un pulsante apre una finestra con tutti quelli che mancano alla chiusura del ciclo. Diversa da `apriCiclo` (`16-sorteggio-verifica.js`), che elenca le coppie con dati discordanti.
 
@@ -442,3 +442,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.68**: regole grafiche comuni (token in `01-base.css`, `.btn`/`.btn.sm`/`.btn.lg`, `.seg`, blocco finale di `15-sovrapposizioni.css` per il telefono), barra dei comandi del Sorteggio a tutta larghezza e su una riga, `srtDesc`, menu «Altro» al telefono, barra del Calendario con «Nuovo evento» a sinistra, piede della finestra dell'evento riordinato. Test in `tests/grafica.js` (19 verifiche); corretta una verifica di `tests/frequenza.js` che dipendeva dal sorteggio casuale.
 
 **v0.68.1**: «Almeno un cantore per gruppo» diventa «Almeno un ruolo per gruppo» (responsabili, cantori, lettori, ostiari, didascali; ogni ruolo un vincolo; coppie con il ruolo di un coniuge; numeri e avviso sotto l'opzione; avvisi e numeri nella lavagna); nessuna modifica al file dati; test in `tests/ruoli.js`.
+
+**v0.68.2**: finestra «Chi manca alla chiusura del ciclo» (`42-mancanti.js`: `mancanti`, `apriMancanti`, `mancantiTesto`): bigliettini, fratelli, percentuale, elenco dall'ultima preparazione più lontana, «previsto» nella serie, «Non sorteggiabili»; accessi da Parametri, pannello della Serie, barra di stato, menu «Altro» al telefono; test in `tests/ciclo.js`.
