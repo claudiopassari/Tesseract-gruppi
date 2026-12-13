@@ -81,5 +81,13 @@ esegui(c, async browser => {
   ok(q.sbag.amb && q.sbag.amb.length === 0, 'iniziale che non corrisponde a nessun cognome: nessun candidato');
   ok(q.par.unita && q.par.unita[0][0] === q.ids.uno, 'parentesi: valgono come forma alternativa del nome');
   ok(q.pr && q.pr.tipo === 'sabato' && q.pr.gruppi[0].join() === 'C' && q.pr2.tipo === 'martedi' && q.pr2.gruppi.length === 2 && q.pr2.gruppi[1].join('|') === 'B|C e D' && q.pr3 === null, 'tipo dalla forma del testo; testo senza elenchi ignorato');
+
+  // Secondi nomi: «Laura Maria» si riconosce con uno qualsiasi dei due nomi, con l'iniziale o in ordine inverso
+  const sn = await T(() => { const t = window.__tesseract, S = t.S, base = S.persone.find(p => !/\s/.test(p.nome.trim()));
+    S.persone.push(Object.assign({}, base, { id: 99002, nome: 'Zeta Omega', cognome: 'Qwerty Uiop', coppiaId: null })); S.byId.set(99002, S.persone[S.persone.length - 1]);
+    const IX = t.recIX(), r = x => { const o = t.recRisolvi(x, IX); return o.unita ? o.unita.flat().join() : 'amb'; };
+    return { pieno: r('Zeta Omega'), primo: r('Zeta'), secondo: r('Omega'), ini: r('Omega Q'), inv: r('Omega Zeta'), cog: r('Zeta Qwerty'), no: r('Zeta X'), coppia: r('Omega e Zeta') }; });
+  ok(sn.pieno === '99002' && sn.primo === '99002' && sn.secondo === '99002', 'secondo nome: «Zeta Omega», «Zeta» e «Omega» riconoscono la stessa persona');
+  ok(sn.ini === '99002' && sn.inv === '99002' && sn.cog === '99002' && sn.no === 'amb', 'secondo nome con iniziale o cognome, ordine inverso; iniziale sbagliata non riconosce');
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

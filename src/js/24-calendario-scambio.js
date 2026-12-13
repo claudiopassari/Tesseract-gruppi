@@ -76,8 +76,11 @@ function recParse(testo){const gr=[];let prep=null;
   if(gr.length>1)return {tipo:'martedi',gruppi:gr.filter(g=>g.length)};
   const l=gr.length?gr[0]:prep;return l&&l.length?{tipo:'sabato',gruppi:[l]}:null}
 function recIX(){return S.persone.map(p=>({id:p.id,c:nrm(p.cognome).split(' ').filter(Boolean),n:nrm(p.nome).split(' ').filter(Boolean)}))}
+/* Il nome del calendario può essere uno qualsiasi dei nomi di battesimo («Laura» o «Maria» per «Laura Maria»); le parole che seguono
+   sono altri nomi, oppure l'inizio (anche solo l'iniziale) di un cognome. */
 function recCand(parte,IX){const w=nrm(parte).split(' ').filter(Boolean);if(!w.length)return [];
-  return IX.filter(x=>{if(!x.n.length||x.n[0]!==w[0])return false;let k=1;while(k<w.length&&k<x.n.length&&w[k]===x.n[k])k++;return w.slice(k).every(r=>x.c.some(c=>c.startsWith(r)))}).map(x=>x.id)}
+  return IX.filter(x=>{const i=x.n.indexOf(w[0]);if(i<0)return false;let k=1,j=i+1;while(k<w.length&&j<x.n.length&&w[k]===x.n[j]){k++;j++}
+    return w.slice(k).every(r=>x.c.some(c=>c.startsWith(r))||x.n.some((n,q)=>q!==i&&n.startsWith(r)))}).map(x=>x.id)}
 /* Una voce di elenco → {unita:[[id…]…]} se riconosciuta senza dubbi, altrimenti {amb:[unità probabili]}. */
 function recRisolvi(tok,IX){const alt=[],base=tok.replace(/\(([^)]*)\)/g,(_,a)=>{alt.push(a);return ' '}).replace(/\s+/g,' ').trim();
   const parti=base.split(/\s+e\s+/i).map(s=>s.trim()).filter(Boolean);

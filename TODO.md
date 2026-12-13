@@ -560,3 +560,5 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.71.3** (richiesta dell'utente dopo la prova con l'account di prova): etichette «Pubblica il sorteggio unico»/«Pubblica la distribuzione» su `#b-cal` (`17-lavagna.js`, al telefono solo «Pubblica»); filtro «Mostra» del Calendario (`calFiltro*` in `22-calendario.js`: tipi di evento su LS `calFiltro`, compleanni e festività sulle preferenze esistenti, applicato a Mese, Agenda e `calVisibili`; `evVisibile` non modificata perché la usa anche la serie); `tests/filtro.js`, `tests/grafica.js`.
 
 **v0.72** (richiesta dell'utente: il calendario collegato contiene già gli eventi passati): `importaPassati` riscritta in `24-calendario-scambio.js` (`recParse`, `recRisolvi`, `recCand`, conferma dei nomi incerti per nome distinto); scrive solo `S.storico` (`rec:1`, marcatura non nota), non modifica gli eventi; `tests/recupero.js`. Da provare a mano con il calendario vero.
+
+**v0.72.1** (segnalazione dell'utente): recupero dello storico con i secondi nomi (`recCand` accetta qualsiasi nome di battesimo; altre parole = altro nome o inizio del cognome); `tests/recupero.js`.
