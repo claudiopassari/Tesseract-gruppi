@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.4
+
+- **Programmazione della serie senza date predefinite.** I due sorteggi iniziali, e quelli aggiunti con «+», non hanno data: si sceglie dalla riga oppure toccando il calendario. Il calendario compare quando si imposta la prima data; fino ad allora al suo posto c'è l'invito a farlo.
+- **Calendario.** Un tocco su un giorno libero dà quella data al primo sorteggio ancora senza data, preferendo quello del tipo che corrisponde al giorno dell'incontro; se tutti hanno una data, aggiunge un sorteggio al suo posto per data. Gli eventi già in programma compaiono nei giorni con il titolo abbreviato; fermando il puntatore su un giorno per circa mezzo secondo si leggono per intero, con l'orario.
+- **Ordine delle righe.** Ogni sorteggio si trascina dalla maniglia a sinistra (mouse o dito; da tastiera con le frecce su e giù) e porta con sé tipo, data e sorteggio estratto. Nella programmazione cambiare una data non riordina più le righe: le righe con una data precedente a quella di una riga sopra sono segnalate e «Ordina per data» le mette dalla più vicina alla più lontana (quelle senza data in fondo).
+- **Avvio.** «Avvia la serie» chiede che tutti i sorteggi abbiano una data e, se le righe non sono in ordine di data, propone «Ordina e avvia»: i sorteggi si eseguono e si marcano in ordine di data. Durante l'esecuzione il cambio di data continua a riordinare i sorteggi con un messaggio.
+- Una riga senza data si conserva anche nel file dati (dalla v0.67.3 la serie in corso è salvata lì), e l'ordine delle righe è quello scelto.
 
 ## Novità della v0.67.3
 

@@ -24,6 +24,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 6 (fatto) | v0.66 (marcatura e storico) e v0.67 (serie) | prova a mano (3 persone, una con iPhone, poi circa 60); v0.66 **stabile** |
 | 7 (fatto) | v0.67.1 (frequenza, targhette, sigle) e v0.67.2 (serie in due fasi) | prova a mano, telefono compreso |
 | 8 (fatto) | v0.67.3 (serie salvata nel file dati) | prova a mano tra due dispositivi (ufficio e casa) |
+| 9 (fatto) | v0.67.4 (programmazione della serie: righe senza data, trascinamento, «Ordina per data», eventi nel calendario) | prova a mano, telefono compreso |
 | da soli | v0.68 regole grafiche comuni (prima la bozza), v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -118,6 +119,12 @@ Decisioni dell'utente (dicembre 2026).
 - **Modifiche dopo l'estrazione (opzione A)**: cambio di data senza cambio d'ordine, il sorteggio resta; cambio di tipo, conferma e il sorteggio va rifatto; cambio d'ordine, rinumerazione con messaggio, i sorteggi restano, conflitti evidenziati, blocco di fine ciclo tolto.
 - Tolti «Conferma l'ultimo» e il doppio «Conferma e prosegui».
 - Test in `tests/serie.js`.
+
+## Specifica: programmazione della serie (v0.67.4, fatta)
+
+Richieste dell'utente (dicembre 2026), eseguite subito: righe predefinite senza data; calendario visibile dalla prima data impostata; tutte le righe (da 2 a 20) trascinabili per cambiare l'ordine; nel calendario gli eventi già in programma, leggibili per intero nella descrizione al passaggio (circa 0,6 s); pulsante che ordina i sorteggi per data, dal più vicino al più lontano.
+
+Scelte fatte senza chiedere (non cambiano la specifica): una riga trascinata porta con sé tipo, data e sorteggio; nella programmazione la data non riordina più le righe (le righe fuori ordine sono segnalate), nell'esecuzione sì; un tocco su un giorno libero dà la data alla prima riga senza data (preferita quella del tipo del giorno, altrimenti la prima, il cui tipo si adegua), altrimenti aggiunge un sorteggio al suo posto per data; «Avvia la serie» chiede tutte le date e propone «Ordina e avvia» se l'ordine non è cronologico; con Google si caricano gli eventi dei mesi mostrati. Test in `tests/serie.js` e `tests/compatibilita.js`.
 
 ## Specifica: serie salvata nel file dati (v0.67.3, fatta)
 
@@ -338,3 +345,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.2**: serie in due fasi in `37-serie.js`: programmazione (righe, «+ Aggiungi un sorteggio», «− Togli l'ultimo», «Ricomincia», «Avvia la serie») con calendario interattivo `serieCal`/`serieCalClick` (aggiunta con tipo dal giorno dell'incontro, selezione, spostamento); esecuzione nella stessa scheda con barra dei sorteggi, intestazione con tipo e data modificabili e un solo comando principale `serieAvanti` (Sorteggia → Conferma e prosegui → Pubblica la serie), «Rifai il sorteggio», «Torna alla programmazione»; cambio di tipo con conferma e sorteggio da rifare, rinumerazione con messaggio, date occupate rifiutate; tolti «Conferma l'ultimo» e il secondo «Conferma e prosegui». Test in `tests/serie.js`.
 
 **v0.67.3**: serie in corso nel file dati (campo `serie`, `serieFile`/`normSerie`/`serieDaDati` in `37-serie.js`), ripresa automatica con ora dell'ultima modifica, fusione a tre vie come blocco unico (`unisciSerie`, `rimappaSerie`), fratelli tolti o uniti tradotti senza perdere la serie (`serieVerifica`); `serieAzzera` non cancella più la serie. Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.
+
+**v0.67.4**: programmazione della serie in `37-serie.js`: righe senza data (`data` null, conservata nel file), calendario dalla prima data con gli eventi già in programma (`serieCal`, caricamento dei mesi da Google con `serCalCarica`), trascinamento delle righe (`serRigaDrag`, `serieSposta`, frecce da tastiera), «Ordina per data» (`serieOrdina`, `serInOrdine`), assegnazione della data dal calendario alle righe senza data, controlli all'avvio. Test in `tests/serie.js`, `tests/compatibilita.js`.

@@ -133,11 +133,11 @@ esegui(c, async browser => {
     const idem = JSON.stringify(datiFile().serie) === JSON.stringify(dopo);
     return { senza, letto, dopo, idem, rip: S.serie.ripresa }; }, FILE_V3);
   ok(sr.senza.mem === null && sr.senza.file === null && sr.senza.z === null, 'serie: file senza serie, nessuna serie in corso');
-  ok(sr.letto.b.length === 5 && sr.letto.b.map(p => p.data).join(',') === '2026-12-19,2026-12-22,2026-12-26,2027-01-02,2027-01-09', 'serie: righe senza data valida scartate, ordine di data: ' + sr.letto.b.map(p => p.data).join(','));
-  ok(sr.letto.b[2].tipo === 'sab' && sr.letto.b[4].board === null && !sr.letto.b[4].conf && JSON.stringify(sr.letto.b[0].lock) === '[1]', 'serie: tipo, sorteggio e blocchi non validi corretti');
-  ok(sr.letto.t === '2026-12-10T09:00:00.000Z' && sr.letto.fase === 'esec' && sr.letto.blocco === 1 && sr.letto.b[0].board.futuro === 'resta' && !('hist' in sr.letto.b[0]), 'serie: ora, fase, blocco e campi della lavagna conservati, senza cronologia');
-  ok(JSON.stringify(sr.dopo.b[2].board.cont[0].unita) === '[[2]]', 'serie: fratello unito tradotto con l\'alias (9 → 2)');
-  ok(sr.dopo.b[3].board !== null && sr.dopo.b[3].board.cont[0].unita.length === 0 && JSON.stringify(sr.dopo.b[0].board.cont[0].unita) === '[[1],[3,4]]', 'serie: fratello non più nell\'elenco tolto dal sorteggio, che resta; gli altri invariati');
+  ok(sr.letto.b.length === 6 && sr.letto.b.map(p => p.data).join(',') === '2026-12-22,2026-12-19,,2026-12-26,2027-01-02,2027-01-09' && sr.letto.b[2].board === null, 'serie: ordine delle righe conservato; riga senza data valida conservata senza data e senza sorteggio: ' + sr.letto.b.map(p => p.data).join(','));
+  ok(sr.letto.b[3].tipo === 'sab' && sr.letto.b[5].board === null && !sr.letto.b[5].conf && JSON.stringify(sr.letto.b[1].lock) === '[1]', 'serie: tipo, sorteggio e blocchi non validi corretti');
+  ok(sr.letto.t === '2026-12-10T09:00:00.000Z' && sr.letto.fase === 'esec' && sr.letto.blocco === 1 && sr.letto.b[1].board.futuro === 'resta' && !('hist' in sr.letto.b[1]), 'serie: ora, fase, blocco e campi della lavagna conservati, senza cronologia');
+  ok(JSON.stringify(sr.dopo.b[3].board.cont[0].unita) === '[[2]]', 'serie: fratello unito tradotto con l\'alias (9 → 2)');
+  ok(sr.dopo.b[4].board !== null && sr.dopo.b[4].board.cont[0].unita.length === 0 && JSON.stringify(sr.dopo.b[1].board.cont[0].unita) === '[[1],[3,4]]', 'serie: fratello non più nell\'elenco tolto dal sorteggio, che resta; gli altri invariati');
   ok(sr.idem && sr.rip === true, 'serie: riapertura senza cambiamenti, ripresa segnalata');
 
   // Il motore dei sorteggi funziona sui dati convertiti.

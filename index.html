@@ -657,14 +657,14 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .sxnum{display:flex;gap:.35rem;align-items:center}
 .sxnum input{width:4.2rem;text-align:center}
 #sx-righe{display:flex;flex-direction:column;gap:.35rem;margin:.6rem 0}
-.sxr{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.25rem .45rem;align-items:center;padding:.35rem .4rem;border:1px solid var(--bd);border-radius:9px;background:var(--surf)}
+.sxr{display:grid;grid-template-columns:1.2rem 2rem minmax(0,1fr);gap:.25rem .45rem;align-items:center;padding:.35rem .4rem;border:1px solid var(--bd);border-radius:9px;background:var(--surf)}
 .sxr.on{border-color:var(--acc)}
 .sxr.bl{opacity:.8}
 .sxr .sxn{grid-row:span 2;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
 .sxr.on .sxn{background:var(--acc);color:var(--onink,#fff);border-color:var(--acc)}
 .sxr .sxn:disabled{cursor:default;opacity:.5}
 .sxr select{min-width:0;padding:.3rem .4rem;font-size:.8rem}
-.sxr .sxd{grid-column:2;min-width:0}
+.sxr .sxd{grid-column:3;min-width:0}
 .sxr .sxs{grid-column:1/-1;font-size:.72rem;color:var(--mut)}
 .sxr .w,.sxh .w,.cnote .w{color:var(--acc);font-weight:650}
 .sxbar{justify-content:space-between;gap:.5rem}
@@ -725,21 +725,34 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .sxleg i{width:.8rem;height:.8rem;border-radius:3px;display:inline-block;margin-left:.6rem}
 .sxleg i.sc-sab{background:#a33a4a}.sxleg i.sc-mar{background:#2f6fd0}.sxleg i.cev{background:var(--mut);border-radius:50%;width:.5rem;height:.5rem}
 .sxhint{font-size:.8rem;margin:.4rem 0 .2rem;line-height:1.45}
-.scms{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem;margin-top:.6rem}
+.scms{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;margin-top:.6rem}
 .scm h4{margin:0 0 .35rem;font-size:.9rem}
 .scg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.22rem}
 .scg b{font-size:.68rem;color:var(--mut);text-align:center;font-weight:600}
-.scd{position:relative;aspect-ratio:1;min-height:2.2rem;border:1px solid var(--bd);border-radius:7px;background:var(--surf);color:var(--ink);font-size:.82rem;cursor:pointer;display:grid;place-items:center;padding:0}
+.scd{position:relative;min-height:3.3rem;border:1px solid var(--bd);border-radius:7px;background:var(--surf);color:var(--ink);font-size:.82rem;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;padding:2px 3px;min-width:0;overflow:hidden;text-align:left}
 .scd:hover:not(:disabled){border-color:var(--mut)}
 .scd:disabled{opacity:.35;cursor:default}
 .scd.oggi{outline:2px solid var(--mut);outline-offset:-2px}
-.scd.cev::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--mut)}
 .scd i{position:absolute;top:1px;right:4px;font-style:normal;font-size:.62rem;font-weight:800}
 #b-ser .scd.sc-sab{background:#a33a4a;color:#fff;border-color:transparent}
 #b-ser .scd.sc-mar{background:#2f6fd0;color:#fff;border-color:transparent}
-#b-ser .scd.sc-sab.cev::after,#b-ser .scd.sc-mar.cev::after{background:#fff}
 #b-ser .scd.sel{outline:3px solid var(--oro,#d4af37);outline-offset:1px}
 @media (max-width:760px){#b-ser .sxbar{flex-wrap:wrap}#b-ser .sxbar .sp{display:none}#b-ser .sxbar>.btn{flex:1 1 0;justify-content:center}#b-ser .sxbar .btn.pri{order:1;flex-basis:100%}#b-ser .sxbar [data-sxa="prog"]{order:2;flex-basis:100%}}
+.scd .scn{font-weight:600;line-height:1.2}
+.scd .sce{display:block;font-size:.58rem;line-height:1.25;padding:0 3px;border-radius:3px;background:color-mix(in srgb,var(--mut) 28%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scd .sce-n{background:none;padding:0;opacity:.8}
+#b-ser .scd.sc-sab .sce,#b-ser .scd.sc-mar .sce{background:rgba(255,255,255,.25)}
+.scd.cev:not(.sc-sab):not(.sc-mar){background:color-mix(in srgb,var(--mut) 10%,var(--surf))}
+.sxcal0 .sxhint{margin-top:.4rem}
+.sxr .sxg{grid-row:span 2;display:grid;place-items:center;align-self:stretch;cursor:grab;touch-action:none;color:var(--mut);border-radius:5px}
+.sxr .sxg .i{width:1rem;height:1rem}
+.sxr .sxg:focus-visible{outline:2px solid var(--acc)}
+.sxr.trs{position:relative;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:grabbing;opacity:.95}
+.sxr.dpb{box-shadow:0 -3px 0 0 var(--acc)}
+.sxr.dpa{box-shadow:0 3px 0 0 var(--acc)}
+.sxr.nd .dpb{border-style:dashed}
+.sxr.fo .dpb{border-color:var(--acc)}
+@media (max-width:760px){.scd{min-height:2.9rem;padding:1px 2px}.scd .sce{font-size:.5rem;padding:0 2px}.scms{grid-template-columns:minmax(0,1fr)}}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -911,7 +924,7 @@ input.dterr{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 .nb.nbq{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:600}
 @media (max-width:760px){.cpl-l{max-height:none;overflow:visible}}
 /* v0.53: descrizioni al passaggio */
-#tip{position:fixed;z-index:1000;max-width:min(22rem,calc(100vw - 12px));padding:.32rem .6rem;border-radius:7px;background:var(--ink);color:var(--surf);font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;white-space:normal;overflow-wrap:anywhere}
+#tip{position:fixed;z-index:1000;white-space:pre-line;max-width:min(22rem,calc(100vw - 12px));padding:.32rem .6rem;border-radius:7px;background:var(--ink);color:var(--surf);font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;white-space:normal;overflow-wrap:anywhere}
 #tip[hidden]{display:none}
 #tip kbd{font:inherit;font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 .28rem;margin-left:.3rem;opacity:.8;white-space:nowrap}
 /* v0.54: barra di stato con avvisi, messaggi impilati, icona flottante degli avvisi su telefono */
@@ -1874,7 +1887,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <small class="mut sxi">Scegli quanti sorteggi, il tipo e la data di ciascuno, anche toccando i giorni del calendario; poi «Avvia la serie» e sorteggia uno alla volta. Chi è già uscito in un gruppo unico della serie è escluso dai successivi finché il ciclo non si conclude. Le marcature si scrivono solo alla pubblicazione, unica per tutta la serie. I parametri sono quelli delle schede «Gruppo unico» e «Distribuzione».</small>
       <small class="mut sxinfo" id="sx-info"></small>
       <div id="sx-righe"></div>
-      <div class="sxadd"><button class="btn sm" id="sx-piu" type="button">+ Aggiungi un sorteggio</button><button class="btn sm" id="sx-meno" type="button">− Togli l'ultimo</button><label class="sxnl">Sorteggi <input type="number" id="sx-num" min="2" max="20" value="2" aria-label="Numero di sorteggi della serie"></label></div>
+      <div class="sxadd"><button class="btn sm" id="sx-piu" type="button">+ Aggiungi un sorteggio</button><button class="btn sm" id="sx-meno" type="button">− Togli l'ultimo</button><button class="btn sm" id="sx-ord" type="button" title="Mette i sorteggi in ordine di data, dal più vicino al più lontano; quelli senza data restano in fondo">Ordina per data</button><label class="sxnl">Sorteggi <input type="number" id="sx-num" min="2" max="20" value="2" aria-label="Numero di sorteggi della serie"></label></div>
       <div class="row sxbar"><button class="btn" id="sx-reset" type="button">Ricomincia</button><button class="btn pri" id="sx-avvia" type="button">Avvia la serie</button></div>
     </aside>
     <div>
@@ -2204,7 +2217,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.67.3',SW_DATA='13/12/2026';
+const SW_VER='0.67.4',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -6241,8 +6254,8 @@ function SER_TIPI(){return ({sab:'Gruppo unico · '+incNome('sab'),mar:'Distribu
 function serProssima(tipo,dopo){const d=dopo?new Date(dopo+'T12:00:00'):new Date();d.setHours(12,0,0,0);const w=incDow(tipo);d.setDate(d.getDate()+((w-d.getDay()+7)%7||7));return ymd(d)}
 function serPasso(tipo,data){return {tipo,data,board:null,hist:{u:[],r:[]},lock:[],conf:false}}
 /* Righe predefinite: tipi alternati (prima la distribuzione), date dal giorno impostato per ciascun tipo, poi in ordine di data. */
-function serieNuova(n){const b=[],ult={sab:null,mar:null};for(let k=0;k<n;k++){const t=k%2?'sab':'mar',d=serProssima(t,ult[t]);ult[t]=d;b.push(serPasso(t,d))}
-  b.sort((x,y)=>x.data.localeCompare(y.data));const se={b,i:0,blocco:-1,fase:'prog',sp:null,t:null};se.firma=serFirma(se);return se}
+/* v0.67.4: le righe nuove non hanno data; l'ordine è quello delle righe (trascinamento, «Ordina per data»). */
+function serieNuova(n){const b=[];for(let k=0;k<n;k++)b.push(serPasso(k%2?'sab':'mar',null));const se={b,i:0,blocco:-1,fase:'prog',sp:null,t:null};se.firma=serFirma(se);return se}
 function serAttiva(){return S.srt==='ser'}
 function serCorr(){return S.serie.b[S.serie.i]||null}
 /* Il passo aperto vive in S.board/S.hist/S.lock: prima di ogni operazione sulla serie lo si riporta nel passo. */
@@ -6275,7 +6288,7 @@ function serieAnalisi(){const se=S.serie,out=se.b.map(()=>null);let s=cicloSet()
    in «Libero» solo i passi precedenti (evita di ripetere chi è già uscito nella serie). */
 function serStatoPrima(i,ciclo){let s=ciclo?cicloSet():new Set();S.serie.b.slice(0,i).forEach(p=>{if(p.tipo==='sab'&&p.board)s=marcaGruppo(s,p.board.cont[0].unita.flat().filter(id=>S.byId.has(id))).set});
   return new Map(S.persone.map(p=>[p.id,s.has(p.id)?1:0]))}
-function serEtic(i){const p=S.serie.b[i];return `sorteggio ${i+1} (${dCorta(p.data)})`}
+function serEtic(i){const p=S.serie.b[i];return `sorteggio ${i+1} (${p.data?dCorta(p.data):'senza data'})`}
 /* Segni sui fratelli del passo aperto (o del gruppo unico singolo): conflitti, ripetizioni, chi chiude e chi apre il ciclo. */
 function segniSab(b){const M=new Map(),note=[];if(!b)return {M,note};
   const keyDi=id=>{const u=b.cont[0].unita.find(x=>x.includes(id));return u?uk(u):null};
@@ -6335,13 +6348,15 @@ async function serieSblocca(){const se=S.serie,i=se.i;if(i>se.blocco)return;
 /* Una modifica al passo aperto è consentita? (bloccato a fine ciclo: no) */
 function lavBloccata(avvisa){if(!serAttiva()||S.serie.i>S.serie.blocco)return false;if(avvisa)toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');return true}
 /* ---- Righe: numero, tipo, data ---- */
-function serRiordina(){const se=S.serie,cur=se.b[se.i],prima=se.b.map(p=>p);se.b.sort((x,y)=>x.data.localeCompare(y.data));se.i=Math.max(0,se.b.indexOf(cur));
+function serCmp(x,y){return x.data&&y.data?x.data.localeCompare(y.data):x.data?-1:y.data?1:0}
+function serInOrdine(){const b=S.serie.b;return b.every((p,j)=>!j||serCmp(b[j-1],p)<=0)}
+function serRiordina(){const se=S.serie,cur=se.b[se.i],prima=se.b.map(p=>p);se.b.sort(serCmp);se.i=Math.max(0,se.b.indexOf(cur));
   if(se.b.some((p,j)=>p!==prima[j])&&se.blocco>=0){se.blocco=-1;toast('Le date hanno cambiato l\'ordine dei sorteggi: il blocco di fine ciclo è stato tolto.')}
   return se.b.some((p,j)=>p!==prima[j])}
 function serieNumero(n){serSalva();const se=S.serie;n=Math.max(SER_MIN,Math.max(se.blocco+1,Math.min(SER_MAX,Math.round(+n||SER_MIN))));
-  while(se.b.length<n){const u=se.b[se.b.length-1],t=u.tipo==='sab'?'mar':'sab',d=serProssima(t,u.data);se.b.push(serPasso(t,d))}
+  while(se.b.length<n){const u=se.b[se.b.length-1];se.b.push(serPasso(u.tipo==='sab'?'mar':'sab',null))}
   if(se.b.length>n){se.b.length=n;if(se.i>=n)serCarica(n-1)}
-  serRiordina();serCarica(se.i);serieRendi()}
+  serCarica(se.i);serieRendi()}
 async function serieTipo(i,t){serSalva();const se=S.serie,p=se.b[i];if(!p||i<=se.blocco||p.tipo===t){serieRendi();return}
   if(p.board){const r=await chiediScelta('Cambiare il tipo?',`Il sorteggio ${i+1} è già estratto: cambiando il tipo sarà cancellato e andrà rifatto.`,[['no','Annulla'],['si','Cambia il tipo','pri']]);if(r!=='si'){serieRendi();return}}
   const aveva=!!p.board;p.tipo=t;p.board=null;p.conf=false;p.hist={u:[],r:[]};p.lock=[];serCarica(se.i);serieRendi();if(aveva)toast(`Sorteggio ${i+1}: tipo cambiato, il sorteggio va rifatto.`)}
@@ -6349,21 +6364,40 @@ async function serieTipo(i,t){serSalva();const se=S.serie,p=se.b[i];if(!p||i<=se
 function serieData(i,d){serSalva();const se=S.serie,p=se.b[i];if(!p||!d||p.data===d)return;
   if(i<=se.blocco){toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');serieRendi();return}
   if(se.b.some(q=>q!==p&&q.data===d)){toast('In quella data c\'è già un sorteggio della serie.');serieRendi();return}
-  p.data=d;serRiordina();const j=se.b.indexOf(p);serCarica(se.i);serieRendi();if(j!==i)toast(`Il sorteggio ${i+1} ora è il ${j+1}: i sorteggi sono in ordine di data.`)}
+  p.data=d;if(se.fase!=='esec'){serCarica(se.i);serieRendi();return}  /* programmazione: l'ordine resta quello delle righe */
+  serRiordina();const j=se.b.indexOf(p);serCarica(se.i);serieRendi();if(j!==i)toast(`Il sorteggio ${i+1} ora è il ${j+1}: i sorteggi sono in ordine di data.`)}
 /* ---- Programmazione: aggiunta dal calendario, ricomincia, avvio; esecuzione: comando principale ---- */
 function serieAggiungi(t,d){serSalva();const se=S.serie,T=SER_TIPI();if(se.b.length>=SER_MAX){toast(`Al massimo ${SER_MAX} sorteggi.`);return null}
-  const p=serPasso(t,d);se.b.push(p);serRiordina();serCarica(se.i);serieRendi();toast(`Aggiunto il sorteggio ${se.b.indexOf(p)+1}: ${T[t]}, ${dataIt(d)}.`);return p}
+  const p=serPasso(t,d),cur=se.b[se.i],k=se.b.findIndex(q=>q.data&&q.data>d);if(k<0)se.b.push(p);else se.b.splice(k,0,p);se.i=Math.max(0,se.b.indexOf(cur));
+  if(k>=0&&k<=se.blocco){se.blocco=-1;toast('Il nuovo sorteggio cambia l\'ordine: il blocco di fine ciclo è stato tolto.')}serCarica(se.i);serieRendi();toast(`Aggiunto il sorteggio ${se.b.indexOf(p)+1}: ${T[t]}, ${dataIt(d)}.`);return p}
 async function serieCalClick(k){serSalva();const se=S.serie,j=se.b.findIndex(p=>p.data===k);
   if(j>=0){se.sp=se.sp===se.b[j]?null:se.b[j];serieRendi();return}
   if(se.sp&&se.b.includes(se.sp)){serieData(se.b.indexOf(se.sp),k);return}
-  if(se.b.length>=SER_MAX){toast(`Al massimo ${SER_MAX} sorteggi.`);return}
   const dw=new Date(k+'T12:00:00').getDay();let t=dw===incDow('sab')?'sab':dw===incDow('mar')?'mar':null;
   if(!t){const T=SER_TIPI(),r=await chiediScelta('Tipo del sorteggio',`Il ${dataIt(k)} non è il giorno di nessuno dei due incontri. Che sorteggio vuoi aggiungere?`,[['annulla','Annulla'],['mar',T.mar],['sab',T.sab,'pri']]);if(r!=='sab'&&r!=='mar')return;t=r}
+  const sd=se.b.filter(q=>!q.data),q=sd.find(x=>x.tipo===t)||sd[0];
+  if(q){const T=SER_TIPI(),j2=se.b.indexOf(q),cambia=q.tipo!==t;q.tipo=t;q.data=k;serCarica(se.i);serieRendi();toast(`Sorteggio ${j2+1}: ${cambia?T[t]+', ':''}${dataIt(k)}.`);return}
   serieAggiungi(t,k)}
 async function serieRicomincia(){serSalva();const se=S.serie;
   if(se.b.some(p=>p.board)){const r=await chiediScelta('Ricominciare la serie?',`I sorteggi già estratti (${se.b.filter(p=>p.board).length}) saranno cancellati e la serie tornerà a ${SER_MIN} sorteggi con le date stimate.`,[['no','Annulla'],['si','Ricomincia','pri']]);if(r!=='si')return}
   S.serie=serieNuova(SER_MIN);serCarica(0);serieRendi();registra('sorteggio','Serie ricominciata')}
-async function serieAvvia(){serSalva();const se=S.serie;se.fase='esec';se.sp=null;const k=serPrimoVuoto();serCarica(k);serieRendi();if(!se.b[k].board)await serieSorteggia()}
+async function serieAvvia(){serSalva();const se=S.serie;
+  const sd=se.b.map((p,j)=>p.data?0:j+1).filter(Boolean);if(sd.length){toast(sd.length===1?`Imposta la data del sorteggio ${sd[0]} prima di avviare la serie.`:`Imposta la data dei sorteggi ${sd.join(', ')} prima di avviare la serie.`);serieRendi();return}
+  if(!serInOrdine()){const r=await chiediScelta('Sorteggi non in ordine di data','I sorteggi della serie si eseguono e si marcano in ordine di data, ma le righe non lo sono. Le metto in ordine di data e avvio la serie?',[['no','Annulla'],['si','Ordina e avvia','pri']]);if(r!=='si')return;serieOrdina(true)}
+  se.fase='esec';se.sp=null;const k=serPrimoVuoto();serCarica(k);serieRendi();if(!se.b[k].board)await serieSorteggia()}
+/* Trascinamento delle righe: la riga si sposta con tipo, data e sorteggio; se ci sono sorteggi estratti, conflitti e blocco si ricalcolano. */
+function serieSposta(da,a){serSalva();const se=S.serie,n=se.b.length;if(da===a||da<0||a<0||da>=n||a>=n)return;const cur=se.b[se.i],p=se.b.splice(da,1)[0];se.b.splice(a,0,p);se.i=Math.max(0,se.b.indexOf(cur));
+  if(se.blocco>=Math.min(da,a)){se.blocco=-1;toast('L\'ordine dei sorteggi è cambiato: il blocco di fine ciclo è stato tolto.')}else toast(`Il sorteggio ${da+1} ora è il ${a+1}.`);serCarica(se.i);serieRendi()}
+function serieOrdina(zitto){serSalva();const se=S.serie;if(serInOrdine()){if(!zitto)toast('I sorteggi sono già in ordine di data.');return false}const ch=serRiordina();serCarica(se.i);serieRendi();if(ch&&!zitto)toast('Sorteggi messi in ordine di data, dal più vicino al più lontano.');return ch}
+/* Trascinamento con il puntatore (mouse, dito, penna) dalla maniglia della riga; la linea indica dove la riga andrà. */
+function serRigaDrag(e,g){const box=$('#sx-righe'),righe=[...box.querySelectorAll('.sxr')],da=+g.dataset.sxg,riga=righe[da];if(!riga)return;
+  const y0=e.clientY,altre=righe.filter((x,j)=>j!==da),sc=$('#content');let a=da,sy=sc?sc.scrollTop:0;riga.classList.add('trs');try{g.setPointerCapture(e.pointerId)}catch(x){}
+  const segna=()=>{altre.forEach(x=>x.classList.remove('dpb','dpa'));if(a===da)return;if(a<altre.length)altre[a].classList.add('dpb');else altre[altre.length-1].classList.add('dpa')};
+  const mv=ev=>{if(sc){if(ev.clientY<70)sc.scrollTop-=10;else if(ev.clientY>innerHeight-70)sc.scrollTop+=10}
+    riga.style.transform=`translateY(${ev.clientY-y0+(sc?sc.scrollTop-sy:0)}px)`;a=altre.filter(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2<ev.clientY}).length;segna()};
+  const fine=ev=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',fine);g.removeEventListener('pointercancel',fine);
+    riga.classList.remove('trs');riga.style.transform='';altre.forEach(x=>x.classList.remove('dpb','dpa'));if(ev.type==='pointerup'&&a!==da)serieSposta(da,a)};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',fine);g.addEventListener('pointercancel',fine)}
 function serieProg(){serSalva();S.serie.fase='prog';serieRendi()}
 /* Comando principale dell'esecuzione: Sorteggia → Conferma e prosegui → (ultimo) Pubblica la serie. */
 async function serieAvanti(){serSalva();const se=S.serie,p=serCorr();if(!p)return;
@@ -6377,37 +6411,52 @@ function serieRendi(){if(serAttiva())rendiBoard(S.mode)}
 function serieRighe(){if(!serAttiva())return;const se=S.serie,an=serieAnalisi(),T=SER_TIPI(),el=$('#sx-righe');if(!el)return;
   $('#sx-num').value=se.b.length;$('#sx-meno').disabled=se.b.length<=Math.max(SER_MIN,se.blocco+1);$('#sx-piu').disabled=se.b.length>=SER_MAX;
   el.innerHTML=se.b.map((p,j)=>{const a=an[j],nc=a?a.conf.length:0,bl=j<=se.blocco;
-    return `<div class="sxr${p===se.sp?' sel':''}${bl?' bl':''}" data-sx="${j}"><button class="sxn sc-${p.tipo}" type="button" data-sxs="${j}" title="Seleziona il sorteggio ${j+1} nel calendario">${j+1}</button>
+    const fo=!!p.data&&se.b.slice(0,j).some(q=>q.data&&q.data>p.data);
+    return `<div class="sxr${p===se.sp?' sel':''}${bl?' bl':''}${p.data?'':' nd'}${fo?' fo':''}" data-sx="${j}"><span class="sxg" data-sxg="${j}" tabindex="0" title="Trascina per cambiare l'ordine dei sorteggi (da tastiera: frecce su e giù)" role="button" aria-label="Sposta il sorteggio ${j+1}">${ic('grip')}</span><button class="sxn sc-${p.tipo}" type="button" data-sxs="${j}" title="Seleziona il sorteggio ${j+1} nel calendario">${j+1}</button>
       <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j+1}"${bl?' disabled':''}>${['sab','mar'].map(t=>`<option value="${t}"${p.tipo===t?' selected':''}>${esc(T[t])}</option>`).join('')}</select>
       <span class="sxd">${dpHtml(null,p.data,null,{single:true,attr:`data-sxd="${j}"`,label:'Data del sorteggio '+(j+1)})}</span>
-      <small class="sxs">${serStatoTxt(p,j)}${a&&a.r.chiude?' · fine ciclo':''}${nc?` · <b class="w">${nc} due volte</b>`:''}</small></div>`}).join('');
+      <small class="sxs">${p.data?'':'<b class="w">senza data</b> · '}${fo?'<b class="w">prima del precedente</b> · ':''}${serStatoTxt(p,j)}${a&&a.r.chiude?' · fine ciclo':''}${nc?` · <b class="w">${nc} due volte</b>`:''}</small></div>`}).join('');
   iniDP(el);el.querySelectorAll('[data-sxd]').forEach(x=>{const w=x.closest('.dp'),b=w&&w.querySelector('.dpb');if(b&&+x.dataset.sxd<=se.blocco)b.disabled=true});
+  {const o=$('#sx-ord');if(o)o.disabled=serInOrdine()}
   {const inf=$('#sx-info');if(inf)inf.textContent=se.t?`Ultima modifica il ${serOra(se.t)}. La serie si salva nel file dati con il resto dei dati e si riprende anche da un altro dispositivo.`:'La serie si salva nel file dati con il resto dei dati e si riprende anche da un altro dispositivo.'}
   const fatti=se.b.filter(p=>p.board).length;$('#sx-avvia').textContent=fatti?`Riprendi la serie (${fatti} di ${se.b.length} estratti)`:'Avvia la serie'}
 /* Calendario della programmazione: mesi dal primo all'ultimo sorteggio (almeno due), sorteggi colorati per tipo e numerati,
    eventi già nel calendario in grigio, sorteggio selezionato evidenziato. */
-function serieCal(){const se=S.serie,T=SER_TIPI(),oggi=ymd(new Date()),ds=se.b.map(p=>p.data).sort();
-  const a=new Date((ds[0]||oggi).slice(0,7)+'-01T12:00:00'),z=(ds[ds.length-1]||oggi).slice(0,7),mesi=[];
+/* v0.67.4: il calendario compare con la prima data impostata. Nei giorni, gli eventi già nel calendario (titolo abbreviato; per intero,
+   con l'orario, nella descrizione al passaggio). Con Google si caricano gli eventi dei mesi mostrati. */
+var SER_CAL={inCorso:false};
+async function serCalCarica(mesi){if(G.stato!=='google'||SER_CAL.inCorso)return;const chiavi=mesi.map(m=>'m'+m.getFullYear()+'-'+m.getMonth()),manca=chiavi.filter(k=>!S.cal.caricati.has(k));if(!manca.length)return;
+  SER_CAL.inCorso=true;try{const a=new Date(mesi[0].getFullYear(),mesi[0].getMonth(),-7),u=mesi[mesi.length-1],b=new Date(u.getFullYear(),u.getMonth()+1,9);
+    const l=await calLista(a,b,false);unisciEv(l);stRecupera(l);chiavi.forEach(k=>S.cal.caricati.add(k))}catch(e){}finally{SER_CAL.inCorso=false}
+  if(serAttiva()&&S.serie&&S.serie.fase==='prog')serieRendi()}
+function serieCal(){const se=S.serie,T=SER_TIPI(),oggi=ymd(new Date()),ds=se.b.map(p=>p.data).filter(Boolean).sort();
+  if(!ds.length)return `<div class="card sxcal sxcal0"><b>Calendario della serie</b><div class="mut sxhint">Imposta la data di un sorteggio nelle righe: qui comparirà il calendario, con gli eventi già in programma. Poi potrai aggiungere e spostare i sorteggi toccando i giorni.</div></div>`;
+  const a=new Date(ds[0].slice(0,7)+'-01T12:00:00'),z=ds[ds.length-1].slice(0,7),mesi=[];
   for(const d=new Date(a);ymd(d).slice(0,7)<=z||mesi.length<2;d.setMonth(d.getMonth()+1)){mesi.push(new Date(d));if(mesi.length>12)break}
-  const evD=new Map();(S.eventi||[]).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e.titolo||'Evento')});
-  const idx=new Map(se.b.map((p,j)=>[p.data,j]));
+  serCalCarica(mesi);
+  const evD=new Map();(S.eventi||[]).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e)});
+  evD.forEach(l=>l.sort((x,y)=>String(x.inizio).localeCompare(String(y.inizio))));
+  const ora=e=>{const h=String(e.inizio||'').slice(11,16);return h&&h!=='00:00'?h+' ':''},tit=e=>String(e.titolo||'Evento');
+  const idx=new Map(se.b.map((p,j)=>[p.data,j]).filter(x=>x[0]));
   const mese=m=>{const y=m.getFullYear(),mo=m.getMonth(),primo=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
     let h=`<div class="scm"><h4>${MESI_IT[mo]} ${y}</h4><div class="scg">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat(primo)}`;
-    for(let g=1;g<=nd;g++){const k=`${y}-${z2(mo+1)}-${z2(g)}`,j=idx.get(k),p=j!=null?se.b[j]:null,ev=evD.get(k),pass=k<oggi;
-      const tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',ev?'Nel calendario: '+ev.join(', '):''].filter(Boolean).join(' · ');
-      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev?' cev':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt:''))}"><span>${g}</span>${p?`<i>${j+1}</i>`:''}</button>`}
+    for(let g=1;g<=nd;g++){const k=`${y}-${z2(mo+1)}-${z2(g)}`,j=idx.get(k),p=j!=null?se.b[j]:null,ev=evD.get(k)||null,pass=k<oggi;
+      const tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
+      const lab=ev?ev.slice(0,2).map(e=>`<span class="sce">${esc(tit(e))}</span>`).join('')+(ev.length>2?`<span class="sce sce-n">+${ev.length-2}</span>`:''):'';
+      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev?' cev':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
     return h+'</div></div>'};
-  const hint=se.sp&&se.b.includes(se.sp)?`<b>Sorteggio ${se.b.indexOf(se.sp)+1} selezionato</b>: tocca un giorno libero per spostarlo, oppure tocca di nuovo il sorteggio per deselezionarlo.`:'Tocca un giorno libero per aggiungere un sorteggio (il tipo segue il giorno dell\'incontro); tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo.';
+  const nd=se.b.filter(p=>!p.data).length;
+  const hint=se.sp&&se.b.includes(se.sp)?`<b>Sorteggio ${se.b.indexOf(se.sp)+1} selezionato</b>: tocca un giorno libero per spostarlo, oppure tocca di nuovo il sorteggio per deselezionarlo.`:(nd?`Tocca un giorno libero per dargli la data di un sorteggio ancora senza data (${nd}); `:'Tocca un giorno libero per aggiungere un sorteggio; ')+'il tipo segue il giorno dell\'incontro. Tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo. Fermati su un giorno per leggere gli eventi.';
   return `<div class="card sxcal"><div class="sxcal-h"><b>Calendario della serie</b><span class="sxleg"><i class="sc-mar"></i>${esc(T.mar)}<i class="sc-sab"></i>${esc(T.sab)}<i class="cev"></i>già nel calendario</span></div><div class="mut sxhint">${hint}</div><div class="scms">${mesi.map(mese).join('')}</div></div>`}
 /* Esecuzione: barra dei sorteggi, intestazione del sorteggio aperto (tipo e data modificabili) e un solo gruppo di comandi. */
 function serieTesta(){if(!serAttiva()||S.serie.fase==='prog')return '';const se=S.serie,p=serCorr(),T=SER_TIPI(),an=serieAnalisi(),tot=an.reduce((n,a)=>n+(a?a.conf.length:0),0),bl=se.i<=se.blocco,ult=se.i+1>=se.b.length;
-  const nav=`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((q,j)=>`<button class="chip${j===se.i?' on':''}${an[j]&&an[j].conf.length?' cflc':''}" data-sxv="${j}" type="button" role="tab" aria-selected="${j===se.i}"${j>serPrimoVuoto()?' disabled':''} title="${esc(T[q.tipo])} · ${serStatoTxt(q,j)}">${j+1} · ${q.tipo==='sab'?esc(incSig('sab')):esc(incSig('mar'))} · ${dCorta(q.data)}${q.conf?' ✓':''}</button>`).join('')}</div>`;
+  const nav=`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((q,j)=>`<button class="chip${j===se.i?' on':''}${an[j]&&an[j].conf.length?' cflc':''}" data-sxv="${j}" type="button" role="tab" aria-selected="${j===se.i}"${j>serPrimoVuoto()?' disabled':''} title="${esc(T[q.tipo])} · ${serStatoTxt(q,j)}">${j+1} · ${q.tipo==='sab'?esc(incSig('sab')):esc(incSig('mar'))} · ${q.data?dCorta(q.data):'senza data'}${q.conf?' ✓':''}</button>`).join('')}</div>`;
   const pri=!p.board?'Sorteggia':ult?'Pubblica la serie':'Conferma e prosegui',priDis=ult&&p.board&&!se.b.every(q=>q.board);
   const head=`<div class="sxh"><b>Sorteggio ${se.i+1} di ${se.b.length}</b><select data-sxt="${se.i}" aria-label="Tipo del sorteggio ${se.i+1}"${bl?' disabled':''}>${['sab','mar'].map(t=>`<option value="${t}"${p.tipo===t?' selected':''}>${esc(T[t])}</option>`).join('')}</select><span class="sxd">${dpHtml(null,p.data,null,{single:true,attr:`data-sxd="${se.i}"`,label:'Data del sorteggio '+(se.i+1)})}</span>${bl?'<span class="w">bloccato a fine ciclo</span><button class="btn sm" id="sx-sblocca" type="button">Sblocca e modifica</button>':''}${tot?`<span class="w">${tot===1?'1 fratello prepara':tot+' fratelli preparano'} due volte nello stesso ciclo</span>`:''}</div>`;
   return nav+head+`<div class="row sxbar"><button class="btn sm" data-sxa="prog" type="button">Torna alla programmazione</button>${p.board&&!bl?'<button class="btn sm" data-sxa="rif" type="button" title="Estrae di nuovo questo sorteggio con i parametri della scheda">Rifai il sorteggio</button>':''}<span class="sp"></span><button class="btn" data-sxa="ind" type="button"${se.i===0?' disabled':''}>Indietro</button><button class="btn pri" id="sx-pri" data-sxa="pri" type="button"${priDis?' disabled':''}>${pri}</button></div>`}
 function serieVuoto(){const p=serCorr();return `<div class="card vuoto">${ic('shuffle')}Sorteggio ${S.serie.i+1} di ${S.serie.b.length} non ancora estratto.<br><span style="font-size:.85rem">Premi «Sorteggia»: si usano i parametri della scheda «${p&&p.tipo==='mar'?'Distribuzione':'Gruppo unico'}».</span></div>`}
 /* ---- Pubblicazione della serie: una sola operazione, con le conferme della v0.66 ---- */
-function pubblicaSerieX(){serSalva();const se=S.serie;if(se.b.some(p=>!p.board)){toast('Prima sorteggia tutti i passi della serie.');return}
+function pubblicaSerieX(){serSalva();const se=S.serie;if(se.b.some(p=>!p.board)){toast('Prima sorteggia tutti i passi della serie.');return}if(se.b.some(p=>!p.data)){toast('Imposta la data di tutti i sorteggi della serie.');return}
   const ha={sab:se.b.some(p=>p.tipo==='sab'),mar:se.b.some(p=>p.tipo==='mar')},T=SER_TIPI(),l0=S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:'';
   const fin=o=>{const [h,mi]=String(o||'21:00').split(':').map(Number);return `${z2((h+2)%24)}:${z2(mi)}`};
   const blocco=t=>`<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(incNome(t))}"></div>
@@ -6438,14 +6487,17 @@ function pubblicaSerieX(){serSalva();const se=S.serie;if(se.b.some(p=>!p.board))
   const cambio=e=>{const t=e.target;if(t.id==='sx-num')serieNumero(t.value);else if(t.dataset.sxt!=null)serieTipo(+t.dataset.sxt,t.value);else if(t.dataset.sxd!=null)serieData(+t.dataset.sxd,t.value)};
   if(pn){pn.addEventListener('click',e=>{const v=e.target.closest('[data-sxs]');if(v){const se=S.serie,q=se.b[+v.dataset.sxs];se.sp=se.sp===q?null:q;serieRendi();return}
       if(e.target.closest('#sx-meno'))serieNumero(S.serie.b.length-1);else if(e.target.closest('#sx-piu'))serieNumero(S.serie.b.length+1);
-      else if(e.target.closest('#sx-reset'))serieRicomincia();else if(e.target.closest('#sx-avvia'))serieAvvia()});
+      else if(e.target.closest('#sx-reset'))serieRicomincia();else if(e.target.closest('#sx-avvia'))serieAvvia();else if(e.target.closest('#sx-ord'))serieOrdina()});
+    pn.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-sxg]');if(!g||e.button>0)return;e.preventDefault();serRigaDrag(e,g)});
+    pn.addEventListener('keydown',e=>{const g=e.target.closest('[data-sxg]');if(!g||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const j=+g.dataset.sxg,a=j+(e.key==='ArrowUp'?-1:1);
+      if(a<0||a>=S.serie.b.length)return;serieSposta(j,a);const n=document.querySelector(`#sx-righe [data-sxg="${a}"]`);if(n)n.focus()});
     pn.addEventListener('change',cambio)}
   if(bs){bs.addEventListener('click',e=>{const d=e.target.closest('[data-cd]');if(d){serieCalClick(d.dataset.cd);return}
       const v=e.target.closest('[data-sxv]');if(v){serieVai(+v.dataset.sxv);return}if(e.target.closest('#sx-sblocca')){serieSblocca();return}
       const x=e.target.closest('[data-sxa]');if(x){const a=x.dataset.sxa;if(a==='pri')serieAvanti();else if(a==='ind')serieIndietro();else if(a==='prog')serieProg();else if(a==='rif')sorteggia()}});
     bs.addEventListener('change',cambio)}}
 /* ---- v0.67.3: la serie in corso nel file dati (campo «serie») ----
-   Formato: {t, fase, i, blocco, b:[{tipo, data, board, lock, conf}]}; t = ultima modifica (ISO). Non si salvano la cronologia di
+   Formato: {t, fase, i, blocco, b:[{tipo, data (null se non impostata), board, lock, conf}]}, nell'ordine delle righe; t = ultima modifica (ISO). Non si salvano la cronologia di
    annulla/ripeti né la selezione. Una serie interamente pubblicata, o mai modificata (t nullo), non si salva (campo null). Nella fusione tra utenti la serie
    è un blocco unico: vale la parte che l'ha modificata; se l'hanno modificata entrambe, la modifica più recente (una serie pubblicata
    prevale). Gli identificativi passano da unAlias; i sorteggi con fratelli non più nell'elenco si scartano. */
@@ -6458,9 +6510,9 @@ function serFirma(se){const d=serieDati(se,false);return d?JSON.stringify(d):''}
 function serBoardOk(b){return !!b&&typeof b==='object'&&Array.isArray(b.cont)&&b.cont.length>0&&b.cont.every(c=>c&&Array.isArray(c.unita)&&c.unita.every(u=>Array.isArray(u)&&u.length&&u.every(id=>Number.isFinite(id))))}
 /* Normalizzazione di quanto letto dal file (stessa forma di serieDati, così la fusione confronta valori omogenei). */
 function normSerie(x){if(!x||typeof x!=='object'||!Array.isArray(x.b))return null;
-  const b=x.b.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.data))).slice(0,SER_MAX).map(p=>{const bd=serBoardOk(p.board)?JSON.parse(JSON.stringify(p.board)):null;
-    return {tipo:p.tipo==='mar'?'mar':'sab',data:String(p.data),board:bd,lock:bd&&Array.isArray(p.lock)?p.lock.filter(k=>Number.isFinite(k)):[],conf:!!(bd&&p.conf)}});
-  if(!b.length)return null;b.sort((p,q)=>p.data.localeCompare(q.data));
+  const b=x.b.filter(p=>p&&typeof p==='object').slice(0,SER_MAX).map(p=>{const dt=/^\d{4}-\d{2}-\d{2}$/.test(String(p.data))?String(p.data):null,bd=dt&&serBoardOk(p.board)?JSON.parse(JSON.stringify(p.board)):null;
+    return {tipo:p.tipo==='mar'?'mar':'sab',data:dt,board:bd,lock:bd&&Array.isArray(p.lock)?p.lock.filter(k=>Number.isFinite(k)):[],conf:!!(bd&&p.conf)}});
+  if(!b.length)return null;  /* v0.67.4: l'ordine delle righe è dell'utente e si conserva */
   const i=Math.max(0,Math.min(b.length-1,Math.round(+x.i||0))),bl=Math.max(-1,Math.min(b.length-1,Math.round(x.blocco==null?-1:+x.blocco)));
   return {t:typeof x.t==='string'?x.t:null,fase:x.fase==='esec'?'esec':'prog',i,blocco:Number.isFinite(bl)?bl:-1,b}}
 function serieDaDati(d,ripresa){if(!d)return null;const se={b:d.b.map(p=>({tipo:p.tipo,data:p.data,board:p.board?JSON.parse(JSON.stringify(p.board)):null,hist:{u:[],r:[]},lock:[...p.lock],conf:p.conf})),
@@ -6491,7 +6543,7 @@ function rimappaSerie(d,mp){if(!d||!mp||!mp.size)return;const f=id=>mp.has(id)?m
   d.b.forEach(p=>{if(!p.board)return;p.board.cont.forEach(c=>{c.unita=c.unita.map(u=>u.map(f));if(c.resp!=null)c.resp=f(c.resp)});if(Array.isArray(p.board.univ))p.board.univ=p.board.univ.map(f);p.lock=p.lock.map(f)})}
 /* Serie arrivata da un altro dispositivo: se è aperta, si esce e si rientra sulla nuova. */
 function serieApplica(d){const att=serAttiva();if(att)serieEsci(S.mode);S.serie=serieDaDati(d,false);if(S.serie)serieVerifica(false);if(att&&S.serie){serieEntra();S.srt='ser'}try{aggModoVis()}catch(e){}}
-Object.assign(window.__tesseract,{azzeraSessione,renderTutto,init,rimuoviPersone,serieFile,normSerie,unisciSerie,serieVerifica,serieDaDati,serieNuova,serieEntra,serieEsci,serieAnalisi,serieSorteggia,serieVai,serieConferma,serieIndietro,serieSblocca,serieNumero,serieTipo,serieData,serStatoPrima,segniSab,pubblicaSerieX,lavBloccata,impostaModo,chiediFineCiclo,marcaGruppo,serieAzzera,serPrimoVuoto,idCiclo,costruisciUnita,aggInc,serieAvvia,serieProg,serieRicomincia,serieCalClick,serieAvanti,serieAggiungi});
+Object.assign(window.__tesseract,{serieRendi,serieSposta,serieOrdina,serInOrdine,serProssima,azzeraSessione,renderTutto,init,rimuoviPersone,serieFile,normSerie,unisciSerie,serieVerifica,serieDaDati,serieNuova,serieEntra,serieEsci,serieAnalisi,serieSorteggia,serieVai,serieConferma,serieIndietro,serieSblocca,serieNumero,serieTipo,serieData,serStatoPrima,segniSab,pubblicaSerieX,lavBloccata,impostaModo,chiediFineCiclo,marcaGruppo,serieAzzera,serPrimoVuoto,idCiclo,costruisciUnita,aggInc,serieAvvia,serieProg,serieRicomincia,serieCalClick,serieAvanti,serieAggiungi});
 /* ---- v0.67.1: sigle dei nomi, targhette per fratello, frequenza media del gruppo ----
    Sigle: solo il nome se nessun altro fratello attivo ha lo stesso nome; altrimenti nome e lettere del cognome che servono, puntate
    («Paola C.», «Paola Co.»); cognome intero se è l'inizio di un altro cognome; omonimi completi: anno di nascita, altrimenti numero.
