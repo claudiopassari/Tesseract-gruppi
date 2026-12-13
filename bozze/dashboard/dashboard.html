@@ -50,7 +50,7 @@ h1{font-size:1.5rem;margin:0}.sub{color:var(--mut);font-size:.85rem;margin:2px 0
 .cell{height:22px;display:grid;place-items:center;border-radius:6px}
 .dot{width:14px;height:14px;border-radius:50%}
 .dot.pub{background:var(--g0)}.dot.sor{background:var(--g1)}.dot.pro{border:2px dashed var(--g4)}.dot.no{border:2px solid var(--acc);background:var(--accs)}
-.dot.man{background:var(--g6);border-radius:4px}.dot.fes{background:var(--oro);border-radius:3px;transform:rotate(45deg);width:11px;height:11px}
+.dot.man{background:var(--g6);border-radius:4px}.dot.alt{background:var(--g4);border-radius:4px;opacity:.9}.dot.fes{background:var(--oro);border-radius:3px;transform:rotate(45deg);width:11px;height:11px}
 .dot.cmp{background:var(--g3);width:auto;height:auto;border-radius:99px;color:#1b1a14;font-weight:700;font-size:.66rem;padding:1px 7px}
 .list .it{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.84rem}
 .list .it:last-child{border:0}.list .it .r{margin-left:auto;color:var(--mut);font-size:.78rem}
@@ -137,28 +137,28 @@ const COMUNITA=`<div class="grid g4">
  <div class="card lnk"><h2>Figli ${go('Elenco')}</h2><div class="kpi"><div class="ic">${ic('child')}</div><div><div class="big">31</div><div class="mut sm">in 17 famiglie · 9 sotto i 10 anni</div></div></div></div>
  <div class="card lnk"><h2>Dati ${go('Completezza')}</h2><div class="kpi">${donut(87,62,'var(--ok)')}<div><div class="big" style="font-size:1.5rem">9 voci</div><div class="mut sm">da completare</div></div></div></div></div>`;
 const CAL=(tel)=>{const wk=['14','21','28','4','11','18','25','1','8','15','22','1','8'];
- const EU=['pub','pub','sor','pro','pro',0,0,0,0,0,0,0,0],PA=['pub',0,'pro','pro','pro',0,0,0,0,0,0,0,0].map((v,i)=>i===1?'no':v);
+ const EU=['pub','alt','sor','pro','pro','no',0,0,0,0,0,0,0],PA=['pub',0,'pro','pro','pro',0,0,0,0,0,0,0,0].map((v,i)=>i===1?'no':v);
  const MAN=[1,0,0,1,0,0,0,0,1,0,0,0,1],FES=[0,1,1,1,0,0,0,0,1,0,0,0,0],CMP=[3,1,2,2,1,2,0,1,2,1,2,1,0];
  const row=(l,f)=>`<div class="rl">${l}</div>`+wk.map((_,i)=>`<div class="cell">${f(i)}</div>`).join('');
- return `<div class="tl"><div></div><div class="mo">Dicembre 2026</div><div class="mo" style="grid-column:span 4">Gennaio 2027</div><div class="mo" style="grid-column:span 4">Febbraio</div><div class="mo" style="grid-column:span 3">Marzo</div>
+ return `<div class="tl"><div></div><div class="mo" style="grid-column:span 3">Dicembre 2026</div><div class="mo" style="grid-column:span 4">Gennaio 2027</div><div class="mo" style="grid-column:span 4">Febbraio</div><div class="mo" style="grid-column:span 2">Marzo</div>
  <div class="rl">Settimana</div>${wk.map(w=>`<div class="wk">${w}</div>`).join('')}
  ${row('Eucaristia',i=>EU[i]?`<span class="dot ${EU[i]}"></span>`:`<span class="dot" style="opacity:.0"></span>`)}
  ${row('Parola',i=>PA[i]?`<span class="dot ${PA[i]}"></span>`:'')}
  ${row('Altri eventi',i=>MAN[i]?'<span class="dot man"></span>':'')}
  ${row('Festività',i=>FES[i]?'<span class="dot fes"></span>':'')}
  ${row('Compleanni',i=>CMP[i]?`<span class="dot cmp">${CMP[i]}</span>`:'')}</div>
- <div class="legend" style="margin-top:12px"><span><i style="background:var(--g0)"></i>Pubblicato</span><span><i style="background:var(--g1)"></i>Sorteggiato, da pubblicare</span><span><i style="border:2px dashed var(--g4)"></i>In calendario, da sorteggiare</span><span><i style="border:2px solid var(--acc);background:var(--accs)"></i>Manca</span><span><i style="background:var(--g6)"></i>Evento manuale</span></div>`};
+ <div class="legend" style="margin-top:12px"><span><i style="background:var(--g0)"></i>Pubblicato</span><span><i style="background:var(--g1)"></i>Sorteggiato, da pubblicare</span><span><i style="border:2px dashed var(--g4)"></i>In calendario, da sorteggiare</span><span><i style="border:2px solid var(--acc);background:var(--accs)"></i>Manca</span><span><i style="background:var(--g6)"></i>Evento manuale</span><span><i style="background:var(--g4)"></i>Eucaristia di un'altra comunità (inserita a mano)</span></div>`};
 const CAL_CARD=(tel)=>`<div class="card lnk"><h2>${ic('cal')} Programmazione · prossimi 3 mesi ${go('Calendario')}</h2>
  <div class="row" style="gap:20px;margin-bottom:12px;flex-wrap:wrap"><div><span class="big" style="font-size:1.6rem">5</span><span class="mut sm"> Eucaristie su 13</span></div><div><span class="big" style="font-size:1.6rem">4</span><span class="mut sm"> Parole su 13</span></div><div class="mut sm" style="flex:1;min-width:150px">Programmato fino al <b style="color:var(--ink)">19 gennaio</b>: <b style="color:var(--warn)">5 settimane su 13</b></div></div>
  ${tel?`<div class="list"><div class="it">${ic('cal')}<span>Sab 19 dic · Eucaristia</span><span class="tag">pubblicato</span></div><div class="it">${ic('cal')}<span>Mar 22 dic · Parola</span><span class="tag warn">manca</span></div><div class="it">${ic('cal')}<span>Sab 26 dic · Eucaristia</span><span class="tag">pubblicato</span></div><div class="it">${ic('cal')}<span>Sab 2 gen · Eucaristia</span><span class="tag prev">da pubblicare</span></div></div>`:CAL()}</div>`;
 const CICLO=`<div class="card lnk"><h2>${ic('cyc')} Ciclo di preparazione ${go('Chi manca')}</h2>
  <div class="row" style="gap:16px;align-items:center">${donut(67,92,'var(--oro)')}<div style="flex:1"><div class="sm"><b>36</b> fratelli già preparati su 54</div><div class="sm"><b>18</b> fratelli mancano · <b>12</b> bigliettini</div><div class="mut xs" style="margin-top:4px">Ciclo n. 14 · durata media dei cicli 11 settimane</div></div></div>
- <div style="margin:12px 0 6px" class="sm"><b>3 gruppi</b> da programmare <span class="mut">(18 fratelli ÷ 7 per gruppo)</span></div>
+ <div style="margin:12px 0 6px" class="sm"><b>3 gruppi</b> da programmare <span class="mut">(18 fratelli ÷ 7 per gruppo, dalle Impostazioni)</span></div>
  <div class="row" style="gap:6px"><span class="dot pro" style="width:22px;height:22px"></span><span class="dot pro" style="width:22px;height:22px"></span><span class="dot no" style="width:22px;height:22px"></span><span class="mut sm" style="margin-left:6px">2 date già in calendario · <b style="color:var(--warn)">1 da programmare</b></span></div>
  <div class="nota">Chiusura del ciclo stimata: <b style="color:var(--ink)">circa il 16 gennaio 2027</b> (stima: dipende dalle esclusioni e dalle coppie)</div></div>`;
 const FASCE=`<div class="sm" style="margin:2px 0 6px"><b>595</b> coppie di famiglie · periodo: <b>3 anni</b></div>${bars([['Mai insieme',340,'var(--acc)'],['Una volta',150],['Due volte',62],['3–4 volte',33],['5 o più',10]],340)}`;
 const GRAD=`<div class="list"><div class="it"><b>Ricci</b> · <b>Santoro</b><span class="r">mai insieme</span></div><div class="it"><b>Gallo</b> · <b>Leone</b><span class="r">1 volta, 31 mesi fa</span></div><div class="it"><b>Costa</b> · <b>Moretti</b><span class="r">mai insieme</span></div><div class="it"><b>Bruno</b> · <b>Marino</b><span class="r">2 volte, ultima 26 mesi fa</span></div></div>`;
-const ASSOC=(tel)=>`<div class="card lnk"><h2>${ic('grid')} Associazioni ${go('Tabella completa')}</h2>${tel?'':`<div class="row" style="margin-bottom:10px"><div class="seg"><span class="on">Volte</span><span>Peso nel tempo</span></div><span class="mut xs">periodo 3 anni</span></div>`}
+const ASSOC=(tel)=>`<div class="card lnk"><h2>${ic('grid')} Associazioni ${go('Tabella completa')}</h2>${tel?'':`<div class="row" style="margin-bottom:10px"><div class="seg"><span class="on">Eucaristia</span><span>Parola</span></div><div class="seg"><span class="on">Volte</span><span>Peso nel tempo</span></div><span class="mut xs">periodo 3 anni</span></div>`}
  <div class="grid ${tel?'':'g2'}" style="gap:16px"><div>${FASCE}</div><div><div class="xs mut" style="margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Da abbinare per primi</div>${GRAD}</div></div></div>`;
 const FREQ=`<div class="card lnk"><h2>${ic('users')} Frequenza delle famiglie ${go('Dettaglio')}</h2>
  <div class="xs mut" style="margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Hanno preparato più spesso (12 mesi)</div>${bars([['Rossi',9],['Ferrari',8],['Colombo',7]],9,'var(--g0)')}
@@ -169,14 +169,14 @@ const ETA=`<div class="card lnk"><h2>${ic('users')} Chi siamo ${go('Elenco')}</h
 const SIST=`<div class="card"><h2>${ic('disk')} Sistema</h2><div class="list"><div class="it"><span>Versione</span><span class="r">v0.69</span></div><div class="it"><span>File</span><span class="r">Drive · sincronizzato 10:42</span></div><div class="it"><span>Ultimo backup</span><span class="r">3 giorni fa</span></div><div class="it"><span>Georeferenziazione</span><span class="r">58 su 60 indirizzi</span></div></div></div>`;
 /* dettaglio (pannello aperto dal riquadro Associazioni) */
 const DETTAGLIO=`<div class="card" style="max-width:1100px"><div class="row" style="margin-bottom:12px"><b style="font-size:1.1rem">${ic('grid')} Associazioni</b><span class="mut sm">solo lettura</span><span style="margin-left:auto" class="chip">× Chiudi</span></div>
- <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><span class="on">Volte</span><span>Peso nel tempo</span></div><div class="seg"><span>Famiglie</span><span class="on">Famiglie</span></div>
- <select style="background:var(--surf2);border:1px solid var(--bd);color:var(--ink);border-radius:8px;padding:5px 8px"><option>Periodo: 3 anni</option></select><div class="seg"><span class="on">Eucaristia e Parola</span><span>Solo Eucaristia</span><span>Solo Parola</span></div><div class="seg"><span class="on">Matrice</span><span>Fasce</span><span>Per fratello</span></div></div>
+ <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><span class="on">Volte</span><span>Peso nel tempo</span></div>
+ <select style="background:var(--surf2);border:1px solid var(--bd);color:var(--ink);border-radius:8px;padding:5px 8px"><option>Periodo: 3 anni</option></select><div class="seg"><span>Insieme</span><span class="on">Eucaristia</span><span>Parola</span></div><div class="seg"><span class="on">Matrice</span><span>Fasce</span><span>Per fratello</span></div></div>
  <div class="main2" style="grid-template-columns:auto 1fr;gap:20px"><div><div class="xs mut" style="margin-bottom:4px">Numero di volte nel periodo · tratteggio rosso = mai insieme</div>${heat('n',30,true)}</div>
  <div><div class="xs mut" style="margin-bottom:4px">Peso nel tempo · più scuro = preparato più di recente o più spesso</div>${heat('w',30,true)}</div></div>
  <div class="grid g2" style="margin-top:14px"><div class="card" style="box-shadow:none;background:var(--surf2)"><h2>Come si calcola il peso</h2>
- <div class="sl"><span>Dimezzamento</span><div class="tr"><i style="width:33%"></i><b style="left:33%"></b></div><b>12 mesi</b></div>
+ <div class="sl"><span>Dimezzamento</span><div class="tr"><i style="width:33%"></i><b style="left:33%"></b></div><b>10 giri</b></div><div class="xs mut" style="margin:-2px 0 6px">Automatico: (60 − 1) ÷ (7 − 1) ≈ 10 giri · un giro = un ciclo per l'Eucaristia, un martedì preparato per la Parola</div>
  <div class="sl"><span>Peso delle volte precedenti</span><div class="tr"><i style="width:50%"></i><b style="left:50%"></b></div><b>50%</b></div>
- <div class="nota" style="border:0;margin:6px 0 0;padding:0">Una preparazione di 12 mesi fa vale la metà di una di oggi; le volte più vecchie dell'ultima contano per metà, e così via. Lo stesso peso orienta «Favorisci chi ha preparato meno insieme».</div></div>
+ <div class="nota" style="border:0;margin:6px 0 0;padding:0">Una preparazione di 10 giri fa vale la metà di una di oggi (pause estive e settimane senza incontro non contano); le volte più vecchie dell'ultima contano per metà, e così via. Lo stesso peso orienta «Favorisci chi ha preparato meno insieme».</div></div>
  <div class="card" style="box-shadow:none;background:var(--surf2)"><h2>Da abbinare per primi (peso più basso)</h2>${GRAD}<div class="xs mut" style="margin-top:6px">Storico disponibile dal 14/03/2023 · 4 eventi recuperati senza marcatura</div></div></div></div>`;
 /* ---------- pagine ---------- */
 const PAGINE={
