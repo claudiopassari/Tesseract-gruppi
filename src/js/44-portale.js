@@ -1,0 +1,110 @@
+/* ---- Portale dei fratelli (v0.71) ----
+   Un file cifrato su Drive (`TesserACT_Portale.json`, cartella `DEF_CART.portale`) letto dalla pagina `portale.html`
+   con il link unico: identificativo del file, chiave di cifratura e chiave API dopo il `#` (mai inviati a un server da Tesseract).
+   Contenuto: incontri da oggi a 6 mesi, gruppi con i soli nomi, referente, luogo solo se è tra i luoghi della comunità.
+   Mai telefoni, email, indirizzi, figli o compleanni. Impostazioni sul dispositivo (`S.impost.portale`), non nel file dati.
+   Il modulo può essere chiamato prima di essere eseguito (da `salvaEvento`, `caricaStorico`, `daFare`): solo `function` e `var`. */
+var PORT_FILE='TesserACT_Portale.json',PORT_MESI=6,PORT_IT=200000,LINK_PORTALE='https://claudiopassari.github.io/Tesseract-gruppi/portale.html';
+var PORT_ST=null,PORT_T=0;
+function portSt(){if(!PORT_ST)PORT_ST={pronto:false,inCorso:false,err:'',nuovo:false};return PORT_ST}
+function portImp(){const P=S.impost.portale||(S.impost.portale={});['fid','k','pin','url','imp','ora'].forEach(x=>{if(typeof P[x]!=='string')P[x]=''});return P}
+function portAttivo(){return !!portImp().fid}
+function portScrivibile(){return G.stato==='google'&&!G.fitt}
+/* ---- Contenuto ---- */
+function portFino(oggi){const d=new Date(oggi+'T12:00:00');d.setMonth(d.getMonth()+PORT_MESI);return ymd(d)}
+function portLuogo(t){t=String(t||'').trim();if(!t)return '';const l=(S.luoghi||[]).find(x=>x.nome&&(t===x.nome||t===x.nome+', '+x.ind||(x.ind&&t===x.ind)));return l?l.nome:''}
+function portEventi(oggi,fino){return S.eventi.filter(e=>['sabato','martedi','altro'].includes(e.tipo)&&!e.ck&&(G.stato!=='google'||e.app)&&e.inizio.slice(0,10)>=oggi&&e.inizio.slice(0,10)<=fino)
+  .sort((a,b)=>a.inizio<b.inizio?-1:a.inizio>b.inizio?1:0)}
+/* Identificativi rimappati (1, 2, …): il file non porta gli identificativi interni. Fratelli attivi più quelli presenti negli incontri. */
+function portaleDati(oggi){oggi=oggi||ymd(new Date());const fino=portFino(oggi),evs=portEventi(oggi,fino),ids=new Set();
+  S.persone.forEach(p=>{if(attiva(p))ids.add(p.id)});
+  evs.forEach(e=>(e.membri||[]).forEach(i=>{if(S.byId.get(i))ids.add(i)}));
+  const ps=[...ids].map(i=>S.byId.get(i)).filter(Boolean).sort((a,b)=>nomeC(a).localeCompare(nomeC(b),'it')),mp=new Map();ps.forEach((p,i)=>mp.set(p.id,i+1));
+  const un=u=>u.map(i=>mp.get(i)).filter(Boolean),gr=(us,r)=>{const u=us.map(un).filter(x=>x.length),o={u};if(r!=null){const j=us.filter(x=>un(x).length).findIndex(x=>uk(x)===r);if(j>=0)o.r=j}return o};
+  const T={sabato:'sab',martedi:'mar',altro:'altro'};
+  const ev=evs.map(e=>{const o={d:e.inizio.slice(0,10),h:e.tuttoGiorno?'':e.inizio.slice(11,16),t:T[e.tipo],ti:String(e.titolo||'')};const l=portLuogo(e.luogo);if(l)o.l=l;
+    if(e.tipo==='sabato'&&e.unita)o.g=[gr(e.unita,null)];else if(e.tipo==='martedi'&&e.gruppi)o.g=e.gruppi.map(g=>gr(g.unita,g.resp));return o});
+  return {formato:1,comunita:S.impost.comunita||'',inc:{sab:incNome('sab'),mar:incNome('mar')},dal:oggi,fino,persone:ps.map((p,i)=>({i:i+1,n:nomeC(p)})),eventi:ev}}
+/* Impronta del contenuto (senza la data di aggiornamento): FNV-1a su JSON. */
+function portImpronta(d){const s=JSON.stringify(d);let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+'.'+s.length}
+/* ---- Cifratura (WebCrypto, nessuna libreria) ---- */
+function portB64(u8){let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
+function portB64u(u8){return portB64(u8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function portDaB64(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function portNuovaChiave(){return portB64u(crypto.getRandomValues(new Uint8Array(32)))}
+async function portChiave(k,pin,it){const raw=portDaB64(k);if(!pin)return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:raw,iterations:it||PORT_IT,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function portCifra(obj,k,pin){const key=await portChiave(k,pin),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  const o={tesseract:'portale',v:1,pin:!!pin,iv:portB64(iv),ct:portB64(ct)};if(pin)o.it=PORT_IT;return o}
+async function portDecifra(env,k,pin){const key=await portChiave(k,env.pin?pin:'',env.it);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:portDaB64(env.iv)},key,portDaB64(env.ct))))}
+/* ---- Link ---- */
+function portPagina(){const P=portImp();if(P.url)return P.url;try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname))return new URL('portale.html',location.href).href}catch(e){}return LINK_PORTALE}
+function portaleLink(){const P=portImp();if(!P.fid||!P.k)return '';const a=((S.impost.google&&S.impost.google.apiKey)||'').trim();
+  return portPagina().split('#')[0]+'#f='+encodeURIComponent(P.fid)+'&k='+P.k+(a?'&a='+encodeURIComponent(a):'')}
+/* ---- Scrittura su Drive ---- */
+async function portTesto(P,d){return JSON.stringify(await portCifra(Object.assign({agg:new Date().toISOString()},d),P.k,P.pin))}
+async function portCreaFile(P,d){const padre=await cartella('portale'),r=await driveCrea(PORT_FILE,await portTesto(P,d),padre);
+  await api(`${DRV}/${r.id}/permissions?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})});return r.id}
+function portFatto(P,d){P.imp=portImpronta(d);P.ora=new Date().toISOString();const st=portSt();st.err='';salvaImp(false);try{rendiPortaleImp()}catch(e){}try{aggNotifiche()}catch(e){}}
+async function portaleCrea(){if(!portScrivibile()){toast('Per creare il portale accedi con l\'account Google.');return false}
+  const P=portImp(),d=portaleDati(),st=portSt();if(st.inCorso)return false;st.inCorso=true;
+  try{P.k=portNuovaChiave();P.fid=await portCreaFile(P,d);st.nuovo=false;portFatto(P,d);registra('sistema','Creato il portale dei fratelli su Drive');return true}
+  catch(e){P.fid='';P.k='';salvaImp(false);errore(e);return false}finally{st.inCorso=false;try{rendiPortaleImp()}catch(e){}}}
+/* Aggiornamento: scrive solo se il contenuto è cambiato (o `forza`). File sparito: lo ricrea e segnala che il link è cambiato. */
+async function portaleAggiorna(forza){const P=portImp(),st=portSt();if(!P.fid||!portScrivibile()||st.inCorso)return 'no';
+  const d=portaleDati();if(!forza&&portImpronta(d)===P.imp&&!st.err)return 'uguale';st.inCorso=true;
+  try{try{await driveScrivi(P.fid,await portTesto(P,d))}catch(e){if(e.status!==404)throw e;P.fid=await portCreaFile(P,d);st.nuovo=true;registra('sistema','Il file del portale mancava ed è stato ricreato: il link è cambiato');toast('Il file del portale è stato ricreato: invia il nuovo link.')}
+    portFatto(P,d);return 'scritto'}
+  catch(e){if(e instanceof ErrSess)st.err='sessione';else st.err=e.message||'errore';try{aggNotifiche()}catch(x){}return 'errore'}finally{st.inCorso=false}}
+function portaleProgramma(ms){const st=portSt();if(!portAttivo()||!portScrivibile()||!st.pronto)return;clearTimeout(PORT_T);PORT_T=setTimeout(()=>{PORT_T=0;portaleAggiorna(false)},ms==null?2500:ms)}
+/* Chiamato quando gli eventi dei prossimi mesi sono stati caricati (o subito senza Google). */
+function portalePronto(){portSt().pronto=true;portaleProgramma(1500)}
+async function portaleNuovoLink(){const P=portImp();if(!P.fid)return portaleCrea();
+  if(!await conferma('Nuovo link del portale','Viene creato un nuovo file con una nuova chiave e quello attuale viene eliminato: il link inviato finora smette di funzionare. Dovrai inviare il nuovo link nel gruppo. Continuare?','Crea il nuovo link'))return false;
+  const vec=P.fid,ok=await portaleCrea();if(ok){try{await api(`${DRV}/${vec}`,{method:'DELETE'})}catch(e){}registra('sistema','Nuovo link del portale: il precedente non funziona più');toast('Nuovo link creato: copialo e invialo nel gruppo.')}return ok}
+async function portaleElimina(){const P=portImp();if(!P.fid)return;
+  if(!await conferma('Elimina il portale','Il file del portale viene eliminato da Drive e il link inviato smette di funzionare. Il calendario non cambia. Continuare?','Elimina'))return;
+  try{if(portScrivibile())await api(`${DRV}/${P.fid}`,{method:'DELETE'})}catch(e){if(e.status!==404&&e.status!==410){errore(e);return}}
+  P.fid='';P.k='';P.imp='';P.ora='';const st=portSt();st.err='';st.nuovo=false;salvaImp(false);registra('sistema','Portale dei fratelli eliminato');rendiPortaleImp();try{aggNotifiche()}catch(e){}toast('Portale eliminato.')}
+async function portaleCopia(){const l=portaleLink();if(!l)return;portSt().nuovo=false;await copiaTesto(l,'Link del portale copiato: incollalo nel gruppo.');try{aggNotifiche()}catch(e){}}
+/* ---- «Da fare» ---- */
+function portDaFare(){const P=portImp(),st=portSt();if(!P.fid)return null;
+  if(st.err)return {id:'portale',liv:'avv',t:'Portale dei fratelli non aggiornato',d:st.err==='sessione'?'La sessione Google è scaduta: riconnettersi e aggiornare il portale.':'L\'ultima scrittura su Drive non è riuscita ('+st.err+').',b:'Aggiorna ora',fn:()=>portaleAggiorna(true)};
+  if(st.nuovo)return {id:'portale-link',liv:'avv',t:'Il link del portale è cambiato',d:'Il file del portale è stato ricreato: il vecchio link non funziona più. Copia il nuovo e invialo nel gruppo.',b:'Copia il link',fn:portaleCopia};
+  if(!st.pronto||st.inCorso)return null;
+  let cambiato=false;try{cambiato=portImpronta(portaleDati())!==P.imp}catch(e){}
+  if(!cambiato)return null;
+  if(portScrivibile()){portaleProgramma(500);return null}
+  return {id:'portale',liv:'info',t:'Portale dei fratelli da aggiornare',d:'Gli incontri sono cambiati dall\'ultimo aggiornamento del portale: accedi con Google per aggiornarlo.',b:'Impostazioni',fn:()=>{try{mostra('impostazioni')}catch(e){}}}}
+/* ---- Impostazioni ---- */
+function rendiPortaleImp(){const b=document.getElementById('i-portale');if(!b)return;const P=portImp(),st=portSt(),gg=portScrivibile(),link=portaleLink(),api0=((S.impost.google&&S.impost.google.apiKey)||'').trim(),coll=b.classList.contains('coll');
+  const nota=t=>`<div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.5rem">${t}</div>`;
+  b.innerHTML=`<h2>Portale dei fratelli</h2>
+    <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account. Contiene date, orari, gruppi con i soli nomi e il luogo se è tra i luoghi della comunità; mai telefoni, email, indirizzi, figli o compleanni. Il file su Drive è cifrato con una chiave contenuta nel link: chi ha il link legge tutto.</div>
+    ${P.fid?`<div class="sf" id="po-stato"><div class="sf-r"><span class="mut">Stato</span><span>${st.err?'<span class="sf-ko">aggiornamento non riuscito</span>':st.inCorso?'aggiornamento in corso…':'attivo'}</span></div><div class="sf-r"><span class="mut">Ultimo aggiornamento</span><span>${P.ora?quando(P.ora):'—'}</span></div><div class="sf-r"><span class="mut">Cartella</span><span>${esc(S.impost.drive.portale?S.impost.drive.portale.nome:DEF_CART.portale)} (Drive)</span></div></div>
+      <div class="row" style="margin-bottom:.4rem"><button class="btn pri" id="po-copia" type="button">Copia il link</button><button class="btn" id="po-agg" type="button"${gg?'':' disabled'}>Aggiorna ora</button><button class="btn" id="po-nuovo" type="button"${gg?'':' disabled'} title="Nuova chiave e nuovo file: il link attuale smette di funzionare">Nuovo link…</button><button class="btn gh" id="po-elim" type="button"${gg?'':' disabled'}>Elimina il portale…</button></div>
+      <input type="text" id="po-link" readonly value="${esc(link)}" aria-label="Link del portale" style="width:100%;font-size:.78rem">`
+    :`<div class="row"><button class="btn pri" id="po-crea" type="button"${gg?'':' disabled'}>Crea il portale</button></div>${gg?'':nota('Disponibile con l\'account Google collegato (non con i dati dimostrativi).')}`}
+    <h3>Lettura dalla pagina</h3>
+    <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Resta su questo dispositivo ed entra nel link.</small></div>
+    <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <div class="fld"><label for="po-pin">Codice da 4 a 6 cifre</label><input type="text" id="po-pin" inputmode="numeric" maxlength="6" value="${esc(P.pin)}" placeholder="nessuno" autocomplete="off"><small class="mut" style="font-size:.76rem">Chiesto una volta sola su ogni telefono. Protezione debole: utile solo contro chi vede il link ma non il codice; invialo in un messaggio separato.</small></div>`;
+  if(coll)b.classList.add('coll');try{const h=b.querySelector(':scope>h2');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!coll))}catch(e){}}
+function portImpInit(){const b=document.getElementById('i-portale');if(!b||b.dataset.on)return;b.dataset.on='1';
+  b.addEventListener('click',async e=>{const x=e.target.closest('button');if(!x)return;
+    if(x.id==='po-crea'){x.disabled=true;if(await portaleCrea()){await portaleCopia()}rendiPortaleImp()}
+    else if(x.id==='po-copia')portaleCopia();
+    else if(x.id==='po-agg'){x.disabled=true;const r=await portaleAggiorna(true);toast(r==='scritto'?'Portale aggiornato.':'Aggiornamento del portale non riuscito.');rendiPortaleImp()}
+    else if(x.id==='po-nuovo'){if(await portaleNuovoLink())await portaleCopia();rendiPortaleImp()}
+    else if(x.id==='po-elim')portaleElimina()});
+  b.addEventListener('change',async e=>{const t=e.target,P=portImp();
+    if(t.id==='po-api'){S.impost.google=Object.assign({},S.impost.google,{apiKey:t.value.trim()});salvaImp(false);rendiPortaleImp();if(P.fid)toast('Chiave salvata: copia di nuovo il link e invialo nel gruppo.')}
+    else if(t.id==='po-url'){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('L\'indirizzo deve iniziare con https://');t.value=P.url;return}P.url=v;salvaImp(false);rendiPortaleImp();if(P.fid)toast('Indirizzo salvato: copia di nuovo il link e invialo nel gruppo.')}
+    else if(t.id==='po-pin'){const v=t.value.trim();if(v&&!/^\d{4,6}$/.test(v)){toast('Il codice deve avere da 4 a 6 cifre.');t.value=P.pin;return}if(v===P.pin)return;P.pin=v;salvaImp(false);
+      if(P.fid){const r=await portaleAggiorna(true);toast(r==='scritto'?(v?'Codice impostato: comunicalo ai fratelli.':'Codice tolto.'):'Codice salvato, ma il portale non è stato aggiornato: riprova con «Aggiorna ora».')}rendiPortaleImp()}})}
+/* Agganci per i test (tests/portale.js). */
+Object.assign(window.__tesseract,{ymd,nomeC,datiFile,eliminaEvento,portaleDati,portImpronta,portCifra,portDecifra,portaleCrea,portaleAggiorna,portaleLink,portaleProgramma,portalePronto,portaleNuovoLink,portaleElimina,portSt,portImp,portDaFare,portLuogo,portPagina,rendiPortaleImp,portImpInit,LINK_PORTALE,PORT_FILE});

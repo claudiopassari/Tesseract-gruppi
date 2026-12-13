@@ -2272,6 +2272,7 @@ button.ds-li{cursor:pointer}
     <div class="card"><h2>Orari predefiniti</h2>
       <div class="inl"><div class="fld"><label for="i-os">Gruppo unico</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
+    <div class="card" id="i-portale"></div>
   </div>
 </section>
 
@@ -2444,7 +2445,7 @@ const MIGR={perso:0,padre:0};
 const LIV=[[4,'Assiduo','partecipa sempre'],[3,'Regolare','partecipa con regolarità'],[2,'Saltuario','manca di tanto in tanto'],[1,'Occasionale','partecipa una volta l\'anno, o poco più'],[0,'Salito al Padre','è salito al Padre'],[-1,'Ha lasciato','non partecipa più']];
 const FATT={4:1,3:.55,2:.2,1:.04};
 const LUOGHI0=[{id:1,nome:'Luogo A (esempio)',ind:'Via Esempio 1, 20100 Milano',lat:45.4685,lng:9.1824},{id:2,nome:'Luogo B (esempio)',ind:'Via Esempio 2, 20100 Milano',lat:45.4521,lng:9.2034},{id:3,nome:'Luogo C (esempio)',ind:'Via Esempio 3, 20100 Milano',lat:45.4803,lng:9.1702}];
-const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null},racc:{url:'',chiave:'',codice:'',aperta:null,scade:'',scaduta:false,inAttesa:null},tema:'scuro',font:'sistema',regCiclo:'chiedi',descFmt:'esteso'};
+const IMP0={mappa:{fornitore:'osm',chiave:'',stile:'standard'},orari:{sab:'21:00',mar:'21:00'},mesi:12,comunita:'',google:{clientId:'',apiKey:'',appId:''},drive:{dati:null,backup:null,export:null,portale:null},portale:{fid:'',k:'',pin:'',url:'',imp:'',ora:''},racc:{url:'',chiave:'',codice:'',aperta:null,scade:'',scaduta:false,inAttesa:null},tema:'scuro',font:'sistema',regCiclo:'chiedi',descFmt:'esteso'};
 const clampMesi=n=>{n=+n||12;return [6,12,36].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)};
 const S={persone:[],byId:new Map(),eventi:[],luoghi:[],unite:[],respinti:[],storico:[],registro:[],tab:'fratelli',selId:null,mode:'sab',impost:null,
   board:{sab:null,mar:null},srt:'sab',serie:null,sing:null,hist:{sab:{u:[],r:[]},mar:{u:[],r:[]}},lock:new Set(),sel:null,
@@ -2460,7 +2461,7 @@ function normInc(x){const o={};['sab','mar'].forEach(m=>{const s=(x&&x[m])||{},d
 const incNome=m=>S.impost.inc[m].nome,incDow=m=>S.impost.inc[m].dow,incKey=t=>t==='sabato'?'sab':'mar',incTipoNome=t=>incNome(incKey(t));
 function incSig(m){const a=(incNome('sab')[0]||'E').toUpperCase(),b=(incNome('mar')[0]||'P').toUpperCase();return m==='sab'?a:(a===b?(incNome('mar')[1]||b):b).toUpperCase()}
 const incCol=m=>{const n=incNome(m);return n.length>5?n.slice(0,4)+'.':n};
-(()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive','racc'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
+(()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive','racc','portale'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
   if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;o.inc=normInc(l.inc);o.dash=normDash(l.dash);S.impost=o})();
 const P=id=>S.byId.get(id);
 const uk=u=>Math.min(...u);
@@ -2536,7 +2537,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.69.5',SW_DATA='13/12/2026';
+const SW_VER='0.71',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -4609,7 +4610,7 @@ function driveCrea(nome,testo,padre,mime){mime=mime||'application/json';const b=
 const driveScrivi=(id,testo)=>api(`${UPL}/${id}?uploadType=media&fields=modifiedTime`,{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:testo});
 async function cartellaFiglia(padre,nome){const l=await driveLista(`name='${qEsc(nome)}' and mimeType='${MIME_F}' and '${padre}' in parents and trashed=false`,'id,name');if(l.length)return l[0].id;
   const r=await api(`${DRV}?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nome,mimeType:MIME_F,parents:padre==='root'?undefined:[padre]})});return r.id}
-const DEF_CART={dati:'Tesseract/SAVE',backup:'Tesseract/Backup',export:'Tesseract/Esportazioni'},CC={};
+const DEF_CART={dati:'Tesseract/SAVE',backup:'Tesseract/Backup',export:'Tesseract/Esportazioni',portale:'Tesseract/Portale'},CC={};
 let _rp=Promise.resolve();
 function risolviPercorso(txt){const p=_rp.then(async()=>{let id='root';for(const seg of String(txt).split('/').map(s=>s.trim()).filter(Boolean))id=await cartellaFiglia(id,seg);return id});_rp=p.catch(()=>{});return p}
 async function cartella(tipo){const d=S.impost.drive;if(d[tipo])return d[tipo].id;if(!CC[tipo])CC[tipo]=risolviPercorso(DEF_CART[tipo]).catch(e=>{delete CC[tipo];throw e});return CC[tipo]}
@@ -4922,7 +4923,7 @@ async function calLista(a,b,soloApp){let pt='',out=[];
   do{const j=await api(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${enc(a.toISOString())}&timeMax=${enc(b.toISOString())}`+(soloApp?`&privateExtendedProperty=${enc('tess=1')}`:'')+(pt?`&pageToken=${enc(pt)}`:''));
     out.push(...(j.items||[]).map(daG).filter(Boolean));pt=j.nextPageToken||''}while(pt);return out}
 const unisciEv=l=>{l.forEach(e=>{const i=S.eventi.findIndex(x=>x.id===e.id);if(i>=0)S.eventi[i]=e;else S.eventi.push(e)})};
-async function caricaStorico(){const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+200);const l=await calLista(a,b,true);unisciEv(l);stRecupera(l);rinfresca()}
+async function caricaStorico(){const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+200);const l=await calLista(a,b,true);unisciEv(l);stRecupera(l);rinfresca();portalePronto()}
 async function calCrea(o){for(let t=0;t<3;t++){const id='tess'+Date.now().toString(32)+Math.random().toString(32).slice(2,6);
   try{const body=perG(o,false);body.id=id;return daG(await api(CAL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}))}catch(e){if(e.status!==409)throw e}}
   throw new Error('Impossibile creare l\'evento.')}
@@ -4931,8 +4932,8 @@ async function salvaEvento(o,e){
   let r;if(e){if(o.cs===undefined)o.cs=e.cs||'';if(o.ss===undefined)o.ss=e.ss||''}
   if(G.stato==='google'){r=e?await calAggiorna(e.id,o):await calCrea(o);unisciEv([r])}
   else if(e){Object.assign(e,o);r=evStileLocale(e)}else{r=evStileLocale(Object.assign({id:'e'+Date.now()+Math.random().toString(36).slice(2,6)},o));S.eventi.push(r)}
-  registra('calendario',`${e?'Aggiornato':'Pubblicato'} l'evento «${o.titolo}» del ${o.inizio.slice(0,10).split('-').reverse().join('/')}`);aggiornaIndicatore();return r}
-async function eliminaEvento(id){const x=S.eventi.find(v=>v.id===id);if(G.stato==='google'){try{await api(`${CAL}/${enc(id)}`,{method:'DELETE'})}catch(e){if(e.status!==410&&e.status!==404)throw e}}S.eventi=S.eventi.filter(v=>v.id!==id);registra('calendario',`Eliminato l'evento «${x?x.titolo:id}»`);aggiornaIndicatore()}
+  registra('calendario',`${e?'Aggiornato':'Pubblicato'} l'evento «${o.titolo}» del ${o.inizio.slice(0,10).split('-').reverse().join('/')}`);aggiornaIndicatore();portaleProgramma();return r}
+async function eliminaEvento(id){const x=S.eventi.find(v=>v.id===id);if(G.stato==='google'){try{await api(`${CAL}/${enc(id)}`,{method:'DELETE'})}catch(e){if(e.status!==410&&e.status!==404)throw e}}S.eventi=S.eventi.filter(v=>v.id!==id);registra('calendario',`Eliminato l'evento «${x?x.titolo:id}»`);aggiornaIndicatore();portaleProgramma()}
 
 
 /* ================= Calendario ================= */
@@ -5231,7 +5232,7 @@ function rendiFileImp(){
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg?'':' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg?' disabled':''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
-    <h3>Cartelle su Drive</h3>${riga('dati','File dati',DEF_CART.dati)}${riga('backup','Backup (mensili, manuali, di sicurezza)',DEF_CART.backup)}${riga('export','Esportazioni del calendario',DEF_CART.export)}
+    <h3>Cartelle su Drive</h3>${riga('dati','File dati',DEF_CART.dati)}${riga('backup','Backup (mensili, manuali, di sicurezza)',DEF_CART.backup)}${riga('export','Esportazioni del calendario',DEF_CART.export)}${riga('portale','Portale dei fratelli',DEF_CART.portale)}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='demo20')caricaDemo(false,20);else if(a==='bk')backupManuale();else salva('sov');return}
@@ -5383,7 +5384,7 @@ $('#p-impostazioni').addEventListener('click',e=>{const h=e.target.closest('.imp
 $('#p-impostazioni').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.impgrid>.card>h2')){e.preventDefault();impTogli(e.target)}});
 function aggFmt(){const v=S.impost.descFmt==='compatto'?'compatto':'esteso';$$('#i-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#i-fmt-d').textContent=FMTD[v]}
 $('#i-fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.descFmt=b.dataset.v;salvaImp();aggFmt()});
-function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();try{dsAggImp()}catch(e){}}
+function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();try{dsAggImp()}catch(e){}try{portImpInit();rendiPortaleImp()}catch(e){}}
 $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salvaImp()});
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 
@@ -5877,7 +5878,8 @@ function daFare(){const v=[];let G0,ok=true;try{G0=G;S.persone}catch(e){ok=false
     v.push({id:'compl',liv:n.grave||n.imp?'avv':'info',t:r.schede.length===1?'Dati incompleti: 1 scheda':'Dati incompleti: '+r.schede.length+' schede',d:'Per gravità: '+d+'.',b:'Apri',fn:apriCompletezza})}}
   try{const n=unValide().length;if(n)v.push({id:'unioni',liv:'avv',t:n===1?'Possibile doppione tra i contatti':n+' possibili doppioni tra i contatti',d:'Il programma propone, decidi tu: confronta i dati e scegli se unire le schede.',b:'Esamina',fn:unApri})}catch(e){}
   try{const x=compDaFare();if(x)v.push(x)}catch(e){}
-  try{dsDaFare().forEach(x=>v.push(x))}catch(e){}  /* v0.69: prossimo incontro senza programmazione */
+  try{dsDaFare().forEach(x=>v.push(x))}catch(e){}
+  try{const x=portDaFare();if(x)v.push(x)}catch(e){}  /* v0.71: portale dei fratelli */  /* v0.69: prossimo incontro senza programmazione */
   try{if(GQ.ferma&&GQ.q.length){const n=GQ.q.length;v.push({id:'geo',liv:'avv',t:GEO_TIT[GQ.ferma]||GEO_TIT.rete,d:`${n} ${n===1?'indirizzo':'indirizzi'} in attesa di una posizione sulla mappa.`,b:'Riprova',fn:geoRiprendi})}}catch(e){}
   return v}
 const NOTIF_LIV={info:0,avv:1,err:2};
@@ -7597,6 +7599,116 @@ function dsDimSorteggio(){const x=document.getElementById('s-dim');if(x)x.value=
   const d=dsImp();d[k]=t.value;S.impost.dash=normDash(d);t.value=S.impost.dash[k];if(k==='dim')dsDimSorteggio();dsPesoInfo();salvaImp();try{aggNotifiche()}catch(_){}})}
 dsAggImp();dsDimSorteggio();if(S.tab==='dashboard')dsRendi();
 if(window.__tesseract)Object.assign(window.__tesseract,{dsRendi,dsStato,dsDaFare,dsScoperte,dsCiclo,dsComunita,dsDati,dsFrequenza,dsSettimane,dsChiSiamo,dsImp,normDash,dsAttesa,DS_RIQ});
+/* ---- Portale dei fratelli (v0.71) ----
+   Un file cifrato su Drive (`TesserACT_Portale.json`, cartella `DEF_CART.portale`) letto dalla pagina `portale.html`
+   con il link unico: identificativo del file, chiave di cifratura e chiave API dopo il `#` (mai inviati a un server da Tesseract).
+   Contenuto: incontri da oggi a 6 mesi, gruppi con i soli nomi, referente, luogo solo se è tra i luoghi della comunità.
+   Mai telefoni, email, indirizzi, figli o compleanni. Impostazioni sul dispositivo (`S.impost.portale`), non nel file dati.
+   Il modulo può essere chiamato prima di essere eseguito (da `salvaEvento`, `caricaStorico`, `daFare`): solo `function` e `var`. */
+var PORT_FILE='TesserACT_Portale.json',PORT_MESI=6,PORT_IT=200000,LINK_PORTALE='https://claudiopassari.github.io/Tesseract-gruppi/portale.html';
+var PORT_ST=null,PORT_T=0;
+function portSt(){if(!PORT_ST)PORT_ST={pronto:false,inCorso:false,err:'',nuovo:false};return PORT_ST}
+function portImp(){const P=S.impost.portale||(S.impost.portale={});['fid','k','pin','url','imp','ora'].forEach(x=>{if(typeof P[x]!=='string')P[x]=''});return P}
+function portAttivo(){return !!portImp().fid}
+function portScrivibile(){return G.stato==='google'&&!G.fitt}
+/* ---- Contenuto ---- */
+function portFino(oggi){const d=new Date(oggi+'T12:00:00');d.setMonth(d.getMonth()+PORT_MESI);return ymd(d)}
+function portLuogo(t){t=String(t||'').trim();if(!t)return '';const l=(S.luoghi||[]).find(x=>x.nome&&(t===x.nome||t===x.nome+', '+x.ind||(x.ind&&t===x.ind)));return l?l.nome:''}
+function portEventi(oggi,fino){return S.eventi.filter(e=>['sabato','martedi','altro'].includes(e.tipo)&&!e.ck&&(G.stato!=='google'||e.app)&&e.inizio.slice(0,10)>=oggi&&e.inizio.slice(0,10)<=fino)
+  .sort((a,b)=>a.inizio<b.inizio?-1:a.inizio>b.inizio?1:0)}
+/* Identificativi rimappati (1, 2, …): il file non porta gli identificativi interni. Fratelli attivi più quelli presenti negli incontri. */
+function portaleDati(oggi){oggi=oggi||ymd(new Date());const fino=portFino(oggi),evs=portEventi(oggi,fino),ids=new Set();
+  S.persone.forEach(p=>{if(attiva(p))ids.add(p.id)});
+  evs.forEach(e=>(e.membri||[]).forEach(i=>{if(S.byId.get(i))ids.add(i)}));
+  const ps=[...ids].map(i=>S.byId.get(i)).filter(Boolean).sort((a,b)=>nomeC(a).localeCompare(nomeC(b),'it')),mp=new Map();ps.forEach((p,i)=>mp.set(p.id,i+1));
+  const un=u=>u.map(i=>mp.get(i)).filter(Boolean),gr=(us,r)=>{const u=us.map(un).filter(x=>x.length),o={u};if(r!=null){const j=us.filter(x=>un(x).length).findIndex(x=>uk(x)===r);if(j>=0)o.r=j}return o};
+  const T={sabato:'sab',martedi:'mar',altro:'altro'};
+  const ev=evs.map(e=>{const o={d:e.inizio.slice(0,10),h:e.tuttoGiorno?'':e.inizio.slice(11,16),t:T[e.tipo],ti:String(e.titolo||'')};const l=portLuogo(e.luogo);if(l)o.l=l;
+    if(e.tipo==='sabato'&&e.unita)o.g=[gr(e.unita,null)];else if(e.tipo==='martedi'&&e.gruppi)o.g=e.gruppi.map(g=>gr(g.unita,g.resp));return o});
+  return {formato:1,comunita:S.impost.comunita||'',inc:{sab:incNome('sab'),mar:incNome('mar')},dal:oggi,fino,persone:ps.map((p,i)=>({i:i+1,n:nomeC(p)})),eventi:ev}}
+/* Impronta del contenuto (senza la data di aggiornamento): FNV-1a su JSON. */
+function portImpronta(d){const s=JSON.stringify(d);let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+'.'+s.length}
+/* ---- Cifratura (WebCrypto, nessuna libreria) ---- */
+function portB64(u8){let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
+function portB64u(u8){return portB64(u8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function portDaB64(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function portNuovaChiave(){return portB64u(crypto.getRandomValues(new Uint8Array(32)))}
+async function portChiave(k,pin,it){const raw=portDaB64(k);if(!pin)return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:raw,iterations:it||PORT_IT,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function portCifra(obj,k,pin){const key=await portChiave(k,pin),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  const o={tesseract:'portale',v:1,pin:!!pin,iv:portB64(iv),ct:portB64(ct)};if(pin)o.it=PORT_IT;return o}
+async function portDecifra(env,k,pin){const key=await portChiave(k,env.pin?pin:'',env.it);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:portDaB64(env.iv)},key,portDaB64(env.ct))))}
+/* ---- Link ---- */
+function portPagina(){const P=portImp();if(P.url)return P.url;try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname))return new URL('portale.html',location.href).href}catch(e){}return LINK_PORTALE}
+function portaleLink(){const P=portImp();if(!P.fid||!P.k)return '';const a=((S.impost.google&&S.impost.google.apiKey)||'').trim();
+  return portPagina().split('#')[0]+'#f='+encodeURIComponent(P.fid)+'&k='+P.k+(a?'&a='+encodeURIComponent(a):'')}
+/* ---- Scrittura su Drive ---- */
+async function portTesto(P,d){return JSON.stringify(await portCifra(Object.assign({agg:new Date().toISOString()},d),P.k,P.pin))}
+async function portCreaFile(P,d){const padre=await cartella('portale'),r=await driveCrea(PORT_FILE,await portTesto(P,d),padre);
+  await api(`${DRV}/${r.id}/permissions?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})});return r.id}
+function portFatto(P,d){P.imp=portImpronta(d);P.ora=new Date().toISOString();const st=portSt();st.err='';salvaImp(false);try{rendiPortaleImp()}catch(e){}try{aggNotifiche()}catch(e){}}
+async function portaleCrea(){if(!portScrivibile()){toast('Per creare il portale accedi con l\'account Google.');return false}
+  const P=portImp(),d=portaleDati(),st=portSt();if(st.inCorso)return false;st.inCorso=true;
+  try{P.k=portNuovaChiave();P.fid=await portCreaFile(P,d);st.nuovo=false;portFatto(P,d);registra('sistema','Creato il portale dei fratelli su Drive');return true}
+  catch(e){P.fid='';P.k='';salvaImp(false);errore(e);return false}finally{st.inCorso=false;try{rendiPortaleImp()}catch(e){}}}
+/* Aggiornamento: scrive solo se il contenuto è cambiato (o `forza`). File sparito: lo ricrea e segnala che il link è cambiato. */
+async function portaleAggiorna(forza){const P=portImp(),st=portSt();if(!P.fid||!portScrivibile()||st.inCorso)return 'no';
+  const d=portaleDati();if(!forza&&portImpronta(d)===P.imp&&!st.err)return 'uguale';st.inCorso=true;
+  try{try{await driveScrivi(P.fid,await portTesto(P,d))}catch(e){if(e.status!==404)throw e;P.fid=await portCreaFile(P,d);st.nuovo=true;registra('sistema','Il file del portale mancava ed è stato ricreato: il link è cambiato');toast('Il file del portale è stato ricreato: invia il nuovo link.')}
+    portFatto(P,d);return 'scritto'}
+  catch(e){if(e instanceof ErrSess)st.err='sessione';else st.err=e.message||'errore';try{aggNotifiche()}catch(x){}return 'errore'}finally{st.inCorso=false}}
+function portaleProgramma(ms){const st=portSt();if(!portAttivo()||!portScrivibile()||!st.pronto)return;clearTimeout(PORT_T);PORT_T=setTimeout(()=>{PORT_T=0;portaleAggiorna(false)},ms==null?2500:ms)}
+/* Chiamato quando gli eventi dei prossimi mesi sono stati caricati (o subito senza Google). */
+function portalePronto(){portSt().pronto=true;portaleProgramma(1500)}
+async function portaleNuovoLink(){const P=portImp();if(!P.fid)return portaleCrea();
+  if(!await conferma('Nuovo link del portale','Viene creato un nuovo file con una nuova chiave e quello attuale viene eliminato: il link inviato finora smette di funzionare. Dovrai inviare il nuovo link nel gruppo. Continuare?','Crea il nuovo link'))return false;
+  const vec=P.fid,ok=await portaleCrea();if(ok){try{await api(`${DRV}/${vec}`,{method:'DELETE'})}catch(e){}registra('sistema','Nuovo link del portale: il precedente non funziona più');toast('Nuovo link creato: copialo e invialo nel gruppo.')}return ok}
+async function portaleElimina(){const P=portImp();if(!P.fid)return;
+  if(!await conferma('Elimina il portale','Il file del portale viene eliminato da Drive e il link inviato smette di funzionare. Il calendario non cambia. Continuare?','Elimina'))return;
+  try{if(portScrivibile())await api(`${DRV}/${P.fid}`,{method:'DELETE'})}catch(e){if(e.status!==404&&e.status!==410){errore(e);return}}
+  P.fid='';P.k='';P.imp='';P.ora='';const st=portSt();st.err='';st.nuovo=false;salvaImp(false);registra('sistema','Portale dei fratelli eliminato');rendiPortaleImp();try{aggNotifiche()}catch(e){}toast('Portale eliminato.')}
+async function portaleCopia(){const l=portaleLink();if(!l)return;portSt().nuovo=false;await copiaTesto(l,'Link del portale copiato: incollalo nel gruppo.');try{aggNotifiche()}catch(e){}}
+/* ---- «Da fare» ---- */
+function portDaFare(){const P=portImp(),st=portSt();if(!P.fid)return null;
+  if(st.err)return {id:'portale',liv:'avv',t:'Portale dei fratelli non aggiornato',d:st.err==='sessione'?'La sessione Google è scaduta: riconnettersi e aggiornare il portale.':'L\'ultima scrittura su Drive non è riuscita ('+st.err+').',b:'Aggiorna ora',fn:()=>portaleAggiorna(true)};
+  if(st.nuovo)return {id:'portale-link',liv:'avv',t:'Il link del portale è cambiato',d:'Il file del portale è stato ricreato: il vecchio link non funziona più. Copia il nuovo e invialo nel gruppo.',b:'Copia il link',fn:portaleCopia};
+  if(!st.pronto||st.inCorso)return null;
+  let cambiato=false;try{cambiato=portImpronta(portaleDati())!==P.imp}catch(e){}
+  if(!cambiato)return null;
+  if(portScrivibile()){portaleProgramma(500);return null}
+  return {id:'portale',liv:'info',t:'Portale dei fratelli da aggiornare',d:'Gli incontri sono cambiati dall\'ultimo aggiornamento del portale: accedi con Google per aggiornarlo.',b:'Impostazioni',fn:()=>{try{mostra('impostazioni')}catch(e){}}}}
+/* ---- Impostazioni ---- */
+function rendiPortaleImp(){const b=document.getElementById('i-portale');if(!b)return;const P=portImp(),st=portSt(),gg=portScrivibile(),link=portaleLink(),api0=((S.impost.google&&S.impost.google.apiKey)||'').trim(),coll=b.classList.contains('coll');
+  const nota=t=>`<div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.5rem">${t}</div>`;
+  b.innerHTML=`<h2>Portale dei fratelli</h2>
+    <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account. Contiene date, orari, gruppi con i soli nomi e il luogo se è tra i luoghi della comunità; mai telefoni, email, indirizzi, figli o compleanni. Il file su Drive è cifrato con una chiave contenuta nel link: chi ha il link legge tutto.</div>
+    ${P.fid?`<div class="sf" id="po-stato"><div class="sf-r"><span class="mut">Stato</span><span>${st.err?'<span class="sf-ko">aggiornamento non riuscito</span>':st.inCorso?'aggiornamento in corso…':'attivo'}</span></div><div class="sf-r"><span class="mut">Ultimo aggiornamento</span><span>${P.ora?quando(P.ora):'—'}</span></div><div class="sf-r"><span class="mut">Cartella</span><span>${esc(S.impost.drive.portale?S.impost.drive.portale.nome:DEF_CART.portale)} (Drive)</span></div></div>
+      <div class="row" style="margin-bottom:.4rem"><button class="btn pri" id="po-copia" type="button">Copia il link</button><button class="btn" id="po-agg" type="button"${gg?'':' disabled'}>Aggiorna ora</button><button class="btn" id="po-nuovo" type="button"${gg?'':' disabled'} title="Nuova chiave e nuovo file: il link attuale smette di funzionare">Nuovo link…</button><button class="btn gh" id="po-elim" type="button"${gg?'':' disabled'}>Elimina il portale…</button></div>
+      <input type="text" id="po-link" readonly value="${esc(link)}" aria-label="Link del portale" style="width:100%;font-size:.78rem">`
+    :`<div class="row"><button class="btn pri" id="po-crea" type="button"${gg?'':' disabled'}>Crea il portale</button></div>${gg?'':nota('Disponibile con l\'account Google collegato (non con i dati dimostrativi).')}`}
+    <h3>Lettura dalla pagina</h3>
+    <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Resta su questo dispositivo ed entra nel link.</small></div>
+    <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <div class="fld"><label for="po-pin">Codice da 4 a 6 cifre</label><input type="text" id="po-pin" inputmode="numeric" maxlength="6" value="${esc(P.pin)}" placeholder="nessuno" autocomplete="off"><small class="mut" style="font-size:.76rem">Chiesto una volta sola su ogni telefono. Protezione debole: utile solo contro chi vede il link ma non il codice; invialo in un messaggio separato.</small></div>`;
+  if(coll)b.classList.add('coll');try{const h=b.querySelector(':scope>h2');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!coll))}catch(e){}}
+function portImpInit(){const b=document.getElementById('i-portale');if(!b||b.dataset.on)return;b.dataset.on='1';
+  b.addEventListener('click',async e=>{const x=e.target.closest('button');if(!x)return;
+    if(x.id==='po-crea'){x.disabled=true;if(await portaleCrea()){await portaleCopia()}rendiPortaleImp()}
+    else if(x.id==='po-copia')portaleCopia();
+    else if(x.id==='po-agg'){x.disabled=true;const r=await portaleAggiorna(true);toast(r==='scritto'?'Portale aggiornato.':'Aggiornamento del portale non riuscito.');rendiPortaleImp()}
+    else if(x.id==='po-nuovo'){if(await portaleNuovoLink())await portaleCopia();rendiPortaleImp()}
+    else if(x.id==='po-elim')portaleElimina()});
+  b.addEventListener('change',async e=>{const t=e.target,P=portImp();
+    if(t.id==='po-api'){S.impost.google=Object.assign({},S.impost.google,{apiKey:t.value.trim()});salvaImp(false);rendiPortaleImp();if(P.fid)toast('Chiave salvata: copia di nuovo il link e invialo nel gruppo.')}
+    else if(t.id==='po-url'){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('L\'indirizzo deve iniziare con https://');t.value=P.url;return}P.url=v;salvaImp(false);rendiPortaleImp();if(P.fid)toast('Indirizzo salvato: copia di nuovo il link e invialo nel gruppo.')}
+    else if(t.id==='po-pin'){const v=t.value.trim();if(v&&!/^\d{4,6}$/.test(v)){toast('Il codice deve avere da 4 a 6 cifre.');t.value=P.pin;return}if(v===P.pin)return;P.pin=v;salvaImp(false);
+      if(P.fid){const r=await portaleAggiorna(true);toast(r==='scritto'?(v?'Codice impostato: comunicalo ai fratelli.':'Codice tolto.'):'Codice salvato, ma il portale non è stato aggiornato: riprova con «Aggiorna ora».')}rendiPortaleImp()}})}
+/* Agganci per i test (tests/portale.js). */
+Object.assign(window.__tesseract,{ymd,nomeC,datiFile,eliminaEvento,portaleDati,portImpronta,portCifra,portDecifra,portaleCrea,portaleAggiorna,portaleLink,portaleProgramma,portalePronto,portaleNuovoLink,portaleElimina,portSt,portImp,portDaFare,portLuogo,portPagina,rendiPortaleImp,portImpInit,LINK_PORTALE,PORT_FILE});
 })();
 </script>
 </body>

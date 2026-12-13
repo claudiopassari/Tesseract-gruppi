@@ -43,7 +43,7 @@ function driveCrea(nome,testo,padre,mime){mime=mime||'application/json';const b=
 const driveScrivi=(id,testo)=>api(`${UPL}/${id}?uploadType=media&fields=modifiedTime`,{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:testo});
 async function cartellaFiglia(padre,nome){const l=await driveLista(`name='${qEsc(nome)}' and mimeType='${MIME_F}' and '${padre}' in parents and trashed=false`,'id,name');if(l.length)return l[0].id;
   const r=await api(`${DRV}?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nome,mimeType:MIME_F,parents:padre==='root'?undefined:[padre]})});return r.id}
-const DEF_CART={dati:'Tesseract/SAVE',backup:'Tesseract/Backup',export:'Tesseract/Esportazioni'},CC={};
+const DEF_CART={dati:'Tesseract/SAVE',backup:'Tesseract/Backup',export:'Tesseract/Esportazioni',portale:'Tesseract/Portale'},CC={};
 let _rp=Promise.resolve();
 function risolviPercorso(txt){const p=_rp.then(async()=>{let id='root';for(const seg of String(txt).split('/').map(s=>s.trim()).filter(Boolean))id=await cartellaFiglia(id,seg);return id});_rp=p.catch(()=>{});return p}
 async function cartella(tipo){const d=S.impost.drive;if(d[tipo])return d[tipo].id;if(!CC[tipo])CC[tipo]=risolviPercorso(DEF_CART[tipo]).catch(e=>{delete CC[tipo];throw e});return CC[tipo]}

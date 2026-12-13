@@ -172,5 +172,11 @@ esegui(c, async browser => {
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });
   ok(v === 0, 'sorteggio sui dati convertiti: integrità');
+  // v0.71: impostazioni del dispositivo salvate da una versione precedente (senza cartella né impostazioni del portale).
+  await page.evaluate(() => localStorage.setItem('tesseract.impost', JSON.stringify({ comunita: 'X', drive: { dati: { id: 'D1', nome: 'Mie/Dati' }, backup: null, export: null }, google: { clientId: '', apiKey: '', appId: '' } })));
+  await page.reload();
+  await page.waitForFunction(() => window.__tesseract);
+  const im = await page.evaluate(() => { const S = window.__tesseract.S; return { d: S.impost.drive, p: S.impost.portale }; });
+  ok(im.d.dati.id === 'D1' && im.d.portale === null && im.p && im.p.fid === '' && im.p.pin === '', 'impostazioni del dispositivo precedenti alla v0.71: cartella e portale predefiniti ' + JSON.stringify(im));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

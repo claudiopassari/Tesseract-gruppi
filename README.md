@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.69.5** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.71** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.71
+
+**Portale dei fratelli, lato Tesseract.** Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account né installazioni. La pagina che lo apre (`portale.html`) arriva con la v0.71.1.
+- Impostazioni → «Portale dei fratelli»: «Crea il portale» scrive su Drive il file `TesserACT_Portale.json` nella cartella `Tesseract/Portale` (modificabile in «File e salvataggi», come dati e backup), lo rende leggibile a chi ha il link e copia il link.
+- Contenuto: incontri da oggi a 6 mesi (Eucaristia, Parola, eventi inseriti in Tesseract), tutti i gruppi con i soli nomi, il referente e il luogo se è tra i luoghi della comunità. Mai telefoni, email, indirizzi, figli, compleanni o descrizioni; un luogo scritto a mano non entra.
+- Il file è cifrato nel browser con una chiave contenuta nel link, dopo il `#`: senza il link è illeggibile. «Nuovo link…» cambia chiave e file e rende inutile il link precedente. Limite: chi ha il link legge tutto.
+- Codice di accesso facoltativo da 4 a 6 cifre, chiesto una volta su ogni telefono: protezione debole, utile solo contro chi vede il link ma non il codice.
+- Aggiornamento automatico dopo ogni pubblicazione, spostamento o eliminazione di un evento e all'accesso; si scrive solo se il contenuto è cambiato. Voce in «Da fare» se la scrittura non riesce o se il file, sparito da Drive, è stato ricreato con un nuovo link.
+- Lettura dalla pagina: serve una chiave API di Google (progetto di Tesseract, limitata all'API Drive e all'indirizzo della pagina), inserita nella card e inclusa nel link. Impostazioni del portale solo su questo dispositivo, non nel file dati: un solo account pubblica il portale di una comunità.
 
 ## Novità della v0.69.5
 
