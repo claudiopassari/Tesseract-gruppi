@@ -90,5 +90,42 @@ esegui(c, async browser => {
   ok(sm2 === 1, 'telefono, Elenco: in vista Compatta i selettori stanno su una riga (' + sm2 + ')');
   await T(() => document.querySelector('#f-prs [data-v="base"]').click());
 
+  // 8. Elenco con la comunità di 70 fratelli (v0.69.3)
+  await T(() => { window.__tesseract.caricaDemo(true); window.__tesseract.mostra('fratelli'); });
+  await T(() => document.querySelector('#f-vis [data-v="fig"]').click());
+  await page.waitForTimeout(150);
+  const tf = await T(() => { const b = document.querySelector('#f-tab'), t = b.querySelector('table.fig'); return { sw: b.scrollWidth, cw: b.clientWidth, gen: getComputedStyle(t.querySelector('td:nth-child(5)')).display }; });
+  ok(tf.sw <= tf.cw + 1 && tf.gen === 'none', 'telefono, vista Figli: senza scorrimento laterale, senza la colonna Genitori ' + JSON.stringify(tf));
+  await T(() => { document.querySelector('#f-vis [data-v="fam"]').click(); document.querySelector('#f-prs [data-v="comp"]').click(); });
+  await page.waitForTimeout(150);
+  const rb = await T(() => { const r = [...document.querySelectorAll('#f-tab .mk .cpr')].filter(x => x.querySelector('.rbr'));
+    return { n: r.length, dentro: r.every(x => x.scrollWidth <= x.clientWidth + 1) }; });
+  ok(rb.n > 0 && rb.dentro, 'telefono, Compatta: più ruoli in forma breve («+N») senza tagli ' + JSON.stringify(rb));
+  await T(() => document.querySelector('#f-prs [data-v="base"]').click());
+
+  for (const w of [1280, 1536, 1920]) {
+    await page.setViewportSize({ width: w, height: 864 });
+    await T(() => { window.__tesseract.mostra('fratelli'); document.querySelector('#f-vis [data-v="fam"]').click(); });
+    await page.waitForTimeout(200);
+    const tb = await T(() => { const y = id => Math.round(document.getElementById(id).getBoundingClientRect().top);
+      return { q: Math.round(document.getElementById('f-q').getBoundingClientRect().width), ur: y('f-undo') === y('f-redo') };});
+    ok(tb.q >= 200 && tb.ur, `${w} px: ricerca larga almeno 200 px, Annulla e Ripeti sulla stessa riga ` + JSON.stringify(tb));
+  }
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await T(() => { const t = document.getElementById('f-figli'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); });
+  await page.waitForTimeout(150);
+  const rc = await T(() => { const cs = [...document.querySelectorAll('#f-tab td[data-c="ruoli"] .rcb')];
+    const spezzati = cs.filter(c => [...c.querySelectorAll('.rgp')].some(g => new Set([...g.children].map(x => Math.round(x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2))).size > 1)).length;
+    return { n: cs.length, spezzati, r2: cs.filter(c => c.classList.contains('r2')).length,
+      esc: document.querySelector('#f-tab th[data-k="escludi"] .ht').scrollWidth <= document.querySelector('#f-tab th[data-k="escludi"] .ht').clientWidth + 1 }; });
+  ok(rc.n > 20 && rc.spezzati === 0 && rc.r2 > 0, 'Ruoli: simbolo e targhette di ogni fratello sempre insieme; coppie con molti ruoli su due righe ' + JSON.stringify(rc));
+  ok(rc.esc, 'intestazione «Escluso» intera');
+  await T(() => { document.getElementById('f-figli').click(); document.querySelector('#f-vis [data-v="fig"]').click(); });
+  await page.waitForTimeout(150);
+  const fg = await T(() => { const b = document.querySelector('#f-tab'), t = b.querySelector('table.fig'), e = [...t.querySelectorAll('td[data-c="eta"]')];
+    return { tw: Math.round(t.getBoundingClientRect().width), cw: b.clientWidth, cella: e.every(x => getComputedStyle(x).display === 'table-cell') }; });
+  ok(fg.cella, 'vista Figli: la cella Età resta una cella anche vuota ' + JSON.stringify(fg));
+  await T(() => document.querySelector('#f-vis [data-v="fam"]').click());
+
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

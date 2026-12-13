@@ -376,7 +376,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .mk .cpi .tgl{width:1.7rem;height:1.7rem}
 .tgl.part{outline:1px dashed var(--acc,currentColor);outline-offset:-2px;border-radius:6px}
 @media(max-width:560px){
-  .mk{grid-template-rows:1.7rem 1.7rem;column-gap:.1rem;grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) minmax(0,.75fr) 1.9rem repeat(6,minmax(1.05rem,1.25rem))}
+  .mk{grid-template-rows:1.7rem 1.7rem;column-gap:.1rem;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(4.3rem,.8fr) 1.9rem repeat(6,minmax(1.05rem,1.25rem))}
   .mk .cpe{display:none}.mk .cpr{grid-column:3}.mk .cpf{grid-column:4}
   .mk .s1{grid-column:5}.mk .s2{grid-column:6}.mk .s3{grid-column:7}.mk .s4{grid-column:8}.mk .s5{grid-column:9}.mk .s6{grid-column:10}
   .mk .cpc{font-size:.9rem}.mk .cpn{font-size:.85rem}

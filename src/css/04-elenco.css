@@ -58,6 +58,8 @@ body.compatta .ft td{padding:.05rem .4rem}
 }
 #f-r1{position:relative;flex-wrap:nowrap}
 #f-r1 .srch{flex:1 1 8rem;min-width:0}
+@media (min-width:1001px){#f-r1 .srch{flex:1 1 16rem;min-width:13rem}}
+@media (min-width:1001px) and (max-width:2100px){#f-pan .bl{display:none}}   /* v0.69.3: «Scheda» solo con l'icona, per lasciare spazio alla ricerca */   /* v0.69.3: la ricerca non si riduce a poche lettere; se non c'è posto, i selettori vanno sulla riga sotto */
 #f-r1>.btn{flex:none}
 .amenu .bl{display:inline!important}
 .ftb{display:block}
@@ -123,3 +125,17 @@ body.compatta .ft td{padding:.05rem .4rem}
 .ft tr.fgl .fgn::before{content:"\21b3";position:absolute;left:0;opacity:.6}
 .ft tr.fgl td.rn{position:sticky}
 .ft.fig{table-layout:fixed}
+
+/* v0.69.3: ruoli nella cella, un gruppo indivisibile per persona; coppia con tre o più ruoli su due righe */
+.rcb .rgp{display:inline-flex;align-items:center;gap:.15rem;white-space:nowrap}
+.rcb.r2{flex-direction:column;align-items:flex-start;justify-content:center;gap:.15rem}
+/* v0.69.3: vista Figli al telefono: senza la colonna Genitori, le altre in proporzione (niente scorrimento di lato) */
+@media (max-width:760px){
+.ft.fig{min-width:0!important;width:100%!important}
+.ft.fig col:nth-child(1){width:30%!important}.ft.fig col:nth-child(2){width:28%!important}.ft.fig col:nth-child(3){width:28%!important}.ft.fig col:nth-child(4){width:14%!important}
+.ft.fig col:nth-child(5),.ft.fig th:nth-child(5),.ft.fig td:nth-child(5){display:none}
+.ft.fig td{padding:.45rem .5rem}
+}
+.mk .cpr .rbr{display:none}
+.bd.piu{background:var(--surf2);color:var(--ink);border:1px solid var(--bd)}
+@media (max-width:760px){.mk .cpr .rbr{display:inline-flex;gap:.15rem}.mk .cpr .rbr~*,.mk .cpr .rtu:has(+.rbr){display:none}}
