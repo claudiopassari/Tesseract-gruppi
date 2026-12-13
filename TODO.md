@@ -8,6 +8,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
 | **(da definire)** | Cruscotto: specifica da discutere con l'utente prima della v0.69 (sessione 6). | — |
+| **v0.68.6 (proposta)** | Telefono: «Chi manca alla chiusura del ciclo» visibile senza aprire i Parametri (riga «Ciclo NN% · mancano N» sotto il selettore del tipo, Gruppo unico e Serie). In attesa del «procedi». | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -357,6 +358,10 @@ Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, p
 - Dati dimostrativi: indirizzi `@example.com` su alcune persone. Nessun indirizzo reale nei test.
 - Test: file vecchio senza email → valore vuoto (`compatibilita.js`); due utenti che modificano le email dei due coniugi nello stesso intervallo (`sincronizzazione.js`); importazione con colonna Email; normalizzazione.
 - Rilascio: `SW_VER` 0.49 e `SW_DATA`, sezione «Novità della v0.49» nel README.
+
+## Note per il cruscotto (sessione 6)
+
+- Promemoria degli eventi: li gestisce Google Calendar, con il promemoria predefinito del calendario (un'ora prima) applicato a ogni evento inserito, anche da Tesseract. Tesseract non scrive promemoria propri: il cruscotto non deve duplicarli.
 
 ## Rimandato
 
