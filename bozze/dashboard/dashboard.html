@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="scuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bozze della Dashboard (solo dati fittizi)</title>
+<style>
+/* Colori del tema «scuro» e del tema chiaro di Tesseract; nessun colore nuovo. */
+:root{--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#6c6859;--bd:#e5e1d4;--acc:#7a1f2b;--accs:#f3e4e2;--oro:#c9a64b;--ok:#3f7a3a;
+--g0:#4b6b3a;--g1:#3a4fb0;--g2:#8f2b35;--g3:#b8962c;--g4:#6f7080;--g6:#7d4e9e;--warn:#b0701c;--sh:0 1px 2px rgba(30,28,23,.06),0 10px 30px rgba(30,28,23,.06)}
+html[data-tema="scuro"]{--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;--acc:#a03545;--accs:#3a2226;--oro:#d4af37;--ok:#6fae80;
+--g0:#3f7a55;--g1:#5f6fc0;--g2:#a03545;--g3:#b8962c;--g4:#80838c;--g6:#7e5aa3;--warn:#d89a45;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg{display:block}
+.i{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pg{padding:16px;max-width:1280px}
+.pg.tel{max-width:390px;padding:12px}
+h1{font-size:1.5rem;margin:0}.sub{color:var(--mut);font-size:.85rem;margin:2px 0 14px}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;box-shadow:var(--sh)}
+.card h2{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px;font-weight:700}
+.card h2 .go{margin-left:auto;color:var(--mut);display:flex;align-items:center;gap:2px;font-weight:500;letter-spacing:0;text-transform:none;font-size:.78rem}
+.lnk{cursor:pointer;transition:border-color .15s}.lnk:hover{border-color:var(--oro)}
+.big{font-size:2.1rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+.mut{color:var(--mut)}.sm{font-size:.8rem}.xs{font-size:.72rem}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.kpi{display:flex;gap:12px;align-items:center}
+.kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surf2);color:var(--oro);border:1px solid var(--bd)}
+.kpi .ic .i{width:1.35rem;height:1.35rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--surf);font-size:.82rem;cursor:pointer}
+.chip.red{border-color:var(--acc);background:var(--accs);color:var(--ink)}.chip.red .i{color:#e0675e}
+.chip.amb .i{color:var(--warn)}.chip.ok .i{color:var(--ok)}
+.chip b{font-weight:700}
+.row{display:flex;align-items:center;gap:10px}
+.bar{height:8px;border-radius:99px;background:var(--surf2);overflow:hidden;border:1px solid var(--bd)}
+.bar i{display:block;height:100%;background:var(--oro)}
+.rk{display:grid;grid-template-columns:7.2rem 1fr 2.6rem;gap:8px;align-items:center;font-size:.8rem;margin:5px 0}
+.rk .n{text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:9px;padding:2px;background:var(--surf2);gap:2px}
+.seg span{padding:3px 11px;border-radius:7px;font-size:.78rem;color:var(--mut);font-weight:600}
+.seg span.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--mut);align-items:center}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tl{display:grid;grid-template-columns:5.6rem repeat(13,1fr);gap:4px 3px;align-items:center;font-size:.72rem}
+.tl .rl{color:var(--mut);font-weight:600;font-size:.74rem}
+.tl .wk{text-align:center;color:var(--mut)}
+.tl .mo{grid-column:span 4;text-align:left;font-weight:700;color:var(--ink);border-left:1px solid var(--bd);padding-left:4px;font-size:.74rem}
+.cell{height:22px;display:grid;place-items:center;border-radius:6px}
+.dot{width:14px;height:14px;border-radius:50%}
+.dot.pub{background:var(--g0)}.dot.sor{background:var(--g1)}.dot.pro{border:2px dashed var(--g4)}.dot.no{border:2px solid var(--acc);background:var(--accs)}
+.dot.man{background:var(--g6);border-radius:4px}.dot.fes{background:var(--oro);border-radius:3px;transform:rotate(45deg);width:11px;height:11px}
+.dot.cmp{background:var(--g3);width:auto;height:auto;border-radius:99px;color:#1b1a14;font-weight:700;font-size:.66rem;padding:1px 7px}
+.list .it{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.84rem}
+.list .it:last-child{border:0}.list .it .r{margin-left:auto;color:var(--mut);font-size:.78rem}
+.tag{font-size:.68rem;padding:1px 7px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.prev{background:var(--accs);color:var(--ink);border-color:transparent}
+.sl{display:grid;grid-template-columns:9rem 1fr 3.4rem;gap:10px;align-items:center;font-size:.8rem;margin:6px 0}
+.sl .tr{height:4px;background:var(--bd);border-radius:9px;position:relative}.sl .tr i{position:absolute;left:0;top:0;height:4px;background:var(--oro);border-radius:9px}
+.sl .tr b{position:absolute;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--oro);margin-left:-7px;border:2px solid var(--surf)}
+.etichetta{position:absolute;top:-12px;left:6px;background:var(--acc);color:#fff;font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:99px;letter-spacing:.04em;z-index:2}
+.fig{position:relative;margin-bottom:26px}
+.cap{font-size:.76rem;color:var(--mut);margin-top:8px}
+.main2{display:grid;grid-template-columns:1fr 330px;gap:12px}
+.col{display:grid;gap:12px;align-content:start}
+.nota{font-size:.74rem;color:var(--mut);border-top:1px dashed var(--bd);margin-top:10px;padding-top:8px}
+.ph{display:flex;gap:8px;overflow:hidden}
+.mini{flex:1;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--surf2)}
+.mini b{font-size:1.25rem;display:block;line-height:1.1}
+.tel .grid.g4{grid-template-columns:1fr 1fr}
+.tel .main2{grid-template-columns:1fr}
+.tel .g2,.tel .g3{grid-template-columns:1fr}
+.tel .tl{display:none}
+.tel .card{padding:12px 13px}
+.tel .rk{grid-template-columns:6rem 1fr 2.4rem}
+.hide{display:none}
+.vw{display:none}.vw.on{display:block}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.4 5 5.3"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="child" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 1.5 2 2 3.5 2s2.5-.5 3.5-2"/><path d="M9 10h.01M15 10h.01"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="cyc" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+<symbol id="cake" viewBox="0 0 24 24"><path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M12 11V7M12 7c-1 0-1.5-1-1.5-1.8S12 3 12 3s1.5 1.4 1.5 2.2S13 7 12 7z"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.1"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></symbol>
+<symbol id="disk" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="merge" viewBox="0 0 24 24"><path d="M6 4v6a4 4 0 0 0 4 4h4M18 4v6M18 20v-6M14 14h4"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v3"/></symbol>
+</defs></svg>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const ic=(n,c)=>`<svg class="i ${c||''}"><use href="#${n}"/></svg>`;
+const go=t=>`<span class="go">${t||'Apri'} ${ic('chev')}</span>`;
+/* ---------- dati fittizi ---------- */
+const UN=['Barbieri','Bruno','Colombo','Costa','Ferrari','Fontana','Gallo','Leone','Marino','Moretti','Ricci','Santoro'];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const T12=12,R=.5;
+const Wf=(ages,r)=>ages.slice().sort((a,b)=>a-b).reduce((s,d,k)=>s+Math.pow(r,k)*Math.pow(2,-d/T12),0);
+const M=UN.map(()=>UN.map(()=>null));
+for(let a=0;a<UN.length;a++)for(let b=a+1;b<UN.length;b++){const n=Math.floor(rnd()*rnd()*7);const ages=[];for(let k=0;k<n;k++)ages.push(Math.round(rnd()*34*10)/10+.5);
+  const o={n,ages,u:n?Math.min(...ages):null,w:n?Wf(ages,R):0};M[a][b]=o;M[b][a]=o}
+M[10][11]={n:0,ages:[],u:null,w:0};M[11][10]=M[10][11];
+M[7][6]={n:1,ages:[31],u:31,w:Wf([31],R)};M[6][7]=M[7][6];
+const sfumaN=n=>n===0?'transparent':`color-mix(in srgb,var(--oro) ${Math.min(95,18+n*15)}%,var(--surf))`;
+const sfumaW=w=>w===0?'transparent':`color-mix(in srgb,var(--oro) ${Math.min(95,12+w*70)}%,var(--surf))`;
+function heat(mode,cs,withNum){const n=UN.length,c=cs||30,L=62;let s=`<svg width="${L+n*c+4}" height="${L+n*c+4}" font-size="${c>26?11:9}" font-family="inherit">`;
+  UN.forEach((u,i)=>{s+=`<text x="${L+i*c+c/2}" y="${L-6}" fill="var(--mut)" text-anchor="start" transform="rotate(-50 ${L+i*c+c/2} ${L-6})">${u.slice(0,7)}</text><text x="${L-6}" y="${L+i*c+c/2+4}" fill="var(--mut)" text-anchor="end">${u.slice(0,8)}</text>`});
+  for(let a=0;a<n;a++)for(let b=0;b<n;b++){const x=L+b*c,y=L+a*c;
+    if(a===b){s+=`<rect x="${x+1}" y="${y+1}" width="${c-2}" height="${c-2}" rx="4" fill="var(--surf2)"/>`;continue}
+    const o=M[a][b],v=mode==='n'?o.n:o.w,zero=o.n===0;
+    s+=`<rect x="${x+1}" y="${y+1}" width="${c-2}" height="${c-2}" rx="4" fill="${mode==='n'?sfumaN(o.n):sfumaW(o.w)}" ${zero?'stroke="var(--acc)" stroke-dasharray="3 2" stroke-width="1.4"':'stroke="var(--bd)"'}/>`;
+    if(withNum)s+=`<text x="${x+c/2}" y="${y+c/2+4}" text-anchor="middle" fill="${zero?'var(--acc)':'var(--ink)'}" font-weight="600">${zero?'·':(mode==='n'?o.n:o.w.toFixed(1))}</text>`}
+  return s+'</svg>'}
+function donut(p,sz,col,txt){const r=sz/2-8,C=2*Math.PI*r;return `<svg width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--bd)" stroke-width="9"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col||'var(--oro)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--ink)" font-weight="700" font-size="${sz/4.4}">${txt||p+'%'}</text></svg>`}
+function bars(items,max,col){return items.map(([l,v,c])=>`<div class="rk"><span>${l}</span><div class="bar"><i style="width:${Math.max(2,v/max*100)}%;background:${c||col||'var(--oro)'}"></i></div><span class="n">${v}</span></div>`).join('')}
+function hist(vals,labs,h){const mx=Math.max(...vals),w=26,g=6;return `<svg width="${vals.length*(w+g)}" height="${h+18}">${vals.map((v,i)=>`<rect x="${i*(w+g)}" y="${h-v/mx*h}" width="${w}" height="${v/mx*h}" rx="4" fill="var(--g1)" opacity=".85"/><text x="${i*(w+g)+w/2}" y="${h+13}" text-anchor="middle" font-size="9.5" fill="var(--mut)">${labs[i]}</text><text x="${i*(w+g)+w/2}" y="${h-v/mx*h-3}" text-anchor="middle" font-size="9.5" fill="var(--ink)">${v}</text>`).join('')}</svg>`}
+/* ---------- riquadri ---------- */
+const DAFARE=(tel)=>`<div class="chips">
+ <span class="chip red">${ic('alert')}<span><b>Parola di martedì 22 dic</b> senza gruppo · tra 9 giorni</span></span>
+ <span class="chip amb">${ic('cake')}<span><b>3</b> compleanni questa settimana</span></span>
+ <span class="chip amb">${ic('clip')}<span><b>9</b> dati da completare</span></span>
+ <span class="chip amb">${ic('merge')}<span><b>2</b> contatti da unire</span></span>
+ <span class="chip">${ic('mail')}<span><b>4</b> risposte da importare</span></span>
+ <span class="chip ok">${ic('disk')}<span>Salvato su Drive · backup 3 giorni fa</span></span></div>`;
+const COMUNITA=`<div class="grid g4">
+ <div class="card lnk"><h2>Fratelli ${go('Elenco')}</h2><div class="kpi"><div class="ic">${ic('users')}</div><div><div class="big">60</div><div class="mut sm">attivi · 2 non più attivi</div></div></div></div>
+ <div class="card lnk"><h2>Famiglie ${go('Elenco')}</h2><div class="kpi"><div class="ic">${ic('home')}</div><div><div class="big">35</div><div class="mut sm">25 coppie · 10 singoli</div></div></div></div>
+ <div class="card lnk"><h2>Figli ${go('Elenco')}</h2><div class="kpi"><div class="ic">${ic('child')}</div><div><div class="big">31</div><div class="mut sm">in 17 famiglie · 9 sotto i 10 anni</div></div></div></div>
+ <div class="card lnk"><h2>Dati ${go('Completezza')}</h2><div class="kpi">${donut(87,62,'var(--ok)')}<div><div class="big" style="font-size:1.5rem">9 voci</div><div class="mut sm">da completare</div></div></div></div></div>`;
+const CAL=(tel)=>{const wk=['14','21','28','4','11','18','25','1','8','15','22','1','8'];
+ const EU=['pub','pub','sor','pro','pro',0,0,0,0,0,0,0,0],PA=['pub',0,'pro','pro','pro',0,0,0,0,0,0,0,0].map((v,i)=>i===1?'no':v);
+ const MAN=[1,0,0,1,0,0,0,0,1,0,0,0,1],FES=[0,1,1,1,0,0,0,0,1,0,0,0,0],CMP=[3,1,2,2,1,2,0,1,2,1,2,1,0];
+ const row=(l,f)=>`<div class="rl">${l}</div>`+wk.map((_,i)=>`<div class="cell">${f(i)}</div>`).join('');
+ return `<div class="tl"><div></div><div class="mo">Dicembre 2026</div><div class="mo" style="grid-column:span 4">Gennaio 2027</div><div class="mo" style="grid-column:span 4">Febbraio</div><div class="mo" style="grid-column:span 3">Marzo</div>
+ <div class="rl">Settimana</div>${wk.map(w=>`<div class="wk">${w}</div>`).join('')}
+ ${row('Eucaristia',i=>EU[i]?`<span class="dot ${EU[i]}"></span>`:`<span class="dot" style="opacity:.0"></span>`)}
+ ${row('Parola',i=>PA[i]?`<span class="dot ${PA[i]}"></span>`:'')}
+ ${row('Altri eventi',i=>MAN[i]?'<span class="dot man"></span>':'')}
+ ${row('Festività',i=>FES[i]?'<span class="dot fes"></span>':'')}
+ ${row('Compleanni',i=>CMP[i]?`<span class="dot cmp">${CMP[i]}</span>`:'')}</div>
+ <div class="legend" style="margin-top:12px"><span><i style="background:var(--g0)"></i>Pubblicato</span><span><i style="background:var(--g1)"></i>Sorteggiato, da pubblicare</span><span><i style="border:2px dashed var(--g4)"></i>In calendario, da sorteggiare</span><span><i style="border:2px solid var(--acc);background:var(--accs)"></i>Manca</span><span><i style="background:var(--g6)"></i>Evento manuale</span></div>`};
+const CAL_CARD=(tel)=>`<div class="card lnk"><h2>${ic('cal')} Programmazione · prossimi 3 mesi ${go('Calendario')}</h2>
+ <div class="row" style="gap:20px;margin-bottom:12px;flex-wrap:wrap"><div><span class="big" style="font-size:1.6rem">5</span><span class="mut sm"> Eucaristie su 13</span></div><div><span class="big" style="font-size:1.6rem">4</span><span class="mut sm"> Parole su 13</span></div><div class="mut sm" style="flex:1;min-width:150px">Programmato fino al <b style="color:var(--ink)">19 gennaio</b>: <b style="color:var(--warn)">5 settimane su 13</b></div></div>
+ ${tel?`<div class="list"><div class="it">${ic('cal')}<span>Sab 19 dic · Eucaristia</span><span class="tag">pubblicato</span></div><div class="it">${ic('cal')}<span>Mar 22 dic · Parola</span><span class="tag warn">manca</span></div><div class="it">${ic('cal')}<span>Sab 26 dic · Eucaristia</span><span class="tag">pubblicato</span></div><div class="it">${ic('cal')}<span>Sab 2 gen · Eucaristia</span><span class="tag prev">da pubblicare</span></div></div>`:CAL()}</div>`;
+const CICLO=`<div class="card lnk"><h2>${ic('cyc')} Ciclo di preparazione ${go('Chi manca')}</h2>
+ <div class="row" style="gap:16px;align-items:center">${donut(67,92,'var(--oro)')}<div style="flex:1"><div class="sm"><b>36</b> fratelli già preparati su 54</div><div class="sm"><b>18</b> fratelli mancano · <b>12</b> bigliettini</div><div class="mut xs" style="margin-top:4px">Ciclo n. 14 · durata media dei cicli 11 settimane</div></div></div>
+ <div style="margin:12px 0 6px" class="sm"><b>3 gruppi</b> da programmare <span class="mut">(18 fratelli ÷ 7 per gruppo)</span></div>
+ <div class="row" style="gap:6px"><span class="dot pro" style="width:22px;height:22px"></span><span class="dot pro" style="width:22px;height:22px"></span><span class="dot no" style="width:22px;height:22px"></span><span class="mut sm" style="margin-left:6px">2 date già in calendario · <b style="color:var(--warn)">1 da programmare</b></span></div>
+ <div class="nota">Chiusura del ciclo stimata: <b style="color:var(--ink)">circa il 16 gennaio 2027</b> (stima: dipende dalle esclusioni e dalle coppie)</div></div>`;
+const FASCE=`<div class="sm" style="margin:2px 0 6px"><b>595</b> coppie di famiglie · periodo: <b>3 anni</b></div>${bars([['Mai insieme',340,'var(--acc)'],['Una volta',150],['Due volte',62],['3–4 volte',33],['5 o più',10]],340)}`;
+const GRAD=`<div class="list"><div class="it"><b>Ricci</b> · <b>Santoro</b><span class="r">mai insieme</span></div><div class="it"><b>Gallo</b> · <b>Leone</b><span class="r">1 volta, 31 mesi fa</span></div><div class="it"><b>Costa</b> · <b>Moretti</b><span class="r">mai insieme</span></div><div class="it"><b>Bruno</b> · <b>Marino</b><span class="r">2 volte, ultima 26 mesi fa</span></div></div>`;
+const ASSOC=(tel)=>`<div class="card lnk"><h2>${ic('grid')} Associazioni ${go('Tabella completa')}</h2>${tel?'':`<div class="row" style="margin-bottom:10px"><div class="seg"><span class="on">Volte</span><span>Peso nel tempo</span></div><span class="mut xs">periodo 3 anni</span></div>`}
+ <div class="grid ${tel?'':'g2'}" style="gap:16px"><div>${FASCE}</div><div><div class="xs mut" style="margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Da abbinare per primi</div>${GRAD}</div></div></div>`;
+const FREQ=`<div class="card lnk"><h2>${ic('users')} Frequenza delle famiglie ${go('Dettaglio')}</h2>
+ <div class="xs mut" style="margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Hanno preparato più spesso (12 mesi)</div>${bars([['Rossi',9],['Ferrari',8],['Colombo',7]],9,'var(--g0)')}
+ <div class="xs mut" style="margin:10px 0 4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Da più tempo senza preparare</div>${bars([['Leone',19,'var(--acc)'],['Costa',16,'var(--acc)'],['Gallo',14,'var(--warn)']],19)}<div class="xs mut">mesi dall'ultima preparazione · soglia di avviso 12 mesi</div></div>`;
+const COMPL=`<div class="card lnk"><h2>${ic('cake')} Compleanni · 30 giorni ${go('Calendario')}</h2><div class="list"><div class="it"><span class="tag warn">oggi</span><b>Marta</b><span class="r">34 anni</span></div><div class="it"><span class="tag">17 dic</span><b>Giorgio</b><span class="r">58 anni</span></div><div class="it"><span class="tag">20 dic</span><b>Luca</b> · figlio<span class="r">9 anni</span></div><div class="it"><span class="tag">3 gen</span><b>Chiara</b><span class="r">49 anni</span></div></div><div class="xs mut" style="margin-top:6px">Pubblicati nel calendario della comunità: sì</div></div>`;
+const ETA=`<div class="card lnk"><h2>${ic('users')} Chi siamo ${go('Elenco')}</h2><div class="xs mut" style="margin-bottom:4px">Età dei fratelli e dei figli</div>${hist([14,11,8,9,13,12,9,4],['0–9','10–19','20–29','30–39','40–49','50–59','60–69','70+'],64)}
+ <div class="xs mut" style="margin:10px 0 2px">Ruoli</div><div class="chips" style="gap:6px"><span class="tag">Cantori <b>11</b></span><span class="tag">Lettori <b>9</b></span><span class="tag">Ostiari <b>6</b></span><span class="tag">Responsabili <b>4</b></span><span class="tag">Case <b>22</b></span><span class="tag">Auto <b>41</b></span></div></div>`;
+const SIST=`<div class="card"><h2>${ic('disk')} Sistema</h2><div class="list"><div class="it"><span>Versione</span><span class="r">v0.69</span></div><div class="it"><span>File</span><span class="r">Drive · sincronizzato 10:42</span></div><div class="it"><span>Ultimo backup</span><span class="r">3 giorni fa</span></div><div class="it"><span>Georeferenziazione</span><span class="r">58 su 60 indirizzi</span></div></div></div>`;
+/* dettaglio (pannello aperto dal riquadro Associazioni) */
+const DETTAGLIO=`<div class="card" style="max-width:1100px"><div class="row" style="margin-bottom:12px"><b style="font-size:1.1rem">${ic('grid')} Associazioni</b><span class="mut sm">solo lettura</span><span style="margin-left:auto" class="chip">× Chiudi</span></div>
+ <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><span class="on">Volte</span><span>Peso nel tempo</span></div><div class="seg"><span>Famiglie</span><span class="on">Famiglie</span></div>
+ <select style="background:var(--surf2);border:1px solid var(--bd);color:var(--ink);border-radius:8px;padding:5px 8px"><option>Periodo: 3 anni</option></select><div class="seg"><span class="on">Eucaristia e Parola</span><span>Solo Eucaristia</span><span>Solo Parola</span></div><div class="seg"><span class="on">Matrice</span><span>Fasce</span><span>Per fratello</span></div></div>
+ <div class="main2" style="grid-template-columns:auto 1fr;gap:20px"><div><div class="xs mut" style="margin-bottom:4px">Numero di volte nel periodo · tratteggio rosso = mai insieme</div>${heat('n',30,true)}</div>
+ <div><div class="xs mut" style="margin-bottom:4px">Peso nel tempo · più scuro = preparato più di recente o più spesso</div>${heat('w',30,true)}</div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card" style="box-shadow:none;background:var(--surf2)"><h2>Come si calcola il peso</h2>
+ <div class="sl"><span>Dimezzamento</span><div class="tr"><i style="width:33%"></i><b style="left:33%"></b></div><b>12 mesi</b></div>
+ <div class="sl"><span>Peso delle volte precedenti</span><div class="tr"><i style="width:50%"></i><b style="left:50%"></b></div><b>50%</b></div>
+ <div class="nota" style="border:0;margin:6px 0 0;padding:0">Una preparazione di 12 mesi fa vale la metà di una di oggi; le volte più vecchie dell'ultima contano per metà, e così via. Lo stesso peso orienta «Favorisci chi ha preparato meno insieme».</div></div>
+ <div class="card" style="box-shadow:none;background:var(--surf2)"><h2>Da abbinare per primi (peso più basso)</h2>${GRAD}<div class="xs mut" style="margin-top:6px">Storico disponibile dal 14/03/2023 · 4 eventi recuperati senza marcatura</div></div></div></div>`;
+/* ---------- pagine ---------- */
+const PAGINE={
+ a:`<div class="pg"><h1>Dashboard</h1><div class="sub">Comunità di prova · aggiornata alle 10:42</div>
+  <div style="margin-bottom:12px">${DAFARE()}</div><div style="margin-bottom:12px">${COMUNITA}</div>
+  <div style="margin-bottom:12px">${CAL_CARD()}</div>
+  <div class="grid g2" style="margin-bottom:12px">${CICLO}${ASSOC()}</div>
+  <div class="grid g3">${FREQ}${COMPL}${ETA}</div></div>`,
+ b:`<div class="pg"><h1>Dashboard</h1><div class="sub">Comunità di prova · aggiornata alle 10:42</div>
+  <div class="main2"><div class="col">${CAL_CARD()}<div class="grid g2">${CICLO}${FREQ}</div>${ASSOC()}</div>
+  <div class="col"><div class="card"><h2>Da fare adesso</h2><div class="chips" style="flex-direction:column;align-items:stretch">${DAFARE().replace('<div class="chips">','').replace(/<\/div>$/,'').replace(/chip/g,'chip" style="width:100%;border-radius:10px" data-x="1')}</div></div>
+  <div class="card lnk"><h2>Comunità ${go('Elenco')}</h2><div class="grid g2" style="gap:8px"><div class="mini"><span class="mut xs">Fratelli</span><b>60</b></div><div class="mini"><span class="mut xs">Famiglie</span><b>35</b></div><div class="mini"><span class="mut xs">Coppie</span><b>25</b></div><div class="mini"><span class="mut xs">Figli</span><b>31</b></div></div></div>
+  <div class="card lnk"><h2>Dati ${go('Completezza')}</h2><div class="kpi">${donut(87,70,'var(--ok)')}<div class="sm">9 voci da completare<br><span class="mut xs">3 gravi · 6 dubbi</span></div></div></div>${COMPL}${SIST}</div></div></div>`,
+ tel:`<div class="pg tel"><h1>Dashboard</h1><div class="sub">Comunità di prova · 10:42</div>
+  <div class="grid" style="gap:10px"><div class="card"><h2>Da fare adesso</h2><div class="chips" style="flex-direction:column;align-items:stretch">${DAFARE().replace('<div class="chips">','').replace(/<\/div>$/,'').replace(/class="chip/g,'style="border-radius:10px;width:100%" class="chip')}</div></div>
+  ${COMUNITA}${CAL_CARD(true)}${CICLO}${ASSOC(true)}${FREQ}${COMPL}${ETA}</div></div>`,
+ det:`<div class="pg">${DETTAGLIO}</div>`};
+const h=(location.hash||'#a').slice(1);
+if(h==='chiaro')document.documentElement.dataset.tema='chiaro';
+$('#app').innerHTML=PAGINE[h==='chiaro'?'a':h]||PAGINE.a;
+document.querySelectorAll('.tel .tl').forEach(e=>e.remove());
+</script>
+</body>
+</html>
