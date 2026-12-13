@@ -1,7 +1,7 @@
 // v0.62: georeferenziazione automatica in sottofondo (src/js/14-luoghi-geocodifica.js).
 // Nominatim e Photon sono simulati intercettando le richieste; nessuna connessione reale. Indirizzi inventati.
 'use strict';
-const { contatore, apri, esegui } = require('./lib');
+const { contatore, apri, esegui, versoElenco } = require('./lib');
 const c = contatore();
 
 // Servizio simulato. Nominatim: civico trovato, solo via, solo fuori Italia, nulla. Photon: civici vicini della stessa via.
@@ -57,6 +57,7 @@ esegui(c, async browser => {
   const { page, errori } = await apri(browser, 'index.html?demo', servizio);
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+  await versoElenco(page);
   const ev = (f, a) => page.evaluate(f, a);
   // I dati dimostrativi diventano «veri» per la prova; le famiglie con un solo nucleo per indirizzo.
   const fam = await ev(() => { const T = window.__tesseract; T.G.fitt = false; T.GQ.att = 120; return T.famiglie().map(f => f.ps.map(p => p.id)); });

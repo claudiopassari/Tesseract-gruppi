@@ -1,7 +1,7 @@
 /* ================= Navigazione, vista, tastiera ================= */
-const TAB=['fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
-const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
-function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
+const TAB=['dashboard','fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
+const TIT={dashboard:['Dashboard','La comunità a colpo d\'occhio'],fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
+function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='dashboard')dsRendi();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
 document.body.classList.toggle('avanz',false);
 let ixT=0;
 function aggCas(){const m=S.mode,b=$('#ix-'+m);if(!b||S.tab!=='sorteggio')return;let r;try{r=simula(m,400)}catch(e){return}
@@ -17,7 +17,8 @@ function mostra(t){
   if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   if(t==='abbinamenti')window.__abb.rendi();
-  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('psrt',t==='sorteggio');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
+  if(t==='dashboard')dsRendi();
+  $('#content').classList.toggle('fill',t!=='impostazioni'&&t!=='dashboard');$('#content').classList.toggle('psrt',t==='sorteggio');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
 let zoom=1;
@@ -34,7 +35,7 @@ $('#menu-vista').addEventListener('click',e=>{const b=e.target.closest('[data-cm
   }});
 $('#viewport').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:1/1.08))}},{passive:false});
 document.addEventListener('keydown',e=>{
-  const m={F2:'fratelli',F3:'mappa',F4:'sorteggio',F6:'calendario',F10:'abbinamenti',F8:'impostazioni'};
+  const m={F1:'dashboard',F2:'fratelli',F3:'mappa',F4:'sorteggio',F6:'calendario',F10:'abbinamenti',F8:'impostazioni'};
   if(m[e.key]){e.preventDefault();chiudiHost();mostra(m[e.key]);return}
   if(e.key==='F9'){e.preventDefault();if(S.tab==='sorteggio')sorteggia();return}
   if(e.key==='F7'){e.preventDefault();if(S.tab==='sorteggio')apriSostituisci();return}

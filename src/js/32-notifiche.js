@@ -26,6 +26,7 @@ function daFare(){const v=[];let G0,ok=true;try{G0=G;S.persone}catch(e){ok=false
     v.push({id:'compl',liv:n.grave||n.imp?'avv':'info',t:r.schede.length===1?'Dati incompleti: 1 scheda':'Dati incompleti: '+r.schede.length+' schede',d:'Per gravità: '+d+'.',b:'Apri',fn:apriCompletezza})}}
   try{const n=unValide().length;if(n)v.push({id:'unioni',liv:'avv',t:n===1?'Possibile doppione tra i contatti':n+' possibili doppioni tra i contatti',d:'Il programma propone, decidi tu: confronta i dati e scegli se unire le schede.',b:'Esamina',fn:unApri})}catch(e){}
   try{const x=compDaFare();if(x)v.push(x)}catch(e){}
+  try{dsDaFare().forEach(x=>v.push(x))}catch(e){}  /* v0.69: prossimo incontro senza programmazione */
   try{if(GQ.ferma&&GQ.q.length){const n=GQ.q.length;v.push({id:'geo',liv:'avv',t:GEO_TIT[GQ.ferma]||GEO_TIT.rete,d:`${n} ${n===1?'indirizzo':'indirizzi'} in attesa di una posizione sulla mappa.`,b:'Riprova',fn:geoRiprendi})}}catch(e){}
   return v}
 const NOTIF_LIV={info:0,avv:1,err:2};
@@ -38,7 +39,7 @@ function aggNotifiche(){if(NOTIF_T)return;NOTIF_T=setTimeout(()=>{NOTIF_T=0;cons
   const nu=notifNuove(),n=nu.length,liv=['info','avv','err'][nu.reduce((m,x)=>Math.max(m,NOTIF_LIV[x.liv]||0),0)],c=document.getElementById('notif-n');
   c.hidden=!n;c.textContent=n>99?'99+':n;['info','avv','err'].forEach(x=>c.classList.toggle('l-'+x,x===liv));
   const d=n?`Avvisi e notifiche: ${n===1?'1 voce nuova':n+' voci nuove'}`:'Avvisi e notifiche';b.setAttribute('aria-label',d);b.setAttribute('data-tip',d+' (Alt+N)')},250)}
-const NOTIF_PAG={fratelli:'Elenco',mappa:'Mappa',sorteggio:'Sorteggio',calendario:'Calendario',abbinamenti:'Abbinamenti',impostazioni:'Impostazioni'};
+const NOTIF_PAG={dashboard:'Dashboard',fratelli:'Elenco',mappa:'Mappa',sorteggio:'Sorteggio',calendario:'Calendario',abbinamenti:'Abbinamenti',impostazioni:'Impostazioni'};
 function notifOra(iso){const d=new Date(iso),o=new Date();const h=z2(d.getHours())+':'+z2(d.getMinutes());return d.toDateString()===o.toDateString()?h:z2(d.getDate())+'/'+z2(d.getMonth()+1)+' '+h}
 function apriNotifiche(){avvApri(false);
   const df=daFare(),ms=notifLeggi().slice().reverse(),vs=notifVisto(),nuoveCh=new Set(df.filter(x=>!vs.chiavi.includes(x.id)).map(x=>x.id));

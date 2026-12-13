@@ -47,6 +47,9 @@
 <symbol id="i-cols" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M9.200 4.500v15M14.800 4.500v15"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4M12.500 11.500v6M10 15l2.500 2.500L15 15"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.500h11l3 3V19.500H5z"/><path d="M8 4.500v5h7v-5M8 19.500v-6h8v6"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l4-4"/><path d="M4 18h16"/></symbol>
+<symbol id="i-child" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.4 2 2 3.5 2s2.5-.6 3.5-2M9.2 10h.01M14.8 10h.01"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM9 14l2 2 4-4"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/></symbol>
 </defs></svg>
 
@@ -56,6 +59,7 @@
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C50 36 64 50 98 50C64 50 50 64 50 98C50 64 36 50 2 50C36 50 50 36 50 2Z" fill="#7a1f2b"/><g fill="none" stroke="#f6efd8" stroke-width="3.5"><rect x="33" y="33" width="22" height="22"/><rect x="45" y="45" width="22" height="22"/><path d="M33 33L45 45M55 33L67 45M33 55L45 67M55 55L67 67"/></g></svg>
     <div><b>Tesseract</b><small>Gruppi e calendario</small></div>
   </div>
+  <button class="nv" data-tab="dashboard" type="button"><svg class="i"><use href="#i-dash"/></svg><span>Dashboard</span><kbd>F1</kbd></button>
   <button class="nv" data-tab="fratelli" type="button"><svg class="i"><use href="#i-users"/></svg><span>Elenco</span><kbd>F2</kbd></button>
   <button class="nv" data-tab="mappa" type="button"><svg class="i"><use href="#i-map"/></svg><span>Mappa</span><kbd>F3</kbd></button>
   <button class="nv" data-tab="sorteggio" type="button"><svg class="i"><use href="#i-shuffle"/></svg><span>Sorteggio</span><kbd>F4</kbd></button>
@@ -93,6 +97,12 @@
   <div class="viewport" id="viewport">
     <div class="content" id="content"><div id="inner">
 
+
+<!-- DASHBOARD (v0.69) -->
+<section class="pane" id="p-dashboard" hidden>
+  <div class="ds-fissi" id="ds-fissi" role="region" aria-label="Da fare"></div>
+  <div class="ds-wrap"><div class="ds" id="ds-corpo"></div></div>
+</section>
 
 <!-- ELENCO -->
 <section class="pane" id="p-fratelli">
@@ -362,6 +372,13 @@
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Nome e giorno della settimana dei due tipi di incontro. Il nome compare nelle etichette, nei filtri e nei testi; la sigla negli interruttori è la sua iniziale.</div>
       <div class="inl"><div class="fld"><label for="i-ns">Gruppo unico</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
       <div class="inl"><div class="fld"><label for="i-nmar">Distribuzione</label><input type="text" id="i-nmar" maxlength="24"></div><div class="fld"><label for="i-dm">Giorno</label><select id="i-dm"></select></div></div>
+    </div>
+    <div class="card" id="i-dsh"><h2>Dashboard</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Valori usati dalla Dashboard e salvati nel file dati, comuni a chi lo condivide.</div>
+      <div class="inl"><div class="fld"><label for="i-dsdim">Fratelli per gruppo</label><input type="number" id="i-dsdim" min="1" max="40"><small class="mut" style="font-size:.76rem">Gruppi da programmare nel ciclo; valore iniziale di «Fratelli nel gruppo».</small></div>
+      <div class="fld"><label for="i-dssog">Soglia «senza preparare»</label><input type="number" id="i-dssog" min="1" max="36"><small class="mut" style="font-size:.76rem">Mesi (da 1 a 36).</small></div></div>
+      <div class="inl"><div class="fld"><label for="i-dsant">Avviso per incontro senza programmazione</label><input type="number" id="i-dsant" min="1" max="60"><small class="mut" style="font-size:.76rem">Giorni di anticipo.</small></div>
+      <div class="fld"><label for="i-dspar">Ritmo della <span data-inc="dsp">Parola</span></label><select id="i-dspar"><option value="1">Ogni settimana</option><option value="2">A settimane alterne</option><option value="0">Nessuno (nessun avviso)</option></select></div></div>
     </div>
     <div class="card"><h2>Orari predefiniti</h2>
       <div class="inl"><div class="fld"><label for="i-os">Gruppo unico</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>

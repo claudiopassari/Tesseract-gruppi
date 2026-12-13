@@ -44,7 +44,7 @@ esegui(c, async browser => {
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
     return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp) }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
+      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp), dash: window.__tesseract.normDash(S.impost.dash) }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m0')) === false, 'prima integrazione: nessun cambiamento');
@@ -246,6 +246,13 @@ esegui(c, async browser => {
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('b1')) === true && await page.evaluate(() => JSON.stringify(window.__tesseract.compOpz()) === '{"pub":true,"eta":true,"figli":true}'), 'compleanni: pubblicazione attivata altrove e figli inclusi qui, sommati');
   remoto = await file();
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('b2')) === false, 'compleanni: stato stabile');
+  // v0.69: impostazioni della Dashboard (impost.dash), fusione per voce.
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('d0'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.dash = Object.assign({}, remoto.impost.dash, { soglia: 24 });
+  await page.evaluate(() => { const { S } = window.__tesseract; S.impost.dash = Object.assign({}, S.impost.dash, { parola: '2' }); });
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('d1')) === true && await page.evaluate(() => JSON.stringify(window.__tesseract.S.impost.dash)) === '{"dim":7,"soglia":24,"anticipo":14,"parola":"2"}', 'Dashboard: soglia cambiata altrove e ritmo cambiato qui, sommati');
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('d2')) === false, 'Dashboard: stato stabile');
   ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

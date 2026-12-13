@@ -90,7 +90,7 @@ async function avviaGoogle(){
     else{S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();vuoto=true}}
   G.stato='google';G.fitt=false;S.eventi=[];LS.s('googleUsato',true);
   try{await caricaStorico()}catch(e){errore(e)}
-  chiudiHost();renderTutto();setTimeout(()=>{compVerificaAccesso()},1500);  /* v0.67.7: verifica dei compleanni, in sola lettura */mostra('fratelli');toast('Collegato come '+(G.email||'account Google')+'.');
+  chiudiHost();renderTutto();setTimeout(()=>{compVerificaAccesso()},1500);  /* v0.67.7: verifica dei compleanni, in sola lettura */mostra('dashboard');toast('Collegato come '+(G.email||'account Google')+'.');
   registra('sistema','Accesso Google: '+(G.email||''));
   if(nuovo){G.snap='';aggiornaIndicatore();await salva('sov')}
   else if(vuoto){segnaSalvato();proponiBackup().catch(e=>{if(!(e instanceof ErrSess))errore(e)})}
@@ -101,6 +101,6 @@ async function accedi(){
 async function esci(){if(!await confermaScarto())return;try{if(window.google&&G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   Object.keys(CC).forEach(k=>delete CC[k]);Object.assign(G,{tok:null,exp:0,email:'',stato:'demo',fileId:null,fileName:'',fileMod:null,origine:null,incorso:false,ora:''});
   try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);avviso('sess',null);
-  init(false);azzeraSessione();renderTutto();mostra('fratelli');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
+  init(false);azzeraSessione();renderTutto();mostra('dashboard');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
 window.addEventListener('beforeunload',e=>{if(!G.fitt&&(contenuto()!==G.snap||G.incorso||G.migraPend)){e.preventDefault();e.returnValue=''}});
 

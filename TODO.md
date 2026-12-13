@@ -7,8 +7,10 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **(da definire)** | Cruscotto: specifica da discutere con l'utente prima della v0.69 (sessione 6). | — |
-| **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
+| **v0.69 (fatta)** | Dashboard: prima scheda, aperta all'avvio; fascia «Da fare» fissa; riquadri Comunità, Dati, Programmazione (13 settimane), Ciclo, Frequenza, Compleanni, Chi siamo; impostazioni della Dashboard nel file dati (specifica sotto). | alto |
+| **v0.69.1** | Associazioni nella Dashboard: riquadro e pannello in sola lettura (Volte; Eucaristia, Parola, Insieme; periodi 1 mese–sempre; fasce e graduatoria); la scheda Abbinamenti esce dalla barra. | medio |
+| **v0.69.2** | Peso nel tempo in giri (T½ automatico, r) per tabella e sorteggio, con simulazione di 3 anni. | alto |
+| **v0.69.3** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
@@ -30,6 +32,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 12 (fatto) | v0.68 (regole grafiche comuni, Sorteggio, Calendario, telefono) | prova a mano: Sorteggio e Calendario su PC e telefono, in tutti i temi |
 | 13 (fatto) | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prova a mano di Gruppo unico, Distribuzione e Serie |
 | 14 (fatto) | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prova a mano: ruoli e sigle, CSV con i ruoli, Impostazioni → Incontri con nomi e giorni diversi |
+| 15 | v0.69 (Dashboard) e v0.69.1 (associazioni nella Dashboard) | prova a mano su 14", 21" e telefono |
+| 16 | v0.69.2 (peso in giri) e v0.69.3 (sposta un gruppo) | prova a mano dei sorteggi con il peso |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -358,6 +362,18 @@ Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, p
 - Test: file vecchio senza email → valore vuoto (`compatibilita.js`); due utenti che modificano le email dei due coniugi nello stesso intervallo (`sincronizzazione.js`); importazione con colonna Email; normalizzazione.
 - Rilascio: `SW_VER` 0.49 e `SW_DATA`, sezione «Novità della v0.49» nel README.
 
+## Specifica: Dashboard (v0.69, fatta; v0.69.1)
+
+Decisioni e bozze nella sezione «Note per il cruscotto» qui sotto; layout «A con avvisi fissi».
+- **Scheda** `dashboard`, prima nella barra (icona propria), tasto F1, aperta all'avvio, dopo l'apertura di un file, dei dati dimostrativi, dell'accesso e della disconnessione. Solo visualizzazione: ogni riquadro apre la scheda o la finestra di dettaglio. Nuovo modulo `src/js/43-dashboard.js`, stile `src/css/16-dashboard.css` (selettori `.ds-*`, nessuna sovrascrittura di altri file).
+- **Fascia «Da fare · N»** fissa in cima alla scheda: le voci di `daFare()` come pastiglie (scorrevoli di lato), clic = comando della voce. Nuova voce di `daFare()` (`id` `inc-sab`/`inc-mar`): prossimo incontro senza programmazione entro l'anticipo (14 giorni), comando «Calendario» alla data.
+- **Copertura di una data d'incontro** (giorno da `incDow`): evento del tipo (`sabato`/`martedi`) con gruppo = pubblicato; evento del tipo senza gruppo = coperto a mano (per esempio Eucaristia preparata da un'altra comunità; non conta nel peso); passo della serie con quella data sorteggiato = da pubblicare; passo della serie con quella data non sorteggiato = in programma; altrimenti scoperto. Parola: **ritmo** nelle Impostazioni (ogni settimana, a settimane alterne, nessuno): a settimane alterne le date attese si contano a passi di 14 giorni dall'ultima Parola in calendario; con «nessuno» la Parola non dà avvisi. L'avviso considera solo gli eventi creati dall'app o inseriti a mano del tipo dell'incontro: un evento «altro» non copre.
+- **Riquadri**: Fratelli (attivi; non più attivi), Famiglie (coppie, singoli), Figli (numero, famiglie, sotto i 10 anni), Dati (percentuale di schede complete con `completezza`, voci da completare; clic = Completezza); Programmazione (13 settimane dalla settimana in corso: righe Eucaristia, Parola, Altri eventi, Festività, Compleanni; sotto 1600 px le ultime tre in una riga «Altro»; al telefono elenco delle prossime date; numeri «Eucaristie su 13», «Parole su N», «programmato fino al»); Ciclo (da `mancanti()`: percentuale, preparati, mancanti, bigliettini, gruppi da programmare = ceil(fratelli mancanti ÷ fratelli per gruppo), previsti nella serie, chiusura stimata = data dell'N-esima Eucaristia libera dopo oggi; clic = «Chi manca»); Frequenza (dalle pubblicazioni: chi ha preparato più spesso in 12 mesi; da più tempo senza preparare, con la soglia; numero sopra la soglia); Compleanni nei prossimi 30 giorni (`compLista('prox')`; clic = Compleanni); Chi siamo (istogramma delle età di fratelli e figli, ruoli per famiglia `ruoliFam`, case, auto).
+- **Impostazioni → Dashboard** (file dati, `impost.dash`, `normDash`, fusione per voce, valori predefiniti per i file precedenti): fratelli per gruppo `dim` 7 (1–40; predefinito di «Fratelli nel gruppo» del Gruppo unico all'apertura), soglia `soglia` 12 mesi (1–36), anticipo `anticipo` 14 giorni (1–60), ritmo della Parola `parola` '1' (ogni settimana), '2' (alterne), '0' (nessuno).
+- **Griglia**: 12 colonne; sotto 1700 px ordine A; da 1700 px Programmazione e Ciclo affiancati; da 2300 px tre riquadri per riga; al telefono una colonna con i quattro numeri in una fascia. I riquadri sono funzioni indipendenti in un elenco ordinato (`DS_RIQ`).
+- **Test** `tests/dashboard.js`: avvio sulla Dashboard, numeri uguali a quelli delle altre viste (`mancanti`, completezza, compleanni), copertura delle date (evento con e senza gruppo, serie, ritmo alterno), voce «Da fare», clic che aprono il dettaglio, telefono a una colonna; `compatibilita.js` e `sincronizzazione.js` per `impost.dash`.
+- **v0.69.1**: riquadro Associazioni (Eucaristia/Parola, fasce, prime coppie da abbinare) e pannello in sola lettura con matrice, fasce e vista per fratello, periodi 1, 3, 6 mesi, 1, 2, 3, 5, 10 anni, sempre (predefinito: sempre per l'Eucaristia, 1 anno per la Parola); fasce assolute per l'Eucaristia e relative al valore atteso per la Parola; data da cui è disponibile lo storico. La scheda Abbinamenti esce dalla barra (F10 apre il pannello).
+
 ## Note per il cruscotto (sessione 6)
 
 Decisioni dell'utente (dicembre 2026, sessione 6):
@@ -468,5 +484,7 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.68.4**: verificato che con nomi e giorni diversi nessun testo visibile nomina «sabato» o «martedì» (i testi seguivano già `S.impost.inc`); valori iniziali del modello e di `FLAGS`/`COLT`/`COLS` con i nomi predefiniti; commento in `03-stato.js` sui nomi interni `sab`/`mar`, non rinominati; README; test in `tests/incontri.js`.
 
 **v0.68.5** (richiesta dell'utente, sessione 6): Elenco al telefono con i selettori della vista alti 32 px e stretti, su una riga (due nella vista Base); Sorteggio al telefono, «Sostituisci con…» senza finestra: evidenziazione (`SOST`, `sostInizia`/`sostScelto`/`sostFine` in `17-lavagna.js`), tocco sul sostituto sulla lavagna, conferma con `chiediScelta`; su PC resta la finestra. Test in `tests/serie.js` e `tests/grafica.js` (la regola dei 44 px non vale più per questi selettori).
+
+**v0.69** (sessione 6): Dashboard, prima scheda aperta all'avvio (`43-dashboard.js`, `16-dashboard.css`, riquadri in `DS_RIQ`, copertura delle date `dsStato`, voce «Da fare» `dsDaFare`), impostazioni `impost.dash` (`normDash`) con ritmo della Parola; al telefono la scheda Abbinamenti è nascosta dalla barra fino alla v0.69.1. Test `tests/dashboard.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.68.6** (richiesta dell'utente, sessione 6): riga «Ciclo NN% · mancano N» (`#srt-manca`, `aggMancaTop` in `42-mancanti.js`, aggiornata da `stato`, `aggModoVis`, `aggRiep`) accanto al selettore del tipo in Gruppo unico e Serie, a tutta larghezza al telefono; test in `tests/ciclo.js`.

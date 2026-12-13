@@ -1,12 +1,13 @@
 // v0.63: unione dei contatti simili (src/js/34-unione.js). Solo dati dimostrativi; nessuna rete.
 'use strict';
-const { contatore, apri, esegui } = require('./lib');
+const { contatore, apri, esegui, versoElenco } = require('./lib');
 const c = contatore();
 
 esegui(c, async browser => {
   const { page, errori } = await apri(browser, 'index.html?demo');
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+  await versoElenco(page);
   const ev = (f, a) => page.evaluate(f, a);
   const attesa = () => page.waitForTimeout(900);
 

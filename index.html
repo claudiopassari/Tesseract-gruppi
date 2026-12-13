@@ -1780,6 +1780,88 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 }
 /* v0.68.6: al telefono la riga del ciclo occupa tutta la larghezza, sotto la descrizione del tipo */
 @media (max-width:760px){#srt-manca{flex:1 1 100%;margin-left:0;justify-content:space-between;min-height:var(--bh-m);font-size:.86rem}}
+/* ================= Dashboard (v0.69) =================
+   Solo selettori .ds-* e #p-dashboard: nessuna sovrascrittura di regole di altri file. La disposizione dipende dalla larghezza
+   della scheda (container query su .ds-wrap): sotto 1600 px ordine «A»; da 1600 px Programmazione e Ciclo affiancati;
+   da 2200 px tre riquadri per riga; al telefono una colonna con i quattro numeri in una fascia. */
+.ds-fissi{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:var(--sp2);overflow-x:auto;white-space:nowrap;padding:var(--sp2) var(--sp1);margin:0 0 var(--sp3);background:var(--bg);border-bottom:1px solid var(--bd);scrollbar-width:thin}
+.ds-fl{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:700;flex:none;margin-right:var(--sp1)}
+.ds-pill{flex:none;display:inline-flex;align-items:center;gap:6px;height:var(--bh-m);padding:0 .75rem;border-radius:99px;border:1px solid var(--bd);background:var(--surf);color:var(--ink);font:inherit;font-size:var(--fb);cursor:pointer}
+.ds-pill:hover{border-color:var(--oro)}
+.ds-pill.ds-err{border-color:var(--acc);background:var(--accs)}.ds-pill.ds-err .i{color:var(--acc)}
+.ds-pill.ds-avv .i{color:var(--g3)}.ds-pill.ds-info .i{color:var(--ok)}
+.ds-wrap{container-type:inline-size}
+.ds{display:grid;gap:var(--sp3);grid-template-columns:repeat(12,minmax(0,1fr));padding-bottom:var(--sp4)}
+.ds>*{grid-column:span 12;min-width:0}
+.ds .ds-kp{grid-column:span 3}
+.ds .ds-ci,.ds .ds-fr{grid-column:span 6}
+.ds .ds-co,.ds .ds-ch{grid-column:span 6}
+@container (min-width:1600px){.ds .ds-pr{grid-column:span 8}.ds .ds-ci{grid-column:span 4}.ds .ds-fr,.ds .ds-co{grid-column:span 3}.ds .ds-ch{grid-column:span 6}}
+@container (min-width:2200px){.ds .ds-pr{grid-column:span 6}.ds .ds-ci,.ds .ds-fr{grid-column:span 3}.ds .ds-co,.ds .ds-ch{grid-column:span 3}}
+.ds-c{position:relative;cursor:pointer;transition:border-color .15s}
+.ds-c[data-ds]:hover{border-color:var(--oro)}
+.ds-c:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+.ds-h{display:flex;align-items:center;gap:var(--sp2);font-size:.72rem!important;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:0 0 var(--sp3)!important}
+.ds-go{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-weight:500;letter-spacing:0;text-transform:none;font-size:.78rem;white-space:nowrap}
+.ds-sh{font-size:.68rem!important;margin:var(--sp3) 0 var(--sp1)!important}
+.ds-kpi{display:flex;align-items:center;gap:var(--sp3)}
+.ds-ic{width:2.6rem;height:2.6rem;border-radius:12px;display:grid;place-items:center;background:var(--surf2);color:var(--oro);border:1px solid var(--bd);flex:none}
+.ds-big{display:block;font-size:2rem;line-height:1;letter-spacing:-.02em}
+.ds-kpi small{display:block;color:var(--mut);font-size:.8rem;margin-top:3px}
+.ds-band{display:none}
+.ds-mut{color:var(--mut)}.ds-warn{color:var(--g3)}
+.ds-nums{display:flex;flex-wrap:wrap;gap:var(--sp2) var(--sp4);align-items:baseline;font-size:.85rem;margin-bottom:var(--sp3)}
+.ds-nums b{font-size:1.5rem}.ds-nums .ds-mut b{font-size:inherit}
+.ds-tl{display:grid;grid-template-columns:6.5rem repeat(13,minmax(0,1fr));gap:4px 3px;align-items:center;font-size:.74rem}
+.ds-mo{font-weight:700;border-left:1px solid var(--bd);padding-left:4px;white-space:nowrap;overflow:hidden}
+.ds-rl{color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-cl{display:grid;place-items:center;height:22px}
+.ds-cl.ds-wk{color:var(--mut)}
+.ds-tl .ds-a{display:none}
+@container (max-width:1500px){.ds-tl .ds-x{display:none}.ds-tl .ds-a{display:grid}.ds-tl .ds-rl.ds-a{display:block}}
+.ds-dk{all:unset;cursor:pointer;display:grid;place-items:center;width:22px;height:22px;border-radius:6px}
+.ds-dk:hover,.ds-dk:focus-visible{background:var(--surf2);outline:1px solid var(--bd)}
+.ds-dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;box-sizing:border-box}
+.ds-pub{background:var(--g0)}.ds-sor{background:var(--g1)}.ds-pro{border:2px dashed var(--g4)}.ds-no{border:2px solid var(--acc);background:var(--accs)}
+.ds-man{background:var(--g4);border-radius:4px}.ds-ev{background:var(--g6);border-radius:4px}.ds-fe{background:var(--oro);border-radius:2px;transform:rotate(45deg);width:11px;height:11px}
+.ds-cm{font-style:normal;background:var(--g3);color:#1b1a14;border-radius:99px;font-size:.66rem;font-weight:700;padding:1px 7px}
+.ds-mix{display:inline-flex;gap:2px;align-items:center}
+.ds-m{display:inline-block;width:8px;height:8px;border-radius:2px;font-style:normal}
+.ds-m.ds-man{background:var(--g6)}.ds-m.ds-fes{background:var(--oro);transform:rotate(45deg);width:7px;height:7px}
+.ds-m.ds-cmp{width:auto;height:auto;background:var(--g3);color:#1b1a14;font-size:.6rem;font-weight:700;padding:0 4px;border-radius:99px}
+.ds-leg{display:flex;flex-wrap:wrap;gap:var(--sp1) var(--sp3);font-size:.72rem;color:var(--mut);margin-top:var(--sp3)}
+.ds-leg span{display:inline-flex;align-items:center;gap:5px}.ds-leg .ds-dot{width:11px;height:11px}
+.ds-lista{display:none}
+.ds-li{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--sp2);width:100%;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.86rem}
+.ds-li:last-child{border-bottom:0}.ds-li small{margin-left:auto;color:var(--mut);font-size:.76rem;text-align:right}
+button.ds-li{cursor:pointer}
+.ds-st-no{color:var(--acc)!important}.ds-st-sor{color:var(--g1)!important}
+.ds-ct{display:flex;flex-direction:column;gap:2px;font-size:.86rem}
+.ds-gr{margin:var(--sp3) 0 var(--sp1);font-size:.86rem}
+.ds-gs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.82rem}.ds-gs .ds-g{width:20px;height:20px}
+.ds-nota{font-size:.78rem;border-top:1px dashed var(--bd);margin-top:var(--sp3);padding-top:var(--sp2)}
+.ds-rk{display:grid;grid-template-columns:minmax(0,9rem) 1fr auto;gap:var(--sp2);align-items:center;font-size:.8rem;margin:5px 0}
+.ds-rk span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-rk b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ds-bar{height:8px;border-radius:99px;background:var(--surf2);border:1px solid var(--bd);overflow:hidden}.ds-bar i{display:block;height:100%}
+.ds-pie{font-size:.74rem;margin-top:var(--sp2)}
+.ds-tag{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut);white-space:nowrap}
+.ds-tag.ds-oggi{border-color:var(--g3);color:var(--g3)}.ds-tag b{color:var(--ink)}
+.ds-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ds-hist{max-width:100%;height:auto}
+@media (max-width:760px){
+  .ds-fissi{margin-bottom:var(--sp2)}
+  .ds-pill{height:var(--bh-t)}
+  .ds{gap:var(--sp2)}
+  .ds .ds-kp{display:none}
+  .ds .ds-band{display:flex;grid-column:span 12;justify-content:space-between;padding:var(--sp2) var(--sp3)}
+  .ds-band>div{flex:1;text-align:center}.ds-band>div+div{border-left:1px solid var(--bd)}
+  .ds-band b{display:block;font-size:1.35rem;line-height:1.1}.ds-band span{font-size:.7rem;color:var(--mut)}
+  .ds .ds-pr,.ds .ds-ci,.ds .ds-fr,.ds .ds-co,.ds .ds-ch{grid-column:span 12}
+  .ds-strip{display:none}.ds-lista{display:block}
+  .ds-li{min-height:var(--bh-t)}
+  .rail .nv[data-tab="abbinamenti"]{display:none}  /* v0.69: sette schede non entrano nella barra in fondo; dalla v0.69.1 gli abbinamenti sono nella Dashboard */
+}
 </style>
 </head>
 <body>
@@ -1821,6 +1903,9 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 <symbol id="i-cols" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M9.200 4.500v15M14.800 4.500v15"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4M12.500 11.500v6M10 15l2.500 2.500L15 15"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.500h11l3 3V19.500H5z"/><path d="M8 4.500v5h7v-5M8 19.500v-6h8v6"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l4-4"/><path d="M4 18h16"/></symbol>
+<symbol id="i-child" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.4 2 2 3.5 2s2.5-.6 3.5-2M9.2 10h.01M14.8 10h.01"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM9 14l2 2 4-4"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/></symbol>
 </defs></svg>
 
@@ -1830,6 +1915,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C50 36 64 50 98 50C64 50 50 64 50 98C50 64 36 50 2 50C36 50 50 36 50 2Z" fill="#7a1f2b"/><g fill="none" stroke="#f6efd8" stroke-width="3.5"><rect x="33" y="33" width="22" height="22"/><rect x="45" y="45" width="22" height="22"/><path d="M33 33L45 45M55 33L67 45M33 55L45 67M55 55L67 67"/></g></svg>
     <div><b>Tesseract</b><small>Gruppi e calendario</small></div>
   </div>
+  <button class="nv" data-tab="dashboard" type="button"><svg class="i"><use href="#i-dash"/></svg><span>Dashboard</span><kbd>F1</kbd></button>
   <button class="nv" data-tab="fratelli" type="button"><svg class="i"><use href="#i-users"/></svg><span>Elenco</span><kbd>F2</kbd></button>
   <button class="nv" data-tab="mappa" type="button"><svg class="i"><use href="#i-map"/></svg><span>Mappa</span><kbd>F3</kbd></button>
   <button class="nv" data-tab="sorteggio" type="button"><svg class="i"><use href="#i-shuffle"/></svg><span>Sorteggio</span><kbd>F4</kbd></button>
@@ -1867,6 +1953,12 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
   <div class="viewport" id="viewport">
     <div class="content" id="content"><div id="inner">
 
+
+<!-- DASHBOARD (v0.69) -->
+<section class="pane" id="p-dashboard" hidden>
+  <div class="ds-fissi" id="ds-fissi" role="region" aria-label="Da fare"></div>
+  <div class="ds-wrap"><div class="ds" id="ds-corpo"></div></div>
+</section>
 
 <!-- ELENCO -->
 <section class="pane" id="p-fratelli">
@@ -2137,6 +2229,13 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <div class="inl"><div class="fld"><label for="i-ns">Gruppo unico</label><input type="text" id="i-ns" maxlength="24"></div><div class="fld"><label for="i-ds">Giorno</label><select id="i-ds"></select></div></div>
       <div class="inl"><div class="fld"><label for="i-nmar">Distribuzione</label><input type="text" id="i-nmar" maxlength="24"></div><div class="fld"><label for="i-dm">Giorno</label><select id="i-dm"></select></div></div>
     </div>
+    <div class="card" id="i-dsh"><h2>Dashboard</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Valori usati dalla Dashboard e salvati nel file dati, comuni a chi lo condivide.</div>
+      <div class="inl"><div class="fld"><label for="i-dsdim">Fratelli per gruppo</label><input type="number" id="i-dsdim" min="1" max="40"><small class="mut" style="font-size:.76rem">Gruppi da programmare nel ciclo; valore iniziale di «Fratelli nel gruppo».</small></div>
+      <div class="fld"><label for="i-dssog">Soglia «senza preparare»</label><input type="number" id="i-dssog" min="1" max="36"><small class="mut" style="font-size:.76rem">Mesi (da 1 a 36).</small></div></div>
+      <div class="inl"><div class="fld"><label for="i-dsant">Avviso per incontro senza programmazione</label><input type="number" id="i-dsant" min="1" max="60"><small class="mut" style="font-size:.76rem">Giorni di anticipo.</small></div>
+      <div class="fld"><label for="i-dspar">Ritmo della <span data-inc="dsp">Parola</span></label><select id="i-dspar"><option value="1">Ogni settimana</option><option value="2">A settimane alterne</option><option value="0">Nessuno (nessun avviso)</option></select></div></div>
+    </div>
     <div class="card"><h2>Orari predefiniti</h2>
       <div class="inl"><div class="fld"><label for="i-os">Gruppo unico</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
@@ -2306,7 +2405,7 @@ const incNome=m=>S.impost.inc[m].nome,incDow=m=>S.impost.inc[m].dow,incKey=t=>t=
 function incSig(m){const a=(incNome('sab')[0]||'E').toUpperCase(),b=(incNome('mar')[0]||'P').toUpperCase();return m==='sab'?a:(a===b?(incNome('mar')[1]||b):b).toUpperCase()}
 const incCol=m=>{const n=incNome(m);return n.length>5?n.slice(0,4)+'.':n};
 (()=>{const l=LS.g('impost',{}),o=Object.assign({},IMP0,l);['mappa','orari','google','drive','racc'].forEach(k=>{o[k]=Object.assign({},IMP0[k],l[k]||{})});
-  if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;o.inc=normInc(l.inc);S.impost=o})();
+  if(l.mesi==null)o.mesi={mese:3,anno:12,sempre:1200}[l.finestra]||12;o.mesi=clampMesi(o.mesi);delete o.finestra;delete o.luoghi;o.inc=normInc(l.inc);o.dash=normDash(l.dash);S.impost=o})();
 const P=id=>S.byId.get(id);
 const uk=u=>Math.min(...u);
 const hk=p=>p.coppiaId!=null?'c'+p.coppiaId:'s'+p.id;
@@ -2314,6 +2413,11 @@ const colH=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))>>>0;ret
 const iniz=p=>((p.nome[0]||'')+(p.cognome[0]||'')).toUpperCase()||'?';
 const nomeC=p=>(`${p.nome} ${p.cognome}`).trim()||'Senza nome';
 const upers=u=>u.map(P).filter(Boolean);
+/* v0.69: impostazioni della Dashboard nel file dati (impost.dash). dim: fratelli per gruppo (predefinito di «Fratelli nel gruppo»
+   e base dei gruppi da programmare); soglia: mesi senza preparare; anticipo: giorni per l'avviso di incontro senza programmazione;
+   parola: ritmo della Distribuzione ('1' ogni settimana, '2' a settimane alterne, '0' nessuno). */
+function normDash(o){o=o&&typeof o==='object'?o:{};const n=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)&&v>=a&&v<=b?v:d};
+  return {dim:n(o.dim,1,40,7),soglia:n(o.soglia,1,36,12),anticipo:n(o.anticipo,1,60,14),parola:['1','2','0'].includes(String(o.parola))?String(o.parola):'1'}}
 function unitLabelC(u){return unitLabel(u)}
 function unitLabel(u){const ps=upers(u);if(!ps.length)return'';return ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].nome} e ${ps[1].nome} ${ps[0].cognome}`:ps.map(nomeC).join(' e ')}
 const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['capoc','C-cant','Capo-cantore'],['cant','Cant','Cantore'],['ost','Ost','Ostiario'],['did','Did','Didascalo'],['capol','C-let','Capo-lettore'],['lett','Lett','Lettore'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
@@ -2375,9 +2479,9 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)});
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
-const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68.6',SW_DATA='13/12/2026';
-const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
+const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
+const SW_VER='0.69',SW_DATA='13/12/2026';
+const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
 function normRespinti(a){return [...new Set((Array.isArray(a)?a:[]).map(k=>{const m=/^(\d+)-(\d+)$/.exec(String(k));return m&&m[1]!==m[2]?Math.min(+m[1],+m[2])+'-'+Math.max(+m[1],+m[2]):null}).filter(Boolean))]}
@@ -2393,6 +2497,7 @@ function caricaDati(j){
   if(im.regCiclo)S.impost.regCiclo=im.regCiclo;
   if(im.inc)S.impost.inc=normInc(im.inc);
   if(im.descFmt)S.impost.descFmt=im.descFmt==='compatto'?'compatto':'esteso';
+  S.impost.dash=normDash(im.dash);  /* v0.69: impostazioni della Dashboard; i file precedenti: valori predefiniti */
   S.impost.comp=normComp(im.comp);  /* v0.67.7: compleanni nel calendario della comunità; i file precedenti: spenta */
   S.impost.calStile=normCalStile(im.calStile);  /* v0.67.6: colori e simboli per tipo; i file precedenti usano i predefiniti */
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);else if(im.finestra)S.impost.mesi={mese:3,anno:12,sempre:1200}[im.finestra]||12;
@@ -4444,13 +4549,13 @@ async function confermaScarto(){if(G.sporco&&G.stato==='google'&&!G.fitt){await 
 const clonaJ=o=>JSON.parse(JSON.stringify(o));
 const eqJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const conTimeout=(p,ms)=>{let t;return Promise.race([p,new Promise((_,rj)=>{t=setTimeout(()=>rj(new Error('Tempo scaduto nella comunicazione con Drive: nuovo tentativo automatico.')),ms||40000)})]).finally(()=>clearTimeout(t))};
-function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)}),serie:clonaJ(serieFile())}}
+function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)}),serie:clonaJ(serieFile())}}
 const baseStr=()=>JSON.stringify(datiBase());
 function daFile(j){const im=j.impost||{};
   return {comunita:String(j.comunita||''),persone:(j.persone||[]).map(p=>normP(clonaJ(p))),
     luoghi:(j.luoghi||im.luoghi||[]).map((l,i)=>({id:+l.id||i+1,nome:String(l.nome||''),ind:String(l.ind||''),lat:typeof l.lat==='number'?l.lat:null,lng:typeof l.lng==='number'?l.lng:null})),
     unite:normUnite(j.unite),respinti:normRespinti(j.respinti),storico:normStorico(j.storico),
-    impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt,calStile:normCalStile(im.calStile),comp:normComp(im.comp)}),
+    impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt,calStile:normCalStile(im.calStile),comp:normComp(im.comp),dash:normDash(im.dash)}),
     registro:Array.isArray(j.registro)?j.registro.filter(x=>x&&x.m).map(x=>({t:x.t,tipo:x.tipo||'sistema',m:String(x.m)})):[],serie:normSerie(j.serie)}}
 const isOgg=x=>x&&typeof x==='object'&&!Array.isArray(x);
 /* Regola: un campo modificato qui prevale; un campo modificato soltanto altrove viene accolto. */
@@ -4502,6 +4607,7 @@ function applicaUnione(u){
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);
   S.impost.calStile=normCalStile(im.calStile);try{stileAggImp()}catch(e){}
   S.impost.comp=normComp(im.comp);try{compAggImpCom()}catch(e){}
+  S.impost.dash=normDash(im.dash);try{dsAggImp()}catch(e){}
   S.impost.comunita=u.comunita;S.registro=u.registro;
   sanaCoppie(S.persone);ordina();riindicizza();unicitaRuoli();sincronizzaCoppie();LS.s('impost',S.impost);aggInc();try{unRimappaTutti()}catch(e){}
   if(!eqJ(u.serie||null,serieFile()))serieApplica(u.serie||null)}
@@ -4673,7 +4779,7 @@ async function avviaGoogle(){
     else{S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();vuoto=true}}
   G.stato='google';G.fitt=false;S.eventi=[];LS.s('googleUsato',true);
   try{await caricaStorico()}catch(e){errore(e)}
-  chiudiHost();renderTutto();setTimeout(()=>{compVerificaAccesso()},1500);  /* v0.67.7: verifica dei compleanni, in sola lettura */mostra('fratelli');toast('Collegato come '+(G.email||'account Google')+'.');
+  chiudiHost();renderTutto();setTimeout(()=>{compVerificaAccesso()},1500);  /* v0.67.7: verifica dei compleanni, in sola lettura */mostra('dashboard');toast('Collegato come '+(G.email||'account Google')+'.');
   registra('sistema','Accesso Google: '+(G.email||''));
   if(nuovo){G.snap='';aggiornaIndicatore();await salva('sov')}
   else if(vuoto){segnaSalvato();proponiBackup().catch(e=>{if(!(e instanceof ErrSess))errore(e)})}
@@ -4684,7 +4790,7 @@ async function accedi(){
 async function esci(){if(!await confermaScarto())return;try{if(window.google&&G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   Object.keys(CC).forEach(k=>delete CC[k]);Object.assign(G,{tok:null,exp:0,email:'',stato:'demo',fileId:null,fileName:'',fileMod:null,origine:null,incorso:false,ora:''});
   try{sessionStorage.removeItem('tesseract.tok')}catch(e){}LS.s('googleUsato',false);avviso('sess',null);
-  init(false);azzeraSessione();renderTutto();mostra('fratelli');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
+  init(false);azzeraSessione();renderTutto();mostra('dashboard');toast('Disconnesso. I dati sono stati rimossi dalla pagina; il file su Drive non è stato modificato.');modaleAccesso()}
 window.addEventListener('beforeunload',e=>{if(!G.fitt&&(contenuto()!==G.snap||G.incorso||G.migraPend)){e.preventDefault();e.returnValue=''}});
 
 /* ---- Calendar (calendario predefinito dell'account) ---- */
@@ -5132,7 +5238,7 @@ $('#i-tex').addEventListener('change',e=>{TEX=e.target.checked;LS.s('tex',TEX);a
 $('#i-tema').addEventListener('change',e=>{S.impost.tema=e.target.value;salvaImp(false);applicaAspetto()});
 $('#i-font').addEventListener('change',e=>{S.impost.font=e.target.value;salvaImp(false);applicaAspetto()});
 const GIORNI=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
-function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b}[k]}
+function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b,dsp:b}[k]}
 function aggInc(rendi){
   const a=incNome('sab'),b=incNome('mar');
   FLAGS.find(f=>f[0]==='dispS')[1]='Disponibile per «'+a+'»';FLAGS.find(f=>f[0]==='dispM')[1]='Disponibile per «'+b+'»';
@@ -5152,14 +5258,14 @@ $('#p-impostazioni').addEventListener('click',e=>{const h=e.target.closest('.imp
 $('#p-impostazioni').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.impgrid>.card>h2')){e.preventDefault();impTogli(e.target)}});
 function aggFmt(){const v=S.impost.descFmt==='compatto'?'compatto':'esteso';$$('#i-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#i-fmt-d').textContent=FMTD[v]}
 $('#i-fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.descFmt=b.dataset.v;salvaImp();aggFmt()});
-function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp()}
+function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();try{dsAggImp()}catch(e){}}
 $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salvaImp()});
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 
 /* ================= Navigazione, vista, tastiera ================= */
-const TAB=['fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
-const TIT={fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
-function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
+const TAB=['dashboard','fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
+const TIT={dashboard:['Dashboard','La comunità a colpo d\'occhio'],fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
+function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='dashboard')dsRendi();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
 document.body.classList.toggle('avanz',false);
 let ixT=0;
 function aggCas(){const m=S.mode,b=$('#ix-'+m);if(!b||S.tab!=='sorteggio')return;let r;try{r=simula(m,400)}catch(e){return}
@@ -5175,7 +5281,8 @@ function mostra(t){
   if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   if(t==='abbinamenti')window.__abb.rendi();
-  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('psrt',t==='sorteggio');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
+  if(t==='dashboard')dsRendi();
+  $('#content').classList.toggle('fill',t!=='impostazioni'&&t!=='dashboard');$('#content').classList.toggle('psrt',t==='sorteggio');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
 let zoom=1;
@@ -5192,7 +5299,7 @@ $('#menu-vista').addEventListener('click',e=>{const b=e.target.closest('[data-cm
   }});
 $('#viewport').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:1/1.08))}},{passive:false});
 document.addEventListener('keydown',e=>{
-  const m={F2:'fratelli',F3:'mappa',F4:'sorteggio',F6:'calendario',F10:'abbinamenti',F8:'impostazioni'};
+  const m={F1:'dashboard',F2:'fratelli',F3:'mappa',F4:'sorteggio',F6:'calendario',F10:'abbinamenti',F8:'impostazioni'};
   if(m[e.key]){e.preventDefault();chiudiHost();mostra(m[e.key]);return}
   if(e.key==='F9'){e.preventDefault();if(S.tab==='sorteggio')sorteggia();return}
   if(e.key==='F7'){e.preventDefault();if(S.tab==='sorteggio')apriSostituisci();return}
@@ -5352,18 +5459,18 @@ function modaleAccesso(){
     </div>
     <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-d" type="button" title="Circa 20 fratelli fittizi, con alcuni dati mancanti voluti, per provare il programma. Non vengono salvate.">Prova con dati dimostrativi</button><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
     $('#ma-n',h).addEventListener('click',chiudiHost);
-    $('#ma-d',h).addEventListener('click',async()=>{if(await caricaDemo(true)){mostra('fratelli');toast('Dati dimostrativi caricati: non vengono salvati.')}});
+    $('#ma-d',h).addEventListener('click',async()=>{if(await caricaDemo(true)){mostra('dashboard');toast('Dati dimostrativi caricati: non vengono salvati.')}});
     $('#ma-f',h).addEventListener('click',()=>$('#file-in').click());
     $('#ma-c',h).addEventListener('click',()=>{chiudiHost();$('#f-csv').click()});
     $('#ma-g',h).addEventListener('click',async()=>{const b=$('#ma-g',h);b.disabled=true;await accedi();if(G.stato!=='google'&&$('#ma-g')){$('#ma-g').disabled=false}})},true);
 }
 S.impost.mappa={fornitore:'osm',chiave:''};
-renderTutto();mostra('fratelli');
+renderTutto();mostra('dashboard');
 /* v0.55: prova rapida. Con «?demo» (o «#demo») nell'indirizzo il programma si apre direttamente con i dati
    dimostrativi, senza schermata iniziale e senza collegarsi a Google: il file su Drive non viene toccato. */
 const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return v>20?Math.min(v,200):20})();
 (async()=>{
-  if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('fratelli');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} fratelli): non vengono salvati.`);return}
+  if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('dashboard');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} fratelli): non vengono salvati.`);return}
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
   modaleAccesso();
 })();
@@ -5619,6 +5726,7 @@ function daFare(){const v=[];let G0,ok=true;try{G0=G;S.persone}catch(e){ok=false
     v.push({id:'compl',liv:n.grave||n.imp?'avv':'info',t:r.schede.length===1?'Dati incompleti: 1 scheda':'Dati incompleti: '+r.schede.length+' schede',d:'Per gravità: '+d+'.',b:'Apri',fn:apriCompletezza})}}
   try{const n=unValide().length;if(n)v.push({id:'unioni',liv:'avv',t:n===1?'Possibile doppione tra i contatti':n+' possibili doppioni tra i contatti',d:'Il programma propone, decidi tu: confronta i dati e scegli se unire le schede.',b:'Esamina',fn:unApri})}catch(e){}
   try{const x=compDaFare();if(x)v.push(x)}catch(e){}
+  try{dsDaFare().forEach(x=>v.push(x))}catch(e){}  /* v0.69: prossimo incontro senza programmazione */
   try{if(GQ.ferma&&GQ.q.length){const n=GQ.q.length;v.push({id:'geo',liv:'avv',t:GEO_TIT[GQ.ferma]||GEO_TIT.rete,d:`${n} ${n===1?'indirizzo':'indirizzi'} in attesa di una posizione sulla mappa.`,b:'Riprova',fn:geoRiprendi})}}catch(e){}
   return v}
 const NOTIF_LIV={info:0,avv:1,err:2};
@@ -5631,7 +5739,7 @@ function aggNotifiche(){if(NOTIF_T)return;NOTIF_T=setTimeout(()=>{NOTIF_T=0;cons
   const nu=notifNuove(),n=nu.length,liv=['info','avv','err'][nu.reduce((m,x)=>Math.max(m,NOTIF_LIV[x.liv]||0),0)],c=document.getElementById('notif-n');
   c.hidden=!n;c.textContent=n>99?'99+':n;['info','avv','err'].forEach(x=>c.classList.toggle('l-'+x,x===liv));
   const d=n?`Avvisi e notifiche: ${n===1?'1 voce nuova':n+' voci nuove'}`:'Avvisi e notifiche';b.setAttribute('aria-label',d);b.setAttribute('data-tip',d+' (Alt+N)')},250)}
-const NOTIF_PAG={fratelli:'Elenco',mappa:'Mappa',sorteggio:'Sorteggio',calendario:'Calendario',abbinamenti:'Abbinamenti',impostazioni:'Impostazioni'};
+const NOTIF_PAG={dashboard:'Dashboard',fratelli:'Elenco',mappa:'Mappa',sorteggio:'Sorteggio',calendario:'Calendario',abbinamenti:'Abbinamenti',impostazioni:'Impostazioni'};
 function notifOra(iso){const d=new Date(iso),o=new Date();const h=z2(d.getHours())+':'+z2(d.getMinutes());return d.toDateString()===o.toDateString()?h:z2(d.getDate())+'/'+z2(d.getMonth()+1)+' '+h}
 function apriNotifiche(){avvApri(false);
   const df=daFare(),ms=notifLeggi().slice().reverse(),vs=notifVisto(),nuoveCh=new Set(df.filter(x=>!vs.chiavi.includes(x.id)).map(x=>x.id));
@@ -7201,6 +7309,133 @@ function aggMancaTop(){const b=document.getElementById('srt-manca');if(!b)return
 document.addEventListener('click',e=>{if(e.target.closest('[data-avv="manca"]'))apriMancanti()});
 {const a=document.getElementById('s-manca'),b=document.getElementById('sx-manca');if(a)a.addEventListener('click',apriMancanti);{const c=document.getElementById('srt-manca');if(c)c.addEventListener('click',apriMancanti)}if(b)b.addEventListener('click',apriMancanti)}
 if(window.__tesseract)Object.assign(window.__tesseract,{mancanti,apriMancanti,mancantiTesto,aggMancaTop});
+/* ================= Dashboard (v0.69) =================
+   Prima scheda, aperta all'avvio: solo visualizzazione. Fascia «Da fare» fissa (voci di `daFare()`), riquadri indipendenti
+   nell'elenco ordinato `DS_RIQ` (la disposizione è solo questo elenco più la griglia di 16-dashboard.css), ognuno con un clic
+   che apre la scheda o la finestra di dettaglio. Impostazioni nel file dati: `S.impost.dash` (`normDash` in 03-stato.js).
+   Copertura delle date d'incontro: `dsStato(m,k)`; avviso «Da fare» per il prossimo incontro scoperto: `dsDaFare()`.
+   Solo dichiarazioni function e var: il modulo è caricato dopo `30-finale` e `daFare()` lo chiama. */
+function dsImp(){return normDash(S.impost&&S.impost.dash)}
+function dsGiorno(k){return new Date(k+'T12:00:00')}
+function dsAdd(k,n){const d=dsGiorno(k);d.setDate(d.getDate()+n);return ymd(d)}
+function dsOggi(){return ymd(new Date())}
+function dsGg(k){const d=dsGiorno(k);return ['dom','lun','mar','mer','gio','ven','sab'][d.getDay()]+' '+d.getDate()+' '+MESI_IT[d.getMonth()].slice(0,3).toLowerCase()}
+function dsPl(n,a,b){return n===1?a:b}
+/* Lunedì della settimana di k. */
+function dsLun(k){const d=dsGiorno(k);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
+/* Giorno dell'incontro m ('sab'|'mar') nella settimana che inizia il lunedì l. */
+function dsData(m,l){return dsAdd(l,(incDow(m)+6)%7)}
+function dsTipo(m){return m==='sab'?'sabato':'martedi'}
+/* Date attese della Parola con il ritmo a settimane alterne: a passi di 14 giorni dall'ultima Parola in calendario. */
+function dsAttesa(m,k){if(m==='sab')return true;const r=dsImp().parola;if(r==='0')return false;if(r==='1')return true;
+  const ev=S.eventi.filter(e=>e.tipo==='martedi'&&e.inizio.slice(0,10)<=k).map(e=>e.inizio.slice(0,10)).sort();
+  const a=ev.length?ev[ev.length-1]:S.eventi.filter(e=>e.tipo==='martedi').map(e=>e.inizio.slice(0,10)).sort()[0];
+  if(!a)return true;return Math.round(Math.abs(dsGiorno(k)-dsGiorno(a))/864e5)%14===0}
+/* Stato della data k per l'incontro m: pub (evento con gruppo), man (evento senza gruppo: coperto a mano), sor (passo della
+   serie sorteggiato, da pubblicare), pro (passo della serie da sorteggiare), no (scoperto), '' (data non attesa o passata senza nulla). */
+function dsStato(m,k){const t=dsTipo(m),ev=S.eventi.filter(e=>e.tipo===t&&e.inizio.slice(0,10)===k);
+  if(ev.some(e=>gruppiEvento(e).some(g=>g.length)))return 'pub';if(ev.length)return 'man';
+  const ps=S.serie&&Array.isArray(S.serie.b)?S.serie.b.filter(p=>p.tipo===m&&p.data===k&&!(p.board&&p.board.eventoId&&S.eventi.some(e=>e.id===p.board.eventoId))):[];
+  if(ps.some(p=>p.board))return 'sor';if(ps.length)return 'pro';
+  if(!dsAttesa(m,k)||k<dsOggi())return '';return 'no'}
+var DS_STATO={pub:'pubblicato',man:'senza gruppo (inserito a mano)',sor:'sorteggiato, da pubblicare',pro:'in programma, da sorteggiare',no:'senza programmazione'};
+/* Prossime date scoperte entro l'anticipo, per la voce «Da fare». */
+function dsScoperte(){const a=dsImp().anticipo,o=dsOggi(),f=dsAdd(o,a),r=[];
+  ['sab','mar'].forEach(m=>{let k=dsData(m,dsLun(o));if(k<o)k=dsAdd(k,7);for(;k<=f;k=dsAdd(k,7))if(dsStato(m,k)==='no'){r.push({m,k});break}});return r}
+function dsDaFare(){if(!S.persone.some(attiva))return [];
+  return dsScoperte().map(({m,k})=>{const g=Math.round((dsGiorno(k)-dsGiorno(dsOggi()))/864e5);
+    return {id:'inc-'+m,liv:'avv',t:`${incNome(m)} di ${dsGg(k)} senza programmazione`,d:g===0?'È oggi.':g===1?'È domani.':`Tra ${g} giorni: nessun gruppo né evento in calendario.`,b:'Calendario',fn:()=>dsCal(k)}})}
+function dsCal(k){chiudiHost();S.cal.vista='mese';S.cal.mese=dsGiorno(k);mostra('calendario')}
+/* ---------- calcoli dei riquadri ---------- */
+function dsComunita(){const att=S.persone.filter(attiva),fam=famiglieAttive(),cd=compDati(),fi=cd.filter(e=>e.t==='c'),y=new Date().getFullYear();
+  return {att:att.length,non:S.persone.length-att.length,fam:fam.length,cop:fam.filter(f=>f.ps.filter(attiva).length>1).length,sin:fam.filter(f=>f.ps.filter(attiva).length===1).length,
+    figli:fi.length,famFi:new Set(fi.map(e=>e.genit+'|'+e.cog)).size,sotto10:fi.filter(e=>e.d&&e.d.a&&y-e.d.a<10).length}}
+function dsDati(){const att=S.persone.filter(attiva).length;if(!att)return {pct:100,schede:0,voci:0,gravi:0};
+  const r=completezza(S.persone,complOpz()),voci=r.schede.reduce((a,s)=>a+s.voci.length,0),gravi=r.schede.filter(s=>s.voci.some(v=>v.liv==='grave')).length;
+  return {pct:Math.max(0,Math.round((att-r.schede.length)/att*100)),schede:r.schede.length,voci,gravi}}
+function dsSettimane(){const l0=dsLun(dsOggi()),W=[];for(let i=0;i<13;i++){const l=dsAdd(l0,7*i),fine=dsAdd(l,6);
+  const ev=S.eventi.filter(e=>!evCompleanno(e)&&e.tipo!=='sabato'&&e.tipo!=='martedi'&&e.inizio.slice(0,10)>=l&&e.inizio.slice(0,10)<=fine).length;
+  let fe=0,cm=0;const fp=festPref(),cd=compDati().filter(e=>e.d);for(let j=0;j<7;j++){const k=dsAdd(l,j),d=dsGiorno(k);if(festGiorno(k,fp))fe++;cm+=cd.filter(e=>e.d.m===d.getMonth()+1&&e.d.g===d.getDate()).length}
+  W.push({l,sab:{k:dsData('sab',l),s:dsStato('sab',dsData('sab',l))},mar:{k:dsData('mar',l),s:dsStato('mar',dsData('mar',l))},ev,fe,cm})}return W}
+function dsCiclo(){const r=mancanti(),dim=dsImp().dim,gr=Math.ceil(r.nDa/dim),o=dsOggi();
+  let pian=0,ult=null;if(S.serie&&Array.isArray(S.serie.b))S.serie.b.forEach(p=>{if(p.tipo==='sab'&&p.data&&p.data>=o&&!(p.board&&p.board.eventoId)){pian++;if(!ult||p.data>ult)ult=p.data}});
+  /* Chiusura stimata: date dell'Eucaristia da oggi, saltando quelle già coperte (pubblicate o senza gruppo); le date della serie contano. */
+  let stima=null,n=0;if(gr>0){let k=dsData('sab',dsLun(o));if(k<o)k=dsAdd(k,7);for(let i=0;i<120&&n<gr;i++,k=dsAdd(k,7)){const s=dsStato('sab',k);if(s==='pub'||s==='man')continue;n++;if(n===gr)stima=k}}
+  return Object.assign(r,{dim,gr,pian:Math.min(pian,gr),daFiss:Math.max(0,gr-pian),stima})}
+function dsFrequenza(){const ora=Date.now(),an=365.25*864e5,us=costruisciUnita(true,false),ult=new Map(),cnt=new Map();
+  pubblicazioni().forEach(e=>{const t=new Date(e.inizio).getTime();if(t>ora)return;gruppiEvento(e).flat().forEach(id=>{const v=ult.get(id);if(!v||t>v)ult.set(id,t);if(ora-t<=an)cnt.set(id,(cnt.get(id)||0)+1)})});
+  const v=us.map(u=>{const t=Math.max(0,...u.map(id=>ult.get(id)||0));return {u,lab:unitLabel(u),n:Math.max(0,...u.map(id=>cnt.get(id)||0)),mesi:t?Math.floor((ora-t)/(30.44*864e5)):null}});
+  const s=dsImp().soglia,lon=v.filter(x=>x.mesi!=null).sort((a,b)=>b.mesi-a.mesi||a.lab.localeCompare(b.lab,'it'));
+  return {piu:v.filter(x=>x.n).sort((a,b)=>b.n-a.n||a.lab.localeCompare(b.lab,'it')).slice(0,3),lon:lon.slice(0,3),sopra:lon.filter(x=>x.mesi>=s).length,mai:v.filter(x=>x.mesi==null).length,soglia:s}}
+function dsChiSiamo(){const y=new Date().getFullYear(),B=[0,0,0,0,0,0,0,0];compDati().forEach(e=>{if(!e.d||!e.d.a)return;const a=y-e.d.a;if(a>=0)B[Math.min(7,Math.floor(a/10))]++});
+  const att=S.persone.filter(attiva),fam=famiglieAttive();
+  return {B,ruoli:ruoliFam().map(f=>[f[1],att.filter(p=>haFam(p,f[0])).length]),case:fam.filter(f=>f.ps.some(p=>p.casa)).length,auto:fam.filter(f=>f.ps.some(p=>p.auto)).length}}
+/* ---------- disegno ---------- */
+function dsTesta(t,i,go){return `<h2 class="ds-h">${i?ic(i,'s'):''}<span>${t}</span>${go?`<span class="ds-go">${esc(go)} ${ic('cr','s')}</span>`:''}</h2>`}
+function dsDonut(p,sz,col){const r=sz/2-6,C=2*Math.PI*r;return `<svg class="ds-donut" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--bd)" stroke-width="8"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*Math.min(100,p)/100} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--ink)" font-weight="700" font-size="${Math.round(sz/4.6)}">${p}%</text></svg>`}
+function dsBarre(l,max,col){return l.map(([t,v,c,x])=>`<div class="ds-rk"><span>${esc(t)}</span><span class="ds-bar"><i style="width:${max?Math.max(3,v/max*100):0}%;background:${c||col}"></i></span><b>${x!=null?x:v}</b></div>`).join('')}
+function dsPunto(s){return s?`<i class="ds-dot ds-${s}" title="${esc(DS_STATO[s]||'')}"></i>`:''}
+function dsKpi(k,t,i,n,d,go){return `<div class="card ds-c ds-kp" data-ds="${k}" role="button" tabindex="0">${dsTesta(t,null,go||'Apri')}<div class="ds-kpi"><span class="ds-ic">${ic(i)}</span><div><b class="ds-big">${n}</b><small>${d}</small></div></div></div>`}
+var DS_RIQ=[
+  ['kp',()=>{const c=dsComunita(),d=dsDati();return `<div class="card ds-c ds-band" data-ds="elenco" role="button" tabindex="0"><div><b>${c.att}</b><span>fratelli</span></div><div><b>${c.fam}</b><span>famiglie</span></div><div><b>${c.figli}</b><span>figli</span></div><div><b>${d.pct}%</b><span>dati</span></div></div>`+
+    dsKpi('elenco','Fratelli','users',c.att,c.non?`attivi · ${c.non} non più ${dsPl(c.non,'attivo','attivi')}`:'attivi')+
+    dsKpi('elenco','Famiglie','home',c.fam,`${c.cop} ${dsPl(c.cop,'coppia','coppie')} · ${c.sin} ${dsPl(c.sin,'singolo','singoli')}`)+
+    dsKpi('figli','Figli','child',c.figli,c.figli?`in ${c.famFi} ${dsPl(c.famFi,'famiglia','famiglie')}${c.sotto10?' · '+c.sotto10+' sotto i 10 anni':''}`:'nessuno indicato')+
+    dsKpi('dati','Dati','clip',d.pct+'%',d.schede?`${d.voci} ${dsPl(d.voci,'voce','voci')} da completare in ${d.schede} ${dsPl(d.schede,'scheda','schede')}`:'schede complete','Completezza')}],
+  ['pr',()=>{const W=dsSettimane(),nE=W.filter(w=>w.sab.s&&w.sab.s!=='no').length,attP=W.filter(w=>w.mar.s).length,nP=W.filter(w=>w.mar.s&&w.mar.s!=='no').length,o=dsOggi();
+    const prima=W.flatMap(w=>[w.sab,w.mar].filter(x=>x.s==='no')).map(x=>x.k).sort()[0];
+    const mesi=[];W.forEach((w,i)=>{const m=dsGiorno(w.l).getMonth(),y=dsGiorno(w.l).getFullYear();if(!mesi.length||mesi[mesi.length-1].m!==m)mesi.push({m,y,n:1});else mesi[mesi.length-1].n++});
+    const riga=(lab,cls,f)=>`<span class="ds-rl ${cls}">${lab}</span>`+W.map(w=>`<span class="ds-cl ${cls}">${f(w)}</span>`).join('');
+    const altro=w=>(w.ev?'<i class="ds-m ds-man"></i>':'')+(w.fe?'<i class="ds-m ds-fes"></i>':'')+(w.cm?`<i class="ds-m ds-cmp">${w.cm}</i>`:'');
+    const strip=`<div class="ds-tl"><span></span>${mesi.map(x=>`<span class="ds-mo" style="grid-column:span ${x.n}">${MESI_IT[x.m]}${x.m===0||mesi[0]===x?' '+x.y:''}</span>`).join('')}
+      ${riga('Settimana','ds-wk',w=>String(dsGiorno(w.l).getDate()))}${riga(esc(incNome('sab')),'',w=>`<button type="button" class="ds-dk" data-dk="${w.sab.k}" title="${esc(dsGg(w.sab.k)+': '+(DS_STATO[w.sab.s]||'nessun incontro'))}">${dsPunto(w.sab.s)}</button>`)}
+      ${riga(esc(incNome('mar')),'',w=>`<button type="button" class="ds-dk" data-dk="${w.mar.k}" title="${esc(dsGg(w.mar.k)+': '+(DS_STATO[w.mar.s]||'nessun incontro'))}">${dsPunto(w.mar.s)}</button>`)}
+      ${riga('Altri eventi','ds-x',w=>w.ev?`<i class="ds-dot ds-ev" title="${w.ev} ${dsPl(w.ev,'evento','eventi')}"></i>`:'')}${riga('Festività','ds-x',w=>w.fe?'<i class="ds-dot ds-fe"></i>':'')}${riga('Compleanni','ds-x',w=>w.cm?`<i class="ds-cm">${w.cm}</i>`:'')}${riga('Altro','ds-a',w=>`<span class="ds-mix">${altro(w)}</span>`)}</div>
+      <div class="ds-leg"><span><i class="ds-dot ds-pub"></i>Pubblicato</span><span><i class="ds-dot ds-sor"></i>Sorteggiato, da pubblicare</span><span><i class="ds-dot ds-pro"></i>In programma</span><span><i class="ds-dot ds-no"></i>Senza programmazione</span><span><i class="ds-dot ds-man"></i>Senza gruppo (inserito a mano)</span><span><i class="ds-dot ds-ev"></i>Altri eventi</span><span><i class="ds-dot ds-fe"></i>Festività</span><span><i class="ds-cm">n</i>Compleanni</span></div>`;
+    const lista=W.flatMap(w=>[['sab',w.sab],['mar',w.mar]]).filter(([m,x])=>x.s&&x.k>=o).sort((a,b)=>a[1].k.localeCompare(b[1].k)).slice(0,6).map(([m,x])=>`<button type="button" class="ds-li" data-dk="${x.k}">${dsPunto(x.s)}<span>${esc(dsGg(x.k))} · ${esc(incNome(m))}</span><small class="ds-st ds-st-${x.s}">${esc(DS_STATO[x.s])}</small></button>`).join('');
+    return `<div class="card ds-c ds-pr" data-ds="calendario" role="button" tabindex="0">${dsTesta('Programmazione · prossimi 3 mesi','cal','Calendario')}
+      <div class="ds-nums"><span><b>${nE}</b> ${esc(incNome('sab'))} su 13</span><span><b>${nP}</b> ${esc(incNome('mar'))} su ${attP}</span><span class="ds-mut">${prima?`Prima data senza programmazione: <b class="ds-warn">${esc(dsGg(prima))}</b>`:'Tutte le date dei prossimi 3 mesi hanno una programmazione'}</span></div>
+      <div class="ds-strip">${strip}</div><div class="ds-lista">${lista||'<span class="ds-mut">Nessun incontro nei prossimi 3 mesi.</span>'}</div></div>`}],
+  ['ci',()=>{if(!S.persone.some(attiva))return `<div class="card ds-c ds-ci">${dsTesta('Ciclo di preparazione','shuffle')}<span class="ds-mut">Nessun fratello attivo.</span></div>`;
+    const c=dsCiclo();
+    return `<div class="card ds-c ds-ci" data-ds="manca" role="button" tabindex="0">${dsTesta('Ciclo di preparazione','shuffle','Chi manca')}
+      <div class="ds-kpi">${dsDonut(c.pct,92,'var(--oro)')}<div class="ds-ct"><span><b>${c.nPrep}</b> ${dsPl(c.nPrep,'fratello','fratelli')} già ${dsPl(c.nPrep,'preparato','preparati')} su ${c.nOk}</span><span><b>${c.nDa}</b> da preparare · <b>${c.bigl}</b> ${dsPl(c.bigl,'bigliettino','bigliettini')}</span>${c.nPrev?`<span class="ds-mut">${c.nPrev} già ${dsPl(c.nPrev,'previsto','previsti')} nella serie</span>`:''}</div></div>
+      ${c.gr?`<div class="ds-gr"><b>${c.gr} ${dsPl(c.gr,'gruppo','gruppi')}</b> da programmare <span class="ds-mut">(${c.nDa} ${dsPl(c.nDa,'fratello','fratelli')} ÷ ${c.dim} per gruppo)</span></div>
+      <div class="ds-gs">${Array.from({length:Math.min(c.gr,12)},(_,i)=>`<i class="ds-dot ds-g ${i<c.pian?'ds-pro':'ds-no'}"></i>`).join('')}<span class="ds-mut">${c.pian?`${c.pian} nella serie · `:''}${c.daFiss?`<b class="ds-warn">${c.daFiss} da fissare</b>`:'tutti in calendario'}</span></div>
+      ${c.stima?`<div class="ds-nota">Chiusura del ciclo stimata: <b>${esc(dsGg(c.stima))} ${dsGiorno(c.stima).getFullYear()}</b> <span class="ds-mut">(stima: dipende da coppie, esclusioni e sabati liberi)</span></div>`:''}`
+      :'<div class="ds-gr"><b>Ciclo completo</b></div>'}</div>`}],
+  ['fr',()=>{const f=dsFrequenza(),mx=Math.max(1,...f.piu.map(x=>x.n)),ml=Math.max(1,...f.lon.map(x=>x.mesi));
+    return `<div class="card ds-c ds-fr" data-ds="elenco" role="button" tabindex="0">${dsTesta('Frequenza','users','Elenco')}
+      <h3 class="ds-sh">Hanno preparato più spesso · 12 mesi</h3>${f.piu.length?dsBarre(f.piu.map(x=>[x.lab,x.n]),mx,'var(--g0)'):'<span class="ds-mut">Nessuna preparazione negli ultimi 12 mesi.</span>'}
+      <h3 class="ds-sh">Da più tempo senza preparare</h3>${f.lon.length?dsBarre(f.lon.map(x=>[x.lab,x.mesi,x.mesi>=f.soglia?'var(--acc)':'var(--g3)',x.mesi+' mesi']),ml):'<span class="ds-mut">Nessuno storico delle preparazioni.</span>'}
+      <div class="ds-mut ds-pie">${f.sopra} oltre la soglia di ${f.soglia} mesi${f.mai?` · ${f.mai} mai preparato`:''}</div></div>`}],
+  ['co',()=>{const L=compLista('prox','tutti').slice(0,5);
+    return `<div class="card ds-c ds-co" data-ds="compleanni" role="button" tabindex="0">${dsTesta('Compleanni · 30 giorni','cal','Compleanni')}
+      ${L.length?L.map(e=>`<div class="ds-li"><span class="ds-tag${e.diff===0?' ds-oggi':''}">${e.diff===0?'oggi':e.diff===1?'domani':e.dt.getDate()+' '+MESI_IT[e.dt.getMonth()].slice(0,3).toLowerCase()}</span><b>${esc(e.nome)}</b>${e.t==='c'?' <span class="ds-mut">· figlio</span>':''}<small>${e.eta!=null?e.eta+' anni':''}</small></div>`).join(''):'<span class="ds-mut">Nessun compleanno nei prossimi 30 giorni.</span>'}</div>`}],
+  ['ch',()=>{const c=dsChiSiamo(),mx=Math.max(1,...c.B),L=['0–9','10–19','20–29','30–39','40–49','50–59','60–69','70+'],w=26,g=6,h=58;
+    const svg=`<svg class="ds-hist" width="${8*(w+g)}" height="${h+30}" aria-hidden="true">${c.B.map((v,i)=>`<rect x="${i*(w+g)}" y="${h-v/mx*h+12}" width="${w}" height="${v/mx*h}" rx="3" fill="var(--g1)"/><text x="${i*(w+g)+w/2}" y="${h+26}" text-anchor="middle" font-size="9.5" fill="var(--mut)">${L[i]}</text>${v?`<text x="${i*(w+g)+w/2}" y="${h-v/mx*h+9}" text-anchor="middle" font-size="9.5" fill="var(--ink)">${v}</text>`:''}`).join('')}</svg>`;
+    return `<div class="card ds-c ds-ch" data-ds="elenco" role="button" tabindex="0">${dsTesta('Chi siamo','users','Elenco')}<h3 class="ds-sh">Età dei fratelli e dei figli</h3>${svg}
+      <h3 class="ds-sh">Ruoli e disponibilità</h3><div class="ds-chips">${c.ruoli.map(([t,n])=>`<span class="ds-tag">${esc(t)} <b>${n}</b></span>`).join('')}<span class="ds-tag">Case <b>${c.case}</b></span><span class="ds-tag">Auto <b>${c.auto}</b></span></div></div>`}]];
+function dsFascia(){const v=(typeof daFare==='function'?daFare():[]),el=document.getElementById('ds-fissi');if(!el)return;
+  el.innerHTML=`<span class="ds-fl">Da fare · ${v.length}</span>`+(v.length?v.map((x,i)=>`<button type="button" class="ds-pill ds-${/^inc-/.test(x.id)?'err':x.liv||'info'}" data-df="${i}" title="${esc(x.d||'')}">${ic(x.liv==='err'||x.liv==='avv'?'info':'ck','s')}<span>${esc(x.t)}</span></button>`).join(''):'<span class="ds-mut">Nessuna attività in sospeso.</span>');
+  el._v=v}
+function dsRendi(){const c=document.getElementById('ds-corpo');if(!c||typeof DS_RIQ==='undefined'||!DS_RIQ)return;dsFascia();
+  c.innerHTML=DS_RIQ.map(([k,f])=>{try{return f()}catch(e){console.error(e);return `<div class="card ds-c ds-${k}"><span class="ds-mut">Riquadro non disponibile.</span></div>`}}).join('')}
+function dsApri(k){switch(k){case 'elenco':mostra('fratelli');break;case 'figli':mostra('fratelli');break;case 'dati':apriCompletezza();break;
+  case 'calendario':S.cal.vista='mese';S.cal.mese=new Date();mostra('calendario');break;case 'manca':apriMancanti();break;case 'compleanni':apriCompleanni();break}}
+document.addEventListener('click',e=>{const p=e.target.closest('#p-dashboard');if(!p)return;
+  const f=e.target.closest('[data-df]');if(f){const x=(document.getElementById('ds-fissi')._v||[])[+f.dataset.df];if(x&&x.fn)x.fn();return}
+  const d=e.target.closest('[data-dk]');if(d){e.stopPropagation();dsCal(d.dataset.dk);return}
+  const c=e.target.closest('[data-ds]');if(c)dsApri(c.dataset.ds)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('#p-dashboard [data-ds]');if(c&&e.target===c){e.preventDefault();dsApri(c.dataset.ds)}});
+/* ---------- Impostazioni → Dashboard ---------- */
+function dsAggImp(){const d=dsImp(),s=(id,v)=>{const x=document.getElementById(id);if(x&&document.activeElement!==x)x.value=v};
+  s('i-dsdim',d.dim);s('i-dssog',d.soglia);s('i-dsant',d.anticipo);s('i-dspar',d.parola);if(S.tab==='dashboard')dsRendi()}
+function dsDimSorteggio(){const x=document.getElementById('s-dim');if(x)x.value=dsImp().dim}
+{const el=document.getElementById('i-dsh');if(el)el.addEventListener('change',e=>{const t=e.target,k={'i-dsdim':'dim','i-dssog':'soglia','i-dsant':'anticipo','i-dspar':'parola'}[t.id];if(!k)return;
+  const d=dsImp();d[k]=t.value;S.impost.dash=normDash(d);t.value=S.impost.dash[k];if(k==='dim')dsDimSorteggio();salvaImp();try{aggNotifiche()}catch(_){}})}
+dsAggImp();dsDimSorteggio();if(S.tab==='dashboard')dsRendi();
+if(window.__tesseract)Object.assign(window.__tesseract,{dsRendi,dsStato,dsDaFare,dsScoperte,dsCiclo,dsComunita,dsDati,dsFrequenza,dsSettimane,dsChiSiamo,dsImp,normDash,dsAttesa,DS_RIQ});
 })();
 </script>
 </body>

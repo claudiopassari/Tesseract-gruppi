@@ -1,12 +1,13 @@
 // v0.65: maschera di inserimento a passi («+ Nuovo»). Solo dati dimostrativi; nessuna rete.
 'use strict';
-const { contatore, apri, esegui } = require('./lib');
+const { contatore, apri, esegui, versoElenco } = require('./lib');
 const c = contatore();
 
 esegui(c, async browser => {
   const { page, errori } = await apri(browser, 'index.html?demo');
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+  await versoElenco(page);
   const ev = (f, a) => page.evaluate(f, a);
   const n0 = await ev(() => window.__tesseract.S.persone.length);
   const riempi = async o => { for (const [k, v] of Object.entries(o)) await page.fill(`#ins-w [data-c="${k}"]`, v); };

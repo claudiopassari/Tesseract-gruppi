@@ -37,4 +37,12 @@ async function esegui(c, corpo) {
   c.fine();
 }
 
-module.exports = { root, contatore, apri, apriApp, esegui };
+// v0.69: i test scritti per l'Elenco aprono l'Elenco (all'avvio si apre la Dashboard) e coprono con un evento le date d'incontro
+// senza programmazione dei prossimi giorni, così le voci «Da fare» della Dashboard non si mescolano a quelle in prova.
+async function versoElenco(page) {
+  await page.evaluate(() => { const T = window.__tesseract;
+    for (let i = 0; i < 8; i++) { const sc = T.dsScoperte(); if (!sc.length) break; sc.forEach((x, j) => T.S.eventi.push({ id: 'test-cop-' + i + '-' + j, tipo: x.m === 'sab' ? 'sabato' : 'martedi', titolo: 'Copertura di prova', inizio: x.k + 'T21:00:00', fine: x.k + 'T22:00:00' })); }
+    T.mostra('fratelli'); });
+}
+
+module.exports = { root, contatore, apri, apriApp, esegui, versoElenco };

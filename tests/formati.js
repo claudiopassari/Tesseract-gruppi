@@ -1,12 +1,13 @@
 'use strict';
 // v0.58: vista Figli dell'elenco, luoghi in nero sulla mappa, testo degli eventi «Nomi a capo» / «Nomi in linea» con «[ref.]».
-const { contatore, apri, esegui } = require('./lib');
+const { contatore, apri, esegui, versoElenco } = require('./lib');
 const c = contatore();
 
 esegui(c, async browser => {
   const { page, errori } = await apri(browser, 'index.html?demo');
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+  await versoElenco(page);
   const ev = (f, a) => page.evaluate(f, a);
 
   // Vista Figli.

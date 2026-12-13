@@ -18,18 +18,18 @@ function modaleAccesso(){
     </div>
     <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-d" type="button" title="Circa 20 fratelli fittizi, con alcuni dati mancanti voluti, per provare il programma. Non vengono salvate.">Prova con dati dimostrativi</button><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
     $('#ma-n',h).addEventListener('click',chiudiHost);
-    $('#ma-d',h).addEventListener('click',async()=>{if(await caricaDemo(true)){mostra('fratelli');toast('Dati dimostrativi caricati: non vengono salvati.')}});
+    $('#ma-d',h).addEventListener('click',async()=>{if(await caricaDemo(true)){mostra('dashboard');toast('Dati dimostrativi caricati: non vengono salvati.')}});
     $('#ma-f',h).addEventListener('click',()=>$('#file-in').click());
     $('#ma-c',h).addEventListener('click',()=>{chiudiHost();$('#f-csv').click()});
     $('#ma-g',h).addEventListener('click',async()=>{const b=$('#ma-g',h);b.disabled=true;await accedi();if(G.stato!=='google'&&$('#ma-g')){$('#ma-g').disabled=false}})},true);
 }
 S.impost.mappa={fornitore:'osm',chiave:''};
-renderTutto();mostra('fratelli');
+renderTutto();mostra('dashboard');
 /* v0.55: prova rapida. Con «?demo» (o «#demo») nell'indirizzo il programma si apre direttamente con i dati
    dimostrativi, senza schermata iniziale e senza collegarsi a Google: il file su Drive non viene toccato. */
 const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return v>20?Math.min(v,200):20})();
 (async()=>{
-  if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('fratelli');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} fratelli): non vengono salvati.`);return}
+  if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('dashboard');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} fratelli): non vengono salvati.`);return}
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
   modaleAccesso();
 })();

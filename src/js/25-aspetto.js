@@ -18,7 +18,7 @@ $('#i-tex').addEventListener('change',e=>{TEX=e.target.checked;LS.s('tex',TEX);a
 $('#i-tema').addEventListener('change',e=>{S.impost.tema=e.target.value;salvaImp(false);applicaAspetto()});
 $('#i-font').addEventListener('change',e=>{S.impost.font=e.target.value;salvaImp(false);applicaAspetto()});
 const GIORNI=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
-function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b}[k]}
+function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b,dsp:b}[k]}
 function aggInc(rendi){
   const a=incNome('sab'),b=incNome('mar');
   FLAGS.find(f=>f[0]==='dispS')[1]='Disponibile per «'+a+'»';FLAGS.find(f=>f[0]==='dispM')[1]='Disponibile per «'+b+'»';
@@ -38,7 +38,7 @@ $('#p-impostazioni').addEventListener('click',e=>{const h=e.target.closest('.imp
 $('#p-impostazioni').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.impgrid>.card>h2')){e.preventDefault();impTogli(e.target)}});
 function aggFmt(){const v=S.impost.descFmt==='compatto'?'compatto':'esteso';$$('#i-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#i-fmt-d').textContent=FMTD[v]}
 $('#i-fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.impost.descFmt=b.dataset.v;salvaImp();aggFmt()});
-function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp()}
+function rendiImp(){aggFmt();impColl();$('#i-ns').value=incNome('sab');$('#i-nmar').value=incNome('mar');$('#i-ds').value=incDow('sab');$('#i-dm').value=incDow('mar');$('#i-os').value=S.impost.orari.sab;$('#i-om').value=S.impost.orari.mar;rendiFileImp();rendiAccountImp();try{dsAggImp()}catch(e){}}
 $('#i-os').addEventListener('change',e=>{S.impost.orari.sab=e.target.value;salvaImp()});
 $('#i-om').addEventListener('change',e=>{S.impost.orari.mar=e.target.value;salvaImp()});
 

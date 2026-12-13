@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.68.6** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.69** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,18 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.69
+
+Nuova scheda **Dashboard**, la prima della barra (tasto F1), che si apre all'avvio: la comunità e il lavoro del responsabile a colpo d'occhio, solo da guardare. Ogni riquadro, toccato, apre il dettaglio.
+
+- **Da fare**, fascia sempre in vista in cima: le stesse voci di «Avvisi e notifiche», più il prossimo incontro senza programmazione entro 14 giorni.
+- **Fratelli, Famiglie, Figli, Dati** (percentuale di schede complete); al telefono in una sola fascia.
+- **Programmazione dei prossimi 3 mesi**: una striscia di 13 settimane con l'Eucaristia e la Parola (pubblicato, sorteggiato da pubblicare, in programma nella serie, senza gruppo, senza programmazione), gli altri eventi, le festività e i compleanni; toccando una data si apre il Calendario. Al telefono, l'elenco delle prossime date.
+- **Ciclo di preparazione**: percentuale, chi ha preparato e chi manca, gruppi ancora da programmare (fratelli mancanti ÷ fratelli per gruppo) e data stimata di chiusura.
+- **Frequenza**, **Compleanni dei prossimi 30 giorni**, **Chi siamo** (età, ruoli, case, auto).
+
+Un sabato in cui l'Eucaristia la prepara un'altra comunità si segna inserendo a mano un evento dell'Eucaristia senza gruppo: la data risulta coperta e non dà avvisi. Nuova sezione **Impostazioni → Dashboard**, salvata nel file dati: fratelli per gruppo (7, anche valore iniziale di «Fratelli nel gruppo»), soglia dei mesi senza preparare (12), anticipo dell'avviso (14 giorni), ritmo della Parola (ogni settimana, a settimane alterne, nessuno). I file precedenti si aprono con questi valori.
 
 ## Novità della v0.68.6
 

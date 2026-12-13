@@ -9,7 +9,9 @@ esegui(c, async browser => {
   await page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
   const ev = f => page.evaluate(f);
   const conta = async () => { await page.waitForTimeout(350); return ev(() => { const n = document.getElementById('notif-n'); return n.hidden ? 0 : +n.textContent; }); };
-  const ids = () => ev(() => window.__tesseract.daFare().map(x => x.id).join(','));
+  // Le voci della Dashboard sugli incontri senza programmazione (inc-*) dipendono dalla data: si verificano in dashboard.js.
+  const ids = () => ev(() => window.__tesseract.daFare().map(x => x.id).filter(x => !/^inc-/.test(x)).join(','));
+  await ev(() => window.__tesseract.mostra('fratelli'));
 
   // Da fare: dati incompleti con i dati dimostrativi.
   c.ok(await ids() === 'compl', 'da fare: dati incompleti ' + await ids());
