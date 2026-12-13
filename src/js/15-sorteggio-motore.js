@@ -120,7 +120,7 @@ const indiceCas=()=>null;
 const msgHtml=b=>{const w=[...(b.msg||[])],er=b.univ?integrita(b):[];if(er.length)w.push('Controllo di integrità non superato: '+er.slice(0,3).join(', '));return w.map(x=>` · <span class="w">${esc(x)}</span>`).join('')};
 function chiediScelta(titolo,testo,bott){return new Promise(ris=>{modale(`<h2>${titolo}</h2><p style="line-height:1.55;margin:.5rem 0 1rem">${testo}</p><div class="row" style="justify-content:flex-end">${bott.map(([v,t,c])=>`<button class="btn ${c||''}" data-r="${v}" type="button">${t}</button>`).join('')}</div>`,h=>{h.onclick=e=>{const b=e.target.closest('[data-r]');if(b){h.onclick=null;chiudiHost();ris(b.dataset.r)}}},true)})}
 /* Esecuzione del sorteggio */
-async function sorteggia(){
+async function sorteggia(){if(SOST){SOST=null;sostClassi()}
   if(!S.persone.some(attiva)){toast('Nessun fratello attivo nell\'elenco: aprire un file o importare un elenco.');return}
   if(serAttiva()){if(S.serie.fase==='prog'){toast('Prima avvia la serie con «Avvia la serie».');return}await serieSorteggia();return}
   if(S.mode==='sab'){const o=parSab();

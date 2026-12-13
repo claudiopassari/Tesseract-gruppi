@@ -17,7 +17,7 @@ const MULTI=new Set();
 var SEGNI=null,TAP=null,CTAG={cfl:'già marcato',cfa:'ripetuto dopo',cfin:'chiude il ciclo',cnuo:'apre il ciclo'};  /* v0.67: segni del ciclo sui fratelli del gruppo unico (rendiBoard → chipHTML); ultimo tocco su un fratello (telefono) */
 function chipHTML(m,ci,ui,u,c,pool){
   const ps=upers(u),key=uk(u),lock=S.lock.has(key),isR=c.resp===key,n=m==='sab'&&mostraCont&&AVANZ?cont(ps[0]):null,sg=m==='sab'&&ci===0&&!pool&&SEGNI?SEGNI.M.get(key):null;
-  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}${isR&&!pool?' isr':''}${sg?' '+sg.cls.join(' '):''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u)+(sg?' · '+sg.t.join(' · '):''))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><span class="ups">${chipPers(u,isR&&!pool,n)}</span><small>${sg?`<span class="ctag"><span class="ctl">${esc(sg.t.join(' · '))}</span><span class="cts">${esc(sg.cls.map(x=>CTAG[x]).join(' · '))}</span></span>`:''}${pool&&motivoPool(u,m)?`<span class="why">${esc(motivoPool(u,m))}</span>`:''}</small></span><span class="acts" style="display:flex">${!pool&&(m==='mar'||c.resp!=null)?`<button class="ib${isR?' on':''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
+  return `<div class="uchip${S.sel&&S.sel.mode===m&&S.sel.key===key?' selc':''}${MULTI.has(key)?' msel':''}${isR&&!pool?' isr':''}${SOST&&SOST.m===m&&SOST.key===key?' sost-da':''}${sg?' '+sg.cls.join(' '):''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u)+(sg?' · '+sg.t.join(' · '):''))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><span class="ups">${chipPers(u,isR&&!pool,n)}</span><small>${sg?`<span class="ctag"><span class="ctl">${esc(sg.t.join(' · '))}</span><span class="cts">${esc(sg.cls.map(x=>CTAG[x]).join(' · '))}</span></span>`:''}${pool&&motivoPool(u,m)?`<span class="why">${esc(motivoPool(u,m))}</span>`:''}</small></span><span class="acts" style="display:flex">${!pool&&(m==='mar'||c.resp!=null)?`<button class="ib${isR?' on':''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>`:''}${pool?'':`<button class="ib${lock?' on':''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`}
 function colHTML(m,b,ci){
   const c=b.cont[ci],pool=ci===b.cont.length-1,ps=c.unita.flat().map(P);
   let meta='';
@@ -78,6 +78,7 @@ function iniziaDrag(e,chip){
 }
 function chiudiPop(){const p=$('#pop');if(p)p.remove()}
 function apriMenu(chip,m,key){
+  if(SOST&&SOST.m===m){sostScelto(m,key);return}
   chiudiPop();if(lavBloccata(true))return;S.sel={mode:m,key};$$('.uchip').forEach(c=>c.classList.toggle('selc',+c.dataset.key===key&&c.dataset.mode===m));
   const b=S.board[m],pos=trova(m,key);if(!pos)return;const [ci,ui]=pos,pool=ci===b.cont.length-1,last=b.cont.length-1;
   const it=(t,a,ic_)=>`<button data-a="${a}">${ic_?ic(ic_,'s'):''}${t}</button>`;
@@ -99,6 +100,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.tar
 function apriSostituisci(){if(lavBloccata(true))return;
   const m=S.mode,b=S.board[m];if(!b||!S.sel||S.sel.mode!==m){toast('Seleziona prima un fratello toccandolo.');return}
   const pos=trova(m,S.sel.key);if(!pos){toast('Seleziona prima un fratello toccandolo.');return}
+  if(innerWidth<=760){sostInizia(m,S.sel.key);return}  /* v0.68.5: al telefono si sceglie direttamente sulla lavagna */
   const [ci,ui]=pos,cur=b.cont[ci].unita[ui];
   const cands=[];b.cont.forEach((c,cj)=>c.unita.forEach((u,uj)=>{if(!(cj===ci&&uj===ui))cands.push({cj,uj,u,n:nomeCont(m,b,cj)})}));
   const lista=q=>cands.filter(c=>unitLabel(c.u).toLowerCase().includes(q)).slice(0,60).map((c,i)=>`<button class="cand" data-i="${cands.indexOf(c)}"><span class="av c${colH(hk(P(c.u[0])))}" style="width:1.8rem;height:1.8rem;font-size:.62rem">${iniz(P(c.u[0]))}</span><span>${esc(unitLabel(c.u))}</span><small>${esc(c.n)}</small></button>`).join('')||'<div class="vuoto">Nessun risultato.</div>';
@@ -106,6 +108,24 @@ function apriSostituisci(){if(lavBloccata(true))return;
     $('#sq',host).addEventListener('input',e=>{$('#sl',host).innerHTML=lista(e.target.value.toLowerCase())});
     $('#sl',host).addEventListener('click',e=>{const bt=e.target.closest('.cand');if(!bt)return;const c=cands[+bt.dataset.i];chiudiHost();scambia(m,ci,ui,c.cj,c.uj)})});
 }
+/* ---- v0.68.5: sostituzione al telefono. «Sostituisci con…» non apre più la finestra con l'elenco: il fratello resta evidenziato e si
+   tocca chi lo sostituisce direttamente sulla lavagna (Disponibili, con frequenza e contatore, o un altro gruppo); poi una conferma.
+   Toccare di nuovo lo stesso fratello o premere Esc annulla. ---- */
+var SOST=null;
+function sostClassi(){['sab','mar'].forEach(x=>{const el=bEl(x);if(el)el.classList.toggle('sost-on',!!SOST&&SOST.m===x)})}
+function sostInizia(m,key){if(lavBloccata(true))return;SOST={m,key};chiudiPop();rendiBoard(m);sostClassi();
+  const p=trova(m,key),b=S.board[m],lab=p?unitLabel(b.cont[p[0]].unita[p[1]]):'';
+  toast(`Tocca chi sostituisce ${lab}, tra i ${m==='sab'?'Disponibili':'Non assegnati'} o in un altro gruppo. Per annullare, tocca di nuovo ${lab}.`);
+  const col=bEl(m).querySelector('.col.p');if(col&&p&&p[0]!==b.cont.length-1)col.scrollIntoView({block:'start',behavior:'smooth'})}
+function sostFine(){if(!SOST)return;const m=SOST.m;SOST=null;sostClassi();if(S.board[m])rendiBoard(m)}
+async function sostScelto(m,key){const da=SOST.key,b=S.board[m],pa=trova(m,da),pb=trova(m,key);
+  if(!pa||!pb||key===da){sostFine();if(key===da)toast('Sostituzione annullata.');return}
+  const A=b.cont[pa[0]].unita[pa[1]],B=b.cont[pb[0]].unita[pb[1]];
+  if(pa[0]===pb[0]){toast('Sono nello stesso gruppo: scegli un fratello di un altro gruppo o dei '+(m==='sab'?'Disponibili':'Non assegnati')+'.');return}
+  const r=await chiediScelta('Confermare la sostituzione?',`Sostituire <b>${esc(unitLabel(A))}</b> (${esc(nomeCont(m,b,pa[0]))}) con <b>${esc(unitLabel(B))}</b> (${esc(nomeCont(m,b,pb[0]))})?`,[['no','Annulla'],['si','Sostituisci','pri']]);
+  SOST=null;sostClassi();
+  if(r==='si'){const qa=trova(m,da),qb=trova(m,key);if(qa&&qb)scambia(m,qa[0],qa[1],qb[0],qb[1]);else rendiBoard(m);toast('Sostituzione eseguita.')}else rendiBoard(m)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SOST&&!$('#host').innerHTML){sostFine();toast('Sostituzione annullata.')}});
 /* ---- Eventi sulla lavagna ---- */
 ['sab','mar'].forEach(m=>{const el=bEl(m);
   el.addEventListener('pointerdown',e=>{const chip=e.target.closest('.uchip');if(!chip||e.target.closest('.ib'))return;iniziaDrag(e,chip)});
@@ -125,7 +145,7 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
   $('#'+a).addEventListener('change',e=>{$('#'+b).checked=e.target.checked;aggMar()});
   $('#'+b).addEventListener('change',e=>{$('#'+a).checked=e.target.checked})});
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
-function impostaModo(m){if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
+function impostaModo(m){if(SOST){SOST=null;sostClassi()}if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
 function srtDesc(){const d=$('#srt-desc'),a=$('#srt-mode button.on small');if(d)d.textContent=a?a.textContent:''}
 function aggModoVis(){const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));

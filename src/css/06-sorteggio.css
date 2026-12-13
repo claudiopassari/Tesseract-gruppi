@@ -244,3 +244,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .mnc-non{margin-top:var(--sp3)}
 .mnc-non summary{cursor:pointer;font-size:.86rem;font-weight:600}
 .mnc-non .cdr{font-size:.84rem}
+/* v0.68.5: sostituzione al telefono, scelta sulla lavagna */
+.uchip.sost-da{outline:2px dashed var(--acc);outline-offset:1px}
+.sost-on .uchip:not(.sost-da){cursor:copy}
+.sost-on .col.p{box-shadow:inset 0 0 0 2px var(--accs)}

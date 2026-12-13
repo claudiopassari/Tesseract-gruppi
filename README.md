@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.68.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.68.5** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.68.5
+
+Due ritocchi per il telefono.
+
+- **Elenco**: i selettori della vista (Famiglie, Fratelli, Figli; «Con i figli»; Base, Compatta, Estesa; Dettaglio, Modifica) sono più bassi (32 px invece di 44) e più stretti, su una riga; nella vista Base, dove compare anche Dettaglio/Modifica, vanno a capo su una seconda riga.
+- **Sorteggio, «Sostituisci con…»**: non si apre più la finestra con l'elenco dei candidati. Il fratello da sostituire resta evidenziato e la pagina scorre ai Disponibili (o ai Non assegnati), dove ci sono già frequenza e contatore: si tocca il sostituto, anche in un altro gruppo, e si conferma la sostituzione («Annulla» o «Sostituisci»). Per annullare si tocca di nuovo lo stesso fratello. Su PC «Sostituisci» (F7) resta la finestra con la ricerca.
 
 ## Novità della v0.68.4
 

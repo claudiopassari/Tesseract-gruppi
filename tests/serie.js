@@ -325,7 +325,22 @@ esegui(c, async browser => {
   ok(bx.st > 0 && await tp.evaluate(st => document.querySelector('#content').scrollTop === st, bx.st), 'telefono: lo scorrimento fino ai disponibili resta (' + bx.st + ' px)');
   await tp.touchscreen.tap(bx.x, bx.y);
   await tp.waitForSelector('#pop'); await tp.tap('#pop [data-a="sost"]');
-  ok(!!(await tp.waitForSelector('#host .cand', { timeout: 1500 }).catch(() => null)), 'telefono: «Sostituisci con…» apre l\'elenco');
+  // v0.68.5: niente finestra con l'elenco; il fratello resta evidenziato, si tocca il sostituto sulla lavagna e si conferma.
+  await tp.waitForTimeout(150);
+  const sd = await tp.evaluate(() => { const c = document.querySelector('#b-sab .uchip.sost-da'); return { da: c ? +c.dataset.key : null, host: !!document.querySelector('#host .cand'), on: document.querySelector('#b-sab').classList.contains('sost-on') }; });
+  ok(sd.da != null && !sd.host && sd.on, 'telefono: «Sostituisci con…» evidenzia il fratello senza aprire l\'elenco ' + JSON.stringify(sd));
+  const dest = await tp.evaluate(() => { const c = document.querySelector('#b-sab .col:not(.p) .uchip'); c.scrollIntoView({ block: 'center', behavior: 'instant' }); return +c.dataset.key; });
+  await tp.tap(`#b-sab .col:not(.p) .uchip[data-key="${dest}"] .un`);
+  ok(!!(await tp.waitForSelector('#host [data-r="si"]', { timeout: 1500 }).catch(() => null)) && /Confermare la sostituzione/.test(await tp.evaluate(() => document.querySelector('#host').textContent)), 'telefono: toccato il sostituto, si chiede la conferma');
+  ok(await tp.evaluate(() => [...document.querySelectorAll('#host [data-r]')].map(b => b.dataset.r).join()) === 'no,si', 'telefono: «Annulla» a sinistra di «Sostituisci»');
+  await tp.tap('#host [data-r="si"]');
+  ok(await tp.evaluate(([a, d]) => { const b = window.__tesseract.S.board.sab, k = window.__tesseract.uk; return b.cont[0].unita.some(u => k(u) === a) && b.cont[1].unita.some(u => k(u) === d) && !document.querySelector('.uchip.sost-da') && !document.querySelector('#b-sab').classList.contains('sost-on'); }, [sd.da, dest]), 'telefono: sostituzione eseguita dopo la conferma, evidenziazione tolta');
+  // Annullamento: toccare di nuovo lo stesso fratello.
+  const c2 = await tp.evaluate(() => { const c = document.querySelector('#b-sab .col:not(.p) .uchip'); c.scrollIntoView({ block: 'center', behavior: 'instant' }); return +c.dataset.key; });
+  await tp.tap(`#b-sab .uchip[data-key="${c2}"] .un`); await tp.waitForSelector('#pop'); await tp.tap('#pop [data-a="sost"]'); await tp.waitForTimeout(150);
+  await tp.evaluate(k => document.querySelector(`#b-sab .uchip[data-key="${k}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }), c2);
+  await tp.tap(`#b-sab .uchip[data-key="${c2}"] .un`); await tp.waitForTimeout(150);
+  ok(await tp.evaluate(() => !document.querySelector('.uchip.sost-da') && !document.querySelector('#host [data-r]') && !document.querySelector('#pop')), 'telefono: toccare di nuovo lo stesso fratello annulla la sostituzione');
   const grip = await tp.$eval('#b-sab .uchip .grip', e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height); });
   ok(grip >= 30, 'telefono: maniglia di trascinamento ampia (' + Math.round(grip) + ' px)');
   ok(terr.length === 0, 'telefono: nessun errore ' + terr.join(' | '));

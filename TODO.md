@@ -7,6 +7,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
+| **(da definire)** | Cruscotto: specifica da discutere con l'utente prima della v0.69 (sessione 6). | — |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -446,3 +447,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.68.3**: ruolo Capo-lettore (`capol`, sigla C-let, colore `--rk-capol`) nella famiglia «lettori» (sorteggio e filtro della mappa); Capo-cantore con sigla C-cant; `RUOLI_RE` del CSV con «capo» non più ambiguo; sigle senza a capo (`.bd` nowrap); modulo invariato; test in `tests/ruoli.js` e `compatibilita.js`.
 
 **v0.68.4**: verificato che con nomi e giorni diversi nessun testo visibile nomina «sabato» o «martedì» (i testi seguivano già `S.impost.inc`); valori iniziali del modello e di `FLAGS`/`COLT`/`COLS` con i nomi predefiniti; commento in `03-stato.js` sui nomi interni `sab`/`mar`, non rinominati; README; test in `tests/incontri.js`.
+
+**v0.68.5** (richiesta dell'utente, sessione 6): Elenco al telefono con i selettori della vista alti 32 px e stretti, su una riga (due nella vista Base); Sorteggio al telefono, «Sostituisci con…» senza finestra: evidenziazione (`SOST`, `sostInizia`/`sostScelto`/`sostFine` in `17-lavagna.js`), tocco sul sostituto sulla lavagna, conferma con `chiediScelta`; su PC resta la finestra. Test in `tests/serie.js` e `tests/grafica.js` (la regola dei 44 px non vale più per questi selettori).

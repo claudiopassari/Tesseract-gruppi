@@ -78,11 +78,17 @@ esegui(c, async browser => {
   await page.click('#pop.alt [data-b="b-copia"]'); await page.waitForFunction(() => window.__copiato);
   ok(await T(() => /Gruppo|-/.test(window.__copiato) && !document.querySelector('#pop')), 'menu «Altro»: «Copia testo» copia e chiude il menu');
 
-  // 7. Elenco al telefono: i segmenti piccoli hanno comunque il bersaglio da 44 px
+  // 7. Elenco al telefono (v0.68.5): selettori della vista su una sola riga, alti 32 px (eccezione voluta alla regola dei 44 px)
   await T(() => window.__tesseract.mostra('fratelli'));
   await page.waitForTimeout(150);
-  const sm = await T(() => [...document.querySelectorAll('#p-fratelli .seg.sm button, #p-fratelli .seg button')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect().height));
-  ok(sm.length > 0 && sm.every(x => x >= 43.5), 'telefono, Elenco: segmenti alti almeno 44 px ' + JSON.stringify(sm.slice(0, 4)));
+  const sm = await T(() => { const v = [...document.querySelectorAll('#f-vrow > *')].filter(e => e.getClientRects().length), r = v.map(e => e.getBoundingClientRect());
+    return { h: r.map(x => Math.round(x.height)), top: new Set(r.map(x => Math.round(x.top))).size, sw: document.querySelector('#f-vrow').scrollWidth, cw: document.querySelector('#f-vrow').clientWidth }; });
+  ok(sm.h.length >= 2 && sm.h.every(x => x >= 31 && x <= 33) && sm.top <= 2 && sm.sw <= sm.cw + 1, 'telefono, Elenco: selettori della vista alti 32 px, al più due righe, senza scorrimento ' + JSON.stringify(sm));
+  await T(() => document.querySelector('#f-prs [data-v="comp"]').click());
+  await page.waitForTimeout(150);
+  const sm2 = await T(() => new Set([...document.querySelectorAll('#f-vrow > *')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top))).size);
+  ok(sm2 === 1, 'telefono, Elenco: in vista Compatta i selettori stanno su una riga (' + sm2 + ')');
+  await T(() => document.querySelector('#f-prs [data-v="base"]').click());
 
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

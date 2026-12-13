@@ -403,3 +403,13 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .pop.alt button{min-height:var(--bh-t)}
 #p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg{flex:1 1 0;margin-left:0}
 }
+/* v0.68.5: Elenco al telefono, selettori della vista (Famiglie/Fratelli/Figli, «Con i figli», Base/Compatta/Estesa, Dettaglio/Modifica)
+   più bassi (32 px invece di 44) e stretti: si usano di rado e occupavano molto spazio. Stanno su una riga; vanno a capo solo se non
+   c'è posto (vista Base, con Dettaglio/Modifica). */
+@media (max-width:760px){
+.tools.vrow{flex-wrap:wrap;overflow:visible;gap:var(--sp1);margin-bottom:var(--sp2)}
+.tools.vrow>*{flex:none}
+.tools.vrow .seg.sm{min-height:var(--bh-m);padding:.1rem}
+.tools.vrow .seg.sm button{min-height:0;padding:.1rem .34rem;font-size:.74rem}
+.tools.vrow .chip{min-height:var(--bh-m);padding:.1rem .4rem;font-size:.74rem}
+}
