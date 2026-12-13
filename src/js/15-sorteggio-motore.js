@@ -2,8 +2,10 @@
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function costruisciUnita(unite,flag){const m=new Map();S.persone.filter(attiva).forEach(p=>{const k=unite?hk(p)+(flag&&p.escludi?'|x':''):'s'+p.id;if(!m.has(k))m.set(k,[]);m.get(k).push(p.id)});return [...m.values()]}
 const TOL_SAB=1;
-const parSab=()=>({dim:Math.max(1,+$('#s-dim').value||7),tol:TOL_SAB,casa:$('#s-casa').checked,cant:$('#s-cant').checked,unite:$('#s-unite').checked,eq:0,liv:false,livf:0,rari:false,car:!$('#s-car').checked,flag:$('#s-flag').checked,rc:$('#s-rc').checked,idon:$('#s-idon').checked,ciclo:$('#s-ciclo .on').dataset.v==='ciclo',abb:!!($('#s-abb')&&$('#s-abb').checked),fonte:($('#s-fonte')||{}).value||'tutti',orz:+(($('#s-orz')||{}).value)||36});
-const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,idon:$('#m-idon').checked,cant:$('#m-cant').checked,casa:$('#m-casa').checked,liv:false,rari:false,car:!$('#m-car').checked,flag:$('#m-flag').checked,abb:!!($('#m-abb')&&$('#m-abb').checked),fonte:($('#m-fonte')||{}).value||'tutti',orz:+(($('#m-orz')||{}).value)||36});
+/* v0.68.1: famiglie di ruoli scelte in «Almeno un ruolo per gruppo» (vuoto se l'opzione è spenta). */
+function ruoliSel(p){const t=$('#'+p+'-ruo');if(!t||!t.checked)return [];return ruoliFam().map(f=>f[0]).filter(k=>{const x=$('#'+p+'-ruo-opz input[data-ruo="'+k+'"]');return !!(x&&x.checked)})}
+const parSab=()=>({dim:Math.max(1,+$('#s-dim').value||7),tol:TOL_SAB,casa:$('#s-casa').checked,ruoli:ruoliSel('s'),unite:$('#s-unite').checked,eq:0,liv:false,livf:0,rari:false,car:!$('#s-car').checked,flag:$('#s-flag').checked,rc:$('#s-rc').checked,idon:$('#s-idon').checked,ciclo:$('#s-ciclo .on').dataset.v==='ciclo',abb:!!($('#s-abb')&&$('#s-abb').checked),fonte:($('#s-fonte')||{}).value||'tutti',orz:+(($('#s-orz')||{}).value)||36});
+const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,idon:$('#m-idon').checked,ruoli:ruoliSel('m'),casa:$('#m-casa').checked,liv:false,rari:false,car:!$('#m-car').checked,flag:$('#m-flag').checked,abb:!!($('#m-abb')&&$('#m-abb').checked),fonte:($('#m-fonte')||{}).value||'tutti',orz:+(($('#m-orz')||{}).value)||36});
 const sincResp=b=>{b.cont.slice(0,-1).forEach(c=>{c.resp=c.unita.length?uk(c.unita[0]):null})};
 const ordCogn=us=>us.slice().sort((a,b)=>{const x=upers(a)[0],y=upers(b)[0];return (x?x.cognome:'').localeCompare(y?y.cognome:'','it')});
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -18,12 +20,12 @@ const motivoPool=(u,m)=>motivoNo(u,m==='sab'?parSab():parMar(),m)||(m==='mar'?'N
 /* Ciclo di preparazione: mappa id -> 1 se ha già preparato nel ciclo. */
 const statoCiclo=()=>new Map(S.persone.map(p=>[p.id,p.ciclo?1:0]));
 const idCiclo=p=>attiva(p)&&!p.escludi&&p.dispS!==false&&!p.ruoli.carisma;
-/* Vincoli in ordine di priorità: responsabile, casa, macchina, cantore. Ogni vincolo ha una catena di criteri (il primo è il preferito). */
+/* Vincoli in ordine di priorità: referente, casa, macchina, poi un vincolo per ogni ruolo scelto (responsabili, cantori, lettori, ostiari, didascali). Ogni vincolo ha una catena di criteri (il primo è il preferito). */
 function criteri(o){const c=[],cg=[];
   if(o.idon&&o.rc)cg.push(i=>i.idon&&i.coppia,i=>i.idon);else if(o.idon)cg.push(i=>i.idon);else if(o.rc)cg.push(i=>i.coppia);
   if(cg.length)c.push({n:'referente',fs:cg});
   if(o.casa)c.push({n:'casa',fs:[i=>i.casa]},{n:'macchina',fs:[i=>i.auto]});
-  if(o.cant)c.push({n:'cantore',fs:[i=>i.cant]});
+  const rs=o.ruoli||[];ruoliFam().forEach(([k,,s])=>{if(rs.includes(k))c.push({n:s,fs:[i=>!!(i.rf&&i.rf[k])]})});
   return c}
 /* Controllo di integrità: ogni unità dell'universo compare una sola volta, nessun fratello è doppia. */
 function integrita(b){const err=[],seen=new Map(),pid=new Map();

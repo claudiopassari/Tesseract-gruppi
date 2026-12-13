@@ -3,14 +3,16 @@ const bEl=m=>$(m==='sab'?'#b-sab':'#b-mar');
 function colsMar(el,n){const fs=parseFloat(getComputedStyle(document.documentElement).fontSize)||15,w=el.clientWidth||0;
   if(!w)return Math.max(1,Math.min(3,Math.ceil(n/2)));const mw=15.5*fs,g=.7*fs,mx=Math.max(1,Math.floor((w+g)/(mw+g)));return Math.max(1,Math.min(Math.ceil(n/2),mx))}
 const nomeCont=(m,b,ci)=>ci===b.cont.length-1?(m==='sab'?'Disponibili':'Esclusi dal sorteggio'):(m==='sab'?'Gruppo estratto':`Gruppo ${ci+1}`);
+/* v0.68.1: un avviso per ogni ruolo scelto che manca nel gruppo («nessun lettore»). */
+function ruoliAvvisi(o,us,w){ruoliFam().forEach(([k,,s])=>{if((o.ruoli||[]).includes(k)&&!us.some(x=>x.rf&&x.rf[k]))w.push('nessun '+s)})}
 function avvisi(c){const o=parMar(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info).filter(x=>!(o.rari&&x.raro));
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
-  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');
+  ruoliAvvisi(o,us,w);
   if(c.resp==null)w.push('nessun referente');else{const u=c.unita.find(x=>uk(x)===c.resp);if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}
   return w}
 function avvisiSab(c){const o=parSab(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info);
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
-  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}return w}
+  ruoliAvvisi(o,us,w);if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}return w}
 const MULTI=new Set();
 var SEGNI=null,TAP=null,CTAG={cfl:'già marcato',cfa:'ripetuto dopo',cfin:'chiude il ciclo',cnuo:'apre il ciclo'};  /* v0.67: segni del ciclo sui fratelli del gruppo unico (rendiBoard → chipHTML); ultimo tocco su un fratello (telefono) */
 function chipHTML(m,ci,ui,u,c,pool){
@@ -20,7 +22,7 @@ function colHTML(m,b,ci){
   const c=b.cont[ci],pool=ci===b.cont.length-1,ps=c.unita.flat().map(P);
   let meta='';
   if(!pool){const cs=c.unita.filter(u=>u.some(i=>P(i).casa)).length,au=c.unita.filter(u=>u.some(i=>P(i).auto)).length,cn=ps.filter(eCant).length;
-    meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+fmHtml(fmGruppo(m,b,ci))+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
+    meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+ruoliFam().filter(f=>f[0]!=='cant'&&((m==='sab'?parSab():parMar()).ruoli||[]).includes(f[0])).map(([k,pl])=>`<span class="mt">${pl} ${ps.filter(p=>haFam(p,k)).length}</span>`).join('')+fmHtml(fmGruppo(m,b,ci))+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
   return `<section class="col ${pool?'p':'c'+(ci%6)}${pool&&m==='mar'?' esc':''}" data-cont="${ci}" data-mode="${m}"><header><b>${nomeCont(m,b,ci)}</b><span>${ps.length} fratelli</span></header>${pool&&c.unita.length>6?'<input class="pq" type="text" placeholder="Cerca nell\'elenco">':''}<div class="meta">${meta}</div><div class="cl">${c.unita.map((u,ui)=>chipHTML(m,ci,ui,u,c,pool)).join('')||'<div class="mut" style="font-size:.8rem;padding:.5rem .2rem">Nessuno</div>'}</div></section>`}
 function rendiBoard(m){
   const ser=serAttiva()&&m===S.mode;
@@ -118,8 +120,8 @@ $('#s-per').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#s-mc').addEventListener('change',e=>{mostraCont=e.target.checked;LS.s('mostraCont',mostraCont);rendiBoard('sab')});
 function aggMar(){const modo=$('#m-modo .on').dataset.v;$('#m-nl').textContent=modo==='n'?'Numero di gruppi':'Fratelli per gruppo';aggRiep();if(S.board.mar)rendiBoard('mar')}
 $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#m-modo button').forEach(x=>x.classList.toggle('on',x===b));aggMar()});
-['#m-casa','#m-rc','#m-cant'].forEach(s=>$(s).addEventListener('change',aggMar));
-[['s-unite','m-unite'],['s-rari','m-rari'],['s-car','m-car'],['s-flag','m-flag'],['s-casa','m-casa'],['s-cant','m-cant'],['s-rc','m-rc'],['s-idon','m-idon']].forEach(([a,b])=>{
+['#m-casa','#m-rc'].forEach(s=>$(s).addEventListener('change',aggMar));
+[['s-unite','m-unite'],['s-rari','m-rari'],['s-car','m-car'],['s-flag','m-flag'],['s-casa','m-casa'],['s-rc','m-rc'],['s-idon','m-idon']].forEach(([a,b])=>{
   $('#'+a).addEventListener('change',e=>{$('#'+b).checked=e.target.checked;aggMar()});
   $('#'+b).addEventListener('change',e=>{$('#'+a).checked=e.target.checked})});
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});

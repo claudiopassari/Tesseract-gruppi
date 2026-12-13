@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68.1** | Sorteggio: «Almeno un cantore» diventa «Almeno un ruolo» con scelta tra cantori, lettori, ostiari, didascali (specifica sotto). | medio (motore del sorteggio, file dati della serie) |
 | **v0.68.2** | Sorteggio: finestra «Chi manca alla chiusura del ciclo» per Gruppo unico e Serie (specifica sotto). | basso |
 | **v0.68.3** | Ruolo Capo-lettore nella famiglia «lettori» (specifica sotto). | basso-medio (modulo esterno) |
 | **v0.68.4** | Nomi degli incontri (Eucaristia, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
@@ -175,12 +174,12 @@ Decisioni dell'utente (dicembre 2026): la serie in corso si salva nel file dati 
 - Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.
 - Cronologia di annulla e ripeti nel file: non inclusa (domanda dell'utente aperta: possibile con un limite di voci per sorteggio).
 
-## Specifica: «Almeno un ruolo» nel sorteggio (v0.68.1)
+## Specifica: «Almeno un ruolo» nel sorteggio (v0.68.1, fatta)
 
 Richiesta dell'utente (dicembre 2026, sessione 5). Oggi l'opzione «Almeno un cantore per gruppo» (`#s-cant`, `#m-cant`, parametro `cant` in `parSab`/`parMar`, `info(u).cant` con `eCant`) vale solo per i cantori.
 
 - **Deciso**: l'opzione diventa «Almeno un ruolo per gruppo», spenta per impostazione predefinita. Accesa, mostra i ruoli selezionabili, **tutti spenti**: **responsabili** (Responsabile, Vice responsabile, Corresponsabile), **cantori** (Cantore e Capo-cantore), **lettori** (Lettore e Capo-lettore), **ostiari**, **didascali**. Esclusi: catechisti, presbiteri, carisma. Vale per Gruppo unico, Distribuzione (ogni gruppo) e i passi della Serie. Si usa raramente: comportamento come oggi per i cantori quando i fratelli con il ruolo sono meno dei gruppi. Il vincolo «responsabili» è distinto dal referente del gruppo (opzioni «Idoneo come referente», «Referente in coppia»).
-- **Formato dei dati**: il parametro `cant` sta anche in `par` dei passi della serie salvati nel file dati. Conversione esplicita: `cant:true` → ruoli scelti `['cant']`; nuovo campo con valore predefinito (nessun ruolo); `compatibilita.js` e, se la serie si fonde per campo, `sincronizzazione.js`.
+- **Formato dei dati** (verificato nella v0.68.1: l'ipotesi non era esatta): `cant` non è salvato né nei sorteggi (`board.par` contiene solo `dim`/`tol`/`rsp` o `G`) né nei passi della serie, che usano i Parametri del momento; le opzioni dei vincoli non sono salvate neppure sul dispositivo. Nessuna conversione necessaria; `compatibilita.js` e `sincronizzazione.js` invariati. Testo originale: Conversione esplicita: `cant:true` → ruoli scelti `['cant']`; nuovo campo con valore predefinito (nessun ruolo); `compatibilita.js` e, se la serie si fonde per campo, `sincronizzazione.js`.
 - **Decisioni del briefing (sessione 6)**:
   1. Più ruoli accesi: servono **tutti**, ogni ruolo è un vincolo a sé, nell'ordine dopo referente, casa e macchina.
   2. Coppie: basta che **uno dei due** coniugi abbia il ruolo (come oggi `info(u).cant`).
@@ -441,3 +440,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.8**: «Togli tutti i compleanni…» su tutti gli anni dal 2026, promemoria per riattivare i compleanni di Google Contatti, comando anche nella finestra Compleanni. Test in `tests/compleanni.js`.
 
 **v0.68**: regole grafiche comuni (token in `01-base.css`, `.btn`/`.btn.sm`/`.btn.lg`, `.seg`, blocco finale di `15-sovrapposizioni.css` per il telefono), barra dei comandi del Sorteggio a tutta larghezza e su una riga, `srtDesc`, menu «Altro» al telefono, barra del Calendario con «Nuovo evento» a sinistra, piede della finestra dell'evento riordinato. Test in `tests/grafica.js` (19 verifiche); corretta una verifica di `tests/frequenza.js` che dipendeva dal sorteggio casuale.
+
+**v0.68.1**: «Almeno un cantore per gruppo» diventa «Almeno un ruolo per gruppo» (responsabili, cantori, lettori, ostiari, didascali; ogni ruolo un vincolo; coppie con il ruolo di un coniuge; numeri e avviso sotto l'opzione; avvisi e numeri nella lavagna); nessuna modifica al file dati; test in `tests/ruoli.js`.

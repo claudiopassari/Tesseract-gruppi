@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.68** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.68.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -30,7 +30,7 @@ Il file dati è unico per account e si chiama `TesserACT.json` (cartella `Tesser
 **Sabato.** Candidati = tutti, meno i bloccati, gli esclusi e i forzati (questi entrano sempre). Probabilità di estrazione proporzionale a `(1 + max − contatore)^(2·equità)` per il contatore del periodo scelto, moltiplicata, se attiva l'opzione, per un fattore della frequenza (1; 0,55; 0,2; 0,04) elevato all'intensità. I Lontani entrano solo a riempimento (se l'opzione è attiva); i fratelli con carisma sono esclusi salvo l'opzione di inclusione; persi e saliti al Padre non sono mai considerati, se serve per raggiungere la dimensione. Con «Coppie unite» una coppia conta come un'unità; se uno dei due è escluso, lo è l'unità intera.
 L'**indice di casualità** va da 0 (gruppo scelto interamente per priorità) a 100 (equivalente a un'estrazione senza priorità); 0 e 100 sono i due estremi calcolati sullo stesso insieme di candidati.
 
-**Martedì (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un cantore, un referente in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
+**Martedì (Distribuzione).** Tutti i fratelli sono distribuiti in N gruppi (o gruppi da K). Un algoritmo di ricerca locale minimizza le violazioni: almeno una casa e una macchina per gruppo, almeno un fratello per ciascun ruolo scelto in «Almeno un ruolo per gruppo», un referente in coppia, dimensioni omogenee e, se attiva l'opzione, medie di frequenza omogenee. I Lontani sono sempre inseriti nei gruppi, ma non servono a soddisfare i vincoli. Se un vincolo è impossibile, il gruppo mostra un avviso.
 
 ## Accesso Google: come si configura
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.68.1
+
+Sorteggio: l'opzione «Almeno un cantore per gruppo» diventa **«Almeno un ruolo per gruppo»**.
+
+- Spenta per impostazione predefinita, come prima. Accesa, mostra cinque ruoli, tutti spenti: **Responsabili** (responsabile, vice responsabile, corresponsabile), **Cantori** (cantore e capo-cantore), **Lettori** (lettore e, quando ci sarà, capo-lettore), **Ostiari**, **Didascali**. Catechisti, presbiteri e carisma non sono vincoli.
+- Ogni ruolo scelto è un vincolo a sé: con cantori e lettori, ogni gruppo ha almeno un cantore **e** almeno un lettore. In una coppia basta che il ruolo l'abbia uno dei due.
+- Vale per Gruppo unico, Distribuzione (ogni gruppo) e i sorteggi della Serie; la scelta è la stessa nei due tipi, come per le altre opzioni dei vincoli. I vincoli dei ruoli vengono dopo il referente, la casa e la macchina: con molti ruoli accesi e pochi fratelli per ruolo, gli ultimi possono restare scoperti e il gruppo lo segnala («nessun lettore»).
+- Sotto l'opzione, i numeri dei ruoli scelti («Cantori 4 (2) · Ostiari 3»), in rosso quando in Distribuzione i fratelli con quel ruolo sono meno dei gruppi; nell'intestazione di ogni gruppo il numero dei fratelli con i ruoli scelti.
+- Nessun cambiamento ai file dati: l'opzione non era salvata nei sorteggi né nella serie, che usano i Parametri del momento.
 
 ## Novità della v0.68
 

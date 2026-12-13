@@ -772,6 +772,10 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 #srt-mode button small{display:none}
 .sdesc{font-size:.8rem}
 #b-altro{display:none}
+/* v0.68.1: ruoli di «Almeno un ruolo per gruppo», rientrati sotto l'opzione */
+.ruo-opz{margin:calc(-1*var(--sp1)) 0 var(--sp2) var(--sp5);padding-left:var(--sp2);border-left:2px solid var(--bd)}
+.ruo-opz .tg{margin:var(--sp1) 0}
+.tg small .avv{color:var(--acc);font-weight:600}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -1936,12 +1940,13 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
       <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due fratelli e non viene divisa.</small></span></label>
-      <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
+      <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, ruoli).</small></span></label>
       <label class="tg"><input type="checkbox" id="s-car"><span>Includi anche i fratelli con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
       <label class="tg"><input type="checkbox" id="s-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="s-casa"><span>Almeno una casa e una macchina per gruppo<small id="s-casa-n"></small></span></label>
-      <label class="tg"><input type="checkbox" id="s-cant"><span>Almeno un cantore per gruppo<small id="s-cant-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="s-ruo"><span>Almeno un ruolo per gruppo<small id="s-ruo-n"></small></span></label>
+      <div class="ruo-opz" id="s-ruo-opz" hidden></div>
       <label class="tg"><input type="checkbox" id="s-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
@@ -1963,12 +1968,13 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-mar" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
       <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due fratelli e non viene divisa.</small></span></label>
-      <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, cantore).</small></span></label>
+      <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, ruoli).</small></span></label>
       <label class="tg"><input type="checkbox" id="m-car"><span>Includi anche i fratelli con carisma<small>Monastero, missione: di norma non possono partecipare.</small></span></label>
       <label class="tg"><input type="checkbox" id="m-flag" checked><span>Rispetta «Sempre escluso» e «Sempre incluso»</span></label>
       <h3>Vincoli</h3>
       <label class="tg"><input type="checkbox" id="m-casa"><span>Almeno una casa e una macchina per gruppo<small id="m-casa-n"></small></span></label>
-      <label class="tg"><input type="checkbox" id="m-cant"><span>Almeno un cantore per gruppo<small id="m-cant-n"></small></span></label>
+      <label class="tg"><input type="checkbox" id="m-ruo"><span>Almeno un ruolo per gruppo<small id="m-ruo-n"></small></span></label>
+      <div class="ruo-opz" id="m-ruo-opz" hidden></div>
       <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
@@ -2268,6 +2274,10 @@ const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],
 const RUOLI_COPPIA=['did','cat'];
 const nomeRuolo=k=>(RUOLI.find(r=>r[0]===k)||[0,0,k])[2];
 const eCant=p=>!!(p.ruoli.cant||p.ruoli.capoc);
+/* v0.68.1: famiglie di ruoli per il vincolo «Almeno un ruolo per gruppo»: [chiave, nome plurale, nome singolare, ruoli compresi, descrizione].
+   «capol» (Capo-lettore) è previsto per la v0.68.3: finché non esiste come ruolo vale falso. Esclusi catechisti, presbiteri, carisma. */
+function ruoliFam(){return [['resp','Responsabili','responsabile',['resp','vice','corr'],'Responsabile, vice responsabile, corresponsabile'],['cant','Cantori','cantore',['cant','capoc'],'Cantore e capo-cantore'],['lett','Lettori','lettore',['lett','capol'],'Lettore e capo-lettore'],['ost','Ostiari','ostiario',['ost'],'Ostiario'],['did','Didascali','didascalo',['did'],'Didascalo']]}
+const haFam=(p,k)=>{const f=ruoliFam().find(x=>x[0]===k);return !!f&&f[3].some(r=>p.ruoli[r])};
 const ruoliVuoti=()=>Object.fromEntries(RUOLI.map(r=>[r[0],false]));
 const badgeR=p=>RUOLI.filter(([k])=>p.ruoli[k]).map(([k,s,t])=>`<i class="bd ${k}" title="${t}${k==='carisma'&&p.carismaNota?': '+esc(p.carismaNota):''}">${s}</i>`).join('');
 const badgeU=u=>{const ps=upers(u);return RUOLI.map(([k,s,t])=>ps.some(p=>p.ruoli[k])?`<i class="bd ${k}" title="${t}">${s}</i>`:'').join('')};
@@ -2279,7 +2289,7 @@ function famiglie(){const m=new Map();S.persone.forEach(p=>{const k=hk(p);if(!m.
 const famDi=p=>famiglie().find(f=>f.key===hk(p))||{key:hk(p),ps:[p],lat:p.lat,lng:p.lng,ind:p.indirizzo};
 const nFigli=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).length;
 function cont(p){const lim=S.impost.mesi*30.44,now=Date.now();return (p.prec||0)+pubblicazioni().filter(e=>e.tipo==='sabato'&&e.membri.includes(p.id)&&(now-new Date(e.inizio).getTime())/864e5<=lim).length}
-function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p=>p.casa),auto:ps.some(p=>p.auto),cant:ps.some(eCant),raro:ps.some(p=>p.livello<=1),carisma:ps.some(p=>p.ruoli.carisma),escl:ps.some(p=>p.escludi),idon:ps.some(p=>p.idoneo),forza:ps.some(p=>p.forza),liv:Math.max(1,...ps.map(p=>p.livello||3)),cnt:Math.max(0,...ps.map(p=>cont(p))),coppia:u.length>1}}
+function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p=>p.casa),auto:ps.some(p=>p.auto),cant:ps.some(eCant),rf:Object.fromEntries(ruoliFam().map(f=>[f[0],ps.some(p=>haFam(p,f[0]))])),raro:ps.some(p=>p.livello<=1),carisma:ps.some(p=>p.ruoli.carisma),escl:ps.some(p=>p.escludi),idon:ps.some(p=>p.idoneo),forza:ps.some(p=>p.forza),liv:Math.max(1,...ps.map(p=>p.livello||3)),cnt:Math.max(0,...ps.map(p=>cont(p))),coppia:u.length>1}}
 /* sig (v0.67.1): sigle dei nomi al posto dei nomi completi, per «Copia testo»; i testi pubblicati restano con i nomi completi. */
 function testoStruttura(e,fmt,sig){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';const cmp=fmt==='compatto',unitLabel=sig?siglaU:unitLabelC;
   if(e.tipo==='sabato'&&e.unita)return cmp?'Gruppo di preparazione: '+e.unita.map(u=>unitLabel(u)).join(', '):'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
@@ -2320,7 +2330,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68',SW_DATA='13/12/2026';
+const SW_VER='0.68.1',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -3920,8 +3930,10 @@ addEventListener('resize',acChiudi);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function costruisciUnita(unite,flag){const m=new Map();S.persone.filter(attiva).forEach(p=>{const k=unite?hk(p)+(flag&&p.escludi?'|x':''):'s'+p.id;if(!m.has(k))m.set(k,[]);m.get(k).push(p.id)});return [...m.values()]}
 const TOL_SAB=1;
-const parSab=()=>({dim:Math.max(1,+$('#s-dim').value||7),tol:TOL_SAB,casa:$('#s-casa').checked,cant:$('#s-cant').checked,unite:$('#s-unite').checked,eq:0,liv:false,livf:0,rari:false,car:!$('#s-car').checked,flag:$('#s-flag').checked,rc:$('#s-rc').checked,idon:$('#s-idon').checked,ciclo:$('#s-ciclo .on').dataset.v==='ciclo',abb:!!($('#s-abb')&&$('#s-abb').checked),fonte:($('#s-fonte')||{}).value||'tutti',orz:+(($('#s-orz')||{}).value)||36});
-const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,idon:$('#m-idon').checked,cant:$('#m-cant').checked,casa:$('#m-casa').checked,liv:false,rari:false,car:!$('#m-car').checked,flag:$('#m-flag').checked,abb:!!($('#m-abb')&&$('#m-abb').checked),fonte:($('#m-fonte')||{}).value||'tutti',orz:+(($('#m-orz')||{}).value)||36});
+/* v0.68.1: famiglie di ruoli scelte in «Almeno un ruolo per gruppo» (vuoto se l'opzione è spenta). */
+function ruoliSel(p){const t=$('#'+p+'-ruo');if(!t||!t.checked)return [];return ruoliFam().map(f=>f[0]).filter(k=>{const x=$('#'+p+'-ruo-opz input[data-ruo="'+k+'"]');return !!(x&&x.checked)})}
+const parSab=()=>({dim:Math.max(1,+$('#s-dim').value||7),tol:TOL_SAB,casa:$('#s-casa').checked,ruoli:ruoliSel('s'),unite:$('#s-unite').checked,eq:0,liv:false,livf:0,rari:false,car:!$('#s-car').checked,flag:$('#s-flag').checked,rc:$('#s-rc').checked,idon:$('#s-idon').checked,ciclo:$('#s-ciclo .on').dataset.v==='ciclo',abb:!!($('#s-abb')&&$('#s-abb').checked),fonte:($('#s-fonte')||{}).value||'tutti',orz:+(($('#s-orz')||{}).value)||36});
+const parMar=()=>({modo:$('#m-modo .on').dataset.v,n:+$('#m-n').value||1,unite:$('#m-unite').checked,rc:$('#m-rc').checked,idon:$('#m-idon').checked,ruoli:ruoliSel('m'),casa:$('#m-casa').checked,liv:false,rari:false,car:!$('#m-car').checked,flag:$('#m-flag').checked,abb:!!($('#m-abb')&&$('#m-abb').checked),fonte:($('#m-fonte')||{}).value||'tutti',orz:+(($('#m-orz')||{}).value)||36});
 const sincResp=b=>{b.cont.slice(0,-1).forEach(c=>{c.resp=c.unita.length?uk(c.unita[0]):null})};
 const ordCogn=us=>us.slice().sort((a,b)=>{const x=upers(a)[0],y=upers(b)[0];return (x?x.cognome:'').localeCompare(y?y.cognome:'','it')});
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -3936,12 +3948,12 @@ const motivoPool=(u,m)=>motivoNo(u,m==='sab'?parSab():parMar(),m)||(m==='mar'?'N
 /* Ciclo di preparazione: mappa id -> 1 se ha già preparato nel ciclo. */
 const statoCiclo=()=>new Map(S.persone.map(p=>[p.id,p.ciclo?1:0]));
 const idCiclo=p=>attiva(p)&&!p.escludi&&p.dispS!==false&&!p.ruoli.carisma;
-/* Vincoli in ordine di priorità: responsabile, casa, macchina, cantore. Ogni vincolo ha una catena di criteri (il primo è il preferito). */
+/* Vincoli in ordine di priorità: referente, casa, macchina, poi un vincolo per ogni ruolo scelto (responsabili, cantori, lettori, ostiari, didascali). Ogni vincolo ha una catena di criteri (il primo è il preferito). */
 function criteri(o){const c=[],cg=[];
   if(o.idon&&o.rc)cg.push(i=>i.idon&&i.coppia,i=>i.idon);else if(o.idon)cg.push(i=>i.idon);else if(o.rc)cg.push(i=>i.coppia);
   if(cg.length)c.push({n:'referente',fs:cg});
   if(o.casa)c.push({n:'casa',fs:[i=>i.casa]},{n:'macchina',fs:[i=>i.auto]});
-  if(o.cant)c.push({n:'cantore',fs:[i=>i.cant]});
+  const rs=o.ruoli||[];ruoliFam().forEach(([k,,s])=>{if(rs.includes(k))c.push({n:s,fs:[i=>!!(i.rf&&i.rf[k])]})});
   return c}
 /* Controllo di integrità: ogni unità dell'universo compare una sola volta, nessun fratello è doppia. */
 function integrita(b){const err=[],seen=new Map(),pid=new Map();
@@ -4059,13 +4071,14 @@ function riepilogo(m){
   const rows=[['Fratelli attivi',attivi.length],['Disponibili',nOk],['Non disponibili o esclusi',attivi.length-nOk]];
   if(cOn)rows.push(['Già preparati nel ciclo',nOk-nDa],['Ancora da preparare',nDa]);
   rows.push(['Coppie',par(i=>i.coppia)],['Case',par(i=>i.casa)],['Auto',par(i=>i.auto)],['Cantori',par(i=>i.cant)],['Idonei come referenti',par(i=>i.idon)]);
+  const RF=ruoliFam().filter(f=>(o.ruoli||[]).includes(f[0]));RF.forEach(([k,pl])=>{if(k!=='cant')rows.push([pl,par(i=>i.rf[k])])});
   const avv=[];let G=1;
   if(m==='mar'){const t=ok.flat().length;G=Math.max(1,Math.min(o.modo==='n'?o.n:Math.round(t/Math.max(1,o.n)),ok.length||1))}
   const chk=(att,nome,f)=>{if(att){const n=cn(ok,f);if(n<G)avv.push(m==='mar'?`${nome} ${n} per ${G} gruppi`:`Nessun candidato per «${nome}»`)}};
-  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);chk(o.cant,'Cantori',i=>i.cant);chk(o.idon,'Idonei come referenti',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
+  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);RF.forEach(([k,pl])=>chk(true,pl,i=>i.rf[k]));chk(o.idon,'Idonei come referenti',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
   if(cOn&&nDa<o.dim)avv.push(`Restano ${nDa} da preparare: il ciclo si concluderà con il prossimo gruppo`);
   if(incoer)avv.push({t:`${incoer} ${incoer===1?'coppia con dati':'coppie con dati'} del ciclo discordanti`,act:'ciclo'});
-  return {rows,avv,txt:{casa:`Case ${par(i=>i.casa)} · Auto ${par(i=>i.auto)}`,cant:`Cantori ${par(i=>i.cant)}`,idon:`Idonei ${par(i=>i.idon)}`}}}
+  return {rows,avv,txt:{casa:`Case ${par(i=>i.casa)} · Auto ${par(i=>i.auto)}`,ruo:RF.map(([k,pl])=>{const n=cn(ok,i=>i.rf[k]);return `<span${n<G?' class="avv" title="'+(m==='mar'?`${n} per ${G} gruppi: il vincolo non può essere rispettato in tutti i gruppi`:'Nessun candidato: il vincolo non può essere rispettato')+'"':''}>${pl} ${par(i=>i.rf[k])}</span>`}).join(' · '),idon:`Idonei ${par(i=>i.idon)}`}}}
 const discCiclo=()=>famiglie().filter(f=>f.ps.length>1&&f.ps.some(p=>p.ciclo)&&!f.ps.every(p=>p.ciclo));
 function apriCiclo(){
   const l=discCiclo();
@@ -4082,7 +4095,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-avv="ciclo"]'))
 function aggRiep(){
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
-    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);h(p+'-cant-n',r.txt.cant);h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
+    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);{const x=$('#'+p+'-ruo-n');if(x)x.innerHTML=r.txt.ruo}h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
 function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
 /* Simulazione della casualità e verifica */
 function simula(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),tutte=costruisciUnita(o.unite,o.flag),okU=tutte.filter(u=>!motivoNo(u,o,m)),lab=new Map(tutte.map(u=>[uk(u),unitLabel(u)]));
@@ -4121,7 +4134,7 @@ function apriCasualita(){const m=S.mode,N=m==='sab'?600:300,r=simula(m,N);
       $('#cs-out',h).innerHTML=`<h3>Esito della verifica</h3><div class="riep"><span>Sorteggi eseguiti</span><b>${v.N}</b><span>Fratelli omessi</span><b style="color:${v.omessi?'var(--acc)':'inherit'}">${v.omessi}</b><span>Duplicati</span><b style="color:${v.dup?'var(--acc)':'inherit'}">${v.dup}</b><span>Dimensione dei gruppi</span><b>${v.mn}–${v.mx} (media ${v.media.toFixed(1)})</b>${o.casa?`<span>Gruppi con una casa</span><b>${pc(v.v.casa)}</b><span>Gruppi con un'auto</span><b>${pc(v.v.auto)}</b>`:''}${o.cant?`<span>Gruppi con un cantore</span><b>${pc(v.v.cant)}</b>`:''}${o.rc||o.idon?`<span>Referente conforme</span><b>${pc(v.v.cg)}</b>`:''}<span>Tempo</span><b>${v.ms} ms</b></div>${v.omessi||v.dup?'<div class="rw">Controllo di integrità non superato: segnalare il problema.</div>':'<div class="mut" style="font-size:.8rem;margin-top:.4rem">Controllo di integrità superato: nessun fratello omessa o duplicata.</div>'}`;b.disabled=false;b.textContent='Verifica (2000 sorteggi)'},30)})})}
 function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   const cgTxt=o.idon&&o.rc?'una coppia idonea (se non c\'è, un idoneo)':o.idon?'una fratello idoneo':o.rc?'una coppia':null;
-  const vinc=[];if(cgTxt)vinc.push(`referente: ${cgTxt}`);if(o.casa)vinc.push('una casa','una macchina');if(o.cant)vinc.push('un cantore');
+  const vinc=[];if(cgTxt)vinc.push(`referente: ${cgTxt}`);if(o.casa)vinc.push('una casa','una macchina');ruoliFam().forEach(([k,,s])=>{if((o.ruoli||[]).includes(k))vinc.push('un '+s)});
   const nomi=[];if(o.flag)nomi.push('chi ha il flag «Escluso»');if(o.car)nomi.push('i fratelli con carisma');nomi.push('chi non è disponibile per «'+incNome(m)+'»');
   if(m==='sab'){
     L.push(['Come si forma il gruppo',`Ogni fratello o coppia ha un solo biglietto; la coppia vale due fratelli ma estrae un solo biglietto. I biglietti sono estratti a sorte finché si raggiungono ${o.dim} fratelli: se l'ultima estrazione è una coppia, il gruppo può superare di un fratello.${o.unite?' Le coppie restano unite.':' Le coppie possono essere divise.'}`]);
@@ -4143,14 +4156,16 @@ const bEl=m=>$(m==='sab'?'#b-sab':'#b-mar');
 function colsMar(el,n){const fs=parseFloat(getComputedStyle(document.documentElement).fontSize)||15,w=el.clientWidth||0;
   if(!w)return Math.max(1,Math.min(3,Math.ceil(n/2)));const mw=15.5*fs,g=.7*fs,mx=Math.max(1,Math.floor((w+g)/(mw+g)));return Math.max(1,Math.min(Math.ceil(n/2),mx))}
 const nomeCont=(m,b,ci)=>ci===b.cont.length-1?(m==='sab'?'Disponibili':'Esclusi dal sorteggio'):(m==='sab'?'Gruppo estratto':`Gruppo ${ci+1}`);
+/* v0.68.1: un avviso per ogni ruolo scelto che manca nel gruppo («nessun lettore»). */
+function ruoliAvvisi(o,us,w){ruoliFam().forEach(([k,,s])=>{if((o.ruoli||[]).includes(k)&&!us.some(x=>x.rf&&x.rf[k]))w.push('nessun '+s)})}
 function avvisi(c){const o=parMar(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info).filter(x=>!(o.rari&&x.raro));
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
-  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');
+  ruoliAvvisi(o,us,w);
   if(c.resp==null)w.push('nessun referente');else{const u=c.unita.find(x=>uk(x)===c.resp);if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}
   return w}
 function avvisiSab(c){const o=parSab(),w=[];if(!c.unita.length)return w;const us=c.unita.map(info);
   if(o.casa){if(!us.some(x=>x.casa))w.push('nessuna casa');if(!us.some(x=>x.auto))w.push('nessuna auto')}
-  if(o.cant&&!us.some(x=>x.cant))w.push('nessun cantore');if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}return w}
+  ruoliAvvisi(o,us,w);if(o.rc||o.idon){const u=c.unita.find(x=>uk(x)===c.resp)||c.unita[0];if(u){if(o.rc&&u.length<2)w.push('referente non in coppia');if(o.idon&&!info(u).idon)w.push('referente non idoneo')}}return w}
 const MULTI=new Set();
 var SEGNI=null,TAP=null,CTAG={cfl:'già marcato',cfa:'ripetuto dopo',cfin:'chiude il ciclo',cnuo:'apre il ciclo'};  /* v0.67: segni del ciclo sui fratelli del gruppo unico (rendiBoard → chipHTML); ultimo tocco su un fratello (telefono) */
 function chipHTML(m,ci,ui,u,c,pool){
@@ -4160,7 +4175,7 @@ function colHTML(m,b,ci){
   const c=b.cont[ci],pool=ci===b.cont.length-1,ps=c.unita.flat().map(P);
   let meta='';
   if(!pool){const cs=c.unita.filter(u=>u.some(i=>P(i).casa)).length,au=c.unita.filter(u=>u.some(i=>P(i).auto)).length,cn=ps.filter(eCant).length;
-    meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+fmHtml(fmGruppo(m,b,ci))+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
+    meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+ruoliFam().filter(f=>f[0]!=='cant'&&((m==='sab'?parSab():parMar()).ruoli||[]).includes(f[0])).map(([k,pl])=>`<span class="mt">${pl} ${ps.filter(p=>haFam(p,k)).length}</span>`).join('')+fmHtml(fmGruppo(m,b,ci))+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
   return `<section class="col ${pool?'p':'c'+(ci%6)}${pool&&m==='mar'?' esc':''}" data-cont="${ci}" data-mode="${m}"><header><b>${nomeCont(m,b,ci)}</b><span>${ps.length} fratelli</span></header>${pool&&c.unita.length>6?'<input class="pq" type="text" placeholder="Cerca nell\'elenco">':''}<div class="meta">${meta}</div><div class="cl">${c.unita.map((u,ui)=>chipHTML(m,ci,ui,u,c,pool)).join('')||'<div class="mut" style="font-size:.8rem;padding:.5rem .2rem">Nessuno</div>'}</div></section>`}
 function rendiBoard(m){
   const ser=serAttiva()&&m===S.mode;
@@ -4258,8 +4273,8 @@ $('#s-per').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#s-mc').addEventListener('change',e=>{mostraCont=e.target.checked;LS.s('mostraCont',mostraCont);rendiBoard('sab')});
 function aggMar(){const modo=$('#m-modo .on').dataset.v;$('#m-nl').textContent=modo==='n'?'Numero di gruppi':'Fratelli per gruppo';aggRiep();if(S.board.mar)rendiBoard('mar')}
 $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#m-modo button').forEach(x=>x.classList.toggle('on',x===b));aggMar()});
-['#m-casa','#m-rc','#m-cant'].forEach(s=>$(s).addEventListener('change',aggMar));
-[['s-unite','m-unite'],['s-rari','m-rari'],['s-car','m-car'],['s-flag','m-flag'],['s-casa','m-casa'],['s-cant','m-cant'],['s-rc','m-rc'],['s-idon','m-idon']].forEach(([a,b])=>{
+['#m-casa','#m-rc'].forEach(s=>$(s).addEventListener('change',aggMar));
+[['s-unite','m-unite'],['s-rari','m-rari'],['s-car','m-car'],['s-flag','m-flag'],['s-casa','m-casa'],['s-rc','m-rc'],['s-idon','m-idon']].forEach(([a,b])=>{
   $('#'+a).addEventListener('change',e=>{$('#'+b).checked=e.target.checked;aggMar()});
   $('#'+b).addEventListener('change',e=>{$('#'+a).checked=e.target.checked})});
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
@@ -5402,6 +5417,13 @@ window.__abb={AB,calcola,voci,rendi,pv,controllo,abSetK,abFit,abAuto,abBars};
 (function(){const el=(p,k)=>$('#'+p+'-'+k);
   const sync=da=>{const b=da==='s'?'m':'s';el(b,'abb').checked=el(da,'abb').checked;el(b,'orz').value=el(da,'orz').value;el(b,'fonte').value=el(da,'fonte').value;['s','m'].forEach(p=>{$('#'+p+'-abb-opz').hidden=!el(p,'abb').checked});aggIxD();aggMar()};
   ['s','m'].forEach(p=>['abb','orz','fonte'].forEach(k=>el(p,k).addEventListener('change',()=>sync(p))))})();
+/* ---- v0.68.1: «Almeno un ruolo per gruppo», ruoli condivisi fra Gruppo unico e Distribuzione (come le altre opzioni dei vincoli) ---- */
+(function(){const P=['s','m'];
+  P.forEach(p=>{$('#'+p+'-ruo-opz').innerHTML=ruoliFam().map(([k,pl,,rs,d])=>`<label class="tg"><input type="checkbox" data-ruo="${k}"><span>${pl}${rs.length>1?`<small>${d}</small>`:''}</span></label>`).join('')});
+  const agg=()=>{P.forEach(p=>{$('#'+p+'-ruo-opz').hidden=!$('#'+p+'-ruo').checked});aggMar();if(S.mode==='sab'&&S.board.sab)rendiBoard('sab')};
+  P.forEach(p=>{const q=p==='s'?'m':'s';
+    $('#'+p+'-ruo').addEventListener('change',e=>{$('#'+q+'-ruo').checked=e.target.checked;agg()});
+    $('#'+p+'-ruo-opz').addEventListener('change',e=>{const x=e.target.closest('input[data-ruo]');if(!x)return;const y=$('#'+q+'-ruo-opz input[data-ruo="'+x.dataset.ruo+'"]');if(y)y.checked=x.checked;agg()})})})();
 aggInc();
 (function(){const bx=document.getElementById('mapbox');if(!bx)return;const b=document.createElement('button');b.type='button';b.id='m-full';b.className='mfsb';
   const EXP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',CHI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -5410,7 +5432,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
+window.__tesseract={criteri,ruoliFam,ruoliSel,haFam,GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
    dal codice, diventano data-tip appena compaiono (MutationObserver), così il browser

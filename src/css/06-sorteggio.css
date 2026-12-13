@@ -223,3 +223,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 #srt-mode button small{display:none}
 .sdesc{font-size:.8rem}
 #b-altro{display:none}
+/* v0.68.1: ruoli di «Almeno un ruolo per gruppo», rientrati sotto l'opzione */
+.ruo-opz{margin:calc(-1*var(--sp1)) 0 var(--sp2) var(--sp5);padding-left:var(--sp2);border-left:2px solid var(--bd)}
+.ruo-opz .tg{margin:var(--sp1) 0}
+.tg small .avv{color:var(--acc);font-weight:600}

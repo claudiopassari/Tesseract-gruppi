@@ -7,13 +7,14 @@ function riepilogo(m){
   const rows=[['Fratelli attivi',attivi.length],['Disponibili',nOk],['Non disponibili o esclusi',attivi.length-nOk]];
   if(cOn)rows.push(['Già preparati nel ciclo',nOk-nDa],['Ancora da preparare',nDa]);
   rows.push(['Coppie',par(i=>i.coppia)],['Case',par(i=>i.casa)],['Auto',par(i=>i.auto)],['Cantori',par(i=>i.cant)],['Idonei come referenti',par(i=>i.idon)]);
+  const RF=ruoliFam().filter(f=>(o.ruoli||[]).includes(f[0]));RF.forEach(([k,pl])=>{if(k!=='cant')rows.push([pl,par(i=>i.rf[k])])});
   const avv=[];let G=1;
   if(m==='mar'){const t=ok.flat().length;G=Math.max(1,Math.min(o.modo==='n'?o.n:Math.round(t/Math.max(1,o.n)),ok.length||1))}
   const chk=(att,nome,f)=>{if(att){const n=cn(ok,f);if(n<G)avv.push(m==='mar'?`${nome} ${n} per ${G} gruppi`:`Nessun candidato per «${nome}»`)}};
-  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);chk(o.cant,'Cantori',i=>i.cant);chk(o.idon,'Idonei come referenti',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
+  chk(o.casa,'Case',i=>i.casa);chk(o.casa,'Auto',i=>i.auto);RF.forEach(([k,pl])=>chk(true,pl,i=>i.rf[k]));chk(o.idon,'Idonei come referenti',i=>i.idon);chk(o.rc,'Coppie',i=>i.coppia);
   if(cOn&&nDa<o.dim)avv.push(`Restano ${nDa} da preparare: il ciclo si concluderà con il prossimo gruppo`);
   if(incoer)avv.push({t:`${incoer} ${incoer===1?'coppia con dati':'coppie con dati'} del ciclo discordanti`,act:'ciclo'});
-  return {rows,avv,txt:{casa:`Case ${par(i=>i.casa)} · Auto ${par(i=>i.auto)}`,cant:`Cantori ${par(i=>i.cant)}`,idon:`Idonei ${par(i=>i.idon)}`}}}
+  return {rows,avv,txt:{casa:`Case ${par(i=>i.casa)} · Auto ${par(i=>i.auto)}`,ruo:RF.map(([k,pl])=>{const n=cn(ok,i=>i.rf[k]);return `<span${n<G?' class="avv" title="'+(m==='mar'?`${n} per ${G} gruppi: il vincolo non può essere rispettato in tutti i gruppi`:'Nessun candidato: il vincolo non può essere rispettato')+'"':''}>${pl} ${par(i=>i.rf[k])}</span>`}).join(' · '),idon:`Idonei ${par(i=>i.idon)}`}}}
 const discCiclo=()=>famiglie().filter(f=>f.ps.length>1&&f.ps.some(p=>p.ciclo)&&!f.ps.every(p=>p.ciclo));
 function apriCiclo(){
   const l=discCiclo();
@@ -30,7 +31,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-avv="ciclo"]'))
 function aggRiep(){
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
-    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);h(p+'-cant-n',r.txt.cant);h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
+    const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);{const x=$('#'+p+'-ruo-n');if(x)x.innerHTML=r.txt.ruo}h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
 function riepCompatto(m){let r;try{r=riepilogo(m)}catch(e){return ''}const k=['Disponibili','Ancora da preparare','Coppie','Case','Auto','Cantori','Idonei come referenti'];return r.rows.filter(x=>k.includes(x[0])).map(([a,v])=>`${a} <b>${v}</b>`).join(' · ')}
 /* Simulazione della casualità e verifica */
 function simula(m,N){const o=m==='sab'?parSab():parMar(),st0=statoCiclo(),tutte=costruisciUnita(o.unite,o.flag),okU=tutte.filter(u=>!motivoNo(u,o,m)),lab=new Map(tutte.map(u=>[uk(u),unitLabel(u)]));
@@ -69,7 +70,7 @@ function apriCasualita(){const m=S.mode,N=m==='sab'?600:300,r=simula(m,N);
       $('#cs-out',h).innerHTML=`<h3>Esito della verifica</h3><div class="riep"><span>Sorteggi eseguiti</span><b>${v.N}</b><span>Fratelli omessi</span><b style="color:${v.omessi?'var(--acc)':'inherit'}">${v.omessi}</b><span>Duplicati</span><b style="color:${v.dup?'var(--acc)':'inherit'}">${v.dup}</b><span>Dimensione dei gruppi</span><b>${v.mn}–${v.mx} (media ${v.media.toFixed(1)})</b>${o.casa?`<span>Gruppi con una casa</span><b>${pc(v.v.casa)}</b><span>Gruppi con un'auto</span><b>${pc(v.v.auto)}</b>`:''}${o.cant?`<span>Gruppi con un cantore</span><b>${pc(v.v.cant)}</b>`:''}${o.rc||o.idon?`<span>Referente conforme</span><b>${pc(v.v.cg)}</b>`:''}<span>Tempo</span><b>${v.ms} ms</b></div>${v.omessi||v.dup?'<div class="rw">Controllo di integrità non superato: segnalare il problema.</div>':'<div class="mut" style="font-size:.8rem;margin-top:.4rem">Controllo di integrità superato: nessun fratello omessa o duplicata.</div>'}`;b.disabled=false;b.textContent='Verifica (2000 sorteggi)'},30)})})}
 function infoSorteggio(){const m=S.mode,o=m==='sab'?parSab():parMar(),L=[];
   const cgTxt=o.idon&&o.rc?'una coppia idonea (se non c\'è, un idoneo)':o.idon?'una fratello idoneo':o.rc?'una coppia':null;
-  const vinc=[];if(cgTxt)vinc.push(`referente: ${cgTxt}`);if(o.casa)vinc.push('una casa','una macchina');if(o.cant)vinc.push('un cantore');
+  const vinc=[];if(cgTxt)vinc.push(`referente: ${cgTxt}`);if(o.casa)vinc.push('una casa','una macchina');ruoliFam().forEach(([k,,s])=>{if((o.ruoli||[]).includes(k))vinc.push('un '+s)});
   const nomi=[];if(o.flag)nomi.push('chi ha il flag «Escluso»');if(o.car)nomi.push('i fratelli con carisma');nomi.push('chi non è disponibile per «'+incNome(m)+'»');
   if(m==='sab'){
     L.push(['Come si forma il gruppo',`Ogni fratello o coppia ha un solo biglietto; la coppia vale due fratelli ma estrae un solo biglietto. I biglietti sono estratti a sorte finché si raggiungono ${o.dim} fratelli: se l'ultima estrazione è una coppia, il gruppo può superare di un fratello.${o.unite?' Le coppie restano unite.':' Le coppie possono essere divise.'}`]);
