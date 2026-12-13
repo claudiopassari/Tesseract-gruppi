@@ -800,6 +800,9 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .uchip.sost-da{outline:2px dashed var(--acc);outline-offset:1px}
 .sost-on .uchip:not(.sost-da){cursor:copy}
 .sost-on .col.p{box-shadow:inset 0 0 0 2px var(--accs)}
+/* v0.68.6: «Ciclo NN% · mancano N» accanto al selettore del tipo */
+#srt-manca{margin-left:auto;font-weight:500}
+#srt-manca b{font-weight:700}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -1775,6 +1778,8 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .tools.vrow .seg.sm button{min-height:0;padding:.1rem .34rem;font-size:.74rem}
 .tools.vrow .chip{min-height:var(--bh-m);padding:.1rem .4rem;font-size:.74rem}
 }
+/* v0.68.6: al telefono la riga del ciclo occupa tutta la larghezza, sotto la descrizione del tipo */
+@media (max-width:760px){#srt-manca{flex:1 1 100%;margin-left:0;justify-content:space-between;min-height:var(--bh-m);font-size:.86rem}}
 </style>
 </head>
 <body>
@@ -1956,6 +1961,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
   <div class="bar2">
     <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button></div>
     <span class="sdesc mut" id="srt-desc"></span>
+    <button class="btn sm mnc-top" id="srt-manca" type="button" hidden title="Chi manca alla chiusura del ciclo: bigliettini, fratelli e date dell'ultima preparazione"></button>
   </div>
   <div class="bar2" role="toolbar" aria-label="Comandi del sorteggio">
     <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
@@ -2370,7 +2376,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.68.5',SW_DATA='13/12/2026';
+const SW_VER='0.68.6',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -4132,7 +4138,7 @@ function apriCiclo(){
       if(b.dataset.c!=null){app([l[+b.dataset.i]],b.dataset.c==='1');return}
       if(b.dataset.o!=null){const f=l[+b.dataset.o];chiudiHost();mostra('fratelli');azzeraFiltri();S.selId=f.ps[0].id;rendiFratelli();rendiDettaglio();const r=$(`#f-tab tr[data-id="${f.ps[0].id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false)}})})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-avv="ciclo"]'))apriCiclo()});
-function aggRiep(){
+function aggRiep(){try{aggMancaTop()}catch(e){}
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
     const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);{const x=$('#'+p+'-ruo-n');if(x)x.innerHTML=r.txt.ruo}h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}
@@ -4231,7 +4237,7 @@ function rendiBoard(m){
     el.innerHTML=`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Fratelli assegnati: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${fmRiep(b)}${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
+function stato(){try{aggMancaTop()}catch(e){}const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
   $('#b-cal').hidden=ser;$('#b-go').hidden=ser;{const ni=$('#b-cal').nextElementSibling;if(ni&&ni.classList.contains('ib-i'))ni.hidden=ser}
   if(!ser){$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal .t').textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}}
 /* ---- Lavagna: modifiche ---- */
@@ -4341,7 +4347,7 @@ $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');i
 function impostaModo(m){if(SOST){SOST=null;sostClassi()}if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
 function srtDesc(){const d=$('#srt-desc'),a=$('#srt-mode button.on small');if(d)d.textContent=a?a.textContent:''}
-function aggModoVis(){const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
+function aggModoVis(){try{aggMancaTop()}catch(e){}const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
   $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
   $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog);srtDesc()}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
@@ -7187,9 +7193,14 @@ function apriMancanti(){
     ${testa}${ser}${disc}<h3 class="mnc-h">Da preparare (${r.bigl})</h3><div class="cands mnc-l">${lista}</div>${non}
     <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn" type="button" id="mnc-copia">Copia l'elenco</button><button class="btn pri" type="button" data-x>Chiudi</button></div>`,
     h=>{$('#mnc-copia',h).addEventListener('click',()=>copiaTesto(mancantiTesto(r),'Elenco copiato negli appunti.'))})}
+/* v0.68.6: riga sempre visibile accanto al selettore del tipo (Gruppo unico e Serie), anche al telefono: «Ciclo NN% · mancano N». */
+function aggMancaTop(){const b=document.getElementById('srt-manca');if(!b)return;const on=(S.srt==='sab'||S.srt==='ser')&&S.persone.some(attiva);b.hidden=!on;if(!on)return;
+  const r=mancanti(),pv=r.nPrev?` (${r.nPrev} ${r.nPrev===1?'previsto':'previsti'})`:'';
+  b.innerHTML=(r.bigl?`<span>Ciclo <b>${r.pct}%</b> · mancano <b>${r.bigl}</b> ${r.bigl===1?'bigliettino':'bigliettini'}${pv}</span>`:'<span>Ciclo completo</span>')+'<span aria-hidden="true">›</span>';
+  b.setAttribute('aria-label',`Chi manca alla chiusura del ciclo: completamento ${r.pct}%, mancano ${r.bigl} bigliettini`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-avv="manca"]'))apriMancanti()});
-{const a=document.getElementById('s-manca'),b=document.getElementById('sx-manca');if(a)a.addEventListener('click',apriMancanti);if(b)b.addEventListener('click',apriMancanti)}
-if(window.__tesseract)Object.assign(window.__tesseract,{mancanti,apriMancanti,mancantiTesto});
+{const a=document.getElementById('s-manca'),b=document.getElementById('sx-manca');if(a)a.addEventListener('click',apriMancanti);{const c=document.getElementById('srt-manca');if(c)c.addEventListener('click',apriMancanti)}if(b)b.addEventListener('click',apriMancanti)}
+if(window.__tesseract)Object.assign(window.__tesseract,{mancanti,apriMancanti,mancantiTesto,aggMancaTop});
 })();
 </script>
 </body>

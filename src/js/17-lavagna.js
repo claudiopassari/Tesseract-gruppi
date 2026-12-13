@@ -38,7 +38,7 @@ function rendiBoard(m){
     el.innerHTML=`<div class="mut bsum" style="font-size:.82rem;margin-bottom:.6rem">Gruppi: <b style="color:var(--ink)">${n}</b> · Fratelli assegnati: <b style="color:var(--ink)">${sz.reduce((a,x)=>a+x,0)}</b> · Dimensioni: <b style="color:var(--ink)">${sz.length?Math.min(...sz)+'–'+Math.max(...sz):'—'}</b> · Gruppi in regola: <b style="color:${reg===n?'var(--ink)':'var(--acc)'}">${reg}/${n}</b> · Esclusi dal sorteggio: <b style="color:var(--ink)">${esn}</b>${fmRiep(b)}${msgHtml(b)}</div><div class="margrid" style="--nc:${nc}">${b.cont.slice(0,-1).map((_,i)=>colHTML(m,b,i)).join('')}</div>${colHTML(m,b,n)}`}
   stato();requestAnimationFrame(updSB);
 }
-function stato(){const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
+function stato(){try{aggMancaTop()}catch(e){}const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
   $('#b-cal').hidden=ser;$('#b-go').hidden=ser;{const ni=$('#b-cal').nextElementSibling;if(ni&&ni.classList.contains('ib-i'))ni.hidden=ser}
   if(!ser){$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal .t').textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}}
 /* ---- Lavagna: modifiche ---- */
@@ -148,7 +148,7 @@ $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');i
 function impostaModo(m){if(SOST){SOST=null;sostClassi()}if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
 function srtDesc(){const d=$('#srt-desc'),a=$('#srt-mode button.on small');if(d)d.textContent=a?a.textContent:''}
-function aggModoVis(){const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
+function aggModoVis(){try{aggMancaTop()}catch(e){}const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
   $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
   $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog);srtDesc()}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);

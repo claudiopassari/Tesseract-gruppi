@@ -413,3 +413,5 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .tools.vrow .seg.sm button{min-height:0;padding:.1rem .34rem;font-size:.74rem}
 .tools.vrow .chip{min-height:var(--bh-m);padding:.1rem .4rem;font-size:.74rem}
 }
+/* v0.68.6: al telefono la riga del ciclo occupa tutta la larghezza, sotto la descrizione del tipo */
+@media (max-width:760px){#srt-manca{flex:1 1 100%;margin-left:0;justify-content:space-between;min-height:var(--bh-m);font-size:.86rem}}

@@ -28,7 +28,7 @@ function apriCiclo(){
       if(b.dataset.c!=null){app([l[+b.dataset.i]],b.dataset.c==='1');return}
       if(b.dataset.o!=null){const f=l[+b.dataset.o];chiudiHost();mostra('fratelli');azzeraFiltri();S.selId=f.ps[0].id;rendiFratelli();rendiDettaglio();const r=$(`#f-tab tr[data-id="${f.ps[0].id}"]`);if(r)r.scrollIntoView({block:'center'});if(innerWidth<=1000)pannelloOv(true);else if($('#split-fr').classList.contains('coll'))comprimi(false)}})})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-avv="ciclo"]'))apriCiclo()});
-function aggRiep(){
+function aggRiep(){try{aggMancaTop()}catch(e){}
   [['sab','s'],['mar','m']].forEach(([m,p])=>{const el=$('#'+p+'-riep');if(!el)return;let r;try{r=riepilogo(m)}catch(e){return}
     el.innerHTML=`<h3>Riepilogo dati</h3><div class="riep">${r.rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>${r.avv.map(w=>typeof w==='string'?`<div class="rw">${esc(w)}</div>`:`<button type="button" class="rwb" data-avv="${w.act}">${esc(w.t)} <b>Verifica</b></button>`).join('')}`;
     const h=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t};h(p+'-casa-n',r.txt.casa);{const x=$('#'+p+'-ruo-n');if(x)x.innerHTML=r.txt.ruo}h(p+'-idon-n',r.txt.idon+' · segnati «Idoneo come referente» nell\'Elenco')})}

@@ -34,6 +34,11 @@ function apriMancanti(){
     ${testa}${ser}${disc}<h3 class="mnc-h">Da preparare (${r.bigl})</h3><div class="cands mnc-l">${lista}</div>${non}
     <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn" type="button" id="mnc-copia">Copia l'elenco</button><button class="btn pri" type="button" data-x>Chiudi</button></div>`,
     h=>{$('#mnc-copia',h).addEventListener('click',()=>copiaTesto(mancantiTesto(r),'Elenco copiato negli appunti.'))})}
+/* v0.68.6: riga sempre visibile accanto al selettore del tipo (Gruppo unico e Serie), anche al telefono: «Ciclo NN% · mancano N». */
+function aggMancaTop(){const b=document.getElementById('srt-manca');if(!b)return;const on=(S.srt==='sab'||S.srt==='ser')&&S.persone.some(attiva);b.hidden=!on;if(!on)return;
+  const r=mancanti(),pv=r.nPrev?` (${r.nPrev} ${r.nPrev===1?'previsto':'previsti'})`:'';
+  b.innerHTML=(r.bigl?`<span>Ciclo <b>${r.pct}%</b> · mancano <b>${r.bigl}</b> ${r.bigl===1?'bigliettino':'bigliettini'}${pv}</span>`:'<span>Ciclo completo</span>')+'<span aria-hidden="true">›</span>';
+  b.setAttribute('aria-label',`Chi manca alla chiusura del ciclo: completamento ${r.pct}%, mancano ${r.bigl} bigliettini`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-avv="manca"]'))apriMancanti()});
-{const a=document.getElementById('s-manca'),b=document.getElementById('sx-manca');if(a)a.addEventListener('click',apriMancanti);if(b)b.addEventListener('click',apriMancanti)}
-if(window.__tesseract)Object.assign(window.__tesseract,{mancanti,apriMancanti,mancantiTesto});
+{const a=document.getElementById('s-manca'),b=document.getElementById('sx-manca');if(a)a.addEventListener('click',apriMancanti);{const c=document.getElementById('srt-manca');if(c)c.addEventListener('click',apriMancanti)}if(b)b.addEventListener('click',apriMancanti)}
+if(window.__tesseract)Object.assign(window.__tesseract,{mancanti,apriMancanti,mancantiTesto,aggMancaTop});

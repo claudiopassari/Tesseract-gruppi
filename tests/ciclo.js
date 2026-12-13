@@ -77,5 +77,23 @@ esegui(c, async browser => {
   ok(r.prev > 0 && /già previst/.test(r.ser) && /Previsione/.test(r.tip), 'finestra della serie: «previsto il 09/01», riga «di cui … già previsti», descrizione ' + JSON.stringify(r));
   await page.click('#host [data-x]');
 
+  // 8. v0.68.6: riga «Ciclo NN% · mancano N» accanto al selettore del tipo, in Gruppo unico e Serie, non in Distribuzione; anche al telefono senza aprire i Parametri.
+  const riga = () => T(() => { window.__tesseract.aggMancaTop(); const b = document.querySelector('#srt-manca'), m = window.__tesseract.mancanti(); return { vis: !!b.getClientRects().length && !b.hidden, txt: b.textContent, pct: m.pct, bigl: m.bigl, nPrev: m.nPrev }; });
+  r = await riga();
+  ok(r.vis && r.txt.includes(r.pct + '%') && r.txt.includes('mancano ' + r.bigl) && (!r.nPrev || r.txt.includes(r.nPrev + ' previst')), 'Serie: riga del ciclo visibile con percentuale, bigliettini e previsti «' + r.txt + '»');
+  await page.click('#srt-mode [data-m="mar"]');
+  ok(!(await riga()).vis, 'Distribuzione: riga del ciclo nascosta');
+  await page.click('#srt-mode [data-m="sab"]');
+  r = await riga();
+  ok(r.vis && r.txt.includes('mancano ' + r.bigl), 'Gruppo unico: riga del ciclo visibile «' + r.txt + '»');
+  await page.click('#srt-manca');
+  ok(await T(() => /Chi manca alla chiusura del ciclo/.test(document.querySelector('#host').textContent)), 'la riga del ciclo apre la finestra');
+  await page.click('#host [data-x]');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  r = await T(() => { const b = document.querySelector('#srt-manca').getBoundingClientRect(), p = document.querySelector('#par-sab'); return { h: Math.round(b.height), w: Math.round(b.width), top: Math.round(b.top), coll: p.classList.contains('coll'), sotto: p.getBoundingClientRect().top >= b.bottom }; });
+  ok(r.h >= 31 && r.w > 300 && r.sotto, 'telefono: riga del ciclo a tutta larghezza sopra i Parametri ' + JSON.stringify(r));
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   ok(errori.length === 0, 'nessun errore nella pagina: ' + errori.join(' | '));
 });
