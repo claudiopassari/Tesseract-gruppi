@@ -12,7 +12,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.69.4 (fatta)** | Peso nel tempo in giri (T½ automatico, r) per tabella e sorteggio, con simulazione di 3 anni. | alto |
 | **v0.69.5 (fatta)** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
-| **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
+| **v0.71** | Portale dei fratelli (specifica sotto, in attesa di «procedi» e delle decisioni): file dati del portale su Drive scritto da Tesseract, pagina `portale.html` statica (solo codice, nessun dato) che lo legge. | alto |
 
 ## Lotti
 
@@ -403,6 +403,20 @@ Rilevati su 1536×864 (14"), 1920×1080 (21") e 390×844 (telefono), vista Famig
 5. **Vista Figli**: la tabella occupa solo metà della larghezza del riquadro; nella riga con «data mancante» la cella Età vuota ha i bordi spezzati.
 6. **Telefono, vista Figli**: colonna Nascita tagliata, scorrimento laterale (valutare una riga a due livelli come nella vista dei fratelli).
 7. Il messaggio temporaneo all'avvio copre la legenda dei ruoli (minore).
+
+## Specifica: portale dei fratelli (v0.71, bozza in attesa di «procedi»)
+
+Richiesta dell'utente (dicembre 2026, sessione 6): dopo i sorteggi e la pubblicazione nel calendario, inviare un **link nel gruppo WhatsApp** della comunità; chi lo apre vede il calendario della comunità in ordine cronologico, sceglie il proprio nome e vede solo i propri appuntamenti e il proprio gruppo (non gli altri). Oggi i fratelli accedono al Google Calendar condiviso su richiesta, per email, e vi vedono tutti i nomi.
+
+Decisioni e vincoli emersi:
+- **Una pagina «non ospitata» non è raggiungibile da un link**: serve un indirizzo. La pagina `portale.html` è codice statico generico, senza dati, quindi può stare su GitHub Pages come `modulo.html`. Nessun dato nel repository (regola di `CLAUDE.md`).
+- **I dati** stanno in un file JSON su Drive, scritto da Tesseract a ogni pubblicazione (stesso account e stesso accesso `drive.file` già usati). Il file deve essere condiviso esplicitamente con «chiunque abbia il link»: **un file in una cartella condivisa non è aperto**, è visibile solo a chi ha accesso alla cartella.
+- **Lettura dal browser** (da provare, non verificata): API Drive `files/ID?alt=media&key=CHIAVE` con chiave ristretta al dominio della pagina; identificativo del file e chiave stanno nel link (parte dopo `#`), mai nel codice. Alternative: foglio Google «pubblicato sul web» (nessuna chiave, formato CSV) o Apps Script come il Ricevitore (filtro lato server, ma installazione manuale). Primo passo: prova con un file di dati dimostrativi creato a mano.
+- **Contenuto minimo**: solo ciò che il calendario condiviso già mostra: data, ora, luogo, tipo, gruppi con i nomi. Mai telefoni, indirizzi dei fratelli, email, figli, compleanni (v1). Finestra: da 1 mese fa a 6 mesi avanti.
+- **Privacy, limite dichiarato**: con un link unico il filtro «solo il mio gruppo» è solo di presentazione (il file contiene tutti i gruppi e l'elenco dei nomi); chi ha il link può leggere tutto. Rispetto a oggi cambia il metodo di accesso (da email autenticata a link), non il contenuto. Alternativa più riservata: un file e un link per fratello (variante «personale», più lavoro e più file).
+- **Funzioni**: scelta del nome ricordata sul dispositivo; elenco cronologico dei propri incontri, con gli altri membri del proprio gruppo e il referente; eventi della comunità senza gruppo (manuali) visibili a tutti; telefono come uso principale.
+- **Lato Tesseract**: Impostazioni «Portale» (abilita, file su Drive, chiave e indirizzo della pagina nel link, copia del link); aggiornamento del file a ogni pubblicazione, spostamento ed eliminazione; stato visibile e voce «Da fare» se il file è indietro; test con Drive simulato; `compatibilita.js` e `sincronizzazione.js` se cambia il file dati.
+- **Versioni proposte**: v0.71 (file del portale e Impostazioni), v0.71.1 (pagina `portale.html` e test), prova a mano con dati dimostrativi, poi dati veri.
 
 ## Rimandato
 
