@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.71.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.71.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.71.2
+
+Correzioni dalla prova sul telefono.
+- **Testo degli eventi «Nomi in linea»**: tra un gruppo e l'altro c'è sempre una riga vuota, come in «Nomi a capo». Gli eventi già pubblicati non cambiano; il testo nuovo vale da ora, e un testo scritto nel formato precedente (senza riga vuota) si riconosce ancora.
+- **Gruppo unico e Distribuzione al telefono**: «Inserisci nel calendario» (o «Aggiorna evento nel calendario») è un pulsante nella barra in basso, accanto ad Annulla e Ripeti, non più nel menu «Altro».
+- **Sorteggio in serie**: durante l'esecuzione restano visibili i parametri dei gruppi del tipo del sorteggio corrente (Eucaristia o Parola), prima nascosti su ogni dispositivo. Al telefono la scheda sta in cima ed è richiudibile.
+- **Ricerca dell'Elenco e della Mappa**: «×» dentro il campo per cancellare il testo, visibile solo se c'è testo; Esc svuota il campo.
+- **Pagina che saliva tornando da un'altra app**: la finestra non può più scorrere (altezza `100dvh` e ritorno in cima a ogni ritorno alla pagina, ridimensionamento o focus). Da verificare sul telefono: pubblicare, aprire il calendario del telefono, tornare.
 
 ## Novità della v0.71.1
 

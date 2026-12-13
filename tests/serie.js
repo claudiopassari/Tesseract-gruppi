@@ -131,6 +131,7 @@ esegui(c, async browser => {
   ok(JSON.stringify((await serie()).date) === JSON.stringify(dd), '«Ordina e avvia»: righe in ordine di data, serie avviata');
   ok(await fase() === 'esec' && await T(() => document.querySelector('#par-ser').hidden && !document.querySelector('#b-ser .sxcal') && !!document.querySelector('#b-ser .serie') && /Sorteggio 1 di 4/.test(document.querySelector('#b-ser .sxh').textContent)), 'avvio: esecuzione al posto della programmazione, intestazione «Sorteggio 1 di 4»');
   ok(await T(() => !document.querySelector('#b-sab').hidden && !!document.querySelector('#b-ser [data-sxa="prog"]') && document.querySelector('#b-cal').hidden), 'esecuzione: lavagna e «Torna alla programmazione»');
+  ok(await T(() => { const t = window.__tesseract.S.serie, tp = t.b[t.i].tipo, vs = id => !document.querySelector(id).hidden; return (tp === 'sab' ? vs('#par-sab') && !vs('#par-mar') : vs('#par-mar') && !vs('#par-sab')) && document.querySelector('#par-ser').hidden; }), 'esecuzione: restano visibili i parametri del tipo del sorteggio corrente (v0.71.2)');
   const g1 = await gruppo(0);
   ok(g1 && g1.every(id => aperti.includes(id)), 'sorteggio 1: estratti solo fratelli ancora da preparare');
   ok(JSON.stringify(await ciclo()) === JSON.stringify(c0), 'sorteggio 1: nessuna marcatura scritta');

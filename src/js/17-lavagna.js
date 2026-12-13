@@ -40,7 +40,7 @@ function rendiBoard(m){
 }
 function stato(){try{aggMancaTop()}catch(e){}const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
   $('#b-cal').hidden=ser;$('#b-go').hidden=ser;{const ni=$('#b-cal').nextElementSibling;if(ni&&ni.classList.contains('ib-i'))ni.hidden=ser}
-  if(!ser){$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal .t').textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}}
+  if(!ser){const tx=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario';$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal').setAttribute('aria-label',tx);$('#b-cal .t').textContent=tx}}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length||lavBloccata(true))return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
@@ -149,13 +149,13 @@ function impostaModo(m){if(SOST){SOST=null;sostClassi()}if(m==='ser')serieEntra(
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
 function srtDesc(){const d=$('#srt-desc'),a=$('#srt-mode button.on small');if(d)d.textContent=a?a.textContent:''}
 function aggModoVis(){try{aggMancaTop()}catch(e){}const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
-  $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
+  $('#par-sab').hidden=prog||m!=='sab';$('#par-mar').hidden=prog||m!=='mar';  /* v0.71.2: in esecuzione della serie restano i parametri del tipo del sorteggio corrente */
+  $('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
   $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog);srtDesc()}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
 $('#b-go').addEventListener('click',sorteggia);
 /* v0.68: al telefono i comandi secondari stanno nel menu «Altro» (le azioni restano quelle dei pulsanti nascosti) */
-$('#b-altro').addEventListener('click',e=>{e.stopPropagation();const t=$('#b-cal .t');
-  const v=[['b-sost','Sostituisci un fratello'],['b-copia','Copia testo'],['b-cal',t?t.textContent:'Inserisci nel calendario'],['b-info','Come funziona il sorteggio']].filter(([id])=>!$('#'+id).hidden);
+$('#b-altro').addEventListener('click',e=>{e.stopPropagation();const v=[['b-sost','Sostituisci un fratello'],['b-copia','Copia testo'],['b-info','Come funziona il sorteggio']].filter(([id])=>!$('#'+id).hidden);
   const mc=S.srt==='sab'||S.srt==='ser';  /* v0.68.2 */
   const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join('')+(mc?'<button type="button" data-b="manca">Chi manca alla chiusura del ciclo</button>':''),e.currentTarget,'alt');
   p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();if(b.dataset.b==='manca')apriMancanti();else $('#'+b.dataset.b).click()})});

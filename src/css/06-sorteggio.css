@@ -163,7 +163,6 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 #p-sorteggio .uchip .un small{flex:0 1 auto;min-width:0;overflow:hidden}
 #p-sorteggio .uchip .un small .why{overflow:hidden;text-overflow:ellipsis}
 /* v0.67.2: serie in due fasi (programmazione con calendario, esecuzione a tutta larghezza) */
-#p-sorteggio .srt.sxe{grid-template-columns:minmax(0,1fr)}
 #p-sorteggio .srt.sxp>div:last-child{overflow:auto}
 .sxr .sxn.sc-sab{background:#a33a4a;color:#fff;border-color:transparent}
 .sxr .sxn.sc-mar{background:#2f6fd0;color:#fff;border-color:transparent}

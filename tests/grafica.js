@@ -74,7 +74,7 @@ esegui(c, async browser => {
   await page.evaluate(() => { window.__copiato = null; navigator.clipboard.writeText = t => { window.__copiato = t; return Promise.resolve(); }; });
   await page.click('#b-altro'); await page.waitForSelector('#pop.alt');
   const voci = await T(() => [...document.querySelectorAll('#pop.alt [data-b]')].map(b => b.textContent));
-  ok(voci.length === 5 && voci.includes('Copia testo') && voci.includes('Chi manca alla chiusura del ciclo'), 'menu «Altro»: cinque voci nel Gruppo unico, con «Chi manca alla chiusura del ciclo» (v0.68.2) (' + voci.join(' / ') + ')');
+  ok(voci.length === 4 && voci.includes('Copia testo') && voci.includes('Chi manca alla chiusura del ciclo'), 'menu «Altro»: quattro voci nel Gruppo unico, con «Chi manca alla chiusura del ciclo» (v0.68.2; «Inserisci nel calendario» è nella barra dalla v0.71.2) (' + voci.join(' / ') + ')');
   await page.click('#pop.alt [data-b="b-copia"]'); await page.waitForFunction(() => window.__copiato);
   ok(await T(() => /Gruppo|-/.test(window.__copiato) && !document.querySelector('#pop')), 'menu «Altro»: «Copia testo» copia e chiude il menu');
 
@@ -126,6 +126,37 @@ esegui(c, async browser => {
     return { tw: Math.round(t.getBoundingClientRect().width), cw: b.clientWidth, cella: e.every(x => getComputedStyle(x).display === 'table-cell') }; });
   ok(fg.cella, 'vista Figli: la cella Età resta una cella anche vuota ' + JSON.stringify(fg));
   await T(() => document.querySelector('#f-vis [data-v="fam"]').click());
+
+  // 9. v0.71.2: «×» nella ricerca, «Inserisci nel calendario» a portata di mano al telefono, la finestra non scorre
+  await T(() => window.__tesseract.mostra('fratelli'));
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.fill('#f-q', '');
+    ok(await T(() => getComputedStyle(document.querySelector('.srch .sx[data-sx="f-q"]')).display === 'none'), w + ' px: «×» nascosta con la ricerca vuota');
+    await page.fill('#f-q', 'zzzz');
+    const bx = await box('.srch .sx[data-sx="f-q"]');
+    ok(bx && bx.w >= (w < 700 ? 43 : 28), w + ' px: «×» visibile con testo, bersaglio ' + (bx && bx.w));
+    await page.click('.srch .sx[data-sx="f-q"]');
+    ok(await T(() => document.querySelector('#f-q').value === '' && window.__tesseract.filt.q === '' && document.activeElement.id === 'f-q'), w + ' px: «×» svuota la ricerca, toglie il filtro e riporta il cursore');
+    await page.fill('#f-q', 'abc'); await page.press('#f-q', 'Escape');
+    ok(await T(() => document.querySelector('#f-q').value === ''), w + ' px: Esc svuota la ricerca');
+  }
+  await T(() => window.__tesseract.mostra('sorteggio'));
+  for (const m of ['sab', 'mar']) {
+    await page.click(`#srt-mode [data-m="${m}"]`);
+    await page.click('#b-go');
+    await page.waitForSelector('#host [data-r="si"]', { timeout: 500 }).then(b => b.click()).catch(() => {});
+    await page.waitForTimeout(150);
+    const cb = await box('#b-cal');
+    ok(cb && cb.w >= 43 && cb.h >= 43 && await T(() => !document.querySelector('#b-cal').disabled && document.querySelector('#b-cal').getAttribute('aria-label') === 'Inserisci nel calendario'), m + ': «Inserisci nel calendario» nella barra in basso, bersaglio da 44 px ' + JSON.stringify(cb));
+    await page.click('#b-altro');
+    ok(await T(() => ![...document.querySelectorAll('.pop button')].some(b => /calendario/i.test(b.textContent))), m + ': il menu «Altro» non ripete il comando');
+    await page.keyboard.press('Escape');
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await T(() => { document.documentElement.style.height = '3000px'; scrollTo(0, 120); });
+  await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 2000 }).then(() => ok(true, 'la finestra non scorre: riportata in cima'), () => ok(false, 'la finestra non scorre: riportata in cima'));
+  await T(() => { document.documentElement.style.height = ''; });
 
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

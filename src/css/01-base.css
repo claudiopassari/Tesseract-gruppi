@@ -11,7 +11,7 @@
 }
 *{box-sizing:border-box}
 html{font-size:calc(15px * var(--zoom) * var(--fscale,1))}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);line-height:1.4;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);line-height:1.4;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}

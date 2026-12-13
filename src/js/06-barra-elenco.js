@@ -22,6 +22,9 @@ $('#d-back').addEventListener('click',()=>pannelloOv(false));
 $('#f-conta').addEventListener('click',e=>{if(e.target.closest('[data-showin]')){filt.fmin=-1;rendiFratelli()}});
 $('#f-flags').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;const k=b.dataset.fl;filt.fl.has(k)?filt.fl.delete(k):filt.fl.add(k);rendiFratelli()});
 $('#f-q').addEventListener('input',e=>{filt.q=e.target.value;rendiFratelli()});
+/* v0.71.2: «×» e Esc svuotano la ricerca dell'Elenco e della Mappa */
+document.addEventListener('click',e=>{const b=e.target.closest('.srch .sx');if(!b)return;const i=document.getElementById(b.dataset.sx);if(!i)return;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()});
+['f-q','m-q'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.stopPropagation();e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}))}}));
 $('#f-reset').addEventListener('click',azzeraFiltri);
 rngF=creaRange($('#f-rng'),(a,b)=>{filt.fmin=a;filt.fmax=b;rendiFratelli()});
 $('#f-col').addEventListener('click',e=>{e.stopPropagation();apriColonne(e.currentTarget)});

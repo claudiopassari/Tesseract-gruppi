@@ -139,3 +139,10 @@ body.compatta .ft td{padding:.05rem .4rem}
 .mk .cpr .rbr{display:none}
 .bd.piu{background:var(--surf2);color:var(--ink);border:1px solid var(--bd)}
 @media (max-width:760px){.mk .cpr .rbr{display:inline-flex;gap:.15rem}.mk .cpr .rbr~*,.mk .cpr .rtu:has(+.rbr){display:none}}
+
+/* v0.71.2: «×» per cancellare il testo nei campi di ricerca (visibile solo se c'è testo; nessun JavaScript per mostrarla) */
+.srch .sx{display:none;position:absolute;right:.25rem;top:50%;transform:translateY(-50%);width:2rem;height:2rem;padding:0;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer}
+.srch .sx:hover{background:var(--surf2);color:var(--ink)}
+.srch input:not(:placeholder-shown)~.sx{display:inline-flex}
+.srch input:not(:placeholder-shown){padding-right:2.4rem}
+@media (max-width:760px){.srch .sx{width:var(--bh-t);height:var(--bh-t);right:0}}

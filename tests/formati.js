@@ -46,6 +46,7 @@ esegui(c, async browser => {
   });
   c.ok(/^Gruppo 1\n- .+ \[ref\.\]\n- /.test(r.esteso.t) && !/\(ref\.\)/.test(r.esteso.t), 'Nomi a capo: «[ref.]» dopo il primo nome ' + JSON.stringify(r.esteso.t.split('\n')[1]));
   c.ok(/^Gruppo 1: [^,]+ \[ref\.\], /.test(r.compatto.t), 'Nomi in linea: «[ref.]» dopo il primo nome ' + JSON.stringify(r.compatto.t.split('\n')[0]));
+  c.ok(r.compatto.t.split('\n').join('|') === r.compatto.t.split('\n\n').join('||').replace(/\n/g, '|') && r.compatto.t.split('\n\n').length === 2 && r.compatto.t.split('\n\n').every(g => g.split('\n').length === 1), 'Nomi in linea: una riga vuota tra un gruppo e l\'altro ' + JSON.stringify(r.compatto.t.slice(0, 60)));
   c.ok(!/[A-ZÀ-Ý]{3,}/.test(r.esteso.t + r.compatto.t), 'nessun nome in maiuscolo');
   c.ok(JSON.stringify(r.esteso.resp) === JSON.stringify(r.atteso) && r.esteso.n === 6 && !r.esteso.nonric, 'Nomi a capo: referenti riconosciuti dal testo');
   c.ok(JSON.stringify(r.compatto.resp) === JSON.stringify(r.atteso) && r.compatto.n === 6 && !r.compatto.nonric, 'Nomi in linea: referenti riconosciuti dal testo');

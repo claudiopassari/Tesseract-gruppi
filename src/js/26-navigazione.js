@@ -91,6 +91,9 @@ const content=$('#content'),sb=$('#sb'),thumb=$('#thumb');
 /* Solo dove la pagina a riempimento è attiva (CSS, oltre 1000 px): sul telefono il contenuto scorre (v0.67, la colonna dei disponibili tornava irraggiungibile). */
 content.addEventListener('scroll',()=>{if(content.classList.contains('fill')&&content.scrollTop&&getComputedStyle(content).overflowY==='hidden')content.scrollTop=0});
 function updSB(){const sh=content.scrollHeight,ch=content.clientHeight,tr=sb.clientHeight;if(sh<=ch+1){thumb.style.display='none';return}thumb.style.display='block';const len=Math.max(36,tr*ch/sh),top=(tr-len)*(content.scrollTop/(sh-ch));thumb.style.height=len+'px';thumb.style.top=top+'px'}
+/* v0.71.2: la finestra non deve mai scorrere (tornando da un'altra app, con la barra del browser dinamica, l'intestazione restava fuori vista): si riporta in cima. */
+{const rimetti=()=>{if(window.scrollX||window.scrollY)scrollTo(0,0);const de=document.scrollingElement;if(de&&(de.scrollTop||de.scrollLeft)){de.scrollTop=0;de.scrollLeft=0}if(document.body.scrollTop)document.body.scrollTop=0};
+  ['scroll','pageshow','resize','focusin','orientationchange'].forEach(v=>window.addEventListener(v,rimetti,{passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)rimetti()})}
 content.addEventListener('scroll',updSB);window.addEventListener('resize',updSB);
 if(window.ResizeObserver)new ResizeObserver(updSB).observe($('#inner'));
 thumb.addEventListener('pointerdown',e=>{if(e.target.classList.contains('h'))return;e.preventDefault();thumb.setPointerCapture(e.pointerId);
