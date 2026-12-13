@@ -179,14 +179,14 @@ Decisioni dell'utente (dicembre 2026): la serie in corso si salva nel file dati 
 
 Richiesta dell'utente (dicembre 2026, sessione 5). Oggi l'opzione «Almeno un cantore per gruppo» (`#s-cant`, `#m-cant`, parametro `cant` in `parSab`/`parMar`, `info(u).cant` con `eCant`) vale solo per i cantori.
 
-- **Deciso**: l'opzione diventa «Almeno un ruolo per gruppo», spenta per impostazione predefinita. Accesa, mostra i ruoli selezionabili: **cantori** (Cantore e Capo-cantore), **lettori** (Lettore e, se esiste, Capo-lettore), **ostiari**, **didascali**. Esclusi: catechisti, presbiteri, corresponsabili (e gli altri ruoli di servizio). Vale per Gruppo unico, Distribuzione (ogni gruppo) e i passi della Serie. Si usa raramente in Distribuzione: comportamento come oggi per i cantori quando i fratelli con il ruolo sono meno dei gruppi.
+- **Deciso**: l'opzione diventa «Almeno un ruolo per gruppo», spenta per impostazione predefinita. Accesa, mostra i ruoli selezionabili, **tutti spenti**: **responsabili** (Responsabile, Vice responsabile, Corresponsabile), **cantori** (Cantore e Capo-cantore), **lettori** (Lettore e Capo-lettore), **ostiari**, **didascali**. Esclusi: catechisti, presbiteri, carisma. Vale per Gruppo unico, Distribuzione (ogni gruppo) e i passi della Serie. Si usa raramente: comportamento come oggi per i cantori quando i fratelli con il ruolo sono meno dei gruppi. Il vincolo «responsabili» è distinto dal referente del gruppo (opzioni «Idoneo come referente», «Referente in coppia»).
 - **Formato dei dati**: il parametro `cant` sta anche in `par` dei passi della serie salvati nel file dati. Conversione esplicita: `cant:true` → ruoli scelti `['cant']`; nuovo campo con valore predefinito (nessun ruolo); `compatibilita.js` e, se la serie si fonde per campo, `sincronizzazione.js`.
 - **Decisioni del briefing (sessione 6)**:
   1. Più ruoli accesi: servono **tutti**, ogni ruolo è un vincolo a sé, nell'ordine dopo referente, casa e macchina.
   2. Coppie: basta che **uno dei due** coniugi abbia il ruolo (come oggi `info(u).cant`).
-  3. Famiglie di ruoli: **cantori** = Cantore + Capo-cantore; **lettori** = Lettore + Capo-lettore; **responsabili** = Responsabile + Vice + Corresponsabile. Il Capo-lettore si aggiunge come ruolo vero nella v0.68.3; la v0.68.1 predispone già la famiglia «lettori» perché lo comprenda.
+  3. Famiglie di ruoli, ciascuna un vincolo selezionabile: **responsabili** = Responsabile + Vice + Corresponsabile; **cantori** = Cantore + Capo-cantore; **lettori** = Lettore + Capo-lettore; ostiari; didascali. Il Capo-lettore si aggiunge come ruolo vero nella v0.68.3; la v0.68.1 predispone già la famiglia «lettori» perché lo comprenda.
   4. Riga sotto l'opzione: una voce per ruolo acceso («Cantori 4 (2) · Ostiari 3»), in colore d'avviso se in Distribuzione i fratelli con il ruolo sono meno dei gruppi.
-  5. Accendendo l'opzione è preselezionato **cantori** (continuità con l'opzione di oggi).
+  5. Accendendo l'opzione **nessun ruolo è selezionato**; senza ruoli l'opzione non ha effetto. Conversione dei file: `cant:true` → `['cant']`, altrimenti nessun ruolo.
 - **Rischio noto**: con più ruoli accesi in Distribuzione gli ultimi vincoli in ordine di priorità sono violati più spesso (avviso sulla lavagna, non errore).
 
 ## Specifica: chi manca alla chiusura del ciclo (v0.68.2)
@@ -203,7 +203,7 @@ Richiesta dell'utente (dicembre 2026, sessione 5): nel Gruppo unico e nella Seri
 
 ## Specifica: Capo-lettore (v0.68.3)
 
-Decisione dell'utente (sessione 6): il Capo-lettore esiste nella comunità ed è un ruolo vero, nella famiglia «lettori». Nuova voce in `RUOLI` (sigla, colore della targhetta), CSV ed Excel, modulo (`MODULO_VER` aumentato), PDF, legenda e filtro della mappa (la famiglia «lettori» comprende il Capo-lettore come `cant` comprende `capoc`). Nel file dati nuovo campo di `p.ruoli`, predefinito falso: `compatibilita.js`. Domande aperte: sigla («CapoL»?) e colore.
+Decisione dell'utente (sessione 6): il Capo-lettore esiste nella comunità ed è un ruolo vero, nella famiglia «lettori». Nuova voce in `RUOLI` (sigla, colore della targhetta), CSV ed Excel, modulo (`MODULO_VER` aumentato), PDF, legenda e filtro della mappa (la famiglia «lettori» comprende il Capo-lettore come `cant` comprende `capoc`). Nel file dati nuovo campo di `p.ruoli`, predefinito falso: `compatibilita.js`. Sigle decise (sessione 6): Capo-lettore **C-let**, Capo-cantore **C-cant** (oggi «Capo»); invariate Lett, Cant, Resp, Vice, Corr (il prefisso «C-» vale «capo», quindi non si usa per i responsabili per non confonderlo con «co-»). Colore del Capo-lettore: quello del Lettore, più intenso, come Cantore/Capo-cantore. Attenzione all'importazione CSV: `RUOLI_RE` in `11-registro-csv.js` riconosce oggi `/^capo/` come Capo-cantore, quindi «Capo-lettore» e «C-let» vanno riconosciuti prima; le sigle vecchie («Capo») restano riconosciute. Lotto successivo al 13, insieme alla v0.68.4.
 
 ## Specifica: nomi degli incontri al posto di sabato e martedì (v0.68.4, da confermare)
 
