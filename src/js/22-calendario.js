@@ -118,7 +118,7 @@ function apriEvento(id,def,agg){
     <div class="fld"><label for="ev-desc">Descrizione${st?' (testo dei gruppi)':''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
     <div class="row">${st?`<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>`:''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${st&&tipo==='sabato'?(()=>{const v=e?stTrova(e.id):null,gia=!!(v&&v.marc==='si'),on=nuovo||gia;return `<label class="tg ev-marca" style="margin-top:.8rem"><input type="checkbox" id="ev-marca"${on?' checked':''}${gia?' disabled':''}><span>Marca i fratelli alla pubblicazione<small>${gia?'I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l\'evento si può togliere.':'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`})():''}
-    ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
+    ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button>${tipo==='sabato'||tipo==='martedi'?`<button class="btn sm" id="ev-sposta" type="button" aria-expanded="false" title="Sposta l'incontro, oppure un solo gruppo, a un'altra data; gli altri eventi non si spostano">${ic('cal','s')}Sposta a un'altra data…</button>`:''}</div>${spostaHtml(tipo,st,val.data)}`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
   </div><footer>${nuovo?'':'<button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}<span style="flex:1"></span><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button></footer></aside></div>`;
   const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
@@ -133,6 +133,7 @@ function apriEvento(id,def,agg){
       delete fm.dataset.arm;cf=b.dataset.v;aggF();$('#ev-desc').value=testoStruttura(Object.assign({tipo},st),cf)})}
   $('#ev-copia').addEventListener('click',()=>copiaTesto($('#ev-desc').value));
   const mod=$('#ev-mod');if(mod)mod.addEventListener('click',()=>{caricaEvento(e)});
+  const sp=$('#ev-sposta');if(sp)spostaInit(e,tipo,st,()=>({cs,ss,cf,luogo:$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value}));
   $('#ev-ok').addEventListener('click',async()=>{
     const luogo=$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value;
     const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
@@ -151,6 +152,32 @@ function apriEvento(id,def,agg){
       const tolte=stEliminati([e.id],chi);if(stTrova(e.id))modificato(`Eliminato l'evento «${e.titolo}» del ${dataIt(e.inizio)}${tolte?' e tolta la marcatura dei fratelli':''}`);
       chiudiHost();rendiCal();rinfresca();stato();toast(tolte?'Evento eliminato; marcatura dei fratelli tolta.':'Evento eliminato.')}catch(er){del.disabled=false;errore(er)}});
 }
+/* ---- v0.69.5: «Sposta a un'altra data». Si sposta solo l'incontro o il gruppo scelto: nessuno slittamento degli altri eventi.
+   Eucaristia (un solo gruppo) o tutta la Parola: cambia la data dell'evento. Un solo gruppo della Parola: l'evento resta con gli
+   altri gruppi e il gruppo diventa un nuovo evento alla nuova data, con lo stesso orario e luogo, in una sola pubblicazione.
+   Lo storico segue (stPubblicati aggiorna la voce dell'evento e ne aggiunge una per il nuovo), quindi ciclo, abbinamenti e peso
+   contano la nuova data. La marcatura del ciclo non cambia. ---- */
+function spostaHtml(tipo,st,data){if(tipo!=='sabato'&&tipo!=='martedi')return '';
+  const gs=tipo==='martedi'&&st&&st.gruppi?st.gruppi:[],nome=g=>{const u=(g.unita||[]).find(x=>x&&x.length&&S.byId.has(x[0]));return u?unitLabel(u):'—'};
+  return `<div class="ev-sp" id="ev-sp" hidden><div class="inl"><div class="fld"><label for="ev-sp-d">Nuova data</label><input type="date" id="ev-sp-d" value="${data}"></div>
+    ${gs.length>1?`<div class="fld"><label for="ev-sp-g">Che cosa</label><select id="ev-sp-g"><option value="tutti">L'incontro intero</option>${gs.map((g,i)=>`<option value="${i}">Gruppo ${i+1} · ${esc(nome(g))} (${(g.unita||[]).flat().length})</option>`).join('')}</select></div>`:''}</div>
+    <div class="mut" style="font-size:.78rem;line-height:1.45">${gs.length>1?'Spostando un solo gruppo, l\'evento resta con gli altri gruppi e il gruppo diventa un evento a sé alla nuova data.':'Cambia solo la data di questo evento; gli altri restano dove sono.'} La marcatura del ciclo non cambia; lo storico, gli abbinamenti e il peso nel tempo contano la nuova data.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:.5rem"><button class="btn sm" id="ev-sp-x" type="button">Annulla</button><button class="btn sm pri" id="ev-sp-ok" type="button">Sposta</button></div></div>`}
+function spostaInit(e,tipo,st,cur){const b=$('#ev-sposta'),w=$('#ev-sp');
+  b.addEventListener('click',()=>{w.hidden=!w.hidden;b.setAttribute('aria-expanded',String(!w.hidden));if(!w.hidden)$('#ev-sp-d').focus()});
+  $('#ev-sp-x').addEventListener('click',()=>{w.hidden=true;b.setAttribute('aria-expanded','false')});
+  $('#ev-sp-ok').addEventListener('click',async()=>{const d=$('#ev-sp-d').value,gs=$('#ev-sp-g'),gi=gs&&gs.value!=='tutti'?+gs.value:-1;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Indicare la nuova data.');return}
+    if(gi<0){if(d===e.inizio.slice(0,10)){toast('La nuova data è uguale a quella dell\'evento.');return}
+      const di=$('#ev-data');if(di){di.value=d;const d2=$('#ev-data2');if(d2)d2.value=d}$('#ev-ok').click();return}
+    const c=cur(),ora=e.inizio.slice(10),orf=e.fine.slice(10),resto=st.gruppi.filter((_,i)=>i!==gi),g=st.gruppi[gi];
+    const o1={tipo,titolo:e.titolo,inizio:e.inizio,fine:e.fine,luogo:c.luogo,descrizione:testoStruttura({tipo,gruppi:resto},c.cf),cs:c.cs,ss:c.ss,gruppi:resto,membri:resto.flatMap(x=>x.unita).flat()};
+    const o2={tipo,titolo:e.titolo,inizio:d+ora,fine:d+orf,luogo:c.luogo,descrizione:testoStruttura({tipo,gruppi:[g]},c.cf),cs:c.cs,ss:c.ss,gruppi:[g],membri:g.unita.flat()};
+    const ok=$('#ev-sp-ok');ok.disabled=true;
+    const x=await pubblicaLista([{o:o1,e},{o:o2,e:null}],false,{cosa:`il gruppo ${gi+1} dell'incontro del ${dataIt(e.inizio)} al ${dataIt(o2.inizio)} (l'evento originale resta con ${resto.length} ${resto.length===1?'gruppo':'gruppi'})`});
+    if(!x){ok.disabled=false;return}
+    if(x.err){ok.disabled=false;errore(x.err);return}
+    chiudiHost();rendiCal();rinfresca();toast(`Gruppo ${gi+1} spostato al ${dataIt(o2.inizio)}.`)})}
 function caricaEvento(e){
   const m=e.tipo==='sabato'?'sab':'mar',un=costruisciUnita(true);if(serAttiva())serieEsci(m);
   if(m==='sab'){const us=pulisciU(e.unita),inE=new Set(us.map(uk));S.board.sab={cont:[{unita:us,resp:null},{unita:ordCogn(un.filter(u=>!inE.has(uk(u)))),resp:null}],eventoId:e.id}}

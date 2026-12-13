@@ -213,3 +213,6 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .cc-r:last-child{border-bottom:0}
 .cc-r small{display:block;font-size:.76rem}
 .cg-gc{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin-top:.6rem;font-size:.8rem;color:var(--mut)}
+/* v0.69.5: riquadro «Sposta a un'altra data» nella finestra dell'evento */
+.ev-sp{border:1px solid var(--bd);border-radius:10px;padding:var(--sp3);margin-top:var(--sp2);background:var(--surf2)}
+.ev-sp .inl{align-items:flex-end}

@@ -98,7 +98,7 @@ function testoMarcatura(g){const an=stAnteprima(g.map(x=>x.ids)),tot=new Set(g.f
 async function confermePubblicazione(o){/* o: {marca, gruppi:[{ids,data,n}], n:eventi, agg:aggiorna, titolo, data} */
   if(o.marca&&o.gruppi.length){const r=await confermaSopra('Marcatura dei fratelli',testoMarcatura(o.gruppi),[['no','Annulla'],['si','Procedi','pri']]);if(r!=='si')return false}
   const gg=G.stato==='google',dove=gg?'sul calendario di Google':'nel calendario';
-  const cosa=o.n>1?`i <b>${o.n}</b> eventi della serie`:`«${esc(o.titolo||'')}» del ${dataIt(o.data)}`;
+  const cosa=o.cosa||(o.n>1?`i <b>${o.n}</b> eventi della serie`:`«${esc(o.titolo||'')}» del ${dataIt(o.data)}`);
   const nota=o.sab&&!o.marca?'<p class="cnf-w">I fratelli non verranno marcati.</p>':(o.sab&&o.marca&&!o.gruppi.length?'<p class="mut">I fratelli risultano già marcati per questo evento.</p>':'');
   const r=await confermaSopra(o.agg?'Aggiornare l\'evento pubblicato?':'Pubblicare nel calendario?',`<p>${o.agg?'Aggiornare':'Pubblicare'} ${cosa} ${dove}?${gg?' L\'evento sarà visibile a chi ha accesso al calendario.':''}</p>${gg?'':'<p class="mut">Senza accesso Google l\'evento resta in memoria e non è inviato a Google Calendar.</p>'}${nota}`,[['no','Annulla'],['si',o.agg?'Aggiorna':'Pubblica','pri']]);
   return r==='si'}
@@ -154,7 +154,7 @@ Object.assign(window.__tesseract,{seleziona,pubblicaLista,stEliminati,stChiediEl
    Restituisce null se l'utente annulla; altrimenti {fatti, err, res}. Una sola modifica annullabile per tutta l'operazione. */
 async function pubblicaLista(items,marca,opz){opz=opz||{};
   const sab=items.some(x=>x.o.tipo==='sabato'&&x.o.unita),mk=!!marca&&sab,gruppi=mk?stDaMarcare(items):[];
-  const ok=await confermePubblicazione({marca:mk,gruppi,n:items.length,agg:items.length===1&&!!items[0].e,titolo:items[0].o.titolo,data:items[0].o.inizio.slice(0,10),sab});
+  const ok=await confermePubblicazione({cosa:opz.cosa,marca:mk,gruppi,n:items.length,agg:items.length===1&&!!items[0].e,titolo:items[0].o.titolo,data:items[0].o.inizio.slice(0,10),sab});
   if(!ok)return null;
   const fatti=[];let err=null;
   for(let i=0;i<items.length;i++){if(opz.prog)opz.prog(i);try{const r=await salvaEvento(items[i].o,items[i].e||null);fatti.push({r,o:items[i].o,x:items[i]})}catch(e){err=e;break}}

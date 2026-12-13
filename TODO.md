@@ -10,7 +10,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.69 (fatta)** | Dashboard: prima scheda, aperta all'avvio; fascia «Da fare» fissa; riquadri Comunità, Dati, Programmazione (13 settimane), Ciclo, Frequenza, Compleanni, Chi siamo; impostazioni della Dashboard nel file dati (specifica sotto). | alto |
 | **v0.69.1 (fatta)** | Associazioni nella Dashboard: riquadro e pannello in sola lettura (Volte; Eucaristia, Parola, Insieme; periodi 1 mese–sempre; fasce e graduatoria); la scheda Abbinamenti esce dalla barra. | medio |
 | **v0.69.4 (fatta)** | Peso nel tempo in giri (T½ automatico, r) per tabella e sorteggio, con simulazione di 3 anni. | alto |
-| **v0.69.5** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
+| **v0.69.5 (fatta)** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
@@ -33,7 +33,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 13 (fatto) | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prova a mano di Gruppo unico, Distribuzione e Serie |
 | 14 (fatto) | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prova a mano: ruoli e sigle, CSV con i ruoli, Impostazioni → Incontri con nomi e giorni diversi |
 | 15 (fatto) | v0.69 (Dashboard) e v0.69.1 (associazioni nella Dashboard) | prova a mano su 14", 21" e telefono |
-| 16 | v0.69.3 (difetti grafici dell'Elenco), v0.69.4 (peso in giri) e v0.69.5 (sposta un gruppo) | prova a mano dei sorteggi con il peso; Elenco su 14", 21" e telefono |
+| 16 (fatto) | v0.69.3 (difetti grafici dell'Elenco), v0.69.4 (peso in giri) e v0.69.5 (sposta un gruppo) | prova a mano dei sorteggi con il peso; Elenco su 14", 21" e telefono |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -374,14 +374,6 @@ Decisioni e bozze nella sezione «Note per il cruscotto» qui sotto; layout «A 
 - **Test** `tests/dashboard.js`: avvio sulla Dashboard, numeri uguali a quelli delle altre viste (`mancanti`, completezza, compleanni), copertura delle date (evento con e senza gruppo, serie, ritmo alterno), voce «Da fare», clic che aprono il dettaglio, telefono a una colonna; `compatibilita.js` e `sincronizzazione.js` per `impost.dash`.
 - **v0.69.1**: riquadro Associazioni (Eucaristia/Parola, fasce, prime coppie da abbinare) e pannello in sola lettura con matrice, fasce e vista per fratello, periodi 1, 3, 6 mesi, 1, 2, 3, 5, 10 anni, sempre (predefinito: sempre per l'Eucaristia, 1 anno per la Parola); fasce assolute per l'Eucaristia e relative al valore atteso per la Parola; data da cui è disponibile lo storico. La scheda Abbinamenti esce dalla barra (F10 apre il pannello).
 
-**v0.69.2**: dati dimostrativi con una comunità di 70 fratelli (i 20 fissi più 50 generati in modo ripetibile): frequenza media vicina a «Regolare», ruoli coerenti con la frequenza (chi partecipa di più ha più ruoli; capi e corresponsabili solo tra gli assidui; didascali, catechisti e corresponsabili in coppia), pochi dati mancanti voluti; Parola di esempio a gruppi da circa 7 con soli fratelli attivi e responsabile scelto tra chi ha un ruolo di responsabilità; «Versione ridotta con 20 fratelli» in Impostazioni; test in `smoke.js` e `completezza.js` (aggiornati `notifiche.js` e `unione.js`).
-
-**v0.69.3**: difetti grafici dell'Elenco con i 70 fratelli: ruoli come gruppo indivisibile per fratello (`ruoliCella`, coppie con tre o più ruoli su due righe), forma breve «+N» nella vista Compatta al telefono (`ruoliBrevi`), Indirizzo 18rem e Ruoli 11rem, intestazioni brevi `COLH` (Escluso, Incluso, Idoneo), ricerca larga almeno 13rem con «Scheda» solo icona fino a 2100 px, Annulla e Ripeti in un blocco unico (`.f-ur`), vista Figli con la cella Età senza `.rd` (le colonne restano a larghezza propria, scelta della v0.64) e al telefono senza Genitori; test in `grafica.js`. Il punto 7 (messaggio temporaneo sopra la legenda) resta: dura pochi secondi.
-
-**v0.69.4**: peso degli abbinamenti nel tempo con l'età in giri: `pesoGiri` (funzione pura) in `15-sorteggio-motore.js`, W = Σ r^k · 2^(−età/T½); Parola: un giro per incontro preparato; Eucaristia: un giro per ciclo (Eucaristie ÷ Eucaristie per ciclo, stimate come fratelli disponibili ÷ dimensione media dei gruppi); T½ automatica (N−1)/(g−1) o forzata, r predefinito 50%, entrambi in `impost.dash` (`th`, `r`) e nelle Impostazioni (sezione Dashboard). Abbinamenti: misura «Volte» / «Peso nel tempo» (`#ab-mis`). Sorteggio: «Favorisci chi ha preparato meno insieme» senza orizzonte in mesi, estrazione e^(−40·Δpeso) e, per l'Eucaristia, migliore tra 24 gruppi per peso medio per coppia. Simulazione di 3 anni (120 Eucaristie, demo da 60): «mai insieme» da circa 17 a circa 3 fratelli su 51. Test `tests/peso.js`, `compatibilita.js`.
-
-Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli e le coppie (le coppie di sposi riducono le coppie di unità per gruppo); con la sola estrazione pesata il risultato era circa 6, con il «migliore tra K» per somma dei pesi circa 8 (premiava i gruppi con più sposi), con il peso medio per coppia circa 3.
-
 ## Note per il cruscotto (sessione 6)
 
 Decisioni dell'utente (dicembre 2026, sessione 6):
@@ -399,7 +391,7 @@ Decisioni dell'utente (dicembre 2026, sessione 6):
 - Stime di riferimento (60 fratelli, gruppi da 7, sorteggio casuale): Eucaristia, dopo 3 anni 13–16 fratelli su 59 mai insieme a uno dato; Parola, nessuno. Nemmeno un sorteggio perfetto incontra tutti in meno di circa 10 cicli. Collaudo della v0.69.4 (peso in giri): simulazione di 3 anni, «mai insieme» all'Eucaristia vicino a zero con il peso (risultato: da circa 17 a circa 3).
 - Fasce della tabella: «mai / 1 / 2 / 3–4 / 5+» per l'Eucaristia; per la Parola fasce relative al valore atteso.
 - Sabato in cui l'Eucaristia la prepara un'altra comunità: **inserimento manuale** di un evento nel calendario, senza gruppo. La Dashboard considera coperta una data con un evento manuale (nessun avviso); non conta come occasione nel peso.
-- Gruppo già in calendario per un sabato che poi non preparate: **si sposta solo quel gruppo** a un'altra data (nessuno slittamento dei successivi). Da verificare prima: che lo storico segua la nuova data dell'evento pubblicato.
+- Gruppo già in calendario per un sabato che poi non preparate: **si sposta solo quel gruppo** a un'altra data (nessuno slittamento dei successivi). Verificato (v0.69.5): lo storico segue la nuova data dell'evento pubblicato.
 
 ## Difetti grafici dell'Elenco emersi con i 70 fratelli dimostrativi (v0.69.3, fatta)
 
@@ -507,5 +499,15 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.69.1** (sessione 6): riquadro Abbinamenti nella Dashboard (`DS_AS`, `window.__abb.stat`), vista «Fasce» (`fasceDi`: assolute per l'Eucaristia, relative alla media per la Parola) e graduatoria, periodi da 1 mese a sempre con predefinito per incontro (`perDef`), scheda Abbinamenti fuori dalla barra (pulsante `#ab-back`, F10). Nome usato: «Abbinamenti» (come le opzioni del sorteggio). Test in `tests/dashboard.js` e `descrizioni.js`.
 
 **v0.69** (sessione 6): Dashboard, prima scheda aperta all'avvio (`43-dashboard.js`, `16-dashboard.css`, riquadri in `DS_RIQ`, copertura delle date `dsStato`, voce «Da fare» `dsDaFare`), impostazioni `impost.dash` (`normDash`) con ritmo della Parola; al telefono la scheda Abbinamenti è nascosta dalla barra fino alla v0.69.1. Test `tests/dashboard.js`, `compatibilita.js`, `sincronizzazione.js`.
+
+**v0.69.2**: dati dimostrativi con una comunità di 70 fratelli (i 20 fissi più 50 generati in modo ripetibile): frequenza media vicina a «Regolare», ruoli coerenti con la frequenza (chi partecipa di più ha più ruoli; capi e corresponsabili solo tra gli assidui; didascali, catechisti e corresponsabili in coppia), pochi dati mancanti voluti; Parola di esempio a gruppi da circa 7 con soli fratelli attivi e responsabile scelto tra chi ha un ruolo di responsabilità; «Versione ridotta con 20 fratelli» in Impostazioni; test in `smoke.js` e `completezza.js` (aggiornati `notifiche.js` e `unione.js`).
+
+**v0.69.3**: difetti grafici dell'Elenco con i 70 fratelli: ruoli come gruppo indivisibile per fratello (`ruoliCella`, coppie con tre o più ruoli su due righe), forma breve «+N» nella vista Compatta al telefono (`ruoliBrevi`), Indirizzo 18rem e Ruoli 11rem, intestazioni brevi `COLH` (Escluso, Incluso, Idoneo), ricerca larga almeno 13rem con «Scheda» solo icona fino a 2100 px, Annulla e Ripeti in un blocco unico (`.f-ur`), vista Figli con la cella Età senza `.rd` (le colonne restano a larghezza propria, scelta della v0.64) e al telefono senza Genitori; test in `grafica.js`. Il punto 7 (messaggio temporaneo sopra la legenda) resta: dura pochi secondi.
+
+**v0.69.4**: peso degli abbinamenti nel tempo con l'età in giri: `pesoGiri` (funzione pura) in `15-sorteggio-motore.js`, W = Σ r^k · 2^(−età/T½); Parola: un giro per incontro preparato; Eucaristia: un giro per ciclo (Eucaristie ÷ Eucaristie per ciclo, stimate come fratelli disponibili ÷ dimensione media dei gruppi); T½ automatica (N−1)/(g−1) o forzata, r predefinito 50%, entrambi in `impost.dash` (`th`, `r`) e nelle Impostazioni (sezione Dashboard). Abbinamenti: misura «Volte» / «Peso nel tempo» (`#ab-mis`). Sorteggio: «Favorisci chi ha preparato meno insieme» senza orizzonte in mesi, estrazione e^(−40·Δpeso) e, per l'Eucaristia, migliore tra 24 gruppi per peso medio per coppia. Simulazione di 3 anni (120 Eucaristie, demo da 60): «mai insieme» da circa 17 a circa 3 fratelli su 51. Test `tests/peso.js`, `compatibilita.js`.
+
+Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli e le coppie (le coppie di sposi riducono le coppie di unità per gruppo); con la sola estrazione pesata il risultato era circa 6, con il «migliore tra K» per somma dei pesi circa 8 (premiava i gruppi con più sposi), con il peso medio per coppia circa 3.
+
+**v0.69.5**: «Sposta a un'altra data…» nella finestra dell'evento (Eucaristia e Parola, `spostaHtml`/`spostaInit` in `22-calendario.js`): Eucaristia o Parola intera cambia solo la data dell'evento; un solo gruppo della Parola diventa un evento a sé alla nuova data (stesso orario e luogo, testo dei gruppi rigenerato) e l'originale resta con gli altri, in una sola pubblicazione (`pubblicaLista` con `opz.cosa`). Verificato prima: lo storico segue la data (`stPubblicati` aggiorna la voce), quindi ciclo, abbinamenti e peso contano la nuova data; la marcatura non cambia. Test `tests/sposta.js`.
 
 **v0.68.6** (richiesta dell'utente, sessione 6): riga «Ciclo NN% · mancano N» (`#srt-manca`, `aggMancaTop` in `42-mancanti.js`, aggiornata da `stato`, `aggModoVis`, `aggRiep`) accanto al selettore del tipo in Gruppo unico e Serie, a tutta larghezza al telefono; test in `tests/ciclo.js`.

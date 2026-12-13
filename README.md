@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.69.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.69.5** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.69.5
+
+**Sposta a un'altra data.** Nella finestra di un'Eucaristia o di una Parola già in calendario, «Sposta a un'altra data…» sposta solo quell'incontro, senza far slittare gli altri.
+- Eucaristia (o Parola intera): cambia la data dell'evento, con lo stesso orario e gli stessi fratelli.
+- Un solo gruppo della Parola: il gruppo diventa un evento a sé alla nuova data, con lo stesso orario e luogo; l'evento originale resta con gli altri gruppi. Una sola conferma per entrambi.
+- Lo storico delle pubblicazioni segue la nuova data, quindi ciclo, abbinamenti e peso nel tempo la contano; la marcatura del ciclo non cambia.
+- Il sabato preparato da un'altra comunità si segna, come prima, con un evento inserito a mano senza gruppo.
 
 ## Novità della v0.69.4
 
