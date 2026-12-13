@@ -27,6 +27,7 @@ const colH=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))>>>0;ret
 const iniz=p=>((p.nome[0]||'')+(p.cognome[0]||'')).toUpperCase()||'?';
 const nomeC=p=>(`${p.nome} ${p.cognome}`).trim()||'Senza nome';
 const upers=u=>u.map(P).filter(Boolean);
+function unitLabelC(u){return unitLabel(u)}
 function unitLabel(u){const ps=upers(u);if(!ps.length)return'';return ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].nome} e ${ps[1].nome} ${ps[0].cognome}`:ps.map(nomeC).join(' e ')}
 const RUOLI=[['resp','Resp','Responsabile'],['vice','Vice','Vice responsabile'],['corr','Corr','Corresponsabile'],['cat','Cat','Catechista'],['capoc','Capo','Capo-cantore'],['cant','Cant','Cantore'],['ost','Ost','Ostiario'],['did','Did','Didascalo'],['lett','Lett','Lettore'],['pres','Pres','Presbitero'],['carisma','Car','Carisma']];
 const RUOLI_COPPIA=['did','cat'];
@@ -44,7 +45,8 @@ const famDi=p=>famiglie().find(f=>f.key===hk(p))||{key:hk(p),ps:[p],lat:p.lat,ln
 const nFigli=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).length;
 function cont(p){const lim=S.impost.mesi*30.44,now=Date.now();return (p.prec||0)+pubblicazioni().filter(e=>e.tipo==='sabato'&&e.membri.includes(p.id)&&(now-new Date(e.inizio).getTime())/864e5<=lim).length}
 function info(u){const ps=upers(u);return {u,key:uk(u),n:u.length,casa:ps.some(p=>p.casa),auto:ps.some(p=>p.auto),cant:ps.some(eCant),raro:ps.some(p=>p.livello<=1),carisma:ps.some(p=>p.ruoli.carisma),escl:ps.some(p=>p.escludi),idon:ps.some(p=>p.idoneo),forza:ps.some(p=>p.forza),liv:Math.max(1,...ps.map(p=>p.livello||3)),cnt:Math.max(0,...ps.map(p=>cont(p))),coppia:u.length>1}}
-function testoStruttura(e,fmt){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';const cmp=fmt==='compatto';
+/* sig (v0.67.1): sigle dei nomi al posto dei nomi completi, per «Copia testo»; i testi pubblicati restano con i nomi completi. */
+function testoStruttura(e,fmt,sig){fmt=fmt||(S.impost&&S.impost.descFmt)||'esteso';const cmp=fmt==='compatto',unitLabel=sig?siglaU:unitLabelC;
   if(e.tipo==='sabato'&&e.unita)return cmp?'Gruppo di preparazione: '+e.unita.map(u=>unitLabel(u)).join(', '):'Gruppo di preparazione:\n'+e.unita.map(u=>'- '+unitLabel(u)).join('\n');
   if(e.tipo==='martedi'&&e.gruppi)return e.gruppi.map((g,i)=>{const r=g.unita.find(u=>uk(u)===g.resp),us=r?[r,...g.unita.filter(u=>u!==r)]:g.unita;
     const lab=u=>u===r?unitLabel(u)+' [ref.]':unitLabel(u);
@@ -83,7 +85,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file')});
-const SW_VER='0.67',SW_DATA='12/12/2026';
+const SW_VER='0.67.1',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500)});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}

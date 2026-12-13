@@ -146,3 +146,20 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .sxpl .w{color:var(--acc)}
 /* Telefono: maniglia di trascinamento più ampia; un tocco sul nome apre il menu */
 @media (pointer:coarse){.uchip .grip{min-width:2.2rem;min-height:2.2rem;margin:-.3rem 0 -.3rem -.2rem}.uchip .grip .i{width:1.1rem;height:1.1rem}}
+/* v0.67.1: targhette per persona (una riga ciascuno: sesso, sigla, ruoli, stanghette) e frequenza media del gruppo */
+.uchip .ups{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:.08rem}
+.uchip .upr{display:flex;align-items:center;gap:.22rem;min-width:0;white-space:nowrap}
+#p-sorteggio .uchip .upr .unm{display:block;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+#p-sorteggio .uchip .upr .sx{display:inline;font-size:.9rem;margin:0 .05rem 0 0;flex:none}
+.uchip .upr .bd,.uchip .upr .rtag,.uchip .upr .cn{flex:none}
+.uchip .upr .fq{margin-left:.2rem;height:.8rem;gap:.12rem}
+.uchip.isr .upr .sx{color:inherit}
+.mt.fmg{font-weight:750;color:#fff;border-color:transparent}
+.mt.fmg small{font-weight:500;opacity:.85}
+.mt.fmg-r{background:#c62828}
+.mt.fmg-g{background:#b58900}
+.mt.fmg-v{background:#2e7d32}
+#p-sorteggio .uchip .ups{flex:1 0 auto}
+#p-sorteggio .uchip .upr .fq{margin-left:auto;padding-left:.3rem}
+#p-sorteggio .uchip .un small{flex:0 1 auto;min-width:0;overflow:hidden}
+#p-sorteggio .uchip .un small .why{overflow:hidden;text-overflow:ellipsis}

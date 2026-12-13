@@ -7,6 +7,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
+| **v0.67.2** | Serie in due fasi: programmazione con calendario interattivo, esecuzione nella stessa scheda (specifica sotto). | medio |
 | **v0.68** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -21,6 +22,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 4 (fatto) | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
 | 5 (fatto) | v0.65 (revisione inserimento, lessico, colonne PDF) | prova a mano |
 | 6 (fatto) | v0.66 (marcatura e storico) e v0.67 (serie) | prova a mano (3 persone, una con iPhone, poi circa 60); v0.66 **stabile** |
+| **7** | v0.67.1 (frequenza, targhette, sigle) e v0.67.2 (serie in due fasi) | prova a mano, telefono compreso |
 | da soli | v0.68 revisione grafica (prima si sceglie tra bozze), v0.69 cruscotto, v0.70 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -92,6 +94,29 @@ Decisioni dell'utente (dicembre 2026). Terminologia: «sorteggio unico» e «dis
 - **Pubblicazione unica** di tutta la serie, con la maschera della v0.66.
 - Telefono: verificare trascinamento e sostituzione nella lavagna (segnalato non funzionante).
 - Test `tests/serie.js`.
+
+## Specifica: frequenza media, targhette e sigle (v0.67.1, fatta)
+
+Decisioni dell'utente (dicembre 2026).
+
+- **Riquadro della frequenza media** su ogni gruppo estratto (gruppo unico, ogni gruppo della distribuzione, ogni sorteggio della serie), sempre visibile, senza opzioni: «▼ 1,9 · su 2,4». Non su «Disponibili» né su «Esclusi dal sorteggio». Livelli: Assiduo 4, Regolare 3, Saltuario 2, Occasionale 1; media per persona (la coppia conta due).
+- **Colore relativo alla comunità**: comunità = fratelli sorteggiabili sulla lavagna (in un gruppo oppure disponibili senza motivo di esclusione). Lo scarto si rapporta alla dimensione del gruppo (errore standard della media di un gruppo estratto a caso, con correzione per popolazione finita): rosso se il gruppo è tra il 15% più deboli che un'estrazione casuale produrrebbe (z < −1,04), verde tra il 15% più forti, giallo altrimenti. Triangolo ▲/▼ oltre al colore. Descrizione al passaggio con media del gruppo e della comunità.
+- Distribuzione: nel riepilogo «Frequenza media: da X a Y». Sostituisce il vecchio «Frequenza» visibile solo con «Bilancia le frequenze».
+- **Targhette per persona**: singolo su una riga, coppia su due righe (una per coniuge); per ciascuno sigla del nome, simbolo del sesso (♂ blu, ♀ rosa; nessun simbolo se non indicato), ruoli propri, stanghette del livello. Nome completo nella descrizione al passaggio e in cima al menu.
+- **Sigle**: solo il nome se nessun altro fratello attivo ha lo stesso nome; altrimenti nome e le lettere del cognome che servono, puntate («Paola C.», «Paola Co.»); cognome intero se coincide con l'inizio di un altro; omonimi completi: anno di nascita, altrimenti numero progressivo. Nomi composti interi. Calcolate sui fratelli attivi, ricalcolate a ogni modifica dell'elenco, non nel file dati.
+- Sigle anche in «Copia testo»; i testi pubblicati nel calendario restano con i nomi completi (lo storico si ricostruisce dagli identificativi, non dai nomi).
+- Test `tests/frequenza.js`.
+
+## Specifica: serie in due fasi (v0.67.2)
+
+Decisioni dell'utente (dicembre 2026).
+
+- **Programmazione** (scheda Serie): righe numerate con tipo e data; in fondo «+ Aggiungi un sorteggio», «− Togli l'ultimo» e il numero scritto; «Ricomincia» (2 sorteggi, date stimate; conferma solo se c'è qualcosa di estratto). Su PC il calendario occupa lo spazio della lavagna; sul telefono sta sotto le righe. Poi «Avvia la serie».
+- **Calendario interattivo**: mesi dal primo all'ultimo sorteggio, almeno due; giorni colorati per tipo con il numero del sorteggio, eventi già nel calendario in grigio, sorteggio selezionato evidenziato. Tocco su un giorno libero: aggiunge un sorteggio con il tipo dell'incontro di quel giorno della settimana (altrimenti chiede il tipo); tocco su un giorno occupato: seleziona la riga; con una riga selezionata, tocco su un altro giorno: sposta quel sorteggio. Nessun trascinamento.
+- **Esecuzione** nella stessa scheda, al posto della programmazione: barra compatta dei sorteggi (numero, tipo, data, stato), intestazione del sorteggio aperto con tipo e data modificabili, un solo gruppo di comandi sopra la lavagna: «Sorteggia» → «Conferma e prosegui» → all'ultimo «Pubblica la serie»; «Torna alla programmazione». Nessuna finestra sovrapposta.
+- **Modifiche dopo l'estrazione (opzione A)**: cambio di data senza cambio d'ordine, il sorteggio resta; cambio di tipo, conferma e il sorteggio va rifatto; cambio d'ordine, rinumerazione con messaggio, i sorteggi restano, conflitti evidenziati, blocco di fine ciclo tolto.
+- Tolti «Conferma l'ultimo» e il doppio «Conferma e prosegui».
+- Test in `tests/serie.js`.
 
 ## Specifica: revisione grafica (v0.68)
 
@@ -231,6 +256,8 @@ Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, p
 
 ## Rimandato
 
+Importazione dei gruppi del passato scritti a mano (eventi di Google Calendar con testo libero, non creati da Tesseract): lettura del testo, proposta del fratello più probabile per ogni nome con il confronto dei nomi simili già usato per l'unione dei contatti, conferma solo sui casi incerti; voci nello storico come «recuperate». Nessun servizio esterno di intelligenza artificiale (i nomi non escono dal dispositivo). Da decidere.
+
 Decisioni dell'utente (dicembre 2026): prova della v0.62 con circa 60 persone rimandata; riga di intestazione con le sigle degli stati nella vista Compatta e ruoli troncati a schermo stretto rimandati; pagina «salita» dopo le Impostazioni da telefono: non più ricapitata, resta la protezione di v0.65.1.
 
 Conversioni (eventuale, a parte): i testi già scritti negli eventi di Google Calendar con le parole vecchie («persone», «membri») e il foglio Excel «Persone» (elenco dei fratelli, con il foglio «Istruzioni») non si toccano; una conversione riscriverebbe gli eventi con anteprima e conferma e rinominerebbe il foglio facendo leggere entrambi i nomi.
@@ -290,3 +317,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.66**: marcatura solo alla pubblicazione, con due conferme (marcatura e pubblicazione) e interruttore nella maschera; eliminazione di un evento marcato con domanda sulla marcatura (`stChiediElimina`, `stAnnullabile`); storico delle pubblicazioni nel file dati, schema 4 (`src/js/36-storico.js`: `normStorico`, `pubblicazioni`, `stRecupera`, `marcaGruppo`, `stMarca`, `pubblicaLista`), finestra «Storico» e riga nella scheda; Abbinamenti, pesi e contatore dallo storico; test `tests/storico.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.67**: serie come terzo tipo di sorteggio (`37-serie.js`: righe numerate con tipo e data, passo per passo con «Conferma e prosegui», marcatura provvisoria ricalcolata da `serieAnalisi`, conflitti evidenziati con `segniSab`, blocco a fine ciclo e «Sblocca e modifica», pubblicazione unica con `pubblicaSerieX` → `pubblicaLista`); avviso di fine ciclo anche nel gruppo unico singolo; tolti i campi «Sorteggi in serie» e la vecchia serie; telefono: lo scorrimento di `#content` non torna più in cima sotto i 1001 px (`26-navigazione.js`), tocco sul fratello → menu, maniglia più ampia; diciture senza «Eucaristia» o «celebrazione» fissi; test `tests/serie.js`.
+
+**v0.67.1**: frequenza media del gruppo con colore relativo alla comunità e rapportato alla dimensione del gruppo (`38-frequenza.js`: `fmCom`, `fmGruppo`, `fmHtml`, `fmRiep`), targhette con una riga per fratello (`chipPers`), sigle dei nomi (`sigleMappa`, `sigla`, `siglaU`) sulla lavagna e in «Copia testo» (`testoStruttura(e,fmt,true)`); test `tests/frequenza.js`.

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.1
+
+- **Frequenza media del gruppo.** Ogni gruppo estratto (gruppo unico, ogni gruppo della distribuzione, ogni sorteggio della serie) mostra un riquadro con la media della frequenza dei suoi fratelli e quella della comunità, ad esempio «▼ 1,9 · su 2,4». Il colore confronta il gruppo con i fratelli sorteggiabili, tenendo conto della sua dimensione (un gruppo piccolo si allontana dalla media per caso più di uno grande): rosso se un gruppo estratto a caso è così debole meno di una volta su sei, verde se è così forte meno di una volta su sei, giallo altrimenti. Sempre visibile, senza opzioni. Nella distribuzione il riepilogo indica l'intervallo delle medie dei gruppi. Livelli: Assiduo 4, Regolare 3, Saltuario 2, Occasionale 1.
+- **Targhette per fratello.** Il singolo sta su una riga, la coppia su due righe, una per coniuge: simbolo del sesso, nome, ruoli propri (non più uniti per famiglia) e stanghette della frequenza. Il nome completo è nella descrizione al passaggio e in cima al menu.
+- **Sigle dei nomi** sulla lavagna e in «Copia testo»: solo il nome se nessun altro fratello attivo si chiama così, altrimenti il nome con le lettere del cognome che servono («Paola C.», «Paola Co.»); per gli omonimi l'anno di nascita o un numero. Si ricalcolano a ogni modifica dell'elenco e non entrano nel file dati. I testi pubblicati nel calendario restano con i nomi completi.
 
 ## Novità della v0.67
 
