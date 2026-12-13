@@ -2,7 +2,7 @@
 'use strict';
 const { contatore, apriApp, esegui } = require('./lib');
 const c = contatore();
-const TABS = ['fratelli', 'mappa', 'sorteggio', 'calendario', 'abbinamenti', 'impostazioni'];
+const TABS = ['dashboard', 'fratelli', 'mappa', 'sorteggio', 'calendario', 'abbinamenti', 'impostazioni'];
 
 esegui(c, async browser => {
   const { page, errori } = await apriApp(browser);
@@ -15,7 +15,8 @@ esegui(c, async browser => {
   const mancanti = new Set(), trovate = new Set();
   let residui = 0, senzaNome = [];
   for (const t of TABS) {
-    await page.click(`.nv[data-tab="${t}"]`); await page.waitForTimeout(300);
+    if (t === 'abbinamenti') await page.evaluate(() => window.__tesseract.mostra('abbinamenti')); else await page.click(`.nv[data-tab="${t}"]`);  // v0.69.1: Abbinamenti fuori dalla barra
+    await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const M = window.__tesseract.TIP_MAPPA, ok = [], no = [];
       M.forEach(([sel]) => document.querySelectorAll(sel).forEach(e => { if (!e.getClientRects().length) return; (e.hasAttribute('data-tip') || e.closest('[data-tip]') ? ok : no).push(sel); }));

@@ -43,7 +43,7 @@ const TIP_MAPPA=[
   ['#c-sel','Seleziona più eventi per spostarli, copiarli o eliminarli insieme'],['#c-nuovo','Crea un nuovo evento nel calendario'],
   ['#ab-tipo [data-v="sabato"]','Conta solo gli incontri singoli'],['#ab-tipo [data-v="martedi"]','Conta solo le distribuzioni'],['#ab-tipo [data-v="tutti"]','Conta tutti gli incontri'],
   ['#ab-modo [data-v="fam"]','Righe e colonne per famiglia'],['#ab-modo [data-v="per"]','Righe e colonne per fratello'],
-  ['#ab-vista [data-v="matrice"]','Tabella di tutti con tutti'],['#ab-vista [data-v="fratello"]','Abbinamenti di un solo fratello'],
+  ['#ab-vista [data-v="matrice"]','Tabella di tutti con tutti'],['#ab-vista [data-v="fratello"]','Abbinamenti di un solo fratello'],['#ab-vista [data-v="fasce"]','Coppie per numero di volte insieme e coppie da abbinare per prime'],
   ['#ab-per','Periodo considerato per contare gli abbinamenti'],['#ab-ord','Ordine delle righe'],
   ['#g-accedi','Accede con Google per salvare su Drive e usare il calendario condiviso'],['#i-com','Nome mostrato nei titoli, nei file e nei messaggi'],
   ['[data-fa="sov"],[data-fc="sov"]','Salva subito i dati su Drive'],['[data-fa="bk"],[data-fc="bk"]','Crea una copia datata nella cartella Backup'],

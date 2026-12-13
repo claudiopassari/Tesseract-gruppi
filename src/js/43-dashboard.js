@@ -27,6 +27,7 @@ function dsStato(m,k){const t=dsTipo(m),ev=S.eventi.filter(e=>e.tipo===t&&e.iniz
   const ps=S.serie&&Array.isArray(S.serie.b)?S.serie.b.filter(p=>p.tipo===m&&p.data===k&&!(p.board&&p.board.eventoId&&S.eventi.some(e=>e.id===p.board.eventoId))):[];
   if(ps.some(p=>p.board))return 'sor';if(ps.length)return 'pro';
   if(!dsAttesa(m,k)||k<dsOggi())return '';return 'no'}
+var DS_AS='sabato';
 var DS_STATO={pub:'pubblicato',man:'senza gruppo (inserito a mano)',sor:'sorteggiato, da pubblicare',pro:'in programma, da sorteggiare',no:'senza programmazione'};
 /* Prossime date scoperte entro l'anticipo, per la voce «Da fare». */
 function dsScoperte(){const a=dsImp().anticipo,o=dsOggi(),f=dsAdd(o,a),r=[];
@@ -77,8 +78,8 @@ var DS_RIQ=[
     const riga=(lab,cls,f)=>`<span class="ds-rl ${cls}">${lab}</span>`+W.map(w=>`<span class="ds-cl ${cls}">${f(w)}</span>`).join('');
     const altro=w=>(w.ev?'<i class="ds-m ds-man"></i>':'')+(w.fe?'<i class="ds-m ds-fes"></i>':'')+(w.cm?`<i class="ds-m ds-cmp">${w.cm}</i>`:'');
     const strip=`<div class="ds-tl"><span></span>${mesi.map(x=>`<span class="ds-mo" style="grid-column:span ${x.n}">${MESI_IT[x.m]}${x.m===0||mesi[0]===x?' '+x.y:''}</span>`).join('')}
-      ${riga('Settimana','ds-wk',w=>String(dsGiorno(w.l).getDate()))}${riga(esc(incNome('sab')),'',w=>`<button type="button" class="ds-dk" data-dk="${w.sab.k}" title="${esc(dsGg(w.sab.k)+': '+(DS_STATO[w.sab.s]||'nessun incontro'))}">${dsPunto(w.sab.s)}</button>`)}
-      ${riga(esc(incNome('mar')),'',w=>`<button type="button" class="ds-dk" data-dk="${w.mar.k}" title="${esc(dsGg(w.mar.k)+': '+(DS_STATO[w.mar.s]||'nessun incontro'))}">${dsPunto(w.mar.s)}</button>`)}
+      ${riga('Settimana','ds-wk',w=>String(dsGiorno(w.l).getDate()))}${riga(esc(incNome('sab')),'',w=>`<button type="button" class="ds-dk" data-dk="${w.sab.k}" aria-label="${esc(dsGg(w.sab.k))}" title="${esc(dsGg(w.sab.k)+': '+(DS_STATO[w.sab.s]||'nessun incontro'))}">${dsPunto(w.sab.s)}</button>`)}
+      ${riga(esc(incNome('mar')),'',w=>`<button type="button" class="ds-dk" data-dk="${w.mar.k}" aria-label="${esc(dsGg(w.mar.k))}" title="${esc(dsGg(w.mar.k)+': '+(DS_STATO[w.mar.s]||'nessun incontro'))}">${dsPunto(w.mar.s)}</button>`)}
       ${riga('Altri eventi','ds-x',w=>w.ev?`<i class="ds-dot ds-ev" title="${w.ev} ${dsPl(w.ev,'evento','eventi')}"></i>`:'')}${riga('Festività','ds-x',w=>w.fe?'<i class="ds-dot ds-fe"></i>':'')}${riga('Compleanni','ds-x',w=>w.cm?`<i class="ds-cm">${w.cm}</i>`:'')}${riga('Altro','ds-a',w=>`<span class="ds-mix">${altro(w)}</span>`)}</div>
       <div class="ds-leg"><span><i class="ds-dot ds-pub"></i>Pubblicato</span><span><i class="ds-dot ds-sor"></i>Sorteggiato, da pubblicare</span><span><i class="ds-dot ds-pro"></i>In programma</span><span><i class="ds-dot ds-no"></i>Senza programmazione</span><span><i class="ds-dot ds-man"></i>Senza gruppo (inserito a mano)</span><span><i class="ds-dot ds-ev"></i>Altri eventi</span><span><i class="ds-dot ds-fe"></i>Festività</span><span><i class="ds-cm">n</i>Compleanni</span></div>`;
     const lista=W.flatMap(w=>[['sab',w.sab],['mar',w.mar]]).filter(([m,x])=>x.s&&x.k>=o).sort((a,b)=>a[1].k.localeCompare(b[1].k)).slice(0,6).map(([m,x])=>`<button type="button" class="ds-li" data-dk="${x.k}">${dsPunto(x.s)}<span>${esc(dsGg(x.k))} · ${esc(incNome(m))}</span><small class="ds-st ds-st-${x.s}">${esc(DS_STATO[x.s])}</small></button>`).join('');
@@ -93,6 +94,11 @@ var DS_RIQ=[
       <div class="ds-gs">${Array.from({length:Math.min(c.gr,12)},(_,i)=>`<i class="ds-dot ds-g ${i<c.pian?'ds-pro':'ds-no'}"></i>`).join('')}<span class="ds-mut">${c.pian?`${c.pian} nella serie · `:''}${c.daFiss?`<b class="ds-warn">${c.daFiss} da fissare</b>`:'tutti in calendario'}</span></div>
       ${c.stima?`<div class="ds-nota">Chiusura del ciclo stimata: <b>${esc(dsGg(c.stima))} ${dsGiorno(c.stima).getFullYear()}</b> <span class="ds-mut">(stima: dipende da coppie, esclusioni e sabati liberi)</span></div>`:''}`
       :'<div class="ds-gr"><b>Ciclo completo</b></div>'}</div>`}],
+  ['as',()=>{const t=DS_AS,a=window.__abb.stat(t),mx=Math.max(1,...a.fasce.map(f=>f.n)),per=a.mesi?(a.mesi>=12?(a.mesi/12)+' '+(a.mesi===12?'anno':'anni'):a.mesi+' mesi'):'sempre';
+    return `<div class="card ds-c ds-as" data-ds="abbinamenti" role="button" tabindex="0">${dsTesta('Abbinamenti','grid','Tabella completa')}
+      <div class="ds-ast"><span class="seg" role="group" aria-label="Incontro">${['sabato','martedi'].map(x=>`<button type="button" data-ast="${x}" class="${x===t?'on':''}">${esc(incTipoNome(x))}</button>`).join('')}</span><span class="ds-mut">periodo: ${per}${a.n?` · ${a.n} ${dsPl(a.n,'incontro','incontri')} dal ${esc(mncData(a.d0))}`:''}</span></div>
+      ${!a.n?'<span class="ds-mut">Nessun incontro con i gruppi nel periodo: gli abbinamenti si ricavano dagli eventi pubblicati.</span>':`<div class="ds-as2"><div><h3 class="ds-sh">${a.tot} coppie di famiglie</h3>${dsBarre(a.fasce.map(f=>[f.t,f.n,f.c?'var(--acc)':'var(--oro)']),mx)}${a.rel?`<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.',',')} volte per coppia</div>`:''}</div>
+      <div><h3 class="ds-sh">Da abbinare per primi</h3>${a.grad.slice(0,4).map(x=>`<div class="ds-li"><span><b>${esc(x.a.l)}</b> · <b>${esc(x.b.l)}</b></span><small>${x.n?x.n+' '+dsPl(x.n,'volta','volte')+', ultima '+esc(mncData(x.u)):'mai insieme'}</small></div>`).join('')}</div></div>`}</div>`}],
   ['fr',()=>{const f=dsFrequenza(),mx=Math.max(1,...f.piu.map(x=>x.n)),ml=Math.max(1,...f.lon.map(x=>x.mesi));
     return `<div class="card ds-c ds-fr" data-ds="elenco" role="button" tabindex="0">${dsTesta('Frequenza','users','Elenco')}
       <h3 class="ds-sh">Hanno preparato più spesso · 12 mesi</h3>${f.piu.length?dsBarre(f.piu.map(x=>[x.lab,x.n]),mx,'var(--g0)'):'<span class="ds-mut">Nessuna preparazione negli ultimi 12 mesi.</span>'}
@@ -110,10 +116,11 @@ function dsFascia(){const v=(typeof daFare==='function'?daFare():[]),el=document
   el._v=v}
 function dsRendi(){const c=document.getElementById('ds-corpo');if(!c||typeof DS_RIQ==='undefined'||!DS_RIQ)return;dsFascia();
   c.innerHTML=DS_RIQ.map(([k,f])=>{try{return f()}catch(e){console.error(e);return `<div class="card ds-c ds-${k}"><span class="ds-mut">Riquadro non disponibile.</span></div>`}}).join('')}
-function dsApri(k){switch(k){case 'elenco':mostra('fratelli');break;case 'figli':mostra('fratelli');break;case 'dati':apriCompletezza();break;
+function dsApri(k){switch(k){case 'abbinamenti':{const A=window.__abb.AB;A.tipo=DS_AS;if(!A.mesiMan)A.mesi=window.__abb.perDef(DS_AS);A.vista=innerWidth<=760?'fasce':'matrice';mostra('abbinamenti');break}case 'elenco':mostra('fratelli');break;case 'figli':mostra('fratelli');break;case 'dati':apriCompletezza();break;
   case 'calendario':S.cal.vista='mese';S.cal.mese=new Date();mostra('calendario');break;case 'manca':apriMancanti();break;case 'compleanni':apriCompleanni();break}}
 document.addEventListener('click',e=>{const p=e.target.closest('#p-dashboard');if(!p)return;
   const f=e.target.closest('[data-df]');if(f){const x=(document.getElementById('ds-fissi')._v||[])[+f.dataset.df];if(x&&x.fn)x.fn();return}
+  const a=e.target.closest('[data-ast]');if(a){DS_AS=a.dataset.ast;dsRendi();return}
   const d=e.target.closest('[data-dk]');if(d){e.stopPropagation();dsCal(d.dataset.dk);return}
   const c=e.target.closest('[data-ds]');if(c)dsApri(c.dataset.ds)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('#p-dashboard [data-ds]');if(c&&e.target===c){e.preventDefault();dsApri(c.dataset.ds)}});

@@ -1,19 +1,21 @@
 /* ---- v0.21: abbinamenti (co-preparazione) ---- */
 (function(){
-const AB={tipo:'sabato',modo:'fam',vista:'matrice',mesi:36,ord:'alf',ordF:'ult',sel:null};
+const AB={tipo:'sabato',modo:'fam',vista:'matrice',mesi:0,mesiMan:false,ord:'alf',ordF:'ult',sel:null};
+/* v0.69.1: periodo predefinito per incontro (sempre per l'Eucaristia, un anno per la Parola e per entrambi) finché non lo si sceglie. */
+const perDef=t=>t==='sabato'?0:12;
 const MS=30.44*864e5;
 const fmtD=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 const ini=p=>((p.nome||'?')[0]||'?').toUpperCase()+'.';
 const NM={get sabato(){return incNome('sab')},get martedi(){return incNome('mar')},get tutti(){return incNome('sab')+' e '+incNome('mar')}};
-function voci(){
+function voci(o){o=o||AB;
   const base=S.persone.filter(attiva).slice().sort((a,b)=>((a.cognome||'')+' '+(a.nome||'')).localeCompare((b.cognome||'')+' '+(b.nome||''),'it'));
-  if(AB.modo==='per')return base.map(p=>({k:'p'+p.id,l:nomeC(p),c:`${p.cognome} ${ini(p)}`}));
+  if(o.modo==='per')return base.map(p=>({k:'p'+p.id,l:nomeC(p),c:`${p.cognome} ${ini(p)}`}));
   const m=new Map();base.forEach(p=>{const k=hk(p);if(!m.has(k))m.set(k,[]);m.get(k).push(p)});
   return [...m.entries()].map(([k,ps])=>({k,l:unitLabel(ps.map(p=>p.id)),c:ps.length===2&&ps[0].cognome===ps[1].cognome?`${ps[0].cognome} ${ps.map(ini).join('')}`:ps.map(p=>`${p.cognome} ${ini(p)}`).join(' / ')}))}
-function calcola(){
-  const fine=new Date();fine.setHours(23,59,59,999);const da=AB.mesi?new Date(Date.now()-AB.mesi*MS):null;
-  const tutti=pubblicazioni().filter(e=>(e.tipo==='sabato'||e.tipo==='martedi')&&(AB.tipo==='tutti'||e.tipo===AB.tipo));
-  const key=id=>{const p=S.byId.get(id);return p?(AB.modo==='fam'?hk(p):'p'+id):null};
+function calcola(o){o=o||AB;
+  const fine=new Date();fine.setHours(23,59,59,999);const da=o.mesi?new Date(Date.now()-o.mesi*MS):null;
+  const tutti=pubblicazioni().filter(e=>(e.tipo==='sabato'||e.tipo==='martedi')&&(o.tipo==='tutti'||e.tipo===o.tipo));
+  const key=id=>{const p=S.byId.get(id);return p?(o.modo==='fam'?hk(p):'p'+id):null};
   const cnt=new Map(),par=new Map(),ult=new Map(),add=(m,k)=>m.set(k,(m.get(k)||0)+1),lista=[];let n=0,esc=0,gr=0,d0=null,d1=null;
   tutti.forEach(e=>{const t=new Date(e.inizio),g=gruppiEvento(e),d=e.inizio.slice(0,10);let st='incluso',mot='';
     if(t>fine){st='escluso';mot='evento futuro'}else if(da&&t<da){st='escluso';mot='fuori dal periodo scelto'}else if(!g.some(x=>x.length)){st='escluso';mot='nessuna composizione dei gruppi riconosciuta';esc++}
@@ -44,6 +46,24 @@ function fratello(c,D,V){
   li.sort(AB.ordF==='cnt'?(a,b)=>a.n-b.n||a.u.localeCompare(b.u)||L(a,b):AB.ordF==='alf'?L:(a,b)=>a.u.localeCompare(b.u)||a.n-b.n||L(a,b));
   const z=li.filter(x=>!x.n).length;let mx=1;li.forEach(x=>{if(x.n>mx)mx=x.n});
   c.innerHTML=`<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo==='fam'?'Famiglia':'Fratello'}</label><select id="ab-sel">${V.map(v=>`<option value="${esc(v.k)}"${v.k===sel.k?' selected':''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k)||0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x=>`<div class="abr${x.n?'':' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round(100*x.n/mx)}%"></i></span><b>${x.n||'mai'}</b><small class="abu">${x.u?mesiFa(x.u):'—'}</small></div>`).join('')}</div>`}
+/* v0.69.1: fasce e graduatoria. Eucaristia: fasce assolute (mai, 1, 2, 3–4, 5 o più); Parola ed entrambi: fasce relative al
+   valore atteso (media delle coppie). Graduatoria: meno volte insieme, poi ultima volta più lontana. */
+function fasceDi(D,V,tipo){const set=new Set(V.map(v=>v.k)),cp=[];
+  for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++){const k=pk2(V[a].k,V[b].k);cp.push({a:V[a],b:V[b],n:D.par.get(k)||0,u:D.ult.get(k)||''})}
+  const tot=cp.length,med=tot?cp.reduce((s,x)=>s+x.n,0)/tot:0,rel=tipo!=='sabato';let F;
+  if(!rel)F=[['Mai insieme',x=>x.n===0,'z'],['Una volta',x=>x.n===1],['Due volte',x=>x.n===2],['3–4 volte',x=>x.n>=3&&x.n<=4],['5 o più',x=>x.n>=5]];
+  else F=[['Mai insieme',x=>x.n===0,'z'],['Molto sotto la media',x=>x.n>0&&x.n<med*.5],['Sotto la media',x=>x.n>=med*.5&&x.n<med*.85],['Nella media',x=>x.n>=med*.85&&x.n<=med*1.15],['Sopra la media',x=>x.n>med*1.15]];
+  const fasce=F.map(([t,f,c])=>({t,n:cp.filter(f).length,c:c||''}));
+  const grad=cp.slice().sort((x,y)=>x.n-y.n||x.u.localeCompare(y.u)||x.a.l.localeCompare(y.a.l,'it'));
+  return {tot,med,rel,fasce,grad}}
+function voceGrad(x){return x.n?`${x.n} ${x.n===1?'volta':'volte'}, ultima ${mesiFa(x.u)}`:'mai insieme'}
+function fasce(c,D,V){const r=fasceDi(D,V,AB.tipo),mx=Math.max(1,...r.fasce.map(f=>f.n));
+  c.innerHTML=`<div class="abfa"><div class="abfa-c"><h3>Coppie ${AB.modo==='fam'?'di famiglie':'di fratelli'} per numero di volte insieme</h3>
+    ${r.fasce.map(f=>`<div class="abr abfa-r"><span class="abn">${esc(f.t)}</span><span class="abb"><i style="width:${Math.max(2,f.n/mx*100)}%"${f.c?' class="z"':''}></i></span><b>${f.n}</b><span class="mut">${r.tot?Math.round(f.n/r.tot*100):0}%</span></div>`).join('')}
+    <div class="mut abfa-n">${r.tot} coppie${r.rel?` · in media ${r.med.toFixed(1).replace('.',',')} volte per coppia`:''}</div></div>
+    <div class="abfa-c"><h3>Da abbinare per primi</h3>${r.grad.slice(0,15).map(x=>`<div class="abr abfa-g"><span class="abn"><b>${esc(x.a.l)}</b> · <b>${esc(x.b.l)}</b></span><span class="mut">${voceGrad(x)}</span></div>`).join('')}</div></div>`}
+/* Calcolo per la Dashboard, senza toccare lo stato della scheda. */
+function stat(tipo,mesi,modo){const o={tipo,mesi:mesi==null?perDef(tipo):mesi,modo:modo||'fam'},D=calcola(o),V=voci(o);return Object.assign(fasceDi(D,V,tipo),{n:D.n,d0:D.d0,d1:D.d1,mesi:o.mesi})}
 function controllo(){
   const D=calcola(),rows=D.lista.slice().sort((a,b)=>b.d.localeCompare(a.d)),inc=rows.filter(r=>r.st==='incluso').length;
   modale(`<h2>Controllo dei dati</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Pubblicazioni di tipo «${NM[AB.tipo]}» nello storico: <b>${inc}</b> considerati, <b>${rows.length-inc}</b> esclusi. Gli eventi di altro tipo non sono considerati. Un evento senza composizione dei gruppi riconosciuta non produce abbinamenti.</div>
@@ -52,22 +72,23 @@ function controllo(){
 function rendi(){
   const c=$('#ab-corpo');if(!c)return;const D=calcola(),V=voci();
   [['ab-tipo','tipo'],['ab-modo','modo'],['ab-vista','vista']].forEach(([id,k])=>$$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===AB[k])));
-  $('#ab-per').value=String(AB.mesi);
+  $('#ab-per').value=String(AB.mesi);$('#ab-ord').hidden=AB.vista==='fasce';
   const oo=AB.vista==='matrice'?[['alf','Ordine alfabetico'],['mai','Più abbinamenti mancanti']]:[['ult','Ultima volta più lontana'],['cnt','Meno volte insieme'],['alf','Ordine alfabetico']],cur=AB.vista==='matrice'?AB.ord:AB.ordF;
   $('#ab-ord').innerHTML=oo.map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('');
   const tot=V.length*(V.length-1)/2,set=new Set(V.map(v=>v.k));let pres=0;D.par.forEach((n,k)=>{const [a,b]=k.split('|');if(set.has(a)&&set.has(b))pres++});
   $('#ab-info').innerHTML=D.n?`${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo==='fam'?'di famiglie':'di fratelli'} mai abbinate: <b>${tot-pres}</b> su ${tot}${tot?' ('+Math.round(100*(tot-pres)/tot)+'%)':''}${D.esc?` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)`:''}`:'';
   if(!S.persone.length){c.innerHTML='<div class="abv">Nessun fratello nell\'elenco: aprire un file o importare un elenco.</div>';return}
   if(!D.n){c.innerHTML=`<div class="abv">Nessun evento con la composizione dei gruppi nel periodo scelto${D.esc?` (${D.esc} eventi senza composizione, esclusi)`:''}. Gli abbinamenti sono ricavati dagli eventi del calendario: occorre aver pubblicato i sorteggi o aver caricato il calendario. «Controllo dati» elenca gli eventi presenti.</div>`;return}
-  if(AB.vista==='matrice')matrice(c,D,V);else fratello(c,D,V);abPost()}
+  if(AB.vista==='matrice')matrice(c,D,V);else if(AB.vista==='fasce')fasce(c,D,V);else fratello(c,D,V);abPost()}
 const P=$('#p-abbinamenti');
 P.addEventListener('click',e=>{
   if(e.target.closest('#ab-ctl')){controllo();return}
   const b=e.target.closest('.seg button');
-  if(b){const id=b.parentElement.id;AB[{'ab-tipo':'tipo','ab-modo':'modo','ab-vista':'vista'}[id]]=b.dataset.v;rendi();return}
+  if(e.target.closest('#ab-back')){mostra('dashboard');return}
+  if(b){const id=b.parentElement.id;AB[{'ab-tipo':'tipo','ab-modo':'modo','ab-vista':'vista'}[id]]=b.dataset.v;if(id==='ab-tipo'&&!AB.mesiMan)AB.mesi=perDef(AB.tipo);rendi();return}
   const r=e.target.closest('.ab-r[data-k]');if(r){AB.sel=r.dataset.k;AB.vista='fratello';rendi()}});
 P.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='ab-per'){AB.mesi=+t.value;rendi()}else if(t.id==='ab-ord'){if(AB.vista==='matrice')AB.ord=t.value;else AB.ordF=t.value;rendi()}else if(t.id==='ab-sel'){AB.sel=t.value;rendi()}});
+  if(t.id==='ab-per'){AB.mesi=+t.value;AB.mesiMan=true;rendi()}else if(t.id==='ab-ord'){if(AB.vista==='matrice')AB.ord=t.value;else AB.ordF=t.value;rendi()}else if(t.id==='ab-sel'){AB.sel=t.value;rendi()}});
 /* ---- v0.30: zoom e barre di scorrimento con maniglie per la matrice ---- */
 const ZC=$('#ab-corpo'),ZV=$('#ab-sv'),ZH=$('#ab-sh');
 const abKc=()=>AB.k||AB.ka||1;
@@ -109,5 +130,5 @@ $('#ab-zm').addEventListener('click',()=>abSetK(abKc()/1.2));
 $('#ab-zpl').addEventListener('click',()=>abSetK(abKc()*1.2));
 $('#ab-zfit').addEventListener('click',abFit);
 $('#ab-zp').addEventListener('click',abAuto);
-window.__abb={AB,calcola,voci,rendi,pv,controllo,abSetK,abFit,abAuto,abBars};
+window.__abb={AB,calcola,voci,rendi,stat,fasceDi,perDef,pv,controllo,abSetK,abFit,abAuto,abBars};
 })();

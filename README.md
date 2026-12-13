@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.69** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.69.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.69.1
+
+**Abbinamenti nella Dashboard.** Un riquadro mostra, per l'Eucaristia o per la Parola, le coppie di famiglie divise per numero di volte insieme e le prime coppie da abbinare (mai insieme, poi chi ha preparato meno volte e da più tempo). Toccandolo si apre la tabella completa, che non è più una scheda della barra (si apre dalla Dashboard o con F10; il pulsante «Dashboard» riporta indietro).
+
+- Periodi: ultimo mese, 3 e 6 mesi, 1, 2, 3, 5 e 10 anni, sempre. Predefinito «sempre» per l'Eucaristia e un anno per la Parola, finché non se ne sceglie uno.
+- Nuova vista **Fasce**: per l'Eucaristia mai, una volta, due volte, 3–4, 5 o più; per la Parola, dove ci si incontra spesso, fasce rispetto alla media (molto sotto, sotto, nella media, sopra), e la graduatoria delle coppie da abbinare per prime.
+- Al telefono la barra in fondo torna a sei schede.
 
 ## Novità della v0.69
 

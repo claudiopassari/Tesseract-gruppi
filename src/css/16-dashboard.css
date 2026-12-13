@@ -12,10 +12,12 @@
 .ds{display:grid;gap:var(--sp3);grid-template-columns:repeat(12,minmax(0,1fr));padding-bottom:var(--sp4)}
 .ds>*{grid-column:span 12;min-width:0}
 .ds .ds-kp{grid-column:span 3}
-.ds .ds-ci,.ds .ds-fr{grid-column:span 6}
-.ds .ds-co,.ds .ds-ch{grid-column:span 6}
-@container (min-width:1600px){.ds .ds-pr{grid-column:span 8}.ds .ds-ci{grid-column:span 4}.ds .ds-fr,.ds .ds-co{grid-column:span 3}.ds .ds-ch{grid-column:span 6}}
-@container (min-width:2200px){.ds .ds-pr{grid-column:span 6}.ds .ds-ci,.ds .ds-fr{grid-column:span 3}.ds .ds-co,.ds .ds-ch{grid-column:span 3}}
+.ds .ds-ci,.ds .ds-as{grid-column:span 6}
+.ds .ds-fr,.ds .ds-co,.ds .ds-ch{grid-column:span 4}
+@container (min-width:1600px){.ds .ds-pr{grid-column:span 8}.ds .ds-ci{grid-column:span 4}.ds .ds-as{grid-column:span 6}.ds .ds-fr,.ds .ds-co{grid-column:span 3}.ds .ds-ch{grid-column:span 12}}
+@container (min-width:2200px){.ds .ds-fr{order:1}.ds .ds-as,.ds .ds-co,.ds .ds-ch{order:2}.ds .ds-pr{grid-column:span 6}.ds .ds-ci,.ds .ds-fr{grid-column:span 3}.ds .ds-as{grid-column:span 6}.ds .ds-co,.ds .ds-ch{grid-column:span 3}}
+.ds-ast{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2) var(--sp3);margin-bottom:var(--sp2);font-size:.78rem}
+.ds-as2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--sp4)}
 .ds-c{position:relative;cursor:pointer;transition:border-color .15s}
 .ds-c[data-ds]:hover{border-color:var(--oro)}
 .ds-c:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
@@ -75,8 +77,7 @@ button.ds-li{cursor:pointer}
   .ds .ds-band{display:flex;grid-column:span 12;justify-content:space-between;padding:var(--sp2) var(--sp3)}
   .ds-band>div{flex:1;text-align:center}.ds-band>div+div{border-left:1px solid var(--bd)}
   .ds-band b{display:block;font-size:1.35rem;line-height:1.1}.ds-band span{font-size:.7rem;color:var(--mut)}
-  .ds .ds-pr,.ds .ds-ci,.ds .ds-fr,.ds .ds-co,.ds .ds-ch{grid-column:span 12}
+  .ds .ds-pr,.ds .ds-ci,.ds .ds-as,.ds .ds-fr,.ds .ds-co,.ds .ds-ch{grid-column:span 12}
   .ds-strip{display:none}.ds-lista{display:block}
   .ds-li{min-height:var(--bh-t)}
-  .rail .nv[data-tab="abbinamenti"]{display:none}  /* v0.69: sette schede non entrano nella barra in fondo; dalla v0.69.1 gli abbinamenti sono nella Dashboard */
 }

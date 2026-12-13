@@ -1,6 +1,6 @@
 /* ================= Navigazione, vista, tastiera ================= */
 const TAB=['dashboard','fratelli','mappa','sorteggio','calendario','abbinamenti','impostazioni'];
-const TIT={dashboard:['Dashboard','La comunità a colpo d\'occhio'],fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
+const TIT={dashboard:['Dashboard','La comunità a colpo d\'occhio'],fratelli:['Elenco','Anagrafica della comunità'],mappa:['Mappa','Dove abitano i fratelli'],sorteggio:['Sorteggio','Composizione dei gruppi'],calendario:['Calendario','Eventi della comunità'],abbinamenti:['Abbinamenti','Quante volte i fratelli hanno preparato insieme (dalla Dashboard)'],impostazioni:['Impostazioni','Account, file, calendario e aspetto']};
 function rinfresca(){rendiFratelli();rendiDettaglio();if(S.tab==='dashboard')dsRendi();if(S.tab==='sorteggio'){rendiBoard('sab');rendiBoard('mar')}aggIxD()}
 document.body.classList.toggle('avanz',false);
 let ixT=0;

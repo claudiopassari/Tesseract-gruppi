@@ -84,6 +84,32 @@ esegui(c, async browser => {
   r = await T(() => { const b = document.querySelector('#ds-fissi .ds-pill.ds-err,#ds-fissi .ds-pill.ds-avv'); return b ? b.textContent : ''; });
   if (/senza programmazione/.test(r)) { await page.click('#ds-fissi .ds-pill:has-text("senza programmazione")'); ok(await T(() => window.__tesseract.S.tab) === 'calendario', 'clic sulla voce «senza programmazione»: Calendario'); await T(() => window.__tesseract.mostra('dashboard')); }
 
+  // 5b. v0.69.1: abbinamenti nella Dashboard; la scheda esce dalla barra.
+  r = await T(() => { const A = window.__abb, a = A.stat('sabato'), b = A.stat('martedi'); return { card: !!document.querySelector('#ds-corpo .ds-as'), rail: !!document.querySelector('.rail .nv[data-tab="abbinamenti"]'),
+    per: [...document.querySelectorAll('#ab-per option')].map(o => o.value).join(','), a: { tot: a.tot, f: a.fasce.reduce((s, f) => s + f.n, 0), rel: a.rel, mesi: a.mesi, g: a.grad.length }, b: { rel: b.rel, mesi: b.mesi, f: b.fasce.reduce((s, f) => s + f.n, 0), tot: b.tot },
+    ordine: a.grad.slice(0, 20).every((x, i, l) => !i || l[i - 1].n < x.n || (l[i - 1].n === x.n && l[i - 1].u <= x.u)) }; });
+  ok(r.card && !r.rail, 'riquadro Abbinamenti nella Dashboard; nessuna scheda Abbinamenti nella barra');
+  ok(r.per === '1,3,6,12,24,36,60,120,0', 'periodi: 1, 3, 6 mesi, 1, 2, 3, 5, 10 anni, sempre');
+  ok(r.a.f === r.a.tot && r.a.tot > 0 && !r.a.rel && r.a.mesi === 0, 'Eucaristia: fasce assolute che sommano tutte le coppie, periodo «sempre» ' + JSON.stringify(r.a));
+  ok(r.b.rel && r.b.mesi === 12 && r.b.f === r.b.tot, 'Parola: fasce relative al valore atteso, periodo un anno ' + JSON.stringify(r.b));
+  ok(r.ordine, 'graduatoria: meno volte insieme, poi ultima volta più lontana');
+  await page.click('#ds-corpo .ds-as [data-ast="martedi"]');
+  ok(await T(() => document.querySelector('#ds-corpo .ds-as [data-ast="martedi"]').classList.contains('on') && window.__tesseract.S.tab === 'dashboard'), 'scelta della Parola nel riquadro, senza lasciare la Dashboard');
+  await page.click('#ds-corpo .ds-as .ds-h');
+  r = await T(() => ({ tab: window.__tesseract.S.tab, tipo: window.__abb.AB.tipo, vista: window.__abb.AB.vista, mesi: window.__abb.AB.mesi }));
+  ok(r.tab === 'abbinamenti' && r.tipo === 'martedi' && r.vista === 'matrice' && r.mesi === 12, 'clic sul riquadro: tabella completa della Parola ' + JSON.stringify(r));
+  await page.click('#ab-vista [data-v="fasce"]');
+  ok(await T(() => document.querySelectorAll('#ab-corpo .abfa-r').length === 5 && document.querySelectorAll('#ab-corpo .abfa-g').length > 0), 'vista «Fasce»: cinque fasce e graduatoria');
+  await page.click('#ab-tipo [data-v="sabato"]');
+  ok(await T(() => window.__abb.AB.mesi) === 0, 'Eucaristia: periodo predefinito «sempre»');
+  await page.selectOption('#ab-per', '36'); await page.click('#ab-tipo [data-v="martedi"]');
+  ok(await T(() => window.__abb.AB.mesi) === 36, 'periodo scelto a mano: resta cambiando incontro');
+  await page.click('#ab-back');
+  ok(await T(() => window.__tesseract.S.tab) === 'dashboard', '«Dashboard» torna alla Dashboard');
+  await page.keyboard.press('F10');
+  ok(await T(() => window.__tesseract.S.tab) === 'abbinamenti', 'F10 apre ancora gli abbinamenti');
+  await T(() => window.__tesseract.mostra('dashboard'));
+
   // 6. Telefono.
   await page.setViewportSize({ width: 390, height: 800 }); await page.waitForTimeout(150);
   r = await T(() => { const v = s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };

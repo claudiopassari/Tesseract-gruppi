@@ -64,7 +64,6 @@
   <button class="nv" data-tab="mappa" type="button"><svg class="i"><use href="#i-map"/></svg><span>Mappa</span><kbd>F3</kbd></button>
   <button class="nv" data-tab="sorteggio" type="button"><svg class="i"><use href="#i-shuffle"/></svg><span>Sorteggio</span><kbd>F4</kbd></button>
   <button class="nv" data-tab="calendario" type="button"><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span><kbd>F6</kbd></button>
-  <button class="nv" data-tab="abbinamenti" type="button"><svg class="i"><use href="#i-grid"/></svg><span>Abbinamenti</span><kbd>F10</kbd></button>
   <button class="nv" data-tab="impostazioni" type="button"><svg class="i"><use href="#i-set"/></svg><span>Impostazioni</span><kbd>F8</kbd></button>
   <div class="sp"></div>
   <div class="acct" id="acct"></div>
@@ -304,10 +303,11 @@
 <!-- IMPOSTAZIONI -->
 <section class="pane" id="p-abbinamenti" hidden>
   <div class="abh">
+    <button class="btn sm" id="ab-back" type="button" title="Torna alla Dashboard"><svg class="i s"><use href="#i-cl"/></svg>Dashboard</button>
     <div class="seg" id="ab-tipo" role="group" aria-label="Tipo di evento"><button data-v="sabato" class="on" type="button"><span data-inc="ab-sab">Eucaristia</span></button><button data-v="martedi" type="button"><span data-inc="ab-mar">Parola</span></button><button data-v="tutti" type="button">Entrambi</button></div>
     <div class="seg" id="ab-modo" role="group" aria-label="Unità"><button data-v="fam" class="on" type="button">Famiglie</button><button data-v="per" type="button">Fratelli</button></div>
-    <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fratello" type="button">Per fratello</button></div>
-    <select id="ab-per" aria-label="Periodo"><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="0">Tutto lo storico</option></select>
+    <div class="seg" id="ab-vista" role="group" aria-label="Vista"><button data-v="matrice" class="on" type="button">Matrice</button><button data-v="fasce" type="button">Fasce</button><button data-v="fratello" type="button">Per fratello</button></div>
+    <select id="ab-per" aria-label="Periodo"><option value="1">Ultimo mese</option><option value="3">Ultimi 3 mesi</option><option value="6">Ultimi 6 mesi</option><option value="12">Ultimo anno</option><option value="24">Ultimi 2 anni</option><option value="36">Ultimi 3 anni</option><option value="60">Ultimi 5 anni</option><option value="120">Ultimi 10 anni</option><option value="0">Sempre</option></select>
     <select id="ab-ord" aria-label="Ordinamento"><option value="alf">Ordine alfabetico</option><option value="mai">Più abbinamenti mancanti</option></select>
     <button class="btn" id="ab-ctl" type="button" title="Elenco degli eventi considerati ed esclusi">Controllo dati</button>
     <span class="abz" id="ab-zoom" role="group" aria-label="Zoom della matrice"><button class="btn sm" id="ab-zm" type="button" aria-label="Riduci" title="Riduci (Ctrl + rotella)">−</button><button class="btn sm" id="ab-zp" type="button" title="Ripristina la dimensione automatica">100%</button><button class="btn sm" id="ab-zpl" type="button" aria-label="Ingrandisci" title="Ingrandisci (Ctrl + rotella)">+</button><button class="btn sm" id="ab-zfit" type="button" title="Mostra l'intera matrice">Adatta</button></span>
