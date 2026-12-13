@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.6** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.7** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.7
+
+- **Compleanni nel calendario della comunità.** Con «Pubblica i compleanni» (Impostazioni → «Calendario della comunità», spento finché non lo si attiva) Tesseract scrive un evento per fratello e per anno, per l'anno in corso e il successivo: a gennaio si aggiorna l'anno nuovo e si crea il seguente, così il calendario dell'anno dopo è già consultabile. Eventi per l'intera giornata, senza promemoria, con colore e simbolo del tipo; titolo «Compleanno Paola R.» (cognome intero se due abbreviazioni coincidono), descrizione in testo semplice «Paola Rossi (45 anni)».
+- **Si scrive solo dopo un riepilogo** (Da creare, Da modificare, Da togliere, Invariati). A ogni accesso con Google Tesseract confronta il calendario con l'Elenco in sola lettura: se c'è da aggiornare compare una voce in «Da fare»; a gennaio il riepilogo si apre da solo. Ogni evento ha un identificativo fisso ricavato dal fratello e dall'anno: niente doppioni, anche con più dispositivi.
+- **Chi lascia la comunità** o è salito al Padre perde solo i compleanni futuri; quelli già trascorsi restano.
+- **Opzioni per tutti** (nel file dati): «Mostra l'età» (accesa) e «Includi i figli» (spenta: nomi ed età dei figli, anche minorenni, diventano leggibili da chi vede il calendario). Per i figli la descrizione è «Anna Rossi di Nicolò e Paola (10 anni)».
+- **«Togli tutti i compleanni…»** cancella dal calendario i compleanni creati da Tesseract e spegne la pubblicazione.
+- **Date di nascita da Google Contatti.** «Recupera le date da Google Contatti (CSV)…» legge sul dispositivo il file esportato da Contatti («CSV Google»), abbina i contatti ai fratelli per cognome e nome simile, riempie solo le date mancanti e mostra quelle diverse per la scelta.
+- **Finestra Compleanni:** in fondo lo stato del calendario della comunità con «Verifica e aggiorna…» e, se mancano date, il recupero da Google Contatti.
+- **Da fare a mano, una volta:** sull'account Google della comunità, in Google Calendar, togliere la spunta da «Compleanni» tra «I miei calendari», così i compleanni di Contatti non compaiono due volte.
 
 ## Novità della v0.67.6
 

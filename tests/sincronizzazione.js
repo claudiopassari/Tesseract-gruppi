@@ -44,7 +44,7 @@ esegui(c, async browser => {
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
     return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {} }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
+      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp) }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m0')) === false, 'prima integrazione: nessun cambiamento');
@@ -239,6 +239,13 @@ esegui(c, async browser => {
   remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.calStile.sabato = { c: null, s: null };
   await page.evaluate(() => window.__tesseract.integraRemoto('k5'));
   ok(await page.evaluate(() => window.__tesseract.tipoStile('sabato').c === '11'), 'colori: ripristino del predefinito fatto altrove accolto');
+  // v0.67.7: opzioni dei compleanni (impost.comp), fusione per voce.
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('b0'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.comp.pub = true;
+  await page.evaluate(() => { const { S } = window.__tesseract; S.impost.comp = Object.assign({}, S.impost.comp, { figli: true }); });
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('b1')) === true && await page.evaluate(() => JSON.stringify(window.__tesseract.compOpz()) === '{"pub":true,"eta":true,"figli":true}'), 'compleanni: pubblicazione attivata altrove e figli inclusi qui, sommati');
+  remoto = await file();
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('b2')) === false, 'compleanni: stato stabile');
   ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

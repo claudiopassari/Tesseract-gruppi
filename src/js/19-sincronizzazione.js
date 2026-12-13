@@ -3,13 +3,13 @@
 const clonaJ=o=>JSON.parse(JSON.stringify(o));
 const eqJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const conTimeout=(p,ms)=>{let t;return Promise.race([p,new Promise((_,rj)=>{t=setTimeout(()=>rj(new Error('Tempo scaduto nella comunicazione con Drive: nuovo tentativo automatico.')),ms||40000)})]).finally(()=>clearTimeout(t))};
-function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{}}),serie:clonaJ(serieFile())}}
+function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)}),serie:clonaJ(serieFile())}}
 const baseStr=()=>JSON.stringify(datiBase());
 function daFile(j){const im=j.impost||{};
   return {comunita:String(j.comunita||''),persone:(j.persone||[]).map(p=>normP(clonaJ(p))),
     luoghi:(j.luoghi||im.luoghi||[]).map((l,i)=>({id:+l.id||i+1,nome:String(l.nome||''),ind:String(l.ind||''),lat:typeof l.lat==='number'?l.lat:null,lng:typeof l.lng==='number'?l.lng:null})),
     unite:normUnite(j.unite),respinti:normRespinti(j.respinti),storico:normStorico(j.storico),
-    impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt,calStile:normCalStile(im.calStile)}),
+    impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt,calStile:normCalStile(im.calStile),comp:normComp(im.comp)}),
     registro:Array.isArray(j.registro)?j.registro.filter(x=>x&&x.m).map(x=>({t:x.t,tipo:x.tipo||'sistema',m:String(x.m)})):[],serie:normSerie(j.serie)}}
 const isOgg=x=>x&&typeof x==='object'&&!Array.isArray(x);
 /* Regola: un campo modificato qui prevale; un campo modificato soltanto altrove viene accolto. */
@@ -60,6 +60,7 @@ function applicaUnione(u){
   if(im.descFmt)S.impost.descFmt=im.descFmt==='compatto'?'compatto':'esteso';
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);
   S.impost.calStile=normCalStile(im.calStile);try{stileAggImp()}catch(e){}
+  S.impost.comp=normComp(im.comp);try{compAggImpCom()}catch(e){}
   S.impost.comunita=u.comunita;S.registro=u.registro;
   sanaCoppie(S.persone);ordina();riindicizza();unicitaRuoli();sincronizzaCoppie();LS.s('impost',S.impost);aggInc();try{unRimappaTutti()}catch(e){}
   if(!eqJ(u.serie||null,serieFile()))serieApplica(u.serie||null)}

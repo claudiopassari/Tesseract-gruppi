@@ -84,9 +84,9 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)});
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
-const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.67.6',SW_DATA='13/12/2026';
-const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{}},registro:S.registro.slice(-500),serie:serieFile()});
+const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
+const SW_VER='0.67.7',SW_DATA='13/12/2026';
+const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
 function normRespinti(a){return [...new Set((Array.isArray(a)?a:[]).map(k=>{const m=/^(\d+)-(\d+)$/.exec(String(k));return m&&m[1]!==m[2]?Math.min(+m[1],+m[2])+'-'+Math.max(+m[1],+m[2]):null}).filter(Boolean))]}
@@ -102,6 +102,7 @@ function caricaDati(j){
   if(im.regCiclo)S.impost.regCiclo=im.regCiclo;
   if(im.inc)S.impost.inc=normInc(im.inc);
   if(im.descFmt)S.impost.descFmt=im.descFmt==='compatto'?'compatto':'esteso';
+  S.impost.comp=normComp(im.comp);  /* v0.67.7: compleanni nel calendario della comunità; i file precedenti: spenta */
   S.impost.calStile=normCalStile(im.calStile);  /* v0.67.6: colori e simboli per tipo; i file precedenti usano i predefiniti */
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);else if(im.finestra)S.impost.mesi={mese:3,anno:12,sempre:1200}[im.finestra]||12;
   if(j.comunita)S.impost.comunita=String(j.comunita);

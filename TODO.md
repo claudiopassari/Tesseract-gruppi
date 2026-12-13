@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.67.7** | Compleanni pubblicati nel calendario della comunità come eventi annuali (anno in corso e successivo), verifica a ogni accesso, anteprima, recupero una tantum delle date dal CSV di Google Contatti (specifica sotto). | medio |
 | **v0.68** | Regole grafiche comuni prima del cruscotto: due o tre misure di pulsante, spaziature, stile dei riquadri, posizione del comando principale; correzione dei casi più evidenti a partire dai Sorteggi. Prima una bozza da approvare (specifica sotto). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
@@ -27,7 +26,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 8 (fatto) | v0.67.3 (serie salvata nel file dati) | prova a mano tra due dispositivi (ufficio e casa) |
 | 9 (fatto) | v0.67.4 (programmazione della serie: righe senza data, trascinamento, «Ordina per data», eventi nel calendario) | prova a mano, telefono compreso |
 | 10 (fatto) | v0.67.5 (festività civili italiane e cristiane nel calendario e nella serie) | controllo a mano delle festività dell'anno |
-| 11 | v0.67.6 (colori e simboli, Impostazioni del calendario, compleanni nell'app) e v0.67.7 (compleanni nel calendario della comunità, CSV di Contatti) | prova a mano con Google; spegnere i compleanni di Contatti in Google Calendar |
+| 11 (fatto) | v0.67.6 (colori e simboli, Impostazioni del calendario, compleanni nell'app) e v0.67.7 (compleanni nel calendario della comunità, CSV di Contatti) | prova a mano con Google; spegnere i compleanni di Contatti in Google Calendar |
 | da soli | v0.68 regole grafiche comuni (prima la bozza), v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -123,7 +122,7 @@ Decisioni dell'utente (dicembre 2026).
 - Tolti «Conferma l'ultimo» e il doppio «Conferma e prosegui».
 - Test in `tests/serie.js`.
 
-## Specifica: colori e simboli degli eventi, compleanni nel calendario (v0.67.6, fatta; v0.67.7)
+## Specifica: colori e simboli degli eventi, compleanni nel calendario (v0.67.6 e v0.67.7, fatta)
 
 Decisioni dell'utente (dicembre 2026). Un solo calendario della comunità, condiviso con tutti i fratelli, per eventi e compleanni. I compleanni di Google Contatti si spengono a mano in Google Calendar per evitare doppioni; Contatti resta solo come riserva, senza collegamento con Tesseract.
 
@@ -137,7 +136,7 @@ Decisioni dell'utente (dicembre 2026). Un solo calendario della comunità, condi
 - **Compleanni nell'app**: nella scheda Calendario e nel calendario della serie, calcolati sul dispositivo da Elenco e figli, con colore e simbolo del tipo; preferenza del dispositivo, fratelli attivi per impostazione predefinita, figli no.
 - Finestra Compleanni: «persone» diventa «fratelli».
 
-**v0.67.7: compleanni nel calendario della comunità**
+**v0.67.7: compleanni nel calendario della comunità (fatta)**
 - **Eventi annuali, non ricorrenti**, per l'anno in corso e il successivo: a gennaio si aggiorna l'anno nuovo e si crea il seguente. Tutto il giorno, nessun promemoria. Identificativo fisso ricavato dal fratello (o dal figlio) e dall'anno: nessun doppione anche con due dispositivi. Un evento cancellato con lo stesso identificativo si ripristina invece di crearne uno nuovo.
 - **Testo** (senza formattazione): titolo «[simbolo] Compleanno Paola R.» (cognome intero se l'abbreviazione coincide con quella di un altro); descrizione «Paola Rossi (45 anni)» e, per i figli, «Anna Rossi di Nicolò e Paola (10 anni)»; in coda «Evento gestito da Tesseract: le modifiche fatte qui vengono sovrascritte al prossimo aggiornamento.» Età omessa se l'opzione è spenta o manca l'anno di nascita. Nato il 29 febbraio: il 28 negli anni non bisestili.
 - **Chi**: fratelli attivi (frequenza da Occasionale ad Assiduo) con data di nascita; figli delle famiglie attive se l'opzione è attiva, un solo evento per figlio anche con due genitori nell'elenco. Chi «Ha lasciato» o è «Salito al Padre»: si tolgono solo i compleanni futuri.
@@ -147,6 +146,7 @@ Decisioni dell'utente (dicembre 2026). Un solo calendario della comunità, condi
 - I compleanni non contano come gruppi, non entrano nello storico né nelle esportazioni .ics e .json; nell'app si aprono in sola lettura.
 - Finestra Compleanni: in fondo lo stato del calendario e «Verifica e aggiorna…», poi «N fratelli senza data · Recupera da Google Contatti (CSV)…».
 - Test in `tests/colori.js` e `tests/compleanni.js` (Google Calendar simulato), `compatibilita.js`, `sincronizzazione.js`.
+- Scelte fatte senza chiedere (non cambiano la specifica): simbolo «Persone» chiamato «Gruppo» (il lessico del programma esclude «persone»); i compleanni già trascorsi dell'anno in corso si creano anch'essi, per avere l'anno completo; gli eventi non sono «occupato» nel calendario; il recupero dal CSV riguarda solo i fratelli, non i figli; nel riepilogo i compleanni di troppo per la stessa persona e lo stesso anno si tolgono come doppioni.
 
 ## Specifica: festività (v0.67.5, fatta)
 
@@ -383,3 +383,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.5**: festività civili italiane e cristiane in `39-festivita.js` (`festPasqua`, `festivita`, `festGiorno`, preferenze `festPref` in Impostazioni), mostrate nella scheda Calendario (mese, agenda) e nel calendario della serie. Test in `tests/festivita.js`.
 
 **v0.67.6**: colori e simboli degli eventi per tipo in `40-stile-eventi.js` (predefiniti `evStile0`, scelte in `impost.calStile` nel file dati con fusione per voce, selettore `apriStilePick`, `perG`/`daG` con `colorId` e simbolo nelle proprietà nascoste, «Applica agli eventi già pubblicati…»); Impostazioni del calendario in tre riquadri; compleanni calcolati nel calendario dell'app e della serie in `41-compleanni.js`. Test in `tests/colori.js`, `compatibilita.js`, `sincronizzazione.js`.
+
+**v0.67.7**: compleanni pubblicati nel calendario della comunità in `41-compleanni.js`: eventi annuali per l'anno in corso e il successivo con identificativo fisso, verifica in sola lettura all'accesso, riepilogo prima di scrivere (aperto da solo a gennaio), voce «Da fare», opzioni `impost.comp` nel file dati (pubblicazione, età, figli), «Togli tutti i compleanni…», recupero delle date dal CSV di Google Contatti. Test in `tests/compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.

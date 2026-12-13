@@ -90,7 +90,7 @@ async function avviaGoogle(){
     else{S.persone=[];S.luoghi=[];ordina();riindicizza();S.registro=[];G.fileId=null;G.fileName='';G.origine=null;G.rev=0;azzeraSessione();resetDH();vuoto=true}}
   G.stato='google';G.fitt=false;S.eventi=[];LS.s('googleUsato',true);
   try{await caricaStorico()}catch(e){errore(e)}
-  chiudiHost();renderTutto();mostra('fratelli');toast('Collegato come '+(G.email||'account Google')+'.');
+  chiudiHost();renderTutto();setTimeout(()=>{compVerificaAccesso()},1500);  /* v0.67.7: verifica dei compleanni, in sola lettura */mostra('fratelli');toast('Collegato come '+(G.email||'account Google')+'.');
   registra('sistema','Accesso Google: '+(G.email||''));
   if(nuovo){G.snap='';aggiornaIndicatore();await salva('sov')}
   else if(vuoto){segnaSalvato();proponiBackup().catch(e=>{if(!(e instanceof ErrSess))errore(e)})}

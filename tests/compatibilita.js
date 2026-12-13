@@ -148,6 +148,14 @@ esegui(c, async browser => {
   ok(ks.senza.mem === '{}' && ks.senza.file === '{}' && ks.senza.c === '11', 'colori: file precedente senza calStile, predefiniti');
   ok(ks.w === JSON.stringify({ sabato: { c: '7', s: '\u2B50' }, martedi: { c: null, s: 'nessuno' } }) && ks.s.c === '7' && ks.s.s === '\u2B50' && ks.m.c === '9' && ks.m.s === '', 'colori: valori letti, colore non valido e tipo sconosciuto scartati ' + ks.w);
 
+  // v0.67.7: opzioni dei compleanni nel file dati (impost.comp); i file precedenti: pubblicazione spenta.
+  const kc = await page.evaluate(f => { const T = window.__tesseract, { S, caricaDati, datiFile } = T;
+    caricaDati(JSON.parse(JSON.stringify(f))); const senza = JSON.stringify(datiFile().impost.comp);
+    const g = JSON.parse(JSON.stringify(f)); g.impost = Object.assign({}, g.impost, { comp: { pub: true, eta: false, figli: 'no' } });
+    caricaDati(g); return { senza, con: JSON.stringify(datiFile().impost.comp), opz: JSON.stringify(T.compOpz()) }; }, FILE_V1);
+  ok(kc.senza === '{"pub":false,"eta":true,"figli":false}', 'compleanni: file precedente con le opzioni predefinite');
+  ok(kc.con === '{"pub":true,"eta":false,"figli":false}' && kc.opz === kc.con, 'compleanni: opzioni lette, valore non valido corretto ' + kc.con);
+
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });
