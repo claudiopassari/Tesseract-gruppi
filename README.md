@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.71** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.71.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -52,9 +52,19 @@ Note:
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
 
+## Novità della v0.71.1
+
+**Pagina del portale (`portale.html`).** È la pagina che si apre toccando il link del portale nel gruppo; pubblicata accanto a `index.html`, senza dati: legge il file indicato nel link e lo decifra sul telefono.
+- Il fratello scrive le prime lettere del nome o del cognome e tocca il proprio nome; nome e vista restano ricordati sul telefono, per quel portale soltanto. «Non sei tu? Cambia nome» per cambiarlo.
+- «Solo i miei»: i propri incontri dei prossimi 2 mesi, con il solo proprio gruppo, il proprio nome evidenziato e il referente; gli incontri senza gruppo sono visibili a tutti. «Tutti i gruppi»: tutti gli incontri, con il proprio gruppo evidenziato. «Mostra anche i mesi successivi» per il resto del periodo pubblicato.
+- Codice di accesso, se impostato: chiesto una volta sola su ogni telefono.
+- Testo grande, pensato per il telefono; messaggi chiari se il link è incompleto o non più valido o se manca la connessione, con il rimando al calendario della comunità. Data dell'ultimo aggiornamento in fondo.
+- `portale.html#prova` mostra la pagina con dati inventati, senza file né rete.
+- Prima prova consigliata: crea il portale con l'account vero, inserisci la chiave API, apri il link sul tuo telefono e tienilo per te finché non funziona.
+
 ## Novità della v0.71
 
-**Portale dei fratelli, lato Tesseract.** Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account né installazioni. La pagina che lo apre (`portale.html`) arriva con la v0.71.1.
+**Portale dei fratelli, lato Tesseract.** Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account né installazioni. La pagina che lo apre è `portale.html` (v0.71.1).
 - Impostazioni → «Portale dei fratelli»: «Crea il portale» scrive su Drive il file `TesserACT_Portale.json` nella cartella `Tesseract/Portale` (modificabile in «File e salvataggi», come dati e backup), lo rende leggibile a chi ha il link e copia il link.
 - Contenuto: incontri da oggi a 6 mesi (Eucaristia, Parola, eventi inseriti in Tesseract), tutti i gruppi con i soli nomi, il referente e il luogo se è tra i luoghi della comunità. Mai telefoni, email, indirizzi, figli, compleanni o descrizioni; un luogo scritto a mano non entra.
 - Il file è cifrato nel browser con una chiave contenuta nel link, dopo il `#`: senza il link è illeggibile. «Nuovo link…» cambia chiave e file e rende inutile il link precedente. Limite: chi ha il link legge tutto.

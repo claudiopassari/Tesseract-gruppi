@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<title>I miei incontri</title>
+<!-- Portale dei fratelli (Tesseract, v0.71.1). Pagina statica senza dati: legge il file cifrato indicato nel link
+     (dopo il «#»: f = file su Drive, k = chiave di cifratura, a = chiave API) e lo decifra sul telefono.
+     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1. -->
+<style>
+:root{--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#5f5b4e;--bd:#d9d4c4;--acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--ok:#2f6a2a;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#ece8dc;--mut:#b0ad9f;--bd:#3a3d44;--acc:#c04a5b;--acc2:#d05a6b;--accs:#3a2226;--ok:#7fc08f;--err:#ff8a80}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:1rem .9rem 4rem}
+h1{font-size:1.35rem;margin:.2rem 0 .2rem}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 1rem}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:.9rem 1rem;margin:0 0 .85rem}
+.msg{font-size:1.02rem}
+.msg.err{border-color:var(--err)}
+.msg.err b{color:var(--err)}
+label{display:block;font-weight:600;margin:0 0 .4rem}
+input{width:100%;font:inherit;font-size:1.15rem;padding:.7rem .8rem;border:2px solid var(--bd);border-radius:10px;background:var(--surf2);color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--bd);background:var(--surf);color:var(--ink);padding:.6rem 1rem;min-height:48px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.lk{border:none;background:none;color:var(--acc);text-decoration:underline;padding:.3rem 0;min-height:44px}
+.nomi{list-style:none;margin:.6rem 0 0;padding:0}
+.nomi li button{width:100%;text-align:left;margin:0 0 .45rem;font-size:1.1rem;min-height:52px}
+.testa{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:0 0 .6rem}
+.testa b{font-size:1.2rem}
+.seg{display:flex;gap:0;margin:0 0 1rem;border:2px solid var(--acc);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:none;border-radius:0;background:var(--surf);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.ev{border-left:6px solid var(--bd)}
+.ev.mio{border-left-color:var(--acc)}
+.ev .dt{font-size:1.15rem;font-weight:700;text-transform:capitalize;margin:0}
+.ev .rg{color:var(--mut);margin:.1rem 0 .4rem}
+.ev .ti{font-weight:600;margin:0 0 .2rem}
+.gr{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:10px;background:var(--surf2);border:1px solid var(--bd)}
+.gr.mio{background:var(--accs);border-color:var(--acc)}
+.gr .gt{font-size:.85rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0 0 .2rem}
+.gr.mio .gt{color:var(--acc)}
+.gr ul{margin:0;padding-left:1.1rem}
+.io{font-weight:700}
+.ref{font-size:.85rem;color:var(--mut)}
+.mese{font-size:.9rem;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;margin:1.2rem 0 .5rem}
+.piede{color:var(--mut);font-size:.85rem;margin-top:1.4rem}
+.altro{width:100%;margin:.4rem 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="tit">I miei incontri</h1>
+  <p class="sub" id="sub">Caricamento…</p>
+  <div id="app"></div>
+</div>
+<script>
+(function(){'use strict';
+var FORMATI=[1],MESI_VISTI=2,app=document.getElementById('app'),sub=document.getElementById('sub'),tit=document.getElementById('tit');
+var D=null,FID='',ME=null,VISTA='miei',TUTTO=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function z2(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate())}
+function oggi(){return ymd(new Date())}
+function piuMesi(s,n){var d=new Date(s+'T12:00:00');d.setMonth(d.getMonth()+n);return ymd(d)}
+function memo(){try{return JSON.parse(localStorage.getItem('tesseract-portale.'+FID)||'{}')||{}}catch(e){return {}}}
+function memoSalva(o){try{localStorage.setItem('tesseract-portale.'+FID,JSON.stringify(Object.assign(memo(),o)))}catch(e){}}
+function errore(t,d){sub.textContent='';app.innerHTML='<div class="card msg err"><b>'+esc(t)+'</b><p>'+esc(d||'')+'</p><p>Gli incontri restano sempre nel calendario della comunità.</p></div>'}
+/* ---- Cifratura: stessa del programma (AES-GCM; con il codice, PBKDF2 con la chiave come sale) ---- */
+function daB64(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function chiave(k,pin,it){var raw=daB64(k);if(!pin)return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveKey']).then(function(base){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:raw,iterations:it||200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])})}
+function decifra(env,k,pin){return chiave(k,env.pin?pin:'',env.it).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:daB64(env.iv)},key,daB64(env.ct))})
+  .then(function(b){return JSON.parse(new TextDecoder().decode(b))})}
+/* ---- Avvio ---- */
+function parametri(){var h=location.hash.replace(/^#/,''),o={};h.split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1));else if(p)o[p]=true});return o}
+function avvia(){var p=parametri();
+  if(p.prova){FID='prova';D=datiProva();return pronto()}
+  if(!p.f||!p.k){errore('Link incompleto','Apri il link esattamente come è arrivato nel messaggio, senza tagliarlo.');return}
+  if(!window.crypto||!crypto.subtle){errore('Browser non adatto','Apri il link con Chrome o Safari aggiornati.');return}
+  FID=p.f;var url='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(p.f)+'?alt=media'+(p.a?'&key='+encodeURIComponent(p.a):'');
+  fetch(url,{credentials:'omit',cache:'no-store'}).then(function(r){
+    if(r.status===404)throw {t:'Elenco non trovato',d:'Il link non è più valido: chiedi il nuovo link a chi organizza gli incontri.'};
+    if(!r.ok)throw {t:'Elenco non disponibile',d:'Il servizio non ha risposto (errore '+r.status+'). Riprova più tardi.'};
+    return r.json()}).then(function(env){
+    if(!env||env.tesseract!=='portale'||!env.ct)throw {t:'Elenco non leggibile',d:'Il file non è nel formato atteso.'};
+    if(env.pin)return chiediCodice(env,p.k);
+    return decifra(env,p.k,'').then(function(d){D=d;pronto()},function(){throw {t:'Elenco non leggibile',d:'Il link è incompleto o non è più valido: chiedi il nuovo link a chi organizza gli incontri.'}})})
+  .catch(function(e){if(e&&e.t)errore(e.t,e.d);else errore('Connessione non riuscita','Controlla la connessione a Internet e riprova.')})}
+function chiediCodice(env,k){var m=memo();
+  if(m.pin)return decifra(env,k,m.pin).then(function(d){D=d;pronto()},function(){memoSalva({pin:''});mostraCodice(env,k,'')});
+  mostraCodice(env,k,'')}
+function mostraCodice(env,k,msg){sub.textContent='Serve il codice di accesso.';
+  app.innerHTML='<form class="card" id="f-pin"><label for="pin">Codice di accesso</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"><p class="ref">Il codice è stato comunicato con un messaggio a parte. Va scritto una volta sola su questo telefono.</p>'+(msg?'<p class="msg" style="color:var(--err)"><b>'+esc(msg)+'</b></p>':'')+'<button class="pri" type="submit">Entra</button></form>';
+  var i=document.getElementById('pin');i.focus();
+  document.getElementById('f-pin').addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!v)return;
+    decifra(env,k,v).then(function(d){memoSalva({pin:v});D=d;pronto()},function(){mostraCodice(env,k,'Codice errato. Riprova.')})})}
+function pronto(){
+  if(!D||!Array.isArray(D.persone)||!Array.isArray(D.eventi)){errore('Elenco non leggibile','Il file non è nel formato atteso.');return}
+  if(FORMATI.indexOf(D.formato)<0&&D.formato>Math.max.apply(null,FORMATI)){/* formato più recente: si prova a leggerlo, i campi base sono gli stessi */}
+  if(D.comunita)tit.textContent='I miei incontri · '+D.comunita;
+  var m=memo();ME=m.nome&&D.persone.some(function(p){return p.n===m.nome})?m.nome:null;
+  if(m.vista==='tutti')VISTA='tutti';
+  if(ME)elenco();else sceltaNome()}
+/* ---- Scelta del nome ---- */
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function sceltaNome(){sub.textContent='Scrivi le prime lettere del tuo nome o del cognome e tocca il tuo nome.';
+  app.innerHTML='<div class="card"><label for="cerca">Il tuo nome</label><input id="cerca" type="search" autocomplete="off" placeholder="Es. Mar"><ul class="nomi" id="nomi"></ul></div>';
+  var i=document.getElementById('cerca'),ul=document.getElementById('nomi');
+  function filtra(){var q=norm(i.value.trim()),l=!q?[]:D.persone.filter(function(p){return norm(p.n).split(/\s+/).some(function(w){return w.indexOf(q)===0})||norm(p.n).indexOf(q)===0});
+    ul.innerHTML=l.slice(0,30).map(function(p){return '<li><button type="button" data-n="'+esc(p.n)+'">'+esc(p.n)+'</button></li>'}).join('')+(q&&!l.length?'<li class="ref">Nessun nome trovato.</li>':'')}
+  i.addEventListener('input',filtra);
+  ul.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ME=b.getAttribute('data-n');memoSalva({nome:ME});TUTTO=false;elenco();scrollTo(0,0)});
+  i.focus()}
+/* ---- Elenco degli incontri ---- */
+function idDi(n){var p=D.persone.find(function(x){return x.n===n});return p?p.i:null}
+function nomeDi(i){var p=D.persone.find(function(x){return x.i===i});return p?p.n:''}
+function tipoNome(t){var inc=D.inc||{};return t==='sab'?(inc.sab||'Eucaristia'):t==='mar'?(inc.mar||'Parola'):''}
+function dataLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
+function meseLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}
+function unita(u,io){return u.map(function(i){var n=esc(nomeDi(i));return i===io?'<span class="io">'+n+'</span>':n}).join(' e ')}
+function mioGruppo(e,io){if(!e.g)return -1;for(var j=0;j<e.g.length;j++){if(e.g[j].u.some(function(u){return u.indexOf(io)>=0}))return j}return -1}
+function gruppoHtml(e,g,j,io,mio){var lab=e.g.length>1?'Gruppo '+(j+1):'Gruppo';
+  return '<div class="gr'+(mio?' mio':'')+'"><p class="gt">'+lab+(mio?' · il tuo':'')+'</p><ul>'+g.u.map(function(u,x){return '<li>'+unita(u,io)+(g.r===x?' <span class="ref">(referente)</span>':'')+'</li>'}).join('')+'</ul></div>'}
+function elenco(){var io=idDi(ME),og=oggi(),lim=piuMesi(og,MESI_VISTI),tutti=VISTA==='tutti';
+  var evs=D.eventi.filter(function(e){return e.d>=og}).map(function(e){return {e:e,j:mioGruppo(e,io)}});
+  var vis=evs.filter(function(x){return tutti||!x.e.g||x.j>=0}),entro=vis.filter(function(x){return x.e.d<=lim}),oltre=vis.length-entro.length,lista=TUTTO?vis:entro;
+  sub.textContent='';
+  var h='<div class="testa"><span>Ciao, <b>'+esc(ME)+'</b></span><button class="lk" type="button" id="cambia">Non sei tu? Cambia nome</button></div>'+
+    '<div class="seg" role="group" aria-label="Quali incontri"><button type="button" data-v="miei" aria-pressed="'+!tutti+'">Solo i miei</button><button type="button" data-v="tutti" aria-pressed="'+tutti+'">Tutti i gruppi</button></div>';
+  var nMiei=evs.filter(function(x){return x.j>=0&&(TUTTO||x.e.d<=lim)}).length;
+  if(!tutti&&!nMiei)h+='<div class="card msg">Nessun incontro con il tuo nome '+(TUTTO?'nel periodo pubblicato':'nei prossimi '+MESI_VISTI+' mesi')+'. Tocca «Tutti i gruppi» per vedere tutto, oppure guarda il calendario della comunità.</div>';
+  var mese='';
+  lista.forEach(function(x){var e=x.e,m=e.d.slice(0,7);if(m!==mese){mese=m;h+='<p class="mese">'+esc(meseLettere(e.d))+'</p>'}
+    var tn=tipoNome(e.t),righe=[e.h?'ore '+esc(e.h):'',e.l?esc(e.l):''].filter(Boolean).join(' · ');
+    h+='<div class="card ev'+(x.j>=0?' mio':'')+'" data-d="'+esc(e.d)+'"><p class="dt">'+esc(dataLettere(e.d))+'</p>'+(righe?'<p class="rg">'+righe+'</p>':'')+
+      '<p class="ti">'+esc(tn&&e.ti&&e.ti.indexOf(tn)<0?tn+' · '+e.ti:(e.ti||tn))+'</p>';
+    if(e.g){if(tutti)e.g.forEach(function(g,j){h+=gruppoHtml(e,g,j,io,j===x.j)});else if(x.j>=0)h+=gruppoHtml(e,e.g[x.j],x.j,io,true)}
+    h+='</div>'});
+  if(!lista.length&&(tutti||nMiei))h+='<div class="card msg">Nessun incontro in programma.</div>';
+  if(!TUTTO&&oltre>0)h+='<button type="button" class="altro" id="oltre">Mostra anche i mesi successivi ('+oltre+')</button>';
+  h+='<p class="piede">'+(D.agg?'Aggiornato il '+esc(new Date(D.agg).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'. ':'')+'In caso di dubbio vale il calendario della comunità.</p>';
+  app.innerHTML=h;
+  document.getElementById('cambia').addEventListener('click',function(){ME=null;memoSalva({nome:''});sceltaNome()});
+  app.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;VISTA=b.getAttribute('data-v');memoSalva({vista:VISTA});elenco()});
+  var o=document.getElementById('oltre');if(o)o.addEventListener('click',function(){TUTTO=true;elenco()})}
+/* ---- Modalità di prova (#prova): dati inventati, date a partire da oggi ---- */
+function datiProva(){var g=function(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+  var P=['Anna Esempio','Bruno Esempio','Carla Prova','Dario Prova','Elena Fittizia','Fabio Fittizio','Gina Campione','Ugo Modello','Lia Modello'];
+  return {formato:1,comunita:'Comunità di prova',inc:{sab:'Eucaristia',mar:'Parola'},agg:new Date().toISOString(),persone:P.map(function(n,i){return {i:i+1,n:n}}),
+    eventi:[{d:g(2),h:'21:00',t:'mar',ti:'Gruppi nelle case',g:[{u:[[1,2],[5]],r:0},{u:[[3,4],[8,9]],r:1},{u:[[6],[7]],r:0}]},
+      {d:g(5),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',g:[{u:[[3,4],[6],[7]]}]},
+      {d:g(12),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',g:[{u:[[1,2],[8,9]]}]},
+      {d:g(20),h:'10:00',t:'altro',ti:'Convivenza',l:'Luogo B'},
+      {d:g(75),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',g:[{u:[[5],[6],[1,2]]}]}]}}
+window.addEventListener('hashchange',function(){location.reload()});
+avvia()})();
+</script>
+</body>
+</html>

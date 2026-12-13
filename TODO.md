@@ -13,7 +13,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.69.5 (fatta)** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
-| **v0.71.1** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
+| **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
 
 ## Lotti
 
@@ -35,7 +35,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 14 (fatto) | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prova a mano: ruoli e sigle, CSV con i ruoli, Impostazioni → Incontri con nomi e giorni diversi |
 | 15 (fatto) | v0.69 (Dashboard) e v0.69.1 (associazioni nella Dashboard) | prova a mano su 14", 21" e telefono |
 | 16 (fatto) | v0.69.3 (difetti grafici dell'Elenco), v0.69.4 (peso in giri) e v0.69.5 (sposta un gruppo) | prova a mano dei sorteggi con il peso; Elenco su 14", 21" e telefono |
-| 17 (in corso) | v0.71 (portale, lato Tesseract) e v0.71.1 (pagina `portale.html`) | prova a mano con l'account vero, link tenuto per sé finché non funziona |
+| 17 (fatto) | v0.71 (portale, lato Tesseract) e v0.71.1 (pagina `portale.html`) | prova a mano con l'account vero, link tenuto per sé finché non funziona |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -406,7 +406,7 @@ Rilevati su 1536×864 (14"), 1920×1080 (21") e 390×844 (telefono), vista Famig
 6. **Telefono, vista Figli**: colonna Nascita tagliata, scorrimento laterale (valutare una riga a due livelli come nella vista dei fratelli).
 7. Il messaggio temporaneo all'avvio copre la legenda dei ruoli (minore).
 
-## Specifica: portale dei fratelli (v0.71, fatta; v0.71.1 in corso)
+## Specifica: portale dei fratelli (v0.71 e v0.71.1, fatta)
 
 Richiesta dell'utente (dicembre 2026, sessione 6): un **link unico nel gruppo WhatsApp**; il fratello lo tocca, scrive o sceglie il proprio nome e vede **solo i propri incontri dei prossimi 2 mesi** (i propri gruppi), invece di aprire il calendario, scorrere tutti i gruppi e cercare il proprio nome. **Il filtro è per immediatezza, non per riservatezza tra fratelli**: tutti possono vedere le stesse cose (oggi nel calendario condiviso vedono già tutti i gruppi). Pensato anche per persone anziane: pagina interattiva, nessun account, nessuna installazione, niente foglio di calcolo.
 
@@ -537,3 +537,5 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.68.6** (richiesta dell'utente, sessione 6): riga «Ciclo NN% · mancano N» (`#srt-manca`, `aggMancaTop` in `42-mancanti.js`, aggiornata da `stato`, `aggModoVis`, `aggRiep`) accanto al selettore del tipo in Gruppo unico e Serie, a tutta larghezza al telefono; test in `tests/ciclo.js`.
 
 **v0.71** (lotto 17): portale dei fratelli, lato Tesseract (`44-portale.js`): `portaleDati` (incontri da oggi a 6 mesi, solo eventi di Tesseract, niente compleanni; fratelli attivi e presenti con identificativi rimappati; referente per indice dell'unità; luogo solo da `S.luoghi`, senza indirizzo), cifratura AES-GCM con chiave di 32 byte nel link e PBKDF2 per il codice facoltativo (`portCifra`/`portDecifra`), file `TesserACT_Portale.json` in `DEF_CART.portale` con permesso «chiunque abbia il link» (`portaleCrea`), aggiornamento con impronta dopo `salvaEvento`/`eliminaEvento` e dopo `caricaStorico` (`portaleProgramma`, `portalePronto`), file sparito ricreato con avviso, «Nuovo link…», «Elimina il portale…», card nelle Impostazioni con chiave API e indirizzo della pagina, voci «Da fare» (`portDaFare`); impostazioni in `S.impost.portale` sul dispositivo, non nel file dati. Test `tests/portale.js` (37 verifiche) e `compatibilita.js`.
+
+**v0.71.1** (lotto 17): pagina `portale.html` alla radice, pubblicata accanto a `index.html` e non incorporata: lettura del frammento (`f`, `k`, `a`), lettura da Drive con la chiave API, decifratura WebCrypto con codice di accesso facoltativo ricordato per file, scelta del nome con le prime lettere (ricordato per file, per nome e non per identificativo, che cambia a ogni scrittura), «Solo i miei»/«Tutti i gruppi», 2 mesi e «Mostra anche i mesi successivi», messaggi di errore con rimando al calendario, `#prova` con dati inventati. Test in `tests/portale.js` (54 verifiche in tutto). Da provare a mano: lettura reale da Drive con la chiave API limitata all'indirizzo della pagina (incognita principale; riserva: Apps Script).
