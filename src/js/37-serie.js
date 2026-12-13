@@ -190,16 +190,16 @@ function serieCal(){const se=S.serie,T=SER_TIPI(),oggi=ymd(new Date()),ds=se.b.m
   const a=new Date(ds[0].slice(0,7)+'-01T12:00:00'),z=ds[ds.length-1].slice(0,7),mesi=[];
   for(const d=new Date(a);ymd(d).slice(0,7)<=z||mesi.length<2;d.setMonth(d.getMonth()+1)){mesi.push(new Date(d));if(mesi.length>12)break}
   serCalCarica(mesi);
-  const evD=new Map();(S.eventi||[]).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e)});
+  const evD=new Map();(S.eventi||[]).filter(evVisibile).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e)});
   evD.forEach(l=>l.sort((x,y)=>String(x.inizio).localeCompare(String(y.inizio))));
-  const ora=e=>{const h=String(e.inizio||'').slice(11,16);return h&&h!=='00:00'?h+' ':''},tit=e=>String(e.titolo||'Evento');
+  const ora=e=>{const h=String(e.inizio||'').slice(11,16);return h&&h!=='00:00'?h+' ':''},tit=e=>evTitoloG(e.titolo||'Evento',e.sim);
   const idx=new Map(se.b.map((p,j)=>[p.data,j]).filter(x=>x[0])),fp=festPref();
   const mese=m=>{const y=m.getFullYear(),mo=m.getMonth(),primo=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
     let h=`<div class="scm"><h4>${MESI_IT[mo]} ${y}</h4><div class="scg">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat(primo)}`;
     for(let g=1;g<=nd;g++){const k=`${y}-${z2(mo+1)}-${z2(g)}`,j=idx.get(k),p=j!=null?se.b[j]:null,ev=evD.get(k)||null,pass=k<oggi;
-      const fs=festGiorno(k,fp),tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(fs?fs.righe:[]),...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
-      const ne=fs?1:2,lab=(fs?`<span class="sce scf">${esc(fs.nome)}</span>`:'')+(ev?ev.slice(0,ne).map(e=>`<span class="sce">${esc(tit(e))}</span>`).join('')+(ev.length>ne?`<span class="sce sce-n">+${ev.length-ne}</span>`:''):'');
-      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev?' cev':''}${fs&&fs.civ?' fciv':''}${fs?' fest':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
+      const fs=festGiorno(k,fp),cv=compGiornoVis(k),tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(fs?fs.righe:[]),...cv.map(x=>tit(x)+' · '+x.desc),...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
+      const ne=fs?1:2,vv=[...cv.map(x=>`<span class="sce scb${evCls(x)}"${evSty(x)}>${esc(tit(x))}</span>`),...(ev||[]).map(e=>`<span class="sce${evCls(e)}"${evSty(e)}>${esc(tit(e))}</span>`)],lab=(fs?`<span class="sce scf">${esc(fs.nome)}</span>`:'')+vv.slice(0,ne).join('')+(vv.length>ne?`<span class="sce sce-n">+${vv.length-ne}</span>`:'');
+      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev||cv.length?' cev':''}${fs&&fs.civ?' fciv':''}${fs?' fest':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
     return h+'</div></div>'};
   const nd=se.b.filter(p=>!p.data).length;
   const hint=se.sp&&se.b.includes(se.sp)?`<b>Sorteggio ${se.b.indexOf(se.sp)+1} selezionato</b>: tocca un giorno libero per spostarlo, oppure tocca di nuovo il sorteggio per deselezionarlo.`:(nd?`Tocca un giorno libero per dargli la data di un sorteggio ancora senza data (${nd}); `:'Tocca un giorno libero per aggiungere un sorteggio; ')+'il tipo segue il giorno dell\'incontro. Tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo. Fermati su un giorno per leggere gli eventi.';

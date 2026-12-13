@@ -26,7 +26,7 @@ async function eventiExport(tutti){if(G.stato!=='google')return S.eventi.filter(
   const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+400);return calLista(a,b,!tutti)}
 async function esportaCal(fmt){
   const btn=$(`#x-${fmt}`);btn.disabled=true;
-  try{const evs=(await eventiExport($('#x-tutti').checked)).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+  try{const evs=(await eventiExport($('#x-tutti').checked)).filter(e=>!evCompleanno(e)).sort((a,b)=>a.inizio.localeCompare(b.inizio));
     if(!evs.length){toast('Nessun evento da esportare.');return}
     const base=`TesserACT_${comSan()}_Calendario_${ymd(new Date())}`,nome=base+'.'+(fmt==='ics'?'ics':'json'),mime=fmt==='ics'?'text/calendar':'application/json';
     const testo=fmt==='ics'?costruisciICS(evs):JSON.stringify({tesseract:'eventi',versione:1,eventi:evs.map(e=>({id:e.id,tipo:e.tipo,titolo:e.titolo,inizio:e.inizio,fine:e.fine,luogo:e.luogo,descrizione:e.descrizione,tuttoGiorno:!!e.tuttoGiorno,unita:e.unita,gruppi:e.gruppi}))},null,1);
@@ -87,7 +87,7 @@ async function importaPassati(){
       for(const x of sel){b.textContent=`Importazione ${n+ko+1}/${sel.length}…`;const {e,r}=cand[x.i];let o=Object.assign({},e,{tipo:x.t});
         if(x.t==='sabato'){const us=r.gruppi.flatMap(g=>g.unita);o.unita=us;o.gruppi=null;o.membri=us.flat()}else{o.gruppi=r.gruppi.map(g=>({unita:g.unita,resp:g.resp}));o.unita=null;o.membri=o.gruppi.flatMap(g=>g.unita).flat()}
         nr+=r.nonric.length;
-        try{if(G.stato==='google'){const pr=perG(o,true).extendedProperties.private;const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({extendedProperties:{private:pr}})});unisciEv([daG(j)])}
+        try{if(G.stato==='google'){const pr=perG(o,true).extendedProperties.private;pr.sim='';const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({extendedProperties:{private:pr}})});unisciEv([daG(j)])}
           else{const ex=S.eventi.find(v=>v.id===e.id);if(ex)Object.assign(ex,o)}n++}catch(er){ko++;if(er.sess){errore(er);break}}}
       chiudiHost();registra('calendario',`Preparazioni passate: ${n} eventi riconosciuti e registrati${ko?`, ${ko} non modificabili`:''}${nr?`; ${nr} righe di testo non riconosciute`:''}`);aggiornaIndicatore();rendiCal();rinfresca();
       toast(`Registrati ${n} eventi${ko?`; ${ko} non modificabili da questo account`:''}.`)})})}

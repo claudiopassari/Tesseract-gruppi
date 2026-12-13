@@ -140,6 +140,14 @@ esegui(c, async browser => {
   ok(sr.dopo.b[4].board !== null && sr.dopo.b[4].board.cont[0].unita.length === 0 && JSON.stringify(sr.dopo.b[1].board.cont[0].unita) === '[[1],[3,4]]', 'serie: fratello non più nell\'elenco tolto dal sorteggio, che resta; gli altri invariati');
   ok(sr.idem && sr.rip === true, 'serie: riapertura senza cambiamenti, ripresa segnalata');
 
+  // v0.67.6: colori e simboli per tipo nel file dati (impost.calStile); i file precedenti usano i predefiniti.
+  const ks = await page.evaluate(f => { const T = window.__tesseract, { S, caricaDati, datiFile } = T;
+    caricaDati(JSON.parse(JSON.stringify(f))); const senza = { mem: JSON.stringify(S.impost.calStile), file: JSON.stringify(datiFile().impost.calStile), c: T.tipoStile('sabato').c };
+    const g = JSON.parse(JSON.stringify(f)); g.impost = Object.assign({}, g.impost, { calStile: { sabato: { c: '7', s: '\u2B50' }, martedi: { c: '42', s: 'nessuno' }, sconosciuto: { c: '1' } } });
+    caricaDati(g); const w = datiFile().impost.calStile; return { senza, w: JSON.stringify(w), s: T.tipoStile('sabato'), m: T.tipoStile('martedi') }; }, FILE_V1);
+  ok(ks.senza.mem === '{}' && ks.senza.file === '{}' && ks.senza.c === '11', 'colori: file precedente senza calStile, predefiniti');
+  ok(ks.w === JSON.stringify({ sabato: { c: '7', s: '\u2B50' }, martedi: { c: null, s: 'nessuno' } }) && ks.s.c === '7' && ks.s.s === '\u2B50' && ks.m.c === '9' && ks.m.s === '', 'colori: valori letti, colore non valido e tipo sconosciuto scartati ' + ks.w);
+
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });

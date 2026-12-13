@@ -213,3 +213,6 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .scd.fciv:not(.sc-sab):not(.sc-mar) .scn{color:#d0463b}
 #b-ser .scd.sc-sab .sce.scf,#b-ser .scd.sc-mar .sce.scf{color:#fff}
 .sxleg i.scf{background:var(--oro);border-radius:2px;height:.25rem}
+/* v0.67.6: compleanni e colore degli eventi nel calendario della serie */
+#b-ser .scd .sce.ecol{background:var(--ec);color:#fff}
+#b-ser .scd .sce.ecol.ecl{color:#2b2400}

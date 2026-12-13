@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.5** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.6** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.6
+
+- **Colore e simbolo per tipo di evento.** Gruppo unico, Distribuzione, Compleanni dei fratelli, Compleanni dei figli ed Eventi creati a mano hanno ciascuno un colore (tra gli 11 colori per evento di Google Calendar) e un simbolo all'inizio del titolo. Si scelgono in Impostazioni → «Calendario della comunità», valgono per tutti e si salvano nel file dati. Il colore si scrive su ogni evento pubblicato da Tesseract, quindi non dipende dal colore del calendario in Google. Valori predefiniti provvisori: Pomodoro e Gruppo, Mirtillo e Pacco, Banana e Torta, Mandarino e Palloncino, Grafite e Calendario.
+- **28 simboli in cinque gruppi** (Parola, preghiera e liturgia; Riunioni e comunità; Evangelizzazione e missione; Festa; Servizio e organizzazione), più «Nessun simbolo» e un campo libero per uno o due caratteri. Il simbolo non serve a riconoscere gli eventi: alla lettura Tesseract lo toglie dal titolo.
+- **Colore e simbolo del singolo evento.** Nel modulo di un evento c'è il campo «Colore e simbolo», con «Predefinito del tipo» già scelto. Gli eventi creati direttamente in Google non si toccano.
+- **«Applica agli eventi già pubblicati…»** riscrive colore e simbolo degli eventi di Tesseract dall'inizio dell'anno, dopo un riepilogo per tipo; gli eventi con una scelta propria la conservano.
+- **Impostazioni del calendario in tre riquadri:** «Calendario della comunità» (vale per tutti), «Calendario: cosa mostrare» (questo dispositivo: festività e compleanni) ed «Esportazione e importazione».
+- **Compleanni nel calendario.** La scheda Calendario e il calendario della serie mostrano i compleanni dei fratelli e, se attivati, dei figli, calcolati dai dati dell'Elenco, con colore e simbolo del tipo. Nella finestra Compleanni il conteggio parla di «fratelli».
 
 ## Novità della v0.67.5
 

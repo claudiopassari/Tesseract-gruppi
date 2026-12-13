@@ -757,6 +757,9 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .scd.fciv:not(.sc-sab):not(.sc-mar) .scn{color:#d0463b}
 #b-ser .scd.sc-sab .sce.scf,#b-ser .scd.sc-mar .sce.scf{color:#fff}
 .sxleg i.scf{background:var(--oro);border-radius:2px;height:.25rem}
+/* v0.67.6: compleanni e colore degli eventi nel calendario della serie */
+#b-ser .scd .sce.ecol{background:var(--ec);color:#fff}
+#b-ser .scd .sce.ecol.ecl{color:#2b2400}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -870,6 +873,14 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .agenda .it.fest{border-left-color:var(--oro);background:transparent;border-style:dashed}
 .agenda .it.fest.fciv{border-left-color:#d0463b}
 .agenda .it.fest b{font-weight:600;font-style:italic}
+/* v0.67.6: colore dell'evento (colorId di Google) e compleanni calcolati */
+.evc.ecol{background:var(--ec)}
+.evc.ecol.ecl{color:#2b2400}
+.cal.selm .evc.ecol.ecl::before{border-color:#2b2400}
+.agenda .it.ecol{border-left-color:var(--ec)}
+.evc.cvirt{cursor:default;opacity:.92}
+.agenda .it.cvirt{cursor:default;background:transparent;border-style:dashed;border-left-style:solid}
+.agenda .it.cvirt .h{font-weight:600;font-size:.78rem;color:var(--mut)}
 .dp{position:relative}
 .dpb:hover{border-color:var(--acc)}
 .dpb:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
@@ -1073,6 +1084,29 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 #st-tab tr[data-ev]{cursor:pointer}
 #st-tab tr[data-ev]:hover td{background:var(--surf2)}
 .st-sk .btn{margin-left:.3rem}
+/* v0.67.6: selettore di colore e simbolo, righe delle Impostazioni */
+.stb{display:inline-flex;align-items:center;gap:.45rem;max-width:100%}
+.stb .stsw,.stpd .stsw{display:inline-block;width:.95rem;height:.95rem;border-radius:50%;flex:none;background:var(--bd);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.stb .stsi{min-width:1.2em;text-align:center;font-size:1.05em;line-height:1}
+.stb .stnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.25rem 0;border-bottom:1px solid var(--bd)}
+.strow:last-child{border-bottom:0}
+.strow>span{font-size:.88rem}
+.pop.stp{width:19.5rem;max-width:calc(100vw - 16px);padding:.6rem .7rem}
+.pop.stp .stp-t{font-size:.74rem;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin:.3rem 0 .35rem}
+.pop.stp .stp-g{font-size:.74rem;color:var(--mut);margin:.45rem 0 .2rem}
+.pop.stp .stp-c,.pop.stp .stp-s{display:flex;flex-wrap:wrap;gap:.3rem}
+.pop.stp button.stc{width:1.55rem;height:1.55rem;padding:0;border-radius:50%;border:2px solid transparent;display:inline-block;flex:none}
+.pop.stp button.stc:hover{filter:brightness(1.08);background-color:inherit}
+.pop.stp button.stc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surf) inset}
+.pop.stp button.sts{width:2rem;height:2rem;padding:0;justify-content:center;font-size:1.15rem;border:1px solid transparent;border-radius:8px}
+.pop.stp button.sts.on,.pop.stp button.stpd.on{border-color:var(--acc);background:var(--accs)}
+.pop.stp button.stpd{width:auto;padding:.25rem .55rem;font-size:.8rem;border:1px solid var(--bd);border-radius:8px}
+.pop.stp .stp-x{margin-bottom:.1rem}
+.pop.stp .stp-l{display:flex;gap:.4rem;margin-top:.6rem;align-items:center}
+.pop.stp .stp-l input{flex:1;min-width:0;font-size:.85rem}
+.pop.stp .stp-l button{width:auto}
+.pop.stp button.stp-r{width:auto;margin-top:.6rem}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -1958,20 +1992,29 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
   <div class="impgrid">
     <div class="card" id="i-account"></div>
     <div class="card" id="i-file"></div>
-    <div class="card"><h2>Calendario Google</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
+    <div class="card" id="i-calcom"><h2>Calendario della comunità</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Vale per tutti: si salva nel file dati. Colore e simbolo si scrivono su ogni evento pubblicato da Tesseract, così l'aspetto non dipende dal colore del calendario in Google; il simbolo compare all'inizio del titolo.</div>
+      <div class="lbl" style="margin:.2rem 0 .3rem">Colore e simbolo per tipo di evento</div>
+      <div id="i-stili"></div>
+      <div class="row" style="margin:.5rem 0 .9rem"><button class="btn" id="i-stapp" type="button" title="Riscrive colore e simbolo degli eventi di Tesseract dall'inizio dell'anno, dopo un riepilogo">Applica agli eventi già pubblicati…</button></div>
       <div class="lbl" style="margin:.2rem 0 .3rem">Formato del testo nella descrizione degli eventi</div>
       <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Nomi a capo</button><button data-v="compatto" type="button">Nomi in linea</button></div>
       <small class="mut" id="i-fmt-d" style="display:block;margin:.4rem 0 .8rem;font-size:.78rem;line-height:1.45"></small>
+      <div id="i-comp"></div>
+    </div>
+    <div class="card"><h2>Calendario: cosa mostrare</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Preferenza di questo dispositivo, per la scheda Calendario e il calendario della serie. Festività e compleanni sono calcolati qui, dai dati dell'Elenco: non entrano in Google Calendar per questa scelta.</div>
+      <label class="tg"><input type="checkbox" id="i-fciv" checked><span>Festività civili italiane<small>Capodanno, Epifania, Pasqua e Lunedì dell'Angelo, Festa della Liberazione, Festa dei Lavoratori, Festa della Repubblica, Ferragosto, San Francesco d'Assisi (dal 2026), Ognissanti, Immacolata Concezione, Natale, Santo Stefano. Il numero del giorno è in rosso.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-fcri" checked><span>Festività cristiane<small>Calendario liturgico cattolico in uso in Italia: tempi forti (Ceneri, Settimana santa, domeniche di Avvento), Pasqua e feste mobili (Ascensione e Corpus Domini la domenica, Pentecoste, Trinità), solennità e feste del Signore, della Vergine Maria e dei santi patroni d'Italia.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-cfr" checked><span>Compleanni dei fratelli<small>Fratelli attivi con la data di nascita nella scheda.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-cfi"><span>Compleanni dei figli<small>Figli delle famiglie attive con la data scritta accanto al nome.</small></span></label>
+    </div>
+    <div class="card"><h2>Esportazione e importazione</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati. I compleanni non si esportano.</div>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
       <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
       <input type="file" id="x-file" accept=".ics,.json,text/calendar,application/json" hidden>
-    </div>
-    <div class="card"><h2>Festività</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Mostrate nella scheda Calendario e nel calendario della serie. Sono calcolate su questo dispositivo per ogni anno, Pasqua e feste mobili comprese: non si scarica nulla e non entrano nel file dati né in Google Calendar.</div>
-      <label class="tg"><input type="checkbox" id="i-fciv" checked><span>Festività civili italiane<small>Capodanno, Epifania, Pasqua e Lunedì dell'Angelo, Festa della Liberazione, Festa dei Lavoratori, Festa della Repubblica, Ferragosto, San Francesco d'Assisi (dal 2026), Ognissanti, Immacolata Concezione, Natale, Santo Stefano. Il numero del giorno è in rosso.</small></span></label>
-      <label class="tg"><input type="checkbox" id="i-fcri" checked><span>Festività cristiane<small>Calendario liturgico cattolico in uso in Italia: tempi forti (Ceneri, Settimana santa, domeniche di Avvento), Pasqua e feste mobili (Ascensione e Corpus Domini la domenica, Pentecoste, Trinità), solennità e feste del Signore, della Vergine Maria e dei santi patroni d'Italia.</small></span></label>
     </div>
     <div class="card"><h2>Aspetto</h2>
       <div class="fld"><label for="i-tema">Tema</label><select id="i-tema"></select></div>
@@ -2231,9 +2274,9 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   f.ps.forEach(p=>{if(p!==a){COMUNI.forEach(k=>{if(p[k]!==a[k]){p[k]=a[k];n++}})}Object.assign(p,c)});
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
-const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.67.5',SW_DATA='13/12/2026';
-const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt},registro:S.registro.slice(-500),serie:serieFile()});
+const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
+const SW_VER='0.67.6',SW_DATA='13/12/2026';
+const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{}},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
 function normRespinti(a){return [...new Set((Array.isArray(a)?a:[]).map(k=>{const m=/^(\d+)-(\d+)$/.exec(String(k));return m&&m[1]!==m[2]?Math.min(+m[1],+m[2])+'-'+Math.max(+m[1],+m[2]):null}).filter(Boolean))]}
@@ -2249,6 +2292,7 @@ function caricaDati(j){
   if(im.regCiclo)S.impost.regCiclo=im.regCiclo;
   if(im.inc)S.impost.inc=normInc(im.inc);
   if(im.descFmt)S.impost.descFmt=im.descFmt==='compatto'?'compatto':'esteso';
+  S.impost.calStile=normCalStile(im.calStile);  /* v0.67.6: colori e simboli per tipo; i file precedenti usano i predefiniti */
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);else if(im.finestra)S.impost.mesi={mese:3,anno:12,sempre:1200}[im.finestra]||12;
   if(j.comunita)S.impost.comunita=String(j.comunita);
   S.registro=Array.isArray(j.registro)?j.registro.filter(x=>x&&x.m).map(x=>({t:x.t,tipo:x.tipo||'sistema',m:String(x.m)})):[];
@@ -2261,7 +2305,7 @@ function caricaDati(j){
   if(MIGR.perso||MIGR.padre){const t=`Conversione dello Stato in Frequenza: ${MIGR.perso} «persi» diventano «Ha lasciato», ${MIGR.padre} «saliti al Padre» diventano «Salito al Padre». Verificare nell'Elenco e salvare.`;registra('sistema',t);setTimeout(()=>toast(t),600)}}
 function init(demo){
   if(S.srt==='ser'){S.srt='sab';S.mode='sab';S.sing=null}S.serie=null;
-  if(demo){const d=genera(typeof demo==='number'?demo:20);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.unite=[];S.respinti=[];S.storico=[];S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e)});stRecupera(S.eventi,true)}
+  if(demo){const d=genera(typeof demo==='number'?demo:20);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.unite=[];S.respinti=[];S.storico=[];S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e);evStileLocale(e)});stRecupera(S.eventi,true)}
   else{S.persone=[];S.luoghi=[];S.unite=[];S.respinti=[];S.storico=[];S.registro=[];riindicizza();S.eventi=[]}
   Object.assign(G,{fileId:null,fileName:'',fileMod:null,origine:null,rev:1,ora:'',fitt:!!demo});resetDH();G.snap=contenuto()}
 /* ---- Registro e cronologia delle modifiche ---- */
@@ -3253,7 +3297,7 @@ function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null
   modale(`<div class="cg-top">${nav?`<button class="btn sm" data-cm="-1" type="button" aria-label="Mese precedente">${ic('cl','s')}</button>`:''}<h2>${tit}</h2>${nav?`<button class="btn sm" data-cm="1" type="button" aria-label="Mese successivo">${ic('cr','s')}</button>`:''}<button class="btn" data-x="1" type="button">Chiudi</button></div>
   <div class="cg-bar" style="margin-top:.6rem">${ch('cv','mese',v,'Mese')}<span class="cg-vcal">${ch('cv','cal',v,'Calendario')}</span>${ch('cv','prox',v,'Prossimi 30 giorni')}${ch('cv','anno',v,'Anno intero')}<span class="sep"></span>${ch('cf','tutti',compFil,'Tutti')}${ch('cf','fr',compFil,'Fratelli')}${ch('cf','fi',compFil,'Figli')}<span class="sep"></span><button class="btn sm" id="cg-pdf" type="button">PDF…</button></div>
   <div class="cg${(v==='mese'||v==='prox')&&L.length>6?' dc':''}">${corpo}</div>
-  <div class="mut" style="font-size:.78rem">${nF} persone${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} fratelli senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
+  <div class="mut" style="font-size:.78rem">${nF} fratelli${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} fratelli senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
   <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
     $('.modal',h).classList.add('modg');$('#scr',h).classList.add('scg');
     if(compH)h.removeEventListener('click',compH);
@@ -4262,13 +4306,13 @@ async function confermaScarto(){if(G.sporco&&G.stato==='google'&&!G.fitt){await 
 const clonaJ=o=>JSON.parse(JSON.stringify(o));
 const eqJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const conTimeout=(p,ms)=>{let t;return Promise.race([p,new Promise((_,rj)=>{t=setTimeout(()=>rj(new Error('Tempo scaduto nella comunicazione con Drive: nuovo tentativo automatico.')),ms||40000)})]).finally(()=>clearTimeout(t))};
-function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt}),serie:clonaJ(serieFile())}}
+function datiBase(){return {comunita:S.impost.comunita||'',persone:clonaJ(S.persone),luoghi:clonaJ(S.luoghi),unite:clonaJ(S.unite),respinti:clonaJ(S.respinti),storico:clonaJ(S.storico),impost:clonaJ({orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{}}),serie:clonaJ(serieFile())}}
 const baseStr=()=>JSON.stringify(datiBase());
 function daFile(j){const im=j.impost||{};
   return {comunita:String(j.comunita||''),persone:(j.persone||[]).map(p=>normP(clonaJ(p))),
     luoghi:(j.luoghi||im.luoghi||[]).map((l,i)=>({id:+l.id||i+1,nome:String(l.nome||''),ind:String(l.ind||''),lat:typeof l.lat==='number'?l.lat:null,lng:typeof l.lng==='number'?l.lng:null})),
     unite:normUnite(j.unite),respinti:normRespinti(j.respinti),storico:normStorico(j.storico),
-    impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt}),
+    impost:clonaJ({orari:im.orari,mesi:im.mesi,regCiclo:im.regCiclo,inc:im.inc,descFmt:im.descFmt,calStile:normCalStile(im.calStile)}),
     registro:Array.isArray(j.registro)?j.registro.filter(x=>x&&x.m).map(x=>({t:x.t,tipo:x.tipo||'sistema',m:String(x.m)})):[],serie:normSerie(j.serie)}}
 const isOgg=x=>x&&typeof x==='object'&&!Array.isArray(x);
 /* Regola: un campo modificato qui prevale; un campo modificato soltanto altrove viene accolto. */
@@ -4318,6 +4362,7 @@ function applicaUnione(u){
   if(im.inc)S.impost.inc=normInc(im.inc);
   if(im.descFmt)S.impost.descFmt=im.descFmt==='compatto'?'compatto':'esteso';
   if(im.mesi)S.impost.mesi=clampMesi(im.mesi);
+  S.impost.calStile=normCalStile(im.calStile);try{stileAggImp()}catch(e){}
   S.impost.comunita=u.comunita;S.registro=u.registro;
   sanaCoppie(S.persone);ordina();riindicizza();unicitaRuoli();sincronizzaCoppie();LS.s('impost',S.impost);aggInc();try{unRimappaTutti()}catch(e){}
   if(!eqJ(u.serie||null,serieFile()))serieApplica(u.serie||null)}
@@ -4514,18 +4559,22 @@ function daG(ev){
   if(ev.status==='cancelled'||!ev.start)return null;
   const pr=(ev.extendedProperties&&ev.extendedProperties.private)||{},tg=!!ev.start.date;
   const inizio=tg?ev.start.date+'T00:00':dtLocale(ev.start.dateTime),fine=ev.end?(tg?ev.end.date+'T00:00':dtLocale(ev.end.dateTime)):inizio;
-  const e={id:ev.id,tipo:pr.tess&&(pr.tipo==='sabato'||pr.tipo==='martedi')?pr.tipo:'altro',titolo:ev.summary||'(senza titolo)',inizio,fine,luogo:ev.location||'',descrizione:daHtml(ev.description||''),tuttoGiorno:tg,membri:[]};
+  /* v0.67.6: il simbolo scritto all'inizio del titolo (proprietà `sim`) si toglie; colore e scelte dell'evento in `colorId`, `cs`, `ss`. */
+  let tit=ev.summary||'(senza titolo)',sim='';if(pr.tess&&pr.sim&&tit.startsWith(pr.sim)){sim=pr.sim;tit=tit.slice(sim.length).replace(/^ /,'')||'(senza titolo)'}
+  const e={id:ev.id,tipo:pr.tess&&['sabato','martedi','compleanno','compfiglio'].includes(pr.tipo)?pr.tipo:'altro',titolo:tit,inizio,fine,luogo:ev.location||'',descrizione:daHtml(ev.description||''),tuttoGiorno:tg,membri:[],
+    app:!!pr.tess,colorId:ev.colorId||'',sim,cs:pr.cs||'',ss:pr.ss||''};
+  if(pr.ck)e.ck=pr.ck;
   if(pr.tess&&e.tipo!=='altro'){let s='';const n=+pr.n||0;for(let i=0;i<n;i++)s+=pr['s'+i]||'';
     try{const j=JSON.parse(s);if(j.u){e.unita=j.u;e.membri=j.u.flat()}else if(j.g){e.gruppi=j.g.map(g=>({unita:g.u,resp:g.r}));e.membri=e.gruppi.flatMap(g=>g.unita).flat()}}catch(x){}}
   try{unRimappaEv(e)}catch(x){}
   return e}
 function perG(o,agg){
-  const pr={tess:'1',tipo:o.tipo},st=o.unita?{u:o.unita}:o.gruppi?{g:o.gruppi.map(g=>({u:g.unita,r:g.resp}))}:null;let n=0;
+  const sty=evStileCalc(o),pr={tess:'1',tipo:o.tipo,cs:o.cs||'',ss:o.ss||'',sim:sty.s||''},st=o.unita?{u:o.unita}:o.gruppi?{g:o.gruppi.map(g=>({u:g.unita,r:g.resp}))}:null;let n=0;
   if(st){const s=JSON.stringify(st);n=Math.ceil(s.length/800);pr.n=String(n);for(let i=0;i<n;i++)pr['s'+i]=s.slice(i*800,(i+1)*800)}
   if(agg)for(let i=n;i<24;i++)pr['s'+i]=null;
   const d=o.inizio.slice(0,10),h1=o.inizio.slice(11,16),h2=o.fine.slice(11,16);let d2=o.fine.slice(0,10);
   if(d2+h2<=d+h1){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);d2=ymd(x)}
-  return {summary:o.titolo,location:o.luogo||'',description:aHtml(o.descrizione||''),start:{dateTime:`${d}T${h1}:00`,timeZone:'Europe/Rome'},end:{dateTime:`${d2}T${h2}:00`,timeZone:'Europe/Rome'},extendedProperties:{private:pr}}}
+  return {summary:evTitoloG(o.titolo,sty.s),colorId:sty.c,location:o.luogo||'',description:aHtml(o.descrizione||''),start:{dateTime:`${d}T${h1}:00`,timeZone:'Europe/Rome'},end:{dateTime:`${d2}T${h2}:00`,timeZone:'Europe/Rome'},extendedProperties:{private:pr}}}
 async function calLista(a,b,soloApp){let pt='',out=[];
   do{const j=await api(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${enc(a.toISOString())}&timeMax=${enc(b.toISOString())}`+(soloApp?`&privateExtendedProperty=${enc('tess=1')}`:'')+(pt?`&pageToken=${enc(pt)}`:''));
     out.push(...(j.items||[]).map(daG).filter(Boolean));pt=j.nextPageToken||''}while(pt);return out}
@@ -4536,9 +4585,9 @@ async function calCrea(o){for(let t=0;t<3;t++){const id='tess'+Date.now().toStri
   throw new Error('Impossibile creare l\'evento.')}
 const calAggiorna=async(id,o)=>daG(await api(`${CAL}/${enc(id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(perG(o,true))}));
 async function salvaEvento(o,e){
-  let r;
+  let r;if(e){if(o.cs===undefined)o.cs=e.cs||'';if(o.ss===undefined)o.ss=e.ss||''}
   if(G.stato==='google'){r=e?await calAggiorna(e.id,o):await calCrea(o);unisciEv([r])}
-  else if(e){Object.assign(e,o);r=e}else{r=Object.assign({id:'e'+Date.now()+Math.random().toString(36).slice(2,6)},o);S.eventi.push(r)}
+  else if(e){Object.assign(e,o);r=evStileLocale(e)}else{r=evStileLocale(Object.assign({id:'e'+Date.now()+Math.random().toString(36).slice(2,6)},o));S.eventi.push(r)}
   registra('calendario',`${e?'Aggiornato':'Pubblicato'} l'evento «${o.titolo}» del ${o.inizio.slice(0,10).split('-').reverse().join('/')}`);aggiornaIndicatore();return r}
 async function eliminaEvento(id){const x=S.eventi.find(v=>v.id===id);if(G.stato==='google'){try{await api(`${CAL}/${enc(id)}`,{method:'DELETE'})}catch(e){if(e.status!==410&&e.status!==404)throw e}}S.eventi=S.eventi.filter(v=>v.id!==id);registra('calendario',`Eliminato l'evento «${x?x.titolo:id}»`);aggiornaIndicatore()}
 
@@ -4562,23 +4611,23 @@ function rendiCal(){
     const p1=new Date(d.getFullYear(),d.getMonth(),1),off=(p1.getDay()+6)%7,st=new Date(p1);st.setDate(1-off);
     const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
     for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
-      const ev=S.eventi.filter(e=>{const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
-      const fs=festGiorno(k);
-      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
+      const ev=S.eventi.filter(e=>{if(!evVisibile(e))return false;const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+      const fs=festGiorno(k),cv=compGiornoVis(k),it=[...ev.map(e=>`<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(evTit(e))}</button>`),...cv.map(x=>`<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`)];
+      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${it.slice(0,3).join('')}${it.length>3?`<div class="more">+${it.length-3} altri</div>`:''}</div>`}
     corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
   }else{
     const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
-    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
+    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
     const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
-    {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if(festGiorno(k,fp)&&!g.has(k))g.set(k,[])}}
+    {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if((festGiorno(k,fp)||compGiornoVis(k).length)&&!g.has(k))g.set(k,[])}}
     const gs=[...g].sort((x,y)=>x[0].localeCompare(y[0]));
-    corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${l.map(e=>`<div class="it ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
+    corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${compGiornoVis(k).map(x=>`<div class="it cvirt ${x.tipo}${evCls(x)}"${evSty(x)}><span class="h">compleanno</span><div><b>${esc(evTit(x))}</b><small>${esc(x.desc)}</small></div></div>`).join('')}${l.map(e=>`<div class="it ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(evTit(e))}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
   }
   calSelBar();requestAnimationFrame(updSB);caricaVista();
 }
 function calVisibili(){const d=S.cal.mese;
-  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>e.inizio.slice(0,7)===m)}
-  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b})}
+  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>evVisibile(e)&&e.inizio.slice(0,7)===m)}
+  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b})}
 function calSelBar(){const s=S.cal.sel,b=$('#c-sel');b.classList.toggle('on',!!s);b.setAttribute('aria-pressed',s?'true':'false');b.textContent=s?'Fine selezione':'Seleziona';
   const bar=$('#c-selbar');bar.hidden=!s;if(!s)return;const n=s.size;
   $('#c-seln').textContent=n===0?'Nessun evento selezionato':n===1?'1 evento selezionato':`${n} eventi selezionati`;
@@ -4644,6 +4693,7 @@ function pubblicaDaBoard(m){
 function apriEvento(id,def,agg){
   chiudiPop();
   let e=id?S.eventi.find(x=>x.id===id):null;const nuovo=!e;
+  if(e&&evCompleanno(e)){apriCompleannoEv(e);return}
   const st=(agg&&agg.struttura)||(def&&def.struttura)||(e&&(e.unita?{unita:e.unita}:e.gruppi?{gruppi:e.gruppi}:null))||null;
   const tipo=e?e.tipo:def.tipo;
   const val={titolo:e?e.titolo:def.titolo,data:e?giorniEv(e)[0]:def.data,data2:e?giorniEv(e)[1]:def.data,ini:e?e.inizio.slice(11,16):(def.ora||'21:00'),fin:e?e.fine.slice(11,16):(()=>{const [h,mi]=(def.ora||'21:00').split(':').map(Number);return `${z2((h+2)%24)}:${z2(mi)}`})(),luogo:e?e.luogo:(S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:''),desc:e?e.descrizione:''};
@@ -4654,6 +4704,7 @@ function apriEvento(id,def,agg){
     ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Gruppo unico':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
     ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
+    <div class="fld"><label for="ev-stile">Colore e simbolo</label><div><button type="button" class="btn sm stb" id="ev-stile" aria-haspopup="dialog" title="Colore dell'evento in Google Calendar e simbolo all'inizio del titolo"></button></div></div>
     <div class="fld"><label>${tipo==='altro'?'Data o intervallo di date':'Data'}</label>${dpHtml('ev-data',val.data,val.data2,{single:tipo!=='altro',idEnd:'ev-data2',label:'Data dell\'evento'})}</div>
     <div class="inl"><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
@@ -4666,6 +4717,9 @@ function apriEvento(id,def,agg){
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
   const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
+  let cs=e?(e.app?e.cs||'':(e.colorId&&evColore(e.colorId)?e.colorId:'')):'',ss=e&&e.app?e.ss||'':'';
+  {const bs=$('#ev-stile'),aggS=()=>{bs.innerHTML=stileBott(evStileCalc({tipo,cs,ss}),!cs&&!ss)};aggS();
+    bs.addEventListener('click',()=>apriStilePick(bs,{c:cs,s:ss},{evento:true,pred:tipoStile(tipo)},(c,x)=>{cs=c;ss=x;aggS()}))}
   let cf=S.impost.descFmt||'esteso';const fm=$('#ev-fmt');
   if(fm){const aggF=()=>$$('#ev-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===cf));aggF();
     fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);if(b.dataset.v===cf&&cur===gen)return;
@@ -4676,7 +4730,7 @@ function apriEvento(id,def,agg){
   $('#ev-ok').addEventListener('click',async()=>{
     const luogo=$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value;
     const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
-    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'||tipo==='martedi'?incTipoNome(tipo):'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
+    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'||tipo==='martedi'?incTipoNome(tipo):'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value,cs,ss};
     if(st){if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}}else o.membri=e?e.membri:[];
     const btn=$('#ev-ok'),mk=$('#ev-marca'),marca=!!(mk&&mk.checked);btn.disabled=true;
     const x=await pubblicaLista([{o,e}],marca,{prog:()=>{btn.textContent='Salvataggio…'}});
@@ -4852,7 +4906,7 @@ async function eventiExport(tutti){if(G.stato!=='google')return S.eventi.filter(
   const a=new Date();a.setDate(a.getDate()-Math.max(1830,Math.ceil(S.impost.mesi*30.5)));const b=new Date();b.setDate(b.getDate()+400);return calLista(a,b,!tutti)}
 async function esportaCal(fmt){
   const btn=$(`#x-${fmt}`);btn.disabled=true;
-  try{const evs=(await eventiExport($('#x-tutti').checked)).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+  try{const evs=(await eventiExport($('#x-tutti').checked)).filter(e=>!evCompleanno(e)).sort((a,b)=>a.inizio.localeCompare(b.inizio));
     if(!evs.length){toast('Nessun evento da esportare.');return}
     const base=`TesserACT_${comSan()}_Calendario_${ymd(new Date())}`,nome=base+'.'+(fmt==='ics'?'ics':'json'),mime=fmt==='ics'?'text/calendar':'application/json';
     const testo=fmt==='ics'?costruisciICS(evs):JSON.stringify({tesseract:'eventi',versione:1,eventi:evs.map(e=>({id:e.id,tipo:e.tipo,titolo:e.titolo,inizio:e.inizio,fine:e.fine,luogo:e.luogo,descrizione:e.descrizione,tuttoGiorno:!!e.tuttoGiorno,unita:e.unita,gruppi:e.gruppi}))},null,1);
@@ -4913,7 +4967,7 @@ async function importaPassati(){
       for(const x of sel){b.textContent=`Importazione ${n+ko+1}/${sel.length}…`;const {e,r}=cand[x.i];let o=Object.assign({},e,{tipo:x.t});
         if(x.t==='sabato'){const us=r.gruppi.flatMap(g=>g.unita);o.unita=us;o.gruppi=null;o.membri=us.flat()}else{o.gruppi=r.gruppi.map(g=>({unita:g.unita,resp:g.resp}));o.unita=null;o.membri=o.gruppi.flatMap(g=>g.unita).flat()}
         nr+=r.nonric.length;
-        try{if(G.stato==='google'){const pr=perG(o,true).extendedProperties.private;const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({extendedProperties:{private:pr}})});unisciEv([daG(j)])}
+        try{if(G.stato==='google'){const pr=perG(o,true).extendedProperties.private;pr.sim='';const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({extendedProperties:{private:pr}})});unisciEv([daG(j)])}
           else{const ex=S.eventi.find(v=>v.id===e.id);if(ex)Object.assign(ex,o)}n++}catch(er){ko++;if(er.sess){errore(er);break}}}
       chiudiHost();registra('calendario',`Preparazioni passate: ${n} eventi riconosciuti e registrati${ko?`, ${ko} non modificabili`:''}${nr?`; ${nr} righe di testo non riconosciute`:''}`);aggiornaIndicatore();rendiCal();rinfresca();
       toast(`Registrati ${n} eventi${ko?`; ${ko} non modificabili da questo account`:''}.`)})})}
@@ -6452,16 +6506,16 @@ function serieCal(){const se=S.serie,T=SER_TIPI(),oggi=ymd(new Date()),ds=se.b.m
   const a=new Date(ds[0].slice(0,7)+'-01T12:00:00'),z=ds[ds.length-1].slice(0,7),mesi=[];
   for(const d=new Date(a);ymd(d).slice(0,7)<=z||mesi.length<2;d.setMonth(d.getMonth()+1)){mesi.push(new Date(d));if(mesi.length>12)break}
   serCalCarica(mesi);
-  const evD=new Map();(S.eventi||[]).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e)});
+  const evD=new Map();(S.eventi||[]).filter(evVisibile).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e)});
   evD.forEach(l=>l.sort((x,y)=>String(x.inizio).localeCompare(String(y.inizio))));
-  const ora=e=>{const h=String(e.inizio||'').slice(11,16);return h&&h!=='00:00'?h+' ':''},tit=e=>String(e.titolo||'Evento');
+  const ora=e=>{const h=String(e.inizio||'').slice(11,16);return h&&h!=='00:00'?h+' ':''},tit=e=>evTitoloG(e.titolo||'Evento',e.sim);
   const idx=new Map(se.b.map((p,j)=>[p.data,j]).filter(x=>x[0])),fp=festPref();
   const mese=m=>{const y=m.getFullYear(),mo=m.getMonth(),primo=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
     let h=`<div class="scm"><h4>${MESI_IT[mo]} ${y}</h4><div class="scg">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat(primo)}`;
     for(let g=1;g<=nd;g++){const k=`${y}-${z2(mo+1)}-${z2(g)}`,j=idx.get(k),p=j!=null?se.b[j]:null,ev=evD.get(k)||null,pass=k<oggi;
-      const fs=festGiorno(k,fp),tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(fs?fs.righe:[]),...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
-      const ne=fs?1:2,lab=(fs?`<span class="sce scf">${esc(fs.nome)}</span>`:'')+(ev?ev.slice(0,ne).map(e=>`<span class="sce">${esc(tit(e))}</span>`).join('')+(ev.length>ne?`<span class="sce sce-n">+${ev.length-ne}</span>`:''):'');
-      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev?' cev':''}${fs&&fs.civ?' fciv':''}${fs?' fest':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
+      const fs=festGiorno(k,fp),cv=compGiornoVis(k),tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(fs?fs.righe:[]),...cv.map(x=>tit(x)+' · '+x.desc),...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
+      const ne=fs?1:2,vv=[...cv.map(x=>`<span class="sce scb${evCls(x)}"${evSty(x)}>${esc(tit(x))}</span>`),...(ev||[]).map(e=>`<span class="sce${evCls(e)}"${evSty(e)}>${esc(tit(e))}</span>`)],lab=(fs?`<span class="sce scf">${esc(fs.nome)}</span>`:'')+vv.slice(0,ne).join('')+(vv.length>ne?`<span class="sce sce-n">+${vv.length-ne}</span>`:'');
+      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev||cv.length?' cev':''}${fs&&fs.civ?' fciv':''}${fs?' fest':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
     return h+'</div></div>'};
   const nd=se.b.filter(p=>!p.data).length;
   const hint=se.sp&&se.b.includes(se.sp)?`<b>Sorteggio ${se.b.indexOf(se.sp)+1} selezionato</b>: tocca un giorno libero per spostarlo, oppure tocca di nuovo il sorteggio per deselezionarlo.`:(nd?`Tocca un giorno libero per dargli la data di un sorteggio ancora senza data (${nd}); `:'Tocca un giorno libero per aggiungere un sorteggio; ')+'il tipo segue il giorno dell\'incontro. Tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo. Fermati su un giorno per leggere gli eventi.';
@@ -6656,6 +6710,158 @@ function festAggImp(){const p=festPref(),a=$('#i-fciv'),b=$('#i-fcri');if(a)a.ch
 function festCambia(){const a=$('#i-fciv'),b=$('#i-fcri');LS.s('festivita',{civ:!!(a&&a.checked),cri:!!(b&&b.checked)});try{rendiCal()}catch(e){}try{if(serAttiva()&&S.serie&&S.serie.fase==='prog')serieRendi()}catch(e){}}
 {const a=$('#i-fciv'),b=$('#i-fcri');festAggImp();if(a)a.addEventListener('change',festCambia);if(b)b.addEventListener('change',festCambia)}
 Object.assign(window.__tesseract,{festivita,festGiorno,festPasqua,festPref});
+/* ================= Colori e simboli degli eventi (v0.67.6) =================
+   Ogni evento pubblicato da Tesseract porta il colore del suo tipo (uno degli 11 colori per evento di Google, `colorId`)
+   e un simbolo Unicode all'inizio del titolo. Valori per tipo nel file dati (`S.impost.calStile`), solo le differenze
+   dai predefiniti (null = predefinito; 'nessuno' = nessun simbolo); fusione a tre vie per voce con `mergeVal`.
+   Per il singolo evento: `cs` (colore scelto, '' = predefinito del tipo) e `ss` (simbolo scelto, '' = predefinito,
+   'nessuno' = nessuno), nelle proprietà nascoste dell'evento insieme a `sim`, il simbolo scritto nel titolo, che si toglie
+   alla lettura (`daG`): il simbolo non serve mai a riconoscere un evento.
+   Solo dichiarazioni function e var: il modulo è caricato dopo `30-finale`. */
+function evColL(){return [['1','Lavanda','#7986cb'],['2','Salvia','#33b679'],['3','Uva','#8e24aa'],['4','Fenicottero','#e67c73'],['5','Banana','#f6bf26'],['6','Mandarino','#f4511e'],
+  ['7','Pavone','#039be5'],['8','Grafite','#616161'],['9','Mirtillo','#3f51b5'],['10','Basilico','#0b8043'],['11','Pomodoro','#d50000']]}
+function evSimL(){return [
+  ['Parola, preghiera e liturgia',[['\u{1F4D6}','Libro aperto'],['\u{1F4DA}','Libri'],['✝️','Croce'],['⛪','Chiesa'],['\u{1F35E}','Pane'],['\u{1F56F}️','Candela'],['\u{1F54A}️','Colomba'],['\u{1F64F}','Mani giunte'],['\u{1F514}','Campana'],['\u{1F41F}','Pesce']]],
+  ['Riunioni e comunità',[['\u{1F465}','Gruppo'],['\u{1F91D}','Stretta di mano'],['\u{1F4AC}','Fumetto'],['\u{1F4CB}','Appunti'],['\u{1F3E0}','Casa']]],
+  ['Evangelizzazione e missione',[['\u{1F4E3}','Megafono'],['\u{1F30D}','Globo'],['\u{1F331}','Germoglio'],['\u{1F463}','Impronte']]],
+  ['Festa',[['\u{1F382}','Torta'],['\u{1F388}','Palloncino'],['\u{1F389}','Coriandoli'],['⭐','Stella'],['✨','Scintille'],['\u{1F372}','Pentola'],['\u{1F3B5}','Nota musicale']]],
+  ['Servizio e organizzazione',[['\u{1F4E6}','Pacco'],['\u{1F4C5}','Calendario']]]]}
+function evTipiL(){return [['sabato','Gruppo unico'],['martedi','Distribuzione'],['compleanno','Compleanni dei fratelli'],['compfiglio','Compleanni dei figli'],['altro','Eventi creati a mano']]}
+/* Predefiniti provvisori: si rivedono in una revisione minore. */
+function evStile0(){return {sabato:{c:'11',s:'\u{1F465}'},martedi:{c:'9',s:'\u{1F4E6}'},compleanno:{c:'5',s:'\u{1F382}'},compfiglio:{c:'6',s:'\u{1F388}'},altro:{c:'8',s:'\u{1F4C5}'}}}
+function evColore(c){return evColL().find(x=>x[0]===String(c))||null}
+function evColHex(c){const x=evColore(c);return x?x[2]:''}
+function evSimNome(s){if(!s)return 'Nessun simbolo';for(const g of evSimL())for(const x of g[1])if(x[0]===s)return x[1];return 'Simbolo scelto'}
+function evLungSim(s){s=String(s||'');try{return [...new Intl.Segmenter('it',{granularity:'grapheme'}).segment(s)].length}catch(e){return Array.from(s).length}}
+/* Simbolo valido: da 1 a 2 caratteri visibili (al più 8 punti di codice), senza spazi né a capo. */
+function evSimValido(s){s=String(s==null?'':s).trim();return !!s&&!/\s/.test(s)&&Array.from(s).length<=8&&evLungSim(s)<=2}
+function evTipoStile(t){return evStile0()[t]?t:'altro'}
+function normCalStile(o){const r={};if(!o||typeof o!=='object')return r;
+  evTipiL().forEach(([t])=>{const v=o[t];if(!v||typeof v!=='object')return;const c=v.c!=null&&evColore(v.c)?String(v.c):null,s=v.s==='nessuno'?'nessuno':(v.s!=null&&evSimValido(v.s)?String(v.s).trim():null);r[t]={c,s}});return r}
+/* Colore e simbolo in vigore per un tipo ({c, s}; s '' = nessuno). */
+function tipoStile(t){t=evTipoStile(t);const d=evStile0()[t],v=((S.impost&&S.impost.calStile)||{})[t]||{};return {c:v.c||d.c,s:v.s==='nessuno'?'':(v.s||d.s)}}
+/* Colore e simbolo in vigore per un evento di Tesseract, tenendo conto della scelta fatta per l'evento. */
+function evStileCalc(o){const d=tipoStile(o.tipo),cs=o.cs&&evColore(o.cs)?String(o.cs):'',ss=o.ss||'';return {c:cs||d.c,s:ss==='nessuno'?'':(ss&&evSimValido(ss)?ss:d.s)}}
+function evTitoloG(titolo,s){return (s?s+' ':'')+String(titolo||'')}
+/* Evento in memoria (senza Google): colore e simbolo calcolati come su Google. */
+function evStileLocale(e){const st=evStileCalc(e);e.app=true;e.colorId=st.c;e.sim=st.s;e.cs=e.cs||'';e.ss=e.ss||'';return e}
+/* Vista: classe, stile e titolo con il simbolo. */
+function evCls(e){const c=e&&e.colorId;return c&&evColore(c)?' ecol'+(c==='5'?' ecl':''):''}
+function evSty(e){const h=e&&e.colorId?evColHex(e.colorId):'';return h?` style="--ec:${h}"`:''}
+function evTit(e){return evTitoloG(e.titolo,e.sim)}
+
+/* ---- Selettore di colore e simbolo ---- */
+function stileBott(st,pred){const h=st.c?evColHex(st.c):'';
+  return `<i class="stsw"${h?` style="background:${h}"`:''}></i><span class="stsi">${st.s?esc(st.s):'–'}</span><span class="stnm">${esc(st.c?evColore(st.c)[1]:'Colore del calendario')}${pred?' · predefinito':''}</span>`}
+/* cur: {c, s} scelti ('' = predefinito, per l'evento); o.evento: con le voci «Predefinito del tipo»; o.pred: valori del predefinito. */
+function apriStilePick(anchor,cur,o,cb){o=o||{};let c=cur.c||'',s=cur.s||'';
+  const draw=()=>{const pc=o.pred?o.pred.c:'',ps=o.pred?o.pred.s:'';
+    const sw=evColL().map(([id,n,h])=>`<button type="button" class="stc${c===id||(!c&&!o.evento&&pc===id)?' on':''}" data-c="${id}" style="background:${h}" title="${esc(n)}" aria-label="${esc(n)}"></button>`).join('');
+    const gr=evSimL().map(([t,l])=>`<div class="stp-g">${esc(t)}</div><div class="stp-s">${l.map(([x,n])=>`<button type="button" class="sts${s===x?' on':''}" data-s="${esc(x)}" title="${esc(n)}" aria-label="${esc(n)}">${x}</button>`).join('')}</div>`).join('');
+    return `<div class="stp-t">Colore</div><div class="stp-c">${o.evento?`<button type="button" class="stpd${!c?' on':''}" data-c="" title="Colore del tipo: ${esc(pc?evColore(pc)[1]:'')}"><i class="stsw" style="background:${evColHex(pc)}"></i>Predefinito del tipo</button>`:''}${sw}</div>
+      <div class="stp-t">Simbolo</div><div class="stp-s stp-x">${o.evento?`<button type="button" class="stpd${!s?' on':''}" data-s="" title="Simbolo del tipo: ${esc(evSimNome(ps))}">${ps?esc(ps)+' ':''}Predefinito del tipo</button>`:''}<button type="button" class="stpd${s==='nessuno'?' on':''}" data-s="nessuno">Nessun simbolo</button></div>${gr}
+      <div class="stp-l"><input type="text" id="stp-lib" maxlength="8" placeholder="Altro simbolo" aria-label="Altro simbolo, al massimo due caratteri" value="${s&&s!=='nessuno'&&evSimNome(s)==='Simbolo scelto'?esc(s):''}"><button type="button" class="btn sm" data-lib="1">Usa</button></div>
+      ${o.ripristina?'<button type="button" class="btn sm stp-r" data-rip="1">Ripristina i predefiniti</button>':''}`};
+  const pop=nuovoPop(draw(),anchor,'stp');pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Colore e simbolo');
+  const ridisegna=()=>{const t=pop.scrollTop;pop.innerHTML=draw();pop.scrollTop=t;posiziona(pop,anchor)};
+  const ridisegnaF=()=>{const a=document.activeElement,sel=a&&pop.contains(a)?(a.dataset.c!=null?`[data-c="${a.dataset.c}"]`:a.dataset.s!=null?`[data-s="${CSS.escape(a.dataset.s)}"]`:null):null;ridisegna();const f=sel&&$(sel,pop);if(f)f.focus()};
+  /* Esc chiude solo il selettore, anche quando il fuoco è uscito dal riquadro (ad esempio dopo un clic che lo ridisegna). */
+  const kd=ev=>{if(!pop.isConnected){document.removeEventListener('keydown',kd,true);return}
+    if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();chiudiPop();document.removeEventListener('keydown',kd,true);if(anchor.isConnected)anchor.focus()}
+    else if(ev.key==='Enter'&&ev.target.id==='stp-lib'){ev.preventDefault();$('[data-lib]',pop).click()}};
+  document.addEventListener('keydown',kd,true);
+  pop.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.rip){c='';s='';cb('','',true);chiudiPop();return}
+    if(b.dataset.lib){const v=$('#stp-lib',pop).value.trim();if(!evSimValido(v)){toast('Il simbolo deve avere uno o due caratteri, senza spazi.');return}s=v;cb(c,s);ridisegnaF();return}
+    if(b.dataset.c!=null){c=b.dataset.c;cb(c,s);ridisegnaF();return}
+    if(b.dataset.s!=null){s=b.dataset.s;cb(c,s);ridisegnaF()}});
+  const f=$('.on',pop)||$('button',pop);if(f)f.focus();return pop}
+
+/* ---- Impostazioni: colori e simboli per tipo ---- */
+function stileAggImp(){const w=$('#i-stili');if(!w)return;const cs=(S.impost&&S.impost.calStile)||{};
+  w.innerHTML=evTipiL().map(([t,n])=>{const v=cs[t]||{},pred=!v.c&&!v.s;return `<div class="strow"><span>${esc(n)}</span><button type="button" class="btn sm stb" data-st="${t}" aria-haspopup="dialog" aria-label="${esc(n)}: colore e simbolo">${stileBott(tipoStile(t),pred)}</button></div>`}).join('')}
+function stileTipoCambia(t,c,s,rip){if(!S.impost.calStile||typeof S.impost.calStile!=='object')S.impost.calStile={};const d=evStile0()[t];
+  const nc=rip||!c||c===d.c?null:c,ns=rip||!s||s===d.s?null:s;S.impost.calStile[t]={c:nc,s:ns};salvaImp();stileAggImp();try{rendiCal()}catch(e){}
+  try{if(serAttiva()&&S.serie&&S.serie.fase==='prog')serieRendi()}catch(e){}}
+{const w=$('#i-stili');if(w)w.addEventListener('click',ev=>{const b=ev.target.closest('[data-st]');if(!b)return;const t=b.dataset.st,v=((S.impost.calStile||{})[t])||{};
+  apriStilePick(b,{c:v.c||evStile0()[t].c,s:v.s||evStile0()[t].s},{ripristina:true},(c,s,rip)=>stileTipoCambia(t,c,s,rip))})}
+
+/* ---- «Applica agli eventi già pubblicati…»: colore e titolo degli eventi di Tesseract dall'inizio dell'anno ---- */
+function stileDifferenze(l){return l.filter(e=>e.app).map(e=>{const st=evStileCalc(e);return (st.c!==(e.colorId||'')||st.s!==(e.sim||''))?{e,st}:null}).filter(Boolean)}
+async function stileApplica(){const btn=$('#i-stapp');const a=new Date(new Date().getFullYear(),0,1),b=new Date();b.setFullYear(b.getFullYear()+2);const gg=G.stato==='google';
+  let l;if(btn)btn.disabled=true;
+  try{l=gg?await calLista(a,b,true):S.eventi.filter(e=>e.app&&new Date(e.inizio)>=a)}catch(e){if(btn)btn.disabled=false;errore(e);return}
+  if(btn)btn.disabled=false;
+  const d=stileDifferenze(l);if(!d.length){toast('Gli eventi già pubblicati hanno già i colori e i simboli in vigore.');return}
+  const per=new Map();d.forEach(x=>{const t=evTipoStile(x.e.tipo);per.set(t,(per.get(t)||0)+1)});
+  const righe=evTipiL().filter(([t])=>per.has(t)).map(([t,n])=>`<span style="display:block">${esc(n)}: <b>${per.get(t)}</b></span>`).join('');
+  const ok=await conferma('Applicare colori e simboli?',`Dall'inizio del ${a.getFullYear()} cambiano ${d.length===1?'1 evento':d.length+' eventi'} di Tesseract${gg?' in Google Calendar':''}: si riscrivono solo il colore e il simbolo all'inizio del titolo. Gli eventi con un colore o un simbolo scelto per il singolo evento conservano la scelta.<span style="display:block;margin-top:.6rem">${righe}</span>`,'Applica');
+  if(!ok)return;
+  let n=0,ko=0,sess=null;
+  for(let i=0;i<d.length;i++){const {e,st}=d[i];if(btn)btn.textContent=`Aggiornamento ${i+1} di ${d.length}…`;
+    if(!gg){const x=S.eventi.find(v=>v.id===e.id)||e;x.colorId=st.c;x.sim=st.s;n++;continue}
+    let fatto=false;for(let t=0;t<3&&!fatto;t++){try{const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({summary:evTitoloG(e.titolo,st.s),colorId:st.c,extendedProperties:{private:{sim:st.s}}})});unisciEv([daG(j)]);fatto=true;n++}
+      catch(er){if(er&&er.sess){sess=er;break}if(er&&er.status===429&&t<2)await attendi(1200*(t+1));else{ko++;break}}}
+    if(sess)break}
+  if(btn)btn.textContent='Applica agli eventi già pubblicati…';
+  registra('calendario',`Colori e simboli applicati a ${n} eventi già pubblicati`+(ko?` (${ko} non aggiornati)`:''));
+  try{rendiCal()}catch(e){}
+  if(sess){errore(sess);return}
+  toast(ko?`Aggiornati ${n} eventi; ${ko} non aggiornati.`:(n===1?'1 evento aggiornato.':`${n} eventi aggiornati.`))}
+{const b=$('#i-stapp');if(b)b.addEventListener('click',stileApplica)}
+stileAggImp();
+Object.assign(window.__tesseract,{datiFile,salvaEvento,evStile0,evSimL,evColL,tipoStile,evStileCalc,normCalStile,evSimValido,stileDifferenze,stileTipoCambia,stileApplica,perG,daG});
+/* ================= Compleanni nel calendario (v0.67.6) =================
+   Compleanni dei fratelli attivi e dei figli delle famiglie attive, calcolati sul dispositivo dall'Elenco (`compDati`),
+   mostrati nella scheda Calendario e nel calendario della serie con colore e simbolo del tipo. Preferenza del dispositivo
+   (`LS` `compleanniVista`): fratelli sì, figli no. Gli eventi di compleanno pubblicati (tipo 'compleanno'/'compfiglio',
+   chiave `ck`) sostituiscono quelli calcolati dello stesso anno e seguono la stessa preferenza.
+   Solo dichiarazioni function e var: il modulo è caricato dopo `30-finale`. */
+var CV_CACHE=null;
+function compPrefVista(){const p=LS.g('compleanniVista',null)||{};return {fr:p.fr!==false,fi:p.fi===true}}
+/* Opzioni della comunità (file dati, v0.67.7): pubblicazione, età, figli. */
+function compOpz(){const o=(S.impost&&S.impost.comp)||{};return {pub:o.pub===true,eta:o.eta!==false,figli:o.figli===true}}
+function evCompleanno(e){return !!e&&(e.tipo==='compleanno'||e.tipo==='compfiglio')}
+function evVisibile(e){if(!evCompleanno(e))return true;const p=compPrefVista();return e.tipo==='compleanno'?p.fr:p.fi}
+function compHash(s){let h=0x811c9dc5;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(32)}
+/* Data del compleanno nell'anno y (29 febbraio → 28 negli anni non bisestili). */
+function compData(d,y){let dt=new Date(y,d.m-1,d.g,12);if(dt.getMonth()!==d.m-1)dt=new Date(y,d.m-1,d.g-1,12);return ymd(dt)}
+/* Persone con compleanno noto: fratelli attivi e figli (un solo elemento per figlio anche con due genitori nell'elenco). */
+function compPersone(){const l=[],fig=new Map();
+  compDati().forEach(e=>{if(!e.d)return;
+    if(e.t==='f'){l.push({t:'f',ck:'f'+e.p.id,pid:e.p.id,nome:String(e.nome||'').trim(),cog:String(e.cog||'').trim(),d:e.d});return}
+    const nome=String(e.nome||'').trim(),cog=String(e.cog||'').trim(),k=norm(cog+' '+nome)+'|'+e.d.m+'-'+e.d.g,gs=String(e.genit||'').split(' e ').map(x=>x.trim()).filter(Boolean);
+    if(fig.has(k)){const x=fig.get(k);gs.forEach(g=>{if(!x.gen.includes(g))x.gen.push(g)});if(!x.d.a&&e.d.a)x.d=e.d;return}
+    const x={t:'c',ck:'c'+compHash(k),nome,cog,d:e.d,gen:gs};fig.set(k,x);l.push(x)});
+  /* Titolo abbreviato «Paola R.»; cognome intero se l'abbreviazione coincide con quella di un altro. */
+  const ab=x=>norm(x.nome)+'|'+norm(x.cog).charAt(0),n=new Map();l.forEach(x=>n.set(ab(x),(n.get(ab(x))||0)+1));
+  l.forEach(x=>{x.breve=x.nome+(x.cog?' '+(n.get(ab(x))>1?x.cog:x.cog.charAt(0).toUpperCase()+'.'):'')});return l}
+/* Voce di compleanno per l'anno y: titolo, descrizione (testo semplice), giorno, tipo. */
+function compVoce(x,y,opz){opz=opz||compOpz();const eta=opz.eta&&x.d.a?y-x.d.a:null,et=eta!=null&&eta>=0?` (${eta} ${eta===1?'anno':'anni'})`:'';
+  const gen=x.t==='c'&&x.gen.length?' di '+x.gen.join(' e '):'';
+  return {tipo:x.t==='f'?'compleanno':'compfiglio',ck:x.ck,pid:x.pid,k:compData(x.d,y),titolo:'Compleanno '+x.breve,desc:`${x.nome} ${x.cog}`.trim()+gen+et}}
+/* Mappa giorno → voci dell'anno y (con cache sui dati dell'elenco). */
+function compAnno(y){const opz=compOpz(),chiave=(typeof DH!=='undefined'?DH.cur:'')+'|'+S.persone.length+'|'+opz.eta;
+  if(!CV_CACHE||CV_CACHE.ref!==chiave){CV_CACHE={ref:chiave,anni:new Map(),pers:compPersone()}}
+  if(CV_CACHE.anni.has(y))return CV_CACHE.anni.get(y);const M=new Map();
+  CV_CACHE.pers.forEach(x=>{const v=compVoce(x,y,opz);if(!M.has(v.k))M.set(v.k,[]);M.get(v.k).push(v)});
+  M.forEach(l=>l.sort((a,b)=>(a.tipo==='compfiglio')-(b.tipo==='compfiglio')||a.titolo.localeCompare(b.titolo,'it')));CV_CACHE.anni.set(y,M);return M}
+/* Compleanni calcolati da mostrare nel giorno k, secondo la preferenza, esclusi quelli già pubblicati come eventi. */
+function compGiornoVis(k){const p=compPrefVista();if(!p.fr&&!p.fi)return [];k=String(k).slice(0,10);const y=+k.slice(0,4);
+  const l=(compAnno(y).get(k)||[]).filter(v=>v.tipo==='compleanno'?p.fr:p.fi);if(!l.length)return [];
+  const pub=new Set(S.eventi.filter(evCompleanno).map(e=>e.ck+'|'+String(e.inizio).slice(0,4)));
+  return l.filter(v=>!pub.has(v.ck+'|'+y)).map(v=>{const st=tipoStile(v.tipo);return Object.assign({},v,{colorId:st.c,sim:st.s})})}
+/* Un evento di compleanno pubblicato si apre in sola lettura: è gestito da Tesseract. */
+function apriCompleannoEv(e){const p=String(e.ck||'').charAt(0)==='f'?S.byId.get(+String(e.ck).slice(1)):null;
+  modale(`<h2>${esc(evTit(e))}</h2><p style="margin:.4rem 0;line-height:1.5"><b>${esc(dataIt(e.inizio))}</b></p><p style="margin:.4rem 0 1rem;line-height:1.5;white-space:pre-line">${esc(e.descrizione||'')}</p>
+    <div class="note">${ic('info','s')}<span>Evento gestito da Tesseract: si aggiorna dai dati dell'Elenco con «Verifica e aggiorna…» nelle Impostazioni, riquadro «Calendario della comunità».</span></div>
+    <div class="row" style="justify-content:flex-end;margin-top:1rem">${p?'<button class="btn" id="ce-sch" type="button">Apri la scheda</button>':''}<button class="btn pri" data-x="1" type="button">Chiudi</button></div>`,h=>{
+    const b=$('#ce-sch',h);if(b)b.addEventListener('click',()=>{chiudiHost();mostra('fratelli');S.selId=p.id;rendiFratelli();rendiDettaglio()})})}
+/* Impostazioni: «Calendario: cosa mostrare» */
+function compAggImp(){const p=compPrefVista(),a=$('#i-cfr'),b=$('#i-cfi');if(a)a.checked=p.fr;if(b)b.checked=p.fi}
+function compCambiaVista(){const a=$('#i-cfr'),b=$('#i-cfi');LS.s('compleanniVista',{fr:!!(a&&a.checked),fi:!!(b&&b.checked)});try{rendiCal()}catch(e){}try{if(serAttiva()&&S.serie&&S.serie.fase==='prog')serieRendi()}catch(e){}}
+{const a=$('#i-cfr'),b=$('#i-cfi');compAggImp();if(a)a.addEventListener('change',compCambiaVista);if(b)b.addEventListener('change',compCambiaVista)}
+Object.assign(window.__tesseract,{compPersone,compVoce,compAnno,compGiornoVis,compPrefVista,compOpz,evVisibile,evCompleanno,compData});
 })();
 </script>
 </body>

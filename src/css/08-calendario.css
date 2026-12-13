@@ -75,3 +75,11 @@
 .agenda .it.fest{border-left-color:var(--oro);background:transparent;border-style:dashed}
 .agenda .it.fest.fciv{border-left-color:#d0463b}
 .agenda .it.fest b{font-weight:600;font-style:italic}
+/* v0.67.6: colore dell'evento (colorId di Google) e compleanni calcolati */
+.evc.ecol{background:var(--ec)}
+.evc.ecol.ecl{color:#2b2400}
+.cal.selm .evc.ecol.ecl::before{border-color:#2b2400}
+.agenda .it.ecol{border-left-color:var(--ec)}
+.evc.cvirt{cursor:default;opacity:.92}
+.agenda .it.cvirt{cursor:default;background:transparent;border-style:dashed;border-left-style:solid}
+.agenda .it.cvirt .h{font-weight:600;font-size:.78rem;color:var(--mut)}

@@ -302,20 +302,29 @@
   <div class="impgrid">
     <div class="card" id="i-account"></div>
     <div class="card" id="i-file"></div>
-    <div class="card"><h2>Calendario Google</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati.</div>
+    <div class="card" id="i-calcom"><h2>Calendario della comunità</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Vale per tutti: si salva nel file dati. Colore e simbolo si scrivono su ogni evento pubblicato da Tesseract, così l'aspetto non dipende dal colore del calendario in Google; il simbolo compare all'inizio del titolo.</div>
+      <div class="lbl" style="margin:.2rem 0 .3rem">Colore e simbolo per tipo di evento</div>
+      <div id="i-stili"></div>
+      <div class="row" style="margin:.5rem 0 .9rem"><button class="btn" id="i-stapp" type="button" title="Riscrive colore e simbolo degli eventi di Tesseract dall'inizio dell'anno, dopo un riepilogo">Applica agli eventi già pubblicati…</button></div>
       <div class="lbl" style="margin:.2rem 0 .3rem">Formato del testo nella descrizione degli eventi</div>
       <div class="seg" id="i-fmt" role="group" aria-label="Formato della descrizione"><button data-v="esteso" type="button">Nomi a capo</button><button data-v="compatto" type="button">Nomi in linea</button></div>
       <small class="mut" id="i-fmt-d" style="display:block;margin:.4rem 0 .8rem;font-size:.78rem;line-height:1.45"></small>
+      <div id="i-comp"></div>
+    </div>
+    <div class="card"><h2>Calendario: cosa mostrare</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Preferenza di questo dispositivo, per la scheda Calendario e il calendario della serie. Festività e compleanni sono calcolati qui, dai dati dell'Elenco: non entrano in Google Calendar per questa scelta.</div>
+      <label class="tg"><input type="checkbox" id="i-fciv" checked><span>Festività civili italiane<small>Capodanno, Epifania, Pasqua e Lunedì dell'Angelo, Festa della Liberazione, Festa dei Lavoratori, Festa della Repubblica, Ferragosto, San Francesco d'Assisi (dal 2026), Ognissanti, Immacolata Concezione, Natale, Santo Stefano. Il numero del giorno è in rosso.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-fcri" checked><span>Festività cristiane<small>Calendario liturgico cattolico in uso in Italia: tempi forti (Ceneri, Settimana santa, domeniche di Avvento), Pasqua e feste mobili (Ascensione e Corpus Domini la domenica, Pentecoste, Trinità), solennità e feste del Signore, della Vergine Maria e dei santi patroni d'Italia.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-cfr" checked><span>Compleanni dei fratelli<small>Fratelli attivi con la data di nascita nella scheda.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-cfi"><span>Compleanni dei figli<small>Figli delle famiglie attive con la data scritta accanto al nome.</small></span></label>
+    </div>
+    <div class="card"><h2>Esportazione e importazione</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati. I compleanni non si esportano.</div>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
       <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
       <input type="file" id="x-file" accept=".ics,.json,text/calendar,application/json" hidden>
-    </div>
-    <div class="card"><h2>Festività</h2>
-      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Mostrate nella scheda Calendario e nel calendario della serie. Sono calcolate su questo dispositivo per ogni anno, Pasqua e feste mobili comprese: non si scarica nulla e non entrano nel file dati né in Google Calendar.</div>
-      <label class="tg"><input type="checkbox" id="i-fciv" checked><span>Festività civili italiane<small>Capodanno, Epifania, Pasqua e Lunedì dell'Angelo, Festa della Liberazione, Festa dei Lavoratori, Festa della Repubblica, Ferragosto, San Francesco d'Assisi (dal 2026), Ognissanti, Immacolata Concezione, Natale, Santo Stefano. Il numero del giorno è in rosso.</small></span></label>
-      <label class="tg"><input type="checkbox" id="i-fcri" checked><span>Festività cristiane<small>Calendario liturgico cattolico in uso in Italia: tempi forti (Ceneri, Settimana santa, domeniche di Avvento), Pasqua e feste mobili (Ascensione e Corpus Domini la domenica, Pentecoste, Trinità), solennità e feste del Signore, della Vergine Maria e dei santi patroni d'Italia.</small></span></label>
     </div>
     <div class="card"><h2>Aspetto</h2>
       <div class="fld"><label for="i-tema">Tema</label><select id="i-tema"></select></div>

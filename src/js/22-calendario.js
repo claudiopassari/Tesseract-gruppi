@@ -17,23 +17,23 @@ function rendiCal(){
     const p1=new Date(d.getFullYear(),d.getMonth(),1),off=(p1.getDay()+6)%7,st=new Date(p1);st.setDate(1-off);
     const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
     for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
-      const ev=S.eventi.filter(e=>{const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
-      const fs=festGiorno(k);
-      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
+      const ev=S.eventi.filter(e=>{if(!evVisibile(e))return false;const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+      const fs=festGiorno(k),cv=compGiornoVis(k),it=[...ev.map(e=>`<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(evTit(e))}</button>`),...cv.map(x=>`<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`)];
+      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${it.slice(0,3).join('')}${it.length>3?`<div class="more">+${it.length-3} altri</div>`:''}</div>`}
     corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
   }else{
     const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
-    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
+    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
     const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
-    {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if(festGiorno(k,fp)&&!g.has(k))g.set(k,[])}}
+    {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if((festGiorno(k,fp)||compGiornoVis(k).length)&&!g.has(k))g.set(k,[])}}
     const gs=[...g].sort((x,y)=>x[0].localeCompare(y[0]));
-    corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${l.map(e=>`<div class="it ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
+    corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${compGiornoVis(k).map(x=>`<div class="it cvirt ${x.tipo}${evCls(x)}"${evSty(x)}><span class="h">compleanno</span><div><b>${esc(evTit(x))}</b><small>${esc(x.desc)}</small></div></div>`).join('')}${l.map(e=>`<div class="it ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(evTit(e))}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
   }
   calSelBar();requestAnimationFrame(updSB);caricaVista();
 }
 function calVisibili(){const d=S.cal.mese;
-  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>e.inizio.slice(0,7)===m)}
-  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b})}
+  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>evVisibile(e)&&e.inizio.slice(0,7)===m)}
+  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b})}
 function calSelBar(){const s=S.cal.sel,b=$('#c-sel');b.classList.toggle('on',!!s);b.setAttribute('aria-pressed',s?'true':'false');b.textContent=s?'Fine selezione':'Seleziona';
   const bar=$('#c-selbar');bar.hidden=!s;if(!s)return;const n=s.size;
   $('#c-seln').textContent=n===0?'Nessun evento selezionato':n===1?'1 evento selezionato':`${n} eventi selezionati`;
@@ -99,6 +99,7 @@ function pubblicaDaBoard(m){
 function apriEvento(id,def,agg){
   chiudiPop();
   let e=id?S.eventi.find(x=>x.id===id):null;const nuovo=!e;
+  if(e&&evCompleanno(e)){apriCompleannoEv(e);return}
   const st=(agg&&agg.struttura)||(def&&def.struttura)||(e&&(e.unita?{unita:e.unita}:e.gruppi?{gruppi:e.gruppi}:null))||null;
   const tipo=e?e.tipo:def.tipo;
   const val={titolo:e?e.titolo:def.titolo,data:e?giorniEv(e)[0]:def.data,data2:e?giorniEv(e)[1]:def.data,ini:e?e.inizio.slice(11,16):(def.ora||'21:00'),fin:e?e.fine.slice(11,16):(()=>{const [h,mi]=(def.ora||'21:00').split(':').map(Number);return `${z2((h+2)%24)}:${z2(mi)}`})(),luogo:e?e.luogo:(S.luoghi[0]?S.luoghi[0].nome+', '+S.luoghi[0].ind:''),desc:e?e.descrizione:''};
@@ -109,6 +110,7 @@ function apriEvento(id,def,agg){
     ${st?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>${tipo==='sabato'?'Gruppo unico':'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>`:''}
     ${e&&e.tuttoGiorno?`<div class="note" style="margin-bottom:.9rem">${ic('info','s')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>`:''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
+    <div class="fld"><label for="ev-stile">Colore e simbolo</label><div><button type="button" class="btn sm stb" id="ev-stile" aria-haspopup="dialog" title="Colore dell'evento in Google Calendar e simbolo all'inizio del titolo"></button></div></div>
     <div class="fld"><label>${tipo==='altro'?'Data o intervallo di date':'Data'}</label>${dpHtml('ev-data',val.data,val.data2,{single:tipo!=='altro',idEnd:'ev-data2',label:'Data dell\'evento'})}</div>
     <div class="inl"><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList?' selected':''}>Altro luogo…</option></select></div>
@@ -121,6 +123,9 @@ function apriEvento(id,def,agg){
   </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
   const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
+  let cs=e?(e.app?e.cs||'':(e.colorId&&evColore(e.colorId)?e.colorId:'')):'',ss=e&&e.app?e.ss||'':'';
+  {const bs=$('#ev-stile'),aggS=()=>{bs.innerHTML=stileBott(evStileCalc({tipo,cs,ss}),!cs&&!ss)};aggS();
+    bs.addEventListener('click',()=>apriStilePick(bs,{c:cs,s:ss},{evento:true,pred:tipoStile(tipo)},(c,x)=>{cs=c;ss=x;aggS()}))}
   let cf=S.impost.descFmt||'esteso';const fm=$('#ev-fmt');
   if(fm){const aggF=()=>$$('#ev-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===cf));aggF();
     fm.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const cur=$('#ev-desc').value,gen=testoStruttura(Object.assign({tipo},st),cf);if(b.dataset.v===cf&&cur===gen)return;
@@ -131,7 +136,7 @@ function apriEvento(id,def,agg){
   $('#ev-ok').addEventListener('click',async()=>{
     const luogo=$('#ev-luogo').value==='__alt'?$('#ev-alt').value.trim():$('#ev-luogo').value;
     const data=$('#ev-data').value,data2=($('#ev-data2')&&$('#ev-data2').value)||data;if(!data){toast('Indicare la data.');return}if(data2<data){toast('La data finale precede quella iniziale.');return}
-    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'||tipo==='martedi'?incTipoNome(tipo):'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value};
+    const o={tipo,titolo:$('#ev-tit').value.trim()||(tipo==='sabato'||tipo==='martedi'?incTipoNome(tipo):'Evento'),inizio:data+'T'+($('#ev-ini').value||'21:00'),fine:data2+'T'+($('#ev-fin').value||'23:00'),luogo,descrizione:$('#ev-desc').value,cs,ss};
     if(st){if(st.unita){o.unita=st.unita;o.membri=st.unita.flat()}else{o.gruppi=st.gruppi;o.membri=st.gruppi.flatMap(g=>g.unita).flat()}}else o.membri=e?e.membri:[];
     const btn=$('#ev-ok'),mk=$('#ev-marca'),marca=!!(mk&&mk.checked);btn.disabled=true;
     const x=await pubblicaLista([{o,e}],marca,{prog:()=>{btn.textContent='Salvataggio…'}});

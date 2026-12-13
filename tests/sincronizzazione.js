@@ -44,7 +44,7 @@ esegui(c, async browser => {
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
     return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
+      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {} }, registro: S.registro, serie: window.__tesseract.serieFile() })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m0')) === false, 'prima integrazione: nessun cambiamento');
@@ -224,6 +224,21 @@ esegui(c, async browser => {
   remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('s10'));
   remoto = JSON.parse(JSON.stringify(remoto)); remoto.serie = null;
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('s11')) === true && await page.evaluate(() => window.__tesseract.S.serie === null), 'serie pubblicata altrove: tolta anche qui');
+  // v0.67.6: colori e simboli per tipo (impost.calStile), fusione per voce.
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('k0'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.calStile = Object.assign({}, remoto.impost.calStile, { sabato: { c: '3', s: null } });
+  await page.evaluate(() => { const { S } = window.__tesseract; S.impost.calStile = Object.assign({}, S.impost.calStile, { martedi: { c: null, s: 'nessuno' } }); });
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('k1')) === true, 'colori: modifiche su tipi diversi, integrazione con cambiamenti');
+  ok(await page.evaluate(() => { const t = window.__tesseract; return t.tipoStile('sabato').c === '3' && t.tipoStile('martedi').s === '' && t.datiFile().impost.calStile.martedi.s === 'nessuno'; }), 'colori: colore remoto del Gruppo unico e simbolo locale della Distribuzione sommati');
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('k2'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.calStile.sabato = { c: '4', s: null };
+  await page.evaluate(() => { window.__tesseract.S.impost.calStile.sabato = { c: '6', s: null }; });
+  await page.evaluate(() => window.__tesseract.integraRemoto('k3'));
+  ok(await page.evaluate(() => window.__tesseract.tipoStile('sabato').c === '6'), 'colori: stessa voce cambiata da entrambi, prevale la modifica locale');
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('k4'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.calStile.sabato = { c: null, s: null };
+  await page.evaluate(() => window.__tesseract.integraRemoto('k5'));
+  ok(await page.evaluate(() => window.__tesseract.tipoStile('sabato').c === '11'), 'colori: ripristino del predefinito fatto altrove accolto');
   ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

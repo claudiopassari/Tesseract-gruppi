@@ -9,18 +9,22 @@ function daG(ev){
   if(ev.status==='cancelled'||!ev.start)return null;
   const pr=(ev.extendedProperties&&ev.extendedProperties.private)||{},tg=!!ev.start.date;
   const inizio=tg?ev.start.date+'T00:00':dtLocale(ev.start.dateTime),fine=ev.end?(tg?ev.end.date+'T00:00':dtLocale(ev.end.dateTime)):inizio;
-  const e={id:ev.id,tipo:pr.tess&&(pr.tipo==='sabato'||pr.tipo==='martedi')?pr.tipo:'altro',titolo:ev.summary||'(senza titolo)',inizio,fine,luogo:ev.location||'',descrizione:daHtml(ev.description||''),tuttoGiorno:tg,membri:[]};
+  /* v0.67.6: il simbolo scritto all'inizio del titolo (proprietà `sim`) si toglie; colore e scelte dell'evento in `colorId`, `cs`, `ss`. */
+  let tit=ev.summary||'(senza titolo)',sim='';if(pr.tess&&pr.sim&&tit.startsWith(pr.sim)){sim=pr.sim;tit=tit.slice(sim.length).replace(/^ /,'')||'(senza titolo)'}
+  const e={id:ev.id,tipo:pr.tess&&['sabato','martedi','compleanno','compfiglio'].includes(pr.tipo)?pr.tipo:'altro',titolo:tit,inizio,fine,luogo:ev.location||'',descrizione:daHtml(ev.description||''),tuttoGiorno:tg,membri:[],
+    app:!!pr.tess,colorId:ev.colorId||'',sim,cs:pr.cs||'',ss:pr.ss||''};
+  if(pr.ck)e.ck=pr.ck;
   if(pr.tess&&e.tipo!=='altro'){let s='';const n=+pr.n||0;for(let i=0;i<n;i++)s+=pr['s'+i]||'';
     try{const j=JSON.parse(s);if(j.u){e.unita=j.u;e.membri=j.u.flat()}else if(j.g){e.gruppi=j.g.map(g=>({unita:g.u,resp:g.r}));e.membri=e.gruppi.flatMap(g=>g.unita).flat()}}catch(x){}}
   try{unRimappaEv(e)}catch(x){}
   return e}
 function perG(o,agg){
-  const pr={tess:'1',tipo:o.tipo},st=o.unita?{u:o.unita}:o.gruppi?{g:o.gruppi.map(g=>({u:g.unita,r:g.resp}))}:null;let n=0;
+  const sty=evStileCalc(o),pr={tess:'1',tipo:o.tipo,cs:o.cs||'',ss:o.ss||'',sim:sty.s||''},st=o.unita?{u:o.unita}:o.gruppi?{g:o.gruppi.map(g=>({u:g.unita,r:g.resp}))}:null;let n=0;
   if(st){const s=JSON.stringify(st);n=Math.ceil(s.length/800);pr.n=String(n);for(let i=0;i<n;i++)pr['s'+i]=s.slice(i*800,(i+1)*800)}
   if(agg)for(let i=n;i<24;i++)pr['s'+i]=null;
   const d=o.inizio.slice(0,10),h1=o.inizio.slice(11,16),h2=o.fine.slice(11,16);let d2=o.fine.slice(0,10);
   if(d2+h2<=d+h1){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);d2=ymd(x)}
-  return {summary:o.titolo,location:o.luogo||'',description:aHtml(o.descrizione||''),start:{dateTime:`${d}T${h1}:00`,timeZone:'Europe/Rome'},end:{dateTime:`${d2}T${h2}:00`,timeZone:'Europe/Rome'},extendedProperties:{private:pr}}}
+  return {summary:evTitoloG(o.titolo,sty.s),colorId:sty.c,location:o.luogo||'',description:aHtml(o.descrizione||''),start:{dateTime:`${d}T${h1}:00`,timeZone:'Europe/Rome'},end:{dateTime:`${d2}T${h2}:00`,timeZone:'Europe/Rome'},extendedProperties:{private:pr}}}
 async function calLista(a,b,soloApp){let pt='',out=[];
   do{const j=await api(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${enc(a.toISOString())}&timeMax=${enc(b.toISOString())}`+(soloApp?`&privateExtendedProperty=${enc('tess=1')}`:'')+(pt?`&pageToken=${enc(pt)}`:''));
     out.push(...(j.items||[]).map(daG).filter(Boolean));pt=j.nextPageToken||''}while(pt);return out}
@@ -31,9 +35,9 @@ async function calCrea(o){for(let t=0;t<3;t++){const id='tess'+Date.now().toStri
   throw new Error('Impossibile creare l\'evento.')}
 const calAggiorna=async(id,o)=>daG(await api(`${CAL}/${enc(id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(perG(o,true))}));
 async function salvaEvento(o,e){
-  let r;
+  let r;if(e){if(o.cs===undefined)o.cs=e.cs||'';if(o.ss===undefined)o.ss=e.ss||''}
   if(G.stato==='google'){r=e?await calAggiorna(e.id,o):await calCrea(o);unisciEv([r])}
-  else if(e){Object.assign(e,o);r=e}else{r=Object.assign({id:'e'+Date.now()+Math.random().toString(36).slice(2,6)},o);S.eventi.push(r)}
+  else if(e){Object.assign(e,o);r=evStileLocale(e)}else{r=evStileLocale(Object.assign({id:'e'+Date.now()+Math.random().toString(36).slice(2,6)},o));S.eventi.push(r)}
   registra('calendario',`${e?'Aggiornato':'Pubblicato'} l'evento «${o.titolo}» del ${o.inizio.slice(0,10).split('-').reverse().join('/')}`);aggiornaIndicatore();return r}
 async function eliminaEvento(id){const x=S.eventi.find(v=>v.id===id);if(G.stato==='google'){try{await api(`${CAL}/${enc(id)}`,{method:'DELETE'})}catch(e){if(e.status!==410&&e.status!==404)throw e}}S.eventi=S.eventi.filter(v=>v.id!==id);registra('calendario',`Eliminato l'evento «${x?x.titolo:id}»`);aggiornaIndicatore()}
 
