@@ -24,7 +24,7 @@ function aggInc(rendi){
   FLAGS.find(f=>f[0]==='dispS')[1]='Disponibile per «'+a+'»';FLAGS.find(f=>f[0]==='dispM')[1]='Disponibile per «'+b+'»';
   COLT.dispS='Disponibile per «'+a+'»';COLT.dispM='Disponibile per «'+b+'»';COLM.dispS[1]=incCol('sab');COLM.dispM[1]=incCol('mar');
   const s1=$('#i-dS text'),s2=$('#i-dM text');if(s1)s1.textContent=incSig('sab');if(s2)s2.textContent=incSig('mar');
-  $$('[data-inc]').forEach(el=>{const x=incT(el.dataset.inc);if(x!=null)el.textContent=x});
+  $$('[data-inc]').forEach(el=>{const x=incT(el.dataset.inc);if(x!=null)el.textContent=x});srtDesc();
   if(rendi){rendiFratelli();rendiDettaglio();aggRiep();if(S.board.sab)rendiBoard('sab');if(S.board.mar)rendiBoard('mar')}}
 function leggiInc(){S.impost.inc=normInc({sab:{nome:$('#i-ns').value,dow:$('#i-ds').value},mar:{nome:$('#i-nmar').value,dow:$('#i-dm').value}})}
 ['#i-ds','#i-dm'].forEach(s=>{$(s).innerHTML=GIORNI.map((g,i)=>`<option value="${i}">${g}</option>`).join('')});

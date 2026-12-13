@@ -12,6 +12,9 @@
   --g0:#4b6b3a;--g1:#3a4fb0;--g2:#8f2b35;--g3:#b8962c;--g4:#6f7080;--g5:#2b2b33;--g6:#7d4e9e;--g7:#8a6a45;
   --rail:var(--surf);--railink:var(--mut);--railhov:var(--surf2);--railhi:var(--ink);--raila:var(--accs);--railai:var(--acc);--railbd:var(--bd);--on:var(--ink);--onink:var(--bg);--sgok:#2e8b3d;--sgko:#d02b2b;
   --sh:0 1px 2px rgba(30,28,23,.06),0 10px 30px rgba(30,28,23,.06);--r:14px;
+  /* v0.68: misure comuni (in rem: seguono lo zoom). Pulsanti S 28, M 32, L 36 px, bersaglio al telefono 44 px; spaziature 4, 8, 12, 16, 24 px; testo dei pulsanti 13 px */
+  --bh-s:1.85rem;--bh-m:2.15rem;--bh-l:2.4rem;--bh-t:2.95rem;--fb:.8667rem;
+  --sp1:.25rem;--sp2:.5rem;--sp3:.75rem;--sp4:1rem;--sp5:1.5rem;
 }
 *{box-sizing:border-box}
 html{font-size:calc(15px * var(--zoom) * var(--fscale,1))}
@@ -126,14 +129,15 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 .card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:1rem 1.1rem}
 .card h2{font-size:1rem;margin-bottom:.7rem}
 .card h3{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:1rem 0 .4rem}
-.btn{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--bd);background:var(--surf);padding:.5rem .9rem;border-radius:10px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:.45rem;min-height:var(--bh-m);box-sizing:border-box;border:1px solid var(--bd);background:var(--surf);padding:.2rem .85rem;border-radius:8px;font-size:var(--fb);font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
 .btn:hover:not([disabled]){background:var(--surf2);border-color:var(--mut)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.pri:hover:not([disabled]){background:var(--acc2);border-color:var(--acc2)}
 .btn.dk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn.dk:hover:not([disabled]){opacity:.88;background:var(--ink)}
 .btn.gh{border-color:transparent;background:transparent}
-.btn.sm{padding:.3rem .6rem;font-size:.85rem;border-radius:8px}
+.btn.sm{min-height:var(--bh-s);padding:.1rem .6rem;font-size:var(--fb);border-radius:6px}
+.btn.lg{min-height:var(--bh-l);padding:.2rem 1rem;font-size:.9333rem}
 .btn.dg{color:var(--acc);border-color:var(--acc)}
 .imv{display:flex;gap:.65rem;align-items:flex-start;padding:.6rem .1rem;border-bottom:1px solid var(--bd);font-size:.88rem;line-height:1.4;cursor:pointer}
 .imv input{margin-top:.2rem;flex:none;width:1.1rem;height:1.1rem;accent-color:var(--acc)}
@@ -169,8 +173,8 @@ button.chip:hover{border-color:var(--mut)}
 .imp-r .mut{grid-column:2;font-size:.78rem;line-height:1.4}
 .imp-l{max-height:48vh;overflow:auto}
 .chip.on{background:var(--on);color:var(--onink);border-color:var(--on)}
-.seg{display:inline-flex;background:var(--surf2);border:1px solid var(--bd);border-radius:12px;padding:.22rem;gap:.2rem}
-.seg button{border:0;background:none;padding:.45rem .95rem;border-radius:9px;font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
+.seg{display:inline-flex;align-items:stretch;min-height:var(--bh-m);box-sizing:border-box;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;padding:.125rem;gap:.1rem}
+.seg button{border:0;background:none;padding:.2rem .9rem;border-radius:6px;font-size:var(--fb);font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
 .seg button small{display:block;font-weight:450;font-size:.7rem;opacity:.8}
 .seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .bd{display:inline-block;min-width:1.45rem;text-align:center;font-size:.66rem;font-weight:700;padding:.08rem .3rem;border-radius:6px;color:#fff;margin-right:.18rem;line-height:1.25}
@@ -233,6 +237,7 @@ button.chip:hover{border-color:var(--mut)}
 .sw.on,.sw.mx{color:var(--ink)}
 .sw:hover{background:var(--surf2)}
 .seg.sm button[hidden]{display:none}
+.seg.sm{min-height:var(--bh-s)}
 .cm2{display:flex;align-items:center;flex-wrap:nowrap}
 .cm2 .sw{margin-left:auto;padding:.2rem .3rem;height:2.4rem}
 .fq{display:inline-flex;gap:.18rem;align-items:flex-end;margin-left:.45rem;height:1rem;flex:none}
@@ -760,6 +765,13 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 /* v0.67.6: compleanni e colore degli eventi nel calendario della serie */
 #b-ser .scd .sce.ecol{background:var(--ec);color:#fff}
 #b-ser .scd .sce.ecol.ecl{color:#2b2400}
+/* v0.68: barra dei comandi a tutta larghezza sopra la griglia, una riga, gruppi separati; descrizione del tipo accanto al selettore */
+#p-sorteggio>.bar2{gap:var(--sp2);margin-bottom:var(--sp3)}
+#p-sorteggio>.bar2[role=toolbar]{flex-wrap:nowrap}
+.gsep{width:1px;height:1.4rem;background:var(--bd);margin:0 var(--sp1);flex:none}
+#srt-mode button small{display:none}
+.sdesc{font-size:.8rem}
+#b-altro{display:none}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -856,9 +868,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 #p-calendario .calhead #c-prev,#p-calendario .calhead #c-oggi,#p-calendario .calhead #c-next,#p-calendario .calhead #c-tit{order:1}
 #p-calendario .calhead>span[style]{order:2;flex:1 1 100%;height:0}
 #p-calendario .calhead #c-tit{flex:1 1 auto;margin:0 0 0 .2rem;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p-calendario .calhead .btn{padding:.25rem .55rem;font-size:.8rem}
 #p-calendario .calhead #c-sel{margin-left:auto}
-#p-calendario .calhead .seg button{padding:.25rem .6rem;font-size:.8rem}
 #p-calendario #c-corpo{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column}
 #p-calendario .cal .dw{padding:.3rem .2rem;font-size:.62rem;text-align:center}
 #p-calendario .cal .dd{min-height:0;overflow:hidden auto;padding:.15rem .1rem}
@@ -1707,6 +1717,26 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
   .mk .cps .tgl{width:1.2rem;height:1.2rem}.mk .cps .tgl svg{width:.85rem;height:.85rem}
   .mk .cpi .tgl{width:1.4rem;height:1.4rem}.mk .cpi .tgl svg{width:.9rem;height:.9rem}
   .ft.compm td.cpt{padding:.2rem .3rem}}
+/* v0.68: telefono, bersagli da 44 px; nel Sorteggio la barra dei comandi sta in fondo, sopra le schede, con i comandi secondari nel menu «Altro» */
+@media (max-width:760px){
+.btn,.seg button{min-height:var(--bh-t);font-size:1rem}
+.btn.sm,.seg.sm button{min-height:var(--bh-t)}
+.seg{min-height:var(--bh-t)}
+#content.psrt{display:flex;flex-direction:column}
+#content.psrt #inner{flex:1 0 auto;display:flex;flex-direction:column}
+#content.psrt #p-sorteggio:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
+#p-sorteggio>.srt{flex:0 0 auto}
+#p-sorteggio>.bar2[role=toolbar]{order:3;margin-top:auto;position:sticky;bottom:0;z-index:5;margin-inline:calc(-1*var(--sp2));margin-bottom:0;padding:var(--sp2);background:var(--surf);border-top:1px solid var(--bd);box-shadow:0 .6rem 0 var(--surf)}
+#p-sorteggio>.bar2[role=toolbar] .btn{min-width:var(--bh-t);justify-content:center}
+#b-go{flex:1}
+#b-sost,#b-copia,#b-cal,#b-info,.gsep{display:none}
+#b-altro{display:inline-flex}
+#srt-mode{flex:1 1 100%}
+#srt-mode button{flex:1;text-align:center;padding:.2rem .3rem;font-size:.93rem;white-space:nowrap}
+.sdesc{flex:1 1 100%}
+.pop.alt button{min-height:var(--bh-t)}
+#p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg{flex:1 1 0;margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -1887,6 +1917,19 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
     <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button></div>
+    <span class="sdesc mut" id="srt-desc"></span>
+  </div>
+  <div class="bar2" role="toolbar" aria-label="Comandi del sorteggio">
+    <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
+    <span class="gsep" aria-hidden="true"></span>
+    <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
+    <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
+    <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
+    <span class="sp"></span>
+    <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
+    <button class="btn dk" id="b-cal" type="button" title="Inserisci i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
+    <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
+    <button class="btn" id="b-altro" type="button" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi"><svg class="i s"><use href="#i-more"/></svg></button>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -1946,16 +1989,6 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
       <div class="row sxbar"><button class="btn" id="sx-reset" type="button">Ricomincia</button><button class="btn pri" id="sx-avvia" type="button">Avvia la serie</button></div>
     </aside>
     <div>
-      <div class="bar2">
-        <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
-        <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
-        <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
-        <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
-        <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
-        <span class="sp"></span>
-        <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
-        <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
-      </div>
       <div id="b-ser" hidden></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
@@ -1966,9 +1999,11 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 <!-- CALENDARIO -->
 <section class="pane" id="p-calendario" hidden>
   <div class="calhead">
-    <button class="btn sm" id="c-prev" type="button" aria-label="Precedente"><svg class="i s"><use href="#i-cl"/></svg></button>
-    <button class="btn sm" id="c-oggi" type="button">Oggi</button>
-    <button class="btn sm" id="c-next" type="button" aria-label="Successivo"><svg class="i s"><use href="#i-cr"/></svg></button>
+    <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
+    <span class="gsep" aria-hidden="true"></span>
+    <button class="btn" id="c-prev" type="button" aria-label="Precedente"><svg class="i s"><use href="#i-cl"/></svg></button>
+    <button class="btn" id="c-oggi" type="button">Oggi</button>
+    <button class="btn" id="c-next" type="button" aria-label="Successivo"><svg class="i s"><use href="#i-cr"/></svg></button>
     <h2 id="c-tit"></h2>
     <span style="flex:1"></span>
     <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="agenda" type="button">Agenda</button></div>
@@ -1976,7 +2011,6 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
     <button class="btn" id="c-storico" type="button" title="Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura">Storico</button>
-    <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
   </div>
   <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>
@@ -2286,7 +2320,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.67.8',SW_DATA='13/12/2026';
+const SW_VER='0.68',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -4231,11 +4265,17 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
 function impostaModo(m){if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
+function srtDesc(){const d=$('#srt-desc'),a=$('#srt-mode button.on small');if(d)d.textContent=a?a.textContent:''}
 function aggModoVis(){const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
   $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
-  $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog)}
+  $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog);srtDesc()}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
 $('#b-go').addEventListener('click',sorteggia);
+/* v0.68: al telefono i comandi secondari stanno nel menu «Altro» (le azioni restano quelle dei pulsanti nascosti) */
+$('#b-altro').addEventListener('click',e=>{e.stopPropagation();const t=$('#b-cal .t');
+  const v=[['b-sost','Sostituisci un fratello'],['b-copia','Copia testo'],['b-cal',t?t.textContent:'Inserisci nel calendario'],['b-info','Come funziona il sorteggio']].filter(([id])=>!$('#'+id).hidden);
+  const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join(''),e.currentTarget,'alt');
+  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();$('#'+b.dataset.b).click()})});
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
 $('#b-cal').addEventListener('click',()=>{if(serAttiva())pubblicaSerieX();else pubblicaDaBoard(S.mode)});
@@ -4731,7 +4771,7 @@ function apriEvento(id,def,agg){
     ${st&&tipo==='sabato'?(()=>{const v=e?stTrova(e.id):null,gia=!!(v&&v.marc==='si'),on=nuovo||gia;return `<label class="tg ev-marca" style="margin-top:.8rem"><input type="checkbox" id="ev-marca"${on?' checked':''}${gia?' disabled':''}><span>Marca i fratelli alla pubblicazione<small>${gia?'I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l\'evento si può togliere.':'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`})():''}
     ${!nuovo&&st?`<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle','s')}Modifica i gruppi nel sorteggio</button></div>`:''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato==='google'?'L\'evento sarà scritto nel calendario predefinito dell\'account Google.':'Senza accesso Google l\'evento resta in memoria e non viene pubblicato nel calendario.'}</div>
-  </div><footer><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button><button class="btn" data-x="1" type="button">Annulla</button>${nuovo?'':'<span style="flex:1"></span><button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}</footer></aside></div>`;
+  </div><footer>${nuovo?'':'<button class="btn dg" id="ev-del" type="button">'+ic('trash','s')+'Elimina</button>'}<span style="flex:1"></span><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="ev-ok" type="button">${nuovo?'Pubblica nel calendario':'Salva le modifiche'}</button></footer></aside></div>`;
   const host=$('#host');host.innerHTML=dr;host.addEventListener('click',hostClick);iniDP(host);
   $('#ev-luogo').addEventListener('change',ev=>{$('#ev-alt-w').hidden=ev.target.value!=='__alt'});
   let cs=e?(e.app?e.cs||'':(e.colorId&&evColore(e.colorId)?e.colorId:'')):'',ss=e&&e.app?e.ss||'':'';
@@ -5016,7 +5056,7 @@ function aggInc(rendi){
   FLAGS.find(f=>f[0]==='dispS')[1]='Disponibile per «'+a+'»';FLAGS.find(f=>f[0]==='dispM')[1]='Disponibile per «'+b+'»';
   COLT.dispS='Disponibile per «'+a+'»';COLT.dispM='Disponibile per «'+b+'»';COLM.dispS[1]=incCol('sab');COLM.dispM[1]=incCol('mar');
   const s1=$('#i-dS text'),s2=$('#i-dM text');if(s1)s1.textContent=incSig('sab');if(s2)s2.textContent=incSig('mar');
-  $$('[data-inc]').forEach(el=>{const x=incT(el.dataset.inc);if(x!=null)el.textContent=x});
+  $$('[data-inc]').forEach(el=>{const x=incT(el.dataset.inc);if(x!=null)el.textContent=x});srtDesc();
   if(rendi){rendiFratelli();rendiDettaglio();aggRiep();if(S.board.sab)rendiBoard('sab');if(S.board.mar)rendiBoard('mar')}}
 function leggiInc(){S.impost.inc=normInc({sab:{nome:$('#i-ns').value,dow:$('#i-ds').value},mar:{nome:$('#i-nmar').value,dow:$('#i-dm').value}})}
 ['#i-ds','#i-dm'].forEach(s=>{$(s).innerHTML=GIORNI.map((g,i)=>`<option value="${i}">${g}</option>`).join('')});
@@ -5053,7 +5093,7 @@ function mostra(t){
   if(t==='fratelli'){filt.keep.clear();rendiFratelli();rendiDettaglio()}
   if(t==='calendario')rendiCal();
   if(t==='abbinamenti')window.__abb.rendi();
-  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
+  $('#content').classList.toggle('fill',t!=='impostazioni');$('#content').classList.toggle('psrt',t==='sorteggio');$('#content').classList.toggle('pfill',t==='calendario'||t==='fratelli'||t==='abbinamenti');$('#content').scrollTop=0;requestAnimationFrame(updSB);aggInfo();
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)mostra(b.dataset.tab)});
 let zoom=1;

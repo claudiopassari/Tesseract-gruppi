@@ -88,7 +88,7 @@ esegui(c, async browser => {
   // ---- «Copia testo» con le sigle; testo pubblicato con i nomi completi ----
   await page.evaluate(() => { window.__copiato = null; navigator.clipboard.writeText = t => { window.__copiato = t; return Promise.resolve(); }; });
   await page.click('#b-copia'); await page.waitForFunction(() => window.__copiato);
-  const cp = await T(() => { const { S, siglaU, testoStruttura, strutturaDaBoard } = window.__tesseract, b = S.board.mar, u = b.cont[0].unita[0];
+  const cp = await T(() => { const { S, siglaU, testoStruttura, strutturaDaBoard } = window.__tesseract, b = S.board.mar, nm = x => { const p = S.persone.find(q => q.id === x[0]); return p.nome + ' ' + p.cognome; }, tutte = b.cont.flatMap(c => c.unita), u = tutte.find(x => !siglaU(x).includes(nm(x))) || tutte[0];
     const pub = testoStruttura(Object.assign({ tipo: 'martedi' }, strutturaDaBoard('mar')));
     return { t: window.__copiato, sig: siglaU(u), pub, full: u.map(id => { const p = S.persone.find(x => x.id === id); return p.nome + ' ' + p.cognome; }) }; });
   ok(cp.t.includes(cp.sig), '«Copia testo» usa le sigle: ' + cp.sig);

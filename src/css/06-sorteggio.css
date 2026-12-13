@@ -216,3 +216,10 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 /* v0.67.6: compleanni e colore degli eventi nel calendario della serie */
 #b-ser .scd .sce.ecol{background:var(--ec);color:#fff}
 #b-ser .scd .sce.ecol.ecl{color:#2b2400}
+/* v0.68: barra dei comandi a tutta larghezza sopra la griglia, una riga, gruppi separati; descrizione del tipo accanto al selettore */
+#p-sorteggio>.bar2{gap:var(--sp2);margin-bottom:var(--sp3)}
+#p-sorteggio>.bar2[role=toolbar]{flex-wrap:nowrap}
+.gsep{width:1px;height:1.4rem;background:var(--bd);margin:0 var(--sp1);flex:none}
+#srt-mode button small{display:none}
+.sdesc{font-size:.8rem}
+#b-altro{display:none}

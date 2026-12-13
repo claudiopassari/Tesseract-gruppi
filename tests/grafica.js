@@ -1,0 +1,88 @@
+// Regole grafiche comuni (v0.68): altezze dei pulsanti, barra dei comandi del Sorteggio su una riga,
+// descrizione del tipo accanto al selettore, barra del Calendario, ordine dei comandi nelle finestre,
+// telefono (bersagli da 44 px, barra fissa in fondo, menu «Altro»). Uso: node tests/grafica.js
+'use strict';
+const { contatore, apriApp, esegui } = require('./lib');
+const c = contatore(), ok = c.ok;
+
+esegui(c, async browser => {
+  const { page, errori } = await apriApp(browser);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => { window.__tesseract.caricaDemo(true); window.__tesseract.mostra('sorteggio'); });
+  const T = f => page.evaluate(f);
+  const box = sel => page.evaluate(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, b: b.bottom }; }, sel);
+  const vicino = (a, b, t) => Math.abs(a - b) <= t;
+
+  // 1. Misure: S 28, M 32, L 36 px (con il carattere predefinito di 15 px)
+  const h = await T(() => {
+    const m = (cl) => { const b = document.createElement('button'); b.className = cl; b.textContent = 'Prova'; document.body.appendChild(b); const r = b.getBoundingClientRect().height; b.remove(); return r; };
+    return { s: m('btn sm'), m: m('btn'), l: m('btn lg') };
+  });
+  ok(vicino(h.s, 28, 1.5) && vicino(h.m, 32, 1.5) && vicino(h.l, 36, 1.5), 'pulsanti S/M/L = 28/32/36 px: ' + JSON.stringify(h));
+
+  // 2. Sorteggio a 1280 e a 800 px: i comandi stanno su una riga, «Sorteggia» è il primo a sinistra
+  for (const w of [1280, 800]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    const ids = await T(() => [...document.querySelectorAll('#p-sorteggio>.bar2[role=toolbar] .btn')].filter(b => b.getClientRects().length).map(b => b.id));
+    const bs = [];
+    for (const id of ids) bs.push(await box('#' + id));
+    ok(ids.length >= 5 && bs.every(b => vicino(b.y, bs[0].y, 1) && vicino(b.h, bs[0].h, 1)), w + ' px: comandi del Sorteggio su una riga, stessa altezza (' + ids.join(',') + ')');
+    ok(ids[0] === 'b-go' && bs[0].x === Math.min(...bs.map(b => b.x)), w + ' px: «Sorteggia» è il primo a sinistra');
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const sg = await box('#srt-mode');
+  ok(sg && vicino(sg.h, 32, 2), 'selettore del tipo di sorteggio alto come un pulsante (32 px): ' + (sg && sg.h));
+
+  // 3. La descrizione del tipo sta accanto al selettore e segue la scelta
+  const d1 = await T(() => document.querySelector('#srt-desc').textContent);
+  await page.click('#srt-mode [data-m="mar"]');
+  const d2 = await T(() => document.querySelector('#srt-desc').textContent);
+  ok(/un solo gruppo/.test(d1) && /gruppi delle case/.test(d2) && d1 !== d2, 'descrizione accanto al selettore: «' + d1 + '» poi «' + d2 + '»');
+  await page.click('#srt-mode [data-m="sab"]');
+
+  // 4. Calendario: una riga, «Nuovo evento» a sinistra
+  await T(() => window.__tesseract.mostra('calendario'));
+  const cb = {};
+  for (const id of ['c-nuovo', 'c-prev', 'c-oggi', 'c-next', 'c-sel', 'c-storico']) cb[id] = await box('#' + id);
+  const ys = Object.values(cb);
+  ok(ys.every(b => b && vicino(b.y, ys[0].y, 1) && vicino(b.h, 32, 2)), 'barra del Calendario: una riga, pulsanti da 32 px');
+  ok(cb['c-nuovo'].x < cb['c-prev'].x, 'barra del Calendario: «Nuovo evento» prima di «Precedente»');
+
+  // 5. Finestra dell'evento: «Annulla» a sinistra del comando principale; il comando di eliminazione, se c'è, a sinistra di tutti
+  await page.click('#c-nuovo'); await page.waitForSelector('#ev-ok');
+  const f = { ann: await box('.drawer>footer [data-x]'), ok: await box('#ev-ok') };
+  ok(f.ann && f.ok && f.ann.x < f.ok.x, 'finestra dell\'evento: «Annulla» a sinistra di «Pubblica nel calendario»');
+  await page.click('.drawer>footer [data-x]');
+  ok(await T(() => !document.querySelector('#ev-ok')), 'finestra dell\'evento: «Annulla» chiude');
+
+  // 5b. Conferma: «Annulla» a sinistra del comando principale
+  await T(() => window.__tesseract.mostra('sorteggio'));
+
+  // 6. Telefono: bersagli da 44 px, barra in fondo, menu «Altro»
+  await page.setViewportSize({ width: 390, height: 844 });
+  await T(() => window.__tesseract.mostra('sorteggio'));
+  await page.waitForTimeout(150);
+  const alt = await T(() => [...document.querySelectorAll('#p-sorteggio>.bar2[role=toolbar] .btn')].filter(b => b.getClientRects().length).map(b => [b.id || b.className, b.getBoundingClientRect().height]));
+  ok(alt.length >= 3 && alt.every(([, a]) => a >= 43.5), 'telefono: comandi del Sorteggio alti almeno 44 px ' + JSON.stringify(alt));
+  const bar = await box('#p-sorteggio>.bar2[role=toolbar]'), cont = await box('#content');
+  ok(bar && cont && Math.abs(bar.b - cont.b) <= 12, 'telefono: la barra dei comandi sta in fondo alla pagina (' + (bar && Math.round(bar.b)) + ' contro ' + (cont && Math.round(cont.b)) + ')');
+  ok(!(await box('#b-copia')) && !!(await box('#b-altro')), 'telefono: «Copia testo» e «Sostituisci» passano nel menu «Altro»');
+  const seg = await T(() => [...document.querySelectorAll('#srt-mode button')].map(b => b.getBoundingClientRect().height));
+  ok(seg.every(x => x >= 40 && x <= 50) && seg.every(x => Math.abs(x - seg[0]) < 1), 'telefono: selettore del tipo su una riga, bersagli da 44 px ' + JSON.stringify(seg));
+
+  await page.click('#b-go'); await page.waitForTimeout(300);
+  await page.evaluate(() => { window.__copiato = null; navigator.clipboard.writeText = t => { window.__copiato = t; return Promise.resolve(); }; });
+  await page.click('#b-altro'); await page.waitForSelector('#pop.alt');
+  const voci = await T(() => [...document.querySelectorAll('#pop.alt [data-b]')].map(b => b.textContent));
+  ok(voci.length === 4 && voci.includes('Copia testo'), 'menu «Altro»: quattro voci (' + voci.join(' / ') + ')');
+  await page.click('#pop.alt [data-b="b-copia"]'); await page.waitForFunction(() => window.__copiato);
+  ok(await T(() => /Gruppo|-/.test(window.__copiato) && !document.querySelector('#pop')), 'menu «Altro»: «Copia testo» copia e chiude il menu');
+
+  // 7. Elenco al telefono: i segmenti piccoli hanno comunque il bersaglio da 44 px
+  await T(() => window.__tesseract.mostra('fratelli'));
+  await page.waitForTimeout(150);
+  const sm = await T(() => [...document.querySelectorAll('#p-fratelli .seg.sm button, #p-fratelli .seg button')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect().height));
+  ok(sm.length > 0 && sm.every(x => x >= 43.5), 'telefono, Elenco: segmenti alti almeno 44 px ' + JSON.stringify(sm.slice(0, 4)));
+
+  ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
+});

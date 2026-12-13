@@ -58,9 +58,7 @@
 #p-calendario .calhead #c-prev,#p-calendario .calhead #c-oggi,#p-calendario .calhead #c-next,#p-calendario .calhead #c-tit{order:1}
 #p-calendario .calhead>span[style]{order:2;flex:1 1 100%;height:0}
 #p-calendario .calhead #c-tit{flex:1 1 auto;margin:0 0 0 .2rem;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p-calendario .calhead .btn{padding:.25rem .55rem;font-size:.8rem}
 #p-calendario .calhead #c-sel{margin-left:auto}
-#p-calendario .calhead .seg button{padding:.25rem .6rem;font-size:.8rem}
 #p-calendario #c-corpo{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column}
 #p-calendario .cal .dw{padding:.3rem .2rem;font-size:.62rem;text-align:center}
 #p-calendario .cal .dd{min-height:0;overflow:hidden auto;padding:.15rem .1rem}

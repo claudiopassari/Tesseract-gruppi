@@ -186,6 +186,19 @@
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
     <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button></div>
+    <span class="sdesc mut" id="srt-desc"></span>
+  </div>
+  <div class="bar2" role="toolbar" aria-label="Comandi del sorteggio">
+    <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
+    <span class="gsep" aria-hidden="true"></span>
+    <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
+    <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
+    <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
+    <span class="sp"></span>
+    <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
+    <button class="btn dk" id="b-cal" type="button" title="Inserisci i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
+    <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
+    <button class="btn" id="b-altro" type="button" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi"><svg class="i s"><use href="#i-more"/></svg></button>
   </div>
   <div class="srt">
     <aside class="card par" id="par-sab">
@@ -245,16 +258,6 @@
       <div class="row sxbar"><button class="btn" id="sx-reset" type="button">Ricomincia</button><button class="btn pri" id="sx-avvia" type="button">Avvia la serie</button></div>
     </aside>
     <div>
-      <div class="bar2">
-        <button class="btn pri" id="b-go" type="button"><svg class="i s"><use href="#i-shuffle"/></svg>Sorteggia <kbd class="k">F9</kbd></button>
-        <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
-        <button class="btn" id="b-undo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla"><svg class="i s"><use href="#i-undo"/></svg><span class="bl">Annulla</span></button>
-        <button class="btn" id="b-redo" type="button" title="Ripeti (Ctrl+Y)" aria-label="Ripeti"><svg class="i s"><use href="#i-redo"/></svg><span class="bl">Ripeti</span></button>
-        <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
-        <span class="sp"></span>
-        <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
-        <button class="btn dk" id="b-cal" type="button"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
-      </div>
       <div id="b-ser" hidden></div>
       <div id="b-sab"></div>
       <div id="b-mar" hidden></div>
@@ -265,9 +268,11 @@
 <!-- CALENDARIO -->
 <section class="pane" id="p-calendario" hidden>
   <div class="calhead">
-    <button class="btn sm" id="c-prev" type="button" aria-label="Precedente"><svg class="i s"><use href="#i-cl"/></svg></button>
-    <button class="btn sm" id="c-oggi" type="button">Oggi</button>
-    <button class="btn sm" id="c-next" type="button" aria-label="Successivo"><svg class="i s"><use href="#i-cr"/></svg></button>
+    <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
+    <span class="gsep" aria-hidden="true"></span>
+    <button class="btn" id="c-prev" type="button" aria-label="Precedente"><svg class="i s"><use href="#i-cl"/></svg></button>
+    <button class="btn" id="c-oggi" type="button">Oggi</button>
+    <button class="btn" id="c-next" type="button" aria-label="Successivo"><svg class="i s"><use href="#i-cr"/></svg></button>
     <h2 id="c-tit"></h2>
     <span style="flex:1"></span>
     <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="agenda" type="button">Agenda</button></div>
@@ -275,7 +280,6 @@
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
     <button class="btn" id="c-storico" type="button" title="Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura">Storico</button>
-    <button class="btn pri" id="c-nuovo" type="button"><svg class="i s"><use href="#i-plus"/></svg>Nuovo evento</button>
   </div>
   <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>

@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68** | Regole grafiche comuni prima del cruscotto: due o tre misure di pulsante, spaziature, stile dei riquadri, posizione del comando principale; correzione dei casi più evidenti a partire dai Sorteggi. Prima una bozza da approvare (specifica sotto). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -27,7 +26,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 9 (fatto) | v0.67.4 (programmazione della serie: righe senza data, trascinamento, «Ordina per data», eventi nel calendario) | prova a mano, telefono compreso |
 | 10 (fatto) | v0.67.5 (festività civili italiane e cristiane nel calendario e nella serie) | controllo a mano delle festività dell'anno |
 | 11 (fatto) | v0.67.6 (colori e simboli, Impostazioni del calendario, compleanni nell'app) e v0.67.7 (compleanni nel calendario della comunità, CSV di Contatti) | prova a mano con Google; spegnere i compleanni di Contatti in Google Calendar |
-| da soli | v0.68 regole grafiche comuni (prima la bozza), v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
+| 12 (fatto) | v0.68 (regole grafiche comuni, Sorteggio, Calendario, telefono) | prova a mano: Sorteggio e Calendario su PC e telefono, in tutti i temi |
+| da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
@@ -170,12 +170,19 @@ Decisioni dell'utente (dicembre 2026): la serie in corso si salva nel file dati 
 - Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.
 - Cronologia di annulla e ripeti nel file: non inclusa (domanda dell'utente aperta: possibile con un limite di voci per sorteggio).
 
-## Specifica: regole grafiche comuni (v0.68) e revisione grafica completa (v0.70)
+## Specifica: regole grafiche comuni (v0.68, fatta) e revisione grafica completa (v0.70)
 
 Decisione dell'utente (dicembre 2026): la revisione si divide. Prima del cruscotto (v0.68) solo le regole comuni (misure dei pulsanti, spaziature, riquadri, posizione del comando principale) con una bozza da approvare e la correzione dei casi più evidenti; dopo il cruscotto (v0.70) la revisione completa qui sotto, cruscotto compreso.
 
 
 Dopo «Serie e mese» (v0.67), che cambia la pagina dei Sorteggi: rivederla prima vorrebbe dire rifarla.
+
+**v0.68 (fatta)**, variante A («compatta») scelta dall'utente su una pagina di confronto con inventario e due bozze; l'utente ha lasciato al programmatore le scelte di dettaglio:
+- Misure (`:root`, `01-base.css`): pulsanti 28/32/36 px (`.btn.sm`, `.btn`, `.btn.lg`), testo 13 px, spaziature 4/8/12/16/24 px, bersaglio al telefono 44 px. Segmenti alti come un pulsante.
+- Sorteggio: comandi su una riga a tutta larghezza sopra la griglia (non più nella colonna di destra), «Sorteggia» a sinistra, gruppi separati da una linea; descrizione del tipo accanto al selettore (`#srt-desc`, `srtDesc`). Telefono: barra in fondo (sticky, classe `psrt` su `#content`), menu «Altro» con Sostituisci, Copia testo, Inserisci nel calendario, informazioni.
+- Calendario: una riga, «Nuovo evento» a sinistra. Finestra dell'evento: Elimina, Annulla, principale.
+- **Non fatto, rinviato alla v0.70** (revisione completa): menu «Altro» nelle Impostazioni e nella barra del Calendario al telefono (restano righe di comandi che vanno a capo), riga riassuntiva dei Parametri chiusi («3 attivi»), stile comune di tutti i riquadri (margine interno 16 px: oggi variano ancora), segmenti degli altri tipi di sorteggio, colori predefiniti (Pomodoro del Gruppo unico vicino al rosso dell'app).
+- `confronta-stili`: non può dare «0 differenze» perché `.btn` e `.seg` cambiano ovunque di proposito; le differenze attese sono solo su altezze, spaziature interne, raggi e corpo del testo dei comandi.
 
 - **Sorteggi** (osservato nelle schermate della v0.54): a 1280 px i comandi della lavagna vanno su tre righe («Sorteggia», «i», annulla, ripeti, «Sostituisci» / «Registra nel ciclo», «Copia testo» / «Inserisci nel calendario»); su telefono il pulsante di registrazione resta isolato a destra e «Copia» va a capo da solo. Obiettivo: una riga per i comandi principali, raggruppati per funzione (sorteggio, modifica, uscita verso calendario e testo), con le etichette lunghe ridotte a icona più descrizione dove manca spazio.
 - **Tutte le pagine**: stessa altezza e spaziatura delle barre dei comandi, stesso ordine (azione principale a sinistra, annulla e ripeti nella stessa posizione), pulsanti segmentati della stessa misura, allineamento dei titoli dei riquadri.
@@ -388,3 +395,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.7**: compleanni pubblicati nel calendario della comunità in `41-compleanni.js`: eventi annuali per l'anno in corso e il successivo con identificativo fisso, verifica in sola lettura all'accesso, riepilogo prima di scrivere (aperto da solo a gennaio), voce «Da fare», opzioni `impost.comp` nel file dati (pubblicazione, età, figli), «Togli tutti i compleanni…», recupero delle date dal CSV di Google Contatti. Test in `tests/compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.67.8**: «Togli tutti i compleanni…» su tutti gli anni dal 2026, promemoria per riattivare i compleanni di Google Contatti, comando anche nella finestra Compleanni. Test in `tests/compleanni.js`.
+
+**v0.68**: regole grafiche comuni (token in `01-base.css`, `.btn`/`.btn.sm`/`.btn.lg`, `.seg`, blocco finale di `15-sovrapposizioni.css` per il telefono), barra dei comandi del Sorteggio a tutta larghezza e su una riga, `srtDesc`, menu «Altro» al telefono, barra del Calendario con «Nuovo evento» a sinistra, piede della finestra dell'evento riordinato. Test in `tests/grafica.js` (19 verifiche); corretta una verifica di `tests/frequenza.js` che dipendeva dal sorteggio casuale.

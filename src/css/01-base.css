@@ -5,6 +5,9 @@
   --g0:#4b6b3a;--g1:#3a4fb0;--g2:#8f2b35;--g3:#b8962c;--g4:#6f7080;--g5:#2b2b33;--g6:#7d4e9e;--g7:#8a6a45;
   --rail:var(--surf);--railink:var(--mut);--railhov:var(--surf2);--railhi:var(--ink);--raila:var(--accs);--railai:var(--acc);--railbd:var(--bd);--on:var(--ink);--onink:var(--bg);--sgok:#2e8b3d;--sgko:#d02b2b;
   --sh:0 1px 2px rgba(30,28,23,.06),0 10px 30px rgba(30,28,23,.06);--r:14px;
+  /* v0.68: misure comuni (in rem: seguono lo zoom). Pulsanti S 28, M 32, L 36 px, bersaglio al telefono 44 px; spaziature 4, 8, 12, 16, 24 px; testo dei pulsanti 13 px */
+  --bh-s:1.85rem;--bh-m:2.15rem;--bh-l:2.4rem;--bh-t:2.95rem;--fb:.8667rem;
+  --sp1:.25rem;--sp2:.5rem;--sp3:.75rem;--sp4:1rem;--sp5:1.5rem;
 }
 *{box-sizing:border-box}
 html{font-size:calc(15px * var(--zoom) * var(--fscale,1))}

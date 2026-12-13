@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.8** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.68** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.68
+
+Regole grafiche comuni, applicate a tutta l'applicazione e, in particolare, alla scheda Sorteggio. Cambia solo l'aspetto dei comandi: nessuna funzione.
+
+- **Tre misure di pulsante** (28, 32 e 36 px) al posto delle sette di prima (da 25 a 38 px), testo da 13 px, spaziature di 4, 8, 12, 16 e 24 px. Le misure seguono lo zoom del carattere scelto nelle Impostazioni.
+- **Sorteggio**: tutti i comandi su una sola riga sopra la griglia, raggruppati per funzione («Sorteggia»; annulla, ripeti, «Sostituisci»; «Copia testo», «Inserisci nel calendario», informazioni). Il selettore del tipo di sorteggio è alto come un pulsante e la sua descrizione sta accanto, non più dentro i segmenti.
+- **Calendario**: una sola riga, con «Nuovo evento» a sinistra.
+- **Finestra dell'evento**: «Elimina» a sinistra, poi «Annulla» e il comando principale a destra, come nelle altre finestre.
+- **Telefono**: ogni pulsante e segmento ha almeno 44 px di altezza. Nel Sorteggio la barra dei comandi sta in fondo, sopra le schede, sempre raggiungibile; «Sostituisci», «Copia testo», «Inserisci nel calendario» e le informazioni sono nel menu «Altro».
+- Corretta una verifica di `tests/frequenza.js` che dipendeva dal sorteggio casuale (falliva tre volte su quattro).
 
 ## Novità della v0.67.8
 

@@ -125,11 +125,17 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
 function impostaModo(m){if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
+function srtDesc(){const d=$('#srt-desc'),a=$('#srt-mode button.on small');if(d)d.textContent=a?a.textContent:''}
 function aggModoVis(){const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
   $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
-  $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog)}
+  $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog);srtDesc()}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
 $('#b-go').addEventListener('click',sorteggia);
+/* v0.68: al telefono i comandi secondari stanno nel menu «Altro» (le azioni restano quelle dei pulsanti nascosti) */
+$('#b-altro').addEventListener('click',e=>{e.stopPropagation();const t=$('#b-cal .t');
+  const v=[['b-sost','Sostituisci un fratello'],['b-copia','Copia testo'],['b-cal',t?t.textContent:'Inserisci nel calendario'],['b-info','Come funziona il sorteggio']].filter(([id])=>!$('#'+id).hidden);
+  const p=nuovoPop(v.map(([id,x])=>`<button type="button" data-b="${id}"${$('#'+id).disabled?' disabled':''}>${esc(x)}</button>`).join(''),e.currentTarget,'alt');
+  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b||b.disabled)return;chiudiPop();$('#'+b.dataset.b).click()})});
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));
 $('#b-sost').addEventListener('click',apriSostituisci);
 $('#b-cal').addEventListener('click',()=>{if(serAttiva())pubblicaSerieX();else pubblicaDaBoard(S.mode)});

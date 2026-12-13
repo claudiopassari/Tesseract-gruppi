@@ -383,3 +383,23 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
   .mk .cps .tgl{width:1.2rem;height:1.2rem}.mk .cps .tgl svg{width:.85rem;height:.85rem}
   .mk .cpi .tgl{width:1.4rem;height:1.4rem}.mk .cpi .tgl svg{width:.9rem;height:.9rem}
   .ft.compm td.cpt{padding:.2rem .3rem}}
+/* v0.68: telefono, bersagli da 44 px; nel Sorteggio la barra dei comandi sta in fondo, sopra le schede, con i comandi secondari nel menu «Altro» */
+@media (max-width:760px){
+.btn,.seg button{min-height:var(--bh-t);font-size:1rem}
+.btn.sm,.seg.sm button{min-height:var(--bh-t)}
+.seg{min-height:var(--bh-t)}
+#content.psrt{display:flex;flex-direction:column}
+#content.psrt #inner{flex:1 0 auto;display:flex;flex-direction:column}
+#content.psrt #p-sorteggio:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
+#p-sorteggio>.srt{flex:0 0 auto}
+#p-sorteggio>.bar2[role=toolbar]{order:3;margin-top:auto;position:sticky;bottom:0;z-index:5;margin-inline:calc(-1*var(--sp2));margin-bottom:0;padding:var(--sp2);background:var(--surf);border-top:1px solid var(--bd);box-shadow:0 .6rem 0 var(--surf)}
+#p-sorteggio>.bar2[role=toolbar] .btn{min-width:var(--bh-t);justify-content:center}
+#b-go{flex:1}
+#b-sost,#b-copia,#b-cal,#b-info,.gsep{display:none}
+#b-altro{display:inline-flex}
+#srt-mode{flex:1 1 100%}
+#srt-mode button{flex:1;text-align:center;padding:.2rem .3rem;font-size:.93rem;white-space:nowrap}
+.sdesc{flex:1 1 100%}
+.pop.alt button{min-height:var(--bh-t)}
+#p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg{flex:1 1 0;margin-left:0}
+}
