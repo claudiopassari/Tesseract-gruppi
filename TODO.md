@@ -360,7 +360,14 @@ Scopo: con 60-70 persone tra famiglie e singoli, sapere che cosa manca e dove, p
 
 ## Note per il cruscotto (sessione 6)
 
-- Promemoria degli eventi: li gestisce Google Calendar, con il promemoria predefinito del calendario (un'ora prima) applicato a ogni evento inserito, anche da Tesseract. Tesseract non scrive promemoria propri: il cruscotto non deve duplicarli.
+Decisioni dell'utente (dicembre 2026, sessione 6):
+- Nome **Dashboard**; prima scheda, davanti all'Elenco, **aperta all'avvio**. Serve a vedere subito la gestione della comunità, per la parte gestita da Tesseract (quello che deve fare il responsabile).
+- Solo visualizzazione, con icone e piccoli grafici intuitivi; un clic su un riquadro o un'icona apre il dettaglio (scheda o pannello).
+- Contenuto indicato: fratelli, coppie, figli; dati mancanti; quanta programmazione c'è sul Calendar e gli eventi dei **prossimi 3 mesi** (Eucaristia, Parola, eventi manuali, compleanni), con avviso se il prossimo incontro non ha programmazione; **stato del ciclo** (chi ha preparato, chi manca, quanti gruppi restano da programmare prima della chiusura).
+- **Tabella degli abbinamenti dentro la Dashboard** (non più una scheda a sé): periodi 1, 3, 6 mesi, 1, 2, 3, 5, 10 anni, sempre; oltre al numero di volte, la vista **pesata** (conta il tempo dall'ultima preparazione), per le graduatorie; la stessa misura deve alimentare «Favorisci chi ha preparato meno insieme» del sorteggio.
+- Promemoria degli eventi: li gestisce Google Calendar, con il promemoria predefinito del calendario (un'ora prima) applicato a ogni evento inserito, anche da Tesseract. Tesseract non scrive promemoria propri: la Dashboard non deve duplicarli.
+- Specifica di partenza per gli abbinamenti: PDF «Specifica tecnica: frequenza degli abbinamenti e opzione abbinamenti rari» (scritto sulla v0.48; storico, matrice, vista per fratello e opzione nel sorteggio esistono già; mancano graduatoria a fasce, peso a emivita, normalizzazione, «migliore tra N» con report). Resta «fratello» (non «membro»); i nomi interni sab/mar non cambiano.
+- Metodo: elenco di tutte le funzioni, poi rappresentazione e layout (bozze a confronto), poi modalità di apertura dei dettagli, poi implementazione.
 
 ## Rimandato
 
