@@ -7,8 +7,10 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.68.1** | Sorteggio: «Almeno un cantore» diventa «Almeno un ruolo» con scelta tra cantori, lettori, ostiari, didascali (specifica sotto; domande aperte). | medio (motore del sorteggio, file dati della serie) |
-| **v0.68.2** | Sorteggio: finestra «Chi manca alla chiusura del ciclo» per Gruppo unico e Serie (specifica sotto; domande aperte). | basso |
+| **v0.68.1** | Sorteggio: «Almeno un cantore» diventa «Almeno un ruolo» con scelta tra cantori, lettori, ostiari, didascali (specifica sotto). | medio (motore del sorteggio, file dati della serie) |
+| **v0.68.2** | Sorteggio: finestra «Chi manca alla chiusura del ciclo» per Gruppo unico e Serie (specifica sotto). | basso |
+| **v0.68.3** | Ruolo Capo-lettore nella famiglia «lettori» (specifica sotto). | basso-medio (modulo esterno) |
+| **v0.68.4** | Nomi degli incontri (Celebrazione, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -179,22 +181,36 @@ Richiesta dell'utente (dicembre 2026, sessione 5). Oggi l'opzione «Almeno un ca
 
 - **Deciso**: l'opzione diventa «Almeno un ruolo per gruppo», spenta per impostazione predefinita. Accesa, mostra i ruoli selezionabili: **cantori** (Cantore e Capo-cantore), **lettori** (Lettore e, se esiste, Capo-lettore), **ostiari**, **didascali**. Esclusi: catechisti, presbiteri, corresponsabili (e gli altri ruoli di servizio). Vale per Gruppo unico, Distribuzione (ogni gruppo) e i passi della Serie. Si usa raramente in Distribuzione: comportamento come oggi per i cantori quando i fratelli con il ruolo sono meno dei gruppi.
 - **Formato dei dati**: il parametro `cant` sta anche in `par` dei passi della serie salvati nel file dati. Conversione esplicita: `cant:true` → ruoli scelti `['cant']`; nuovo campo con valore predefinito (nessun ruolo); `compatibilita.js` e, se la serie si fonde per campo, `sincronizzazione.js`.
-- **Domande aperte (da porre all'utente nel briefing, prima del codice)**:
-  1. Con più ruoli accesi (es. cantori e lettori) servono *tutti* (almeno un cantore **e** almeno un lettore) oppure *uno qualsiasi*? Proposta: tutti, ogni ruolo è un vincolo a sé.
-  2. Coppie: basta che uno dei due coniugi abbia il ruolo? Proposta: sì, come oggi per i cantori.
-  3. «Capo-lettore» non esiste tra i ruoli (`RUOLI` in `03-stato.js`: resp, vice, corr, cat, capoc, cant, ost, did, lett, pres, carisma). Va aggiunto come nuovo ruolo (sigla, colore, CSV, modulo, PDF) oppure no? Proposta: aggiungerlo come ruolo vero, in una versione propria o nella stessa v0.68.1.
-  4. Riga informativa sotto l'opzione: per ogni ruolo acceso, quanti fratelli lo hanno (es. «Cantori 4 (2) · Ostiari 3»), come oggi per i cantori? Proposta: sì.
+- **Decisioni del briefing (sessione 6)**:
+  1. Più ruoli accesi: servono **tutti**, ogni ruolo è un vincolo a sé, nell'ordine dopo referente, casa e macchina.
+  2. Coppie: basta che **uno dei due** coniugi abbia il ruolo (come oggi `info(u).cant`).
+  3. Famiglie di ruoli: **cantori** = Cantore + Capo-cantore; **lettori** = Lettore + Capo-lettore; **responsabili** = Responsabile + Vice + Corresponsabile. Il Capo-lettore si aggiunge come ruolo vero nella v0.68.3; la v0.68.1 predispone già la famiglia «lettori» perché lo comprenda.
+  4. Riga sotto l'opzione: una voce per ruolo acceso («Cantori 4 (2) · Ostiari 3»), in colore d'avviso se in Distribuzione i fratelli con il ruolo sono meno dei gruppi.
+  5. Accendendo l'opzione è preselezionato **cantori** (continuità con l'opzione di oggi).
+- **Rischio noto**: con più ruoli accesi in Distribuzione gli ultimi vincoli in ordine di priorità sono violati più spesso (avviso sulla lavagna, non errore).
 
 ## Specifica: chi manca alla chiusura del ciclo (v0.68.2)
 
 Richiesta dell'utente (dicembre 2026, sessione 5): nel Gruppo unico e nella Serie (i sorteggi che gestiscono il ciclo di preparazione) un pulsante apre una finestra con tutti quelli che mancano alla chiusura del ciclo. Diversa da `apriCiclo` (`16-sorteggio-verifica.js`), che elenca le coppie con dati discordanti.
 
 - **Deciso**: la finestra dà tutte le informazioni utili: quanti bigliettini mancano (famiglie o singoli, cioè le unità del sorteggio), quante persone, percentuale di completamento del ciclo, elenco delle unità con i nomi.
-- **Domande aperte (da porre all'utente nel briefing)**:
-  1. Chi non può chiudere il ciclo («Sempre escluso», non disponibile per il tipo, carisma escluso): sezione separata «Non sorteggiabili» con il motivo? Proposta: sì.
-  2. Serie: stato attuale più un segno su chi è già assegnato a un passo successivo? Proposta: sì.
-  3. Posizione del pulsante: accanto a «Ciclo / Libero» nei Parametri e su «Ancora da preparare N» nella barra di stato? Proposta: entrambi.
-  4. Per ogni voce: data dell'ultima preparazione, ordinamento dal più lontano? Proposta: sì.
+- **Decisioni del briefing (sessione 6)**:
+  1. Sezione separata «Non sorteggiabili» con il motivo («Sempre escluso», non disponibile, carisma), chiusa per impostazione predefinita, esclusa dalla percentuale.
+  2. Serie: stato attuale più targhetta «previsto il gg/mm» su chi è già in un passo successivo; in testa «mancano N, di cui M già previsti nella serie»; descrizione al passaggio: è una previsione.
+  3. Pulsante sia accanto a «Ciclo / Libero» nei Parametri sia sul numero «Ancora da preparare N»; al telefono nel menu «Altro».
+  4. Per ogni voce data dell'ultima preparazione (`pubblicazioni()`), ordine dal più lontano, «mai» in cima; comando «Copia l'elenco».
+  5. Base di calcolo identica al contatore «Ancora da preparare» (`idCiclo`); test nuovo `tests/ciclo.js`.
+
+## Specifica: Capo-lettore (v0.68.3)
+
+Decisione dell'utente (sessione 6): il Capo-lettore esiste nella comunità ed è un ruolo vero, nella famiglia «lettori». Nuova voce in `RUOLI` (sigla, colore della targhetta), CSV ed Excel, modulo (`MODULO_VER` aumentato), PDF, legenda e filtro della mappa (la famiglia «lettori» comprende il Capo-lettore come `cant` comprende `capoc`). Nel file dati nuovo campo di `p.ruoli`, predefinito falso: `compatibilita.js`. Domande aperte: sigla («CapoL»?) e colore.
+
+## Specifica: nomi degli incontri al posto di sabato e martedì (v0.68.4, da confermare)
+
+Osservazione dell'utente (sessione 6): sabato e martedì sono un uso della comunità; altre comunità hanno giorni diversi. I due incontri si chiamano **Celebrazione** (oggi «sab») e **Parola** (oggi «mar»).
+- Esiste già: `S.impost.inc` (`INC0`/`normInc` in `03-stato.js`, `incT`/`aggInc` in `25-aspetto.js`) con nome e giorno configurabili nelle Impostazioni; i testi con `data-inc` e le etichette `dispS`/`dispM` li seguono.
+- Da fare: nome predefinito «Eucaristia» → «Celebrazione» (solo per chi non ha scelto un nome); revisione dei testi visibili ancora scritti con «sabato»/«martedì» (modello prima della sostituzione, avvisi, descrizioni, storico, README).
+- Proposta: **non** rinominare gli identificatori interni (`sab`/`mar`, `parSab`/`parMar`, `#s-*`/`#m-*`, tipi di evento `sabato`/`martedi`, campi `dispS`/`dispM`): sono nel file dati, nelle proprietà nascoste degli eventi già pubblicati su Google Calendar e nella fusione; il cambio richiederebbe una migrazione su dati e calendari esterni senza effetto visibile. Al più, un commento in `03-stato.js` che ne spiega il significato.
 
 ## Specifica: regole grafiche comuni (v0.68, fatta) e revisione grafica completa (v0.70)
 
