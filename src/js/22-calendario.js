@@ -18,13 +18,16 @@ function rendiCal(){
     const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
     for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
       const ev=S.eventi.filter(e=>{const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
-      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
+      const fs=festGiorno(k);
+      h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${ev.slice(0,3).map(e=>`<button class="evc ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}" title="${esc(e.titolo)}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(e.titolo)}</button>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3} altri</div>`:''}</div>`}
     corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
   }else{
     const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
     const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
     const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
-    corpo.innerHTML=`<div class="agenda">${[...g].map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${l.map(e=>`<div class="it ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
+    {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if(festGiorno(k,fp)&&!g.has(k))g.set(k,[])}}
+    const gs=[...g].sort((x,y)=>x[0].localeCompare(y[0]));
+    corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${l.map(e=>`<div class="it ${e.tipo}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}" data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(e.titolo)}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
   }
   calSelBar();requestAnimationFrame(updSB);caricaVista();
 }

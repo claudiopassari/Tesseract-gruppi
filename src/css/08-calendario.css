@@ -69,3 +69,9 @@
 }
 /* v0.54: la nota del calendario è la descrizione dell'icona «i» nella barra di stato */
 #p-calendario>#c-nota{display:none}
+/* v0.67.5: festività (39-festivita.js). Civili: numero del giorno in rosso; nome della festività in corsivo dorato. */
+.cal .dd.fciv:not(.oggi) .n{color:#d0463b}
+.cal .dd .fest{font-size:.68rem;line-height:1.25;font-style:italic;color:var(--oro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.05rem 0 .15rem}
+.agenda .it.fest{border-left-color:var(--oro);background:transparent;border-style:dashed}
+.agenda .it.fest.fciv{border-left-color:#d0463b}
+.agenda .it.fest b{font-weight:600;font-style:italic}

@@ -312,6 +312,11 @@
       <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
       <input type="file" id="x-file" accept=".ics,.json,text/calendar,application/json" hidden>
     </div>
+    <div class="card"><h2>Festività</h2>
+      <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Mostrate nella scheda Calendario e nel calendario della serie. Sono calcolate su questo dispositivo per ogni anno, Pasqua e feste mobili comprese: non si scarica nulla e non entrano nel file dati né in Google Calendar.</div>
+      <label class="tg"><input type="checkbox" id="i-fciv" checked><span>Festività civili italiane<small>Capodanno, Epifania, Pasqua e Lunedì dell'Angelo, Festa della Liberazione, Festa dei Lavoratori, Festa della Repubblica, Ferragosto, San Francesco d'Assisi (dal 2026), Ognissanti, Immacolata Concezione, Natale, Santo Stefano. Il numero del giorno è in rosso.</small></span></label>
+      <label class="tg"><input type="checkbox" id="i-fcri" checked><span>Festività cristiane<small>Calendario liturgico cattolico in uso in Italia: tempi forti (Ceneri, Settimana santa, domeniche di Avvento), Pasqua e feste mobili (Ascensione e Corpus Domini la domenica, Pentecoste, Trinità), solennità e feste del Signore, della Vergine Maria e dei santi patroni d'Italia.</small></span></label>
+    </div>
     <div class="card"><h2>Aspetto</h2>
       <div class="fld"><label for="i-tema">Tema</label><select id="i-tema"></select></div>
       <div class="fld"><label for="i-font">Carattere</label><select id="i-font"></select></div>

@@ -193,17 +193,17 @@ function serieCal(){const se=S.serie,T=SER_TIPI(),oggi=ymd(new Date()),ds=se.b.m
   const evD=new Map();(S.eventi||[]).forEach(e=>{const k=String(e.inizio||'').slice(0,10);if(!k)return;if(!evD.has(k))evD.set(k,[]);evD.get(k).push(e)});
   evD.forEach(l=>l.sort((x,y)=>String(x.inizio).localeCompare(String(y.inizio))));
   const ora=e=>{const h=String(e.inizio||'').slice(11,16);return h&&h!=='00:00'?h+' ':''},tit=e=>String(e.titolo||'Evento');
-  const idx=new Map(se.b.map((p,j)=>[p.data,j]).filter(x=>x[0]));
+  const idx=new Map(se.b.map((p,j)=>[p.data,j]).filter(x=>x[0])),fp=festPref();
   const mese=m=>{const y=m.getFullYear(),mo=m.getMonth(),primo=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
     let h=`<div class="scm"><h4>${MESI_IT[mo]} ${y}</h4><div class="scg">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat(primo)}`;
     for(let g=1;g<=nd;g++){const k=`${y}-${z2(mo+1)}-${z2(g)}`,j=idx.get(k),p=j!=null?se.b[j]:null,ev=evD.get(k)||null,pass=k<oggi;
-      const tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
-      const lab=ev?ev.slice(0,2).map(e=>`<span class="sce">${esc(tit(e))}</span>`).join('')+(ev.length>2?`<span class="sce sce-n">+${ev.length-2}</span>`:''):'';
-      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev?' cev':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
+      const fs=festGiorno(k,fp),tt=[p?`Sorteggio ${j+1}: ${T[p.tipo]}`:'',...(fs?fs.righe:[]),...(ev||[]).map(e=>ora(e)+tit(e))].filter(Boolean).join('\n');
+      const ne=fs?1:2,lab=(fs?`<span class="sce scf">${esc(fs.nome)}</span>`:'')+(ev?ev.slice(0,ne).map(e=>`<span class="sce">${esc(tit(e))}</span>`).join('')+(ev.length>ne?`<span class="sce sce-n">+${ev.length-ne}</span>`:''):'');
+      h+=`<button type="button" class="scd${p?' sc-'+p.tipo:''}${p&&p===se.sp?' sel':''}${ev?' cev':''}${fs&&fs.civ?' fciv':''}${fs?' fest':''}${k===oggi?' oggi':''}" data-cd="${k}"${pass&&!p?' disabled':''}${tt?` title="${esc(tt)}"`:''} aria-label="${esc(dataIt(k)+(tt?' · '+tt.replace(/\n/g,' · '):''))}"><span class="scn">${g}</span>${p?`<i>${j+1}</i>`:''}${lab}</button>`}
     return h+'</div></div>'};
   const nd=se.b.filter(p=>!p.data).length;
   const hint=se.sp&&se.b.includes(se.sp)?`<b>Sorteggio ${se.b.indexOf(se.sp)+1} selezionato</b>: tocca un giorno libero per spostarlo, oppure tocca di nuovo il sorteggio per deselezionarlo.`:(nd?`Tocca un giorno libero per dargli la data di un sorteggio ancora senza data (${nd}); `:'Tocca un giorno libero per aggiungere un sorteggio; ')+'il tipo segue il giorno dell\'incontro. Tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo. Fermati su un giorno per leggere gli eventi.';
-  return `<div class="card sxcal"><div class="sxcal-h"><b>Calendario della serie</b><span class="sxleg"><i class="sc-mar"></i>${esc(T.mar)}<i class="sc-sab"></i>${esc(T.sab)}<i class="cev"></i>già nel calendario</span></div><div class="mut sxhint">${hint}</div><div class="scms">${mesi.map(mese).join('')}</div></div>`}
+  return `<div class="card sxcal"><div class="sxcal-h"><b>Calendario della serie</b><span class="sxleg"><i class="sc-mar"></i>${esc(T.mar)}<i class="sc-sab"></i>${esc(T.sab)}<i class="cev"></i>già nel calendario${fp.civ||fp.cri?'<i class="scf"></i>festività':''}</span></div><div class="mut sxhint">${hint}</div><div class="scms">${mesi.map(mese).join('')}</div></div>`}
 /* Esecuzione: barra dei sorteggi, intestazione del sorteggio aperto (tipo e data modificabili) e un solo gruppo di comandi. */
 function serieTesta(){if(!serAttiva()||S.serie.fase==='prog')return '';const se=S.serie,p=serCorr(),T=SER_TIPI(),an=serieAnalisi(),tot=an.reduce((n,a)=>n+(a?a.conf.length:0),0),bl=se.i<=se.blocco,ult=se.i+1>=se.b.length;
   const nav=`<div class="serie" role="tablist" aria-label="Sorteggi della serie">${se.b.map((q,j)=>`<button class="chip${j===se.i?' on':''}${an[j]&&an[j].conf.length?' cflc':''}" data-sxv="${j}" type="button" role="tab" aria-selected="${j===se.i}"${j>serPrimoVuoto()?' disabled':''} title="${esc(T[q.tipo])} · ${serStatoTxt(q,j)}">${j+1} · ${q.tipo==='sab'?esc(incSig('sab')):esc(incSig('mar'))} · ${q.data?dCorta(q.data):'senza data'}${q.conf?' ✓':''}</button>`).join('')}</div>`;

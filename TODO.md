@@ -25,6 +25,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 7 (fatto) | v0.67.1 (frequenza, targhette, sigle) e v0.67.2 (serie in due fasi) | prova a mano, telefono compreso |
 | 8 (fatto) | v0.67.3 (serie salvata nel file dati) | prova a mano tra due dispositivi (ufficio e casa) |
 | 9 (fatto) | v0.67.4 (programmazione della serie: righe senza data, trascinamento, «Ordina per data», eventi nel calendario) | prova a mano, telefono compreso |
+| 10 (fatto) | v0.67.5 (festività civili italiane e cristiane nel calendario e nella serie) | controllo a mano delle festività dell'anno |
 | da soli | v0.68 regole grafiche comuni (prima la bozza), v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -119,6 +120,10 @@ Decisioni dell'utente (dicembre 2026).
 - **Modifiche dopo l'estrazione (opzione A)**: cambio di data senza cambio d'ordine, il sorteggio resta; cambio di tipo, conferma e il sorteggio va rifatto; cambio d'ordine, rinumerazione con messaggio, i sorteggi restano, conflitti evidenziati, blocco di fine ciclo tolto.
 - Tolti «Conferma l'ultimo» e il doppio «Conferma e prosegui».
 - Test in `tests/serie.js`.
+
+## Specifica: festività (v0.67.5, fatta)
+
+Richiesta dell'utente (dicembre 2026): festività nazionali italiane e cristiane, in italiano, a scelta, nel calendario e in quello della serie. Scelta: calcolate sul dispositivo invece che scaricate (nessun servizio esterno, funzionano senza Google e con i dati dimostrativi); cristiane secondo il calendario liturgico cattolico in Italia; preferenza del dispositivo (`LS` `festivita`), non nel file dati. Modulo `39-festivita.js`, test in `tests/festivita.js`. Non incluse: santo patrono locale, festività di altre confessioni (Pasqua ortodossa).
 
 ## Specifica: programmazione della serie (v0.67.4, fatta)
 
@@ -347,3 +352,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.3**: serie in corso nel file dati (campo `serie`, `serieFile`/`normSerie`/`serieDaDati` in `37-serie.js`), ripresa automatica con ora dell'ultima modifica, fusione a tre vie come blocco unico (`unisciSerie`, `rimappaSerie`), fratelli tolti o uniti tradotti senza perdere la serie (`serieVerifica`); `serieAzzera` non cancella più la serie. Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.
 
 **v0.67.4**: programmazione della serie in `37-serie.js`: righe senza data (`data` null, conservata nel file), calendario dalla prima data con gli eventi già in programma (`serieCal`, caricamento dei mesi da Google con `serCalCarica`), trascinamento delle righe (`serRigaDrag`, `serieSposta`, frecce da tastiera), «Ordina per data» (`serieOrdina`, `serInOrdine`), assegnazione della data dal calendario alle righe senza data, controlli all'avvio. Test in `tests/serie.js`, `tests/compatibilita.js`.
+
+**v0.67.5**: festività civili italiane e cristiane in `39-festivita.js` (`festPasqua`, `festivita`, `festGiorno`, preferenze `festPref` in Impostazioni), mostrate nella scheda Calendario (mese, agenda) e nel calendario della serie. Test in `tests/festivita.js`.

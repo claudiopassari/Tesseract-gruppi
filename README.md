@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.5** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.5
+
+- **Festività nel calendario.** La scheda Calendario (vista mese e agenda) e il calendario della serie mostrano le festività civili italiane e le festività cristiane, in italiano. Nei giorni festivi civili il numero è in rosso; il nome della festività è in corsivo dorato e, fermando il puntatore, la descrizione le elenca tutte (ad esempio «Natale del Signore · Festività civile: Natale»). Nell'agenda compaiono anche i giorni festivi senza eventi.
+- **Civili:** Capodanno, Epifania, Pasqua, Lunedì dell'Angelo, Festa della Liberazione, Festa dei Lavoratori, Festa della Repubblica, Ferragosto, San Francesco d'Assisi (di nuovo festa nazionale dal 2026), Ognissanti, Immacolata Concezione, Natale, Santo Stefano.
+- **Cristiane** (calendario liturgico cattolico in uso in Italia): Mercoledì delle Ceneri, Domenica delle Palme, Triduo pasquale, Pasqua, Divina Misericordia, Ascensione e Corpus Domini la domenica, Pentecoste, Trinità, Sacro Cuore, domeniche di Avvento, Cristo Re, solennità e feste del Signore, della Vergine Maria e dei patroni d'Italia, con gli spostamenti liturgici (ad esempio San Giuseppe e l'Annunciazione quando cadono di domenica in Quaresima o nella Settimana santa).
+- **Si attivano in Impostazioni → Festività**, separatamente civili e cristiane (preferenza del dispositivo). Sono calcolate sul dispositivo per qualsiasi anno, Pasqua compresa: non si scarica nulla e non entrano né nel file dati né in Google Calendar.
 
 ## Novità della v0.67.4
 

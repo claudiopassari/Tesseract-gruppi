@@ -209,3 +209,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .sxr.nd .dpb{border-style:dashed}
 .sxr.fo .dpb{border-color:var(--acc)}
 @media (max-width:760px){.scd{min-height:2.9rem;padding:1px 2px}.scd .sce{font-size:.5rem;padding:0 2px}.scms{grid-template-columns:minmax(0,1fr)}}
+.scd .sce.scf{background:none;padding:0;font-style:italic;color:var(--oro)}
+.scd.fciv:not(.sc-sab):not(.sc-mar) .scn{color:#d0463b}
+#b-ser .scd.sc-sab .sce.scf,#b-ser .scd.sc-mar .sce.scf{color:#fff}
+.sxleg i.scf{background:var(--oro);border-radius:2px;height:.25rem}
