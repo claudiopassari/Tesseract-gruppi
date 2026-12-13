@@ -45,6 +45,8 @@ button.chip:hover{border-color:var(--mut)}
 .imp-r select{max-width:9rem}
 .imp-r .mut{grid-column:2;font-size:.78rem;line-height:1.4}
 .imp-l{max-height:48vh;overflow:auto}
+.ip-tk{display:grid;grid-template-columns:1fr minmax(8rem,13rem);gap:.3rem .6rem;align-items:center;padding:.25rem 0;border-bottom:1px solid var(--bd)}
+.ip-tk select{min-width:0;max-width:100%}
 .chip.on{background:var(--on);color:var(--onink);border-color:var(--on)}
 .seg{display:inline-flex;align-items:stretch;min-height:var(--bh-m);box-sizing:border-box;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;padding:.125rem;gap:.1rem}
 .seg button{border:0;background:none;padding:.2rem .9rem;border-radius:6px;font-size:var(--fb);font-weight:600;color:var(--mut);text-align:left;line-height:1.15}

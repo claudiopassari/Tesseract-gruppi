@@ -14,7 +14,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
-| **v0.72** | Recupero dello storico dal calendario collegato (specifica sotto). | medio |
+| **v0.72 (fatta)** | Recupero dello storico dal calendario collegato (specifica sotto). | medio |
 | **v0.71.3 (fatta)** | «Pubblica il sorteggio unico» / «Pubblica la distribuzione»; filtro «Mostra» del Calendario. | basso |
 
 ## Lotti
@@ -38,7 +38,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 15 (fatto) | v0.69 (Dashboard) e v0.69.1 (associazioni nella Dashboard) | prova a mano su 14", 21" e telefono |
 | 16 (fatto) | v0.69.3 (difetti grafici dell'Elenco), v0.69.4 (peso in giri) e v0.69.5 (sposta un gruppo) | prova a mano dei sorteggi con il peso; Elenco su 14", 21" e telefono |
 | 17 (fatto) | v0.71 (portale, lato Tesseract) e v0.71.1 (pagina `portale.html`) | prova a mano con l'account vero, link tenuto per sé finché non funziona |
-| 18 (in corso) | v0.71.3 (etichette «Pubblica», filtro del Calendario) e v0.72 (recupero dello storico dal calendario) | prova a mano con l'account di prova |
+| 18 (fatto) | v0.71.3 (etichette «Pubblica», filtro del Calendario) e v0.72 (recupero dello storico dal calendario) | prova a mano con l'account di prova |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -431,7 +431,7 @@ Decisioni:
 - **Alternativa di riserva** se la lettura da Drive non funziona: Apps Script con accesso «chiunque» (nessun consenso per i visitatori): pagina e dati serviti dallo script, codice controllato lato server con limite ai tentativi, nessun file pubblico né chiave API; costo: installazione manuale una tantum del codice (come il Ricevitore), avvio a freddo di 1–3 s, link lungo.
 - **Più comunità e più utenti di Tesseract (requisito dell'utente, sessione 6)**: ogni utente con il proprio account Google genera il proprio link; i dati di ciascuna comunità stanno solo nel suo Drive e nel suo link, senza server né database centrale. La pagina `portale.html` è unica e priva di stato: dipende solo dal link (identificativo del file, chiave di lettura, chiave di cifratura, nell'indirizzo dopo il `#`), quindi due comunità non possono interferire. Conseguenze di progetto: (1) la scelta del nome si ricorda sul dispositivo **per identificativo del file**, non in generale (un fratello in due comunità non mescola); (2) il file ha un campo `formato` e la pagina legge anche i formati precedenti, perché un cambio della pagina riguarda tutti i link già inviati; (3) la chiave API è quella delle Impostazioni di ciascun utente (progetto Google proprio, quote proprie); se più utenti usano il progetto dell'autore, restano comunque separati dal file e dalla chiave di cifratura; (4) Impostazioni «Indirizzo della pagina del portale», predefinito quello ufficiale, sostituibile da chi ospita una copia; (5) nessun nuovo ambito OAuth (`drive.file` basta anche per i permessi del file), quindi nessun peso aggiuntivo sulla verifica; (6) un solo account pubblicatore per comunità nella prima versione.
 
-## Specifica: recupero dello storico dal calendario (v0.72)
+## Specifica: recupero dello storico dal calendario (v0.72, fatta)
 
 Scopo: un account che non ha mai usato Tesseract ma ha già, nel calendario, gli incontri passati con i nomi nel testo, ottiene storico, Frequenza e Abbinamenti. Niente modelli AI esterni (i nomi non escono dal dispositivo), niente file `.ics`: si leggono gli eventi già nel calendario dell'account collegato.
 
@@ -558,3 +558,5 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.71.2** (richiesta dell'utente dopo la prova sul telefono): «Nomi in linea» con riga vuota tra i gruppi (`testoStruttura`); «Inserisci nel calendario» nella barra in basso del Gruppo unico e della Distribuzione al telefono (tolto dal menu «Altro»); parametri del tipo corrente visibili nell'esecuzione della serie (`aggModoVis`, tolta la colonna unica `.sxe`); «×» e Esc nelle ricerche di Elenco e Mappa (`.srch .sx`, mostrata con `:placeholder-shown`); finestra che non scorre (`100dvh`, ritorno in cima in `26-navigazione.js`, causa solo probabile: da verificare sul telefono). Test in `grafica.js` (sezione 9), `formati.js`, `serie.js`.
 
 **v0.71.3** (richiesta dell'utente dopo la prova con l'account di prova): etichette «Pubblica il sorteggio unico»/«Pubblica la distribuzione» su `#b-cal` (`17-lavagna.js`, al telefono solo «Pubblica»); filtro «Mostra» del Calendario (`calFiltro*` in `22-calendario.js`: tipi di evento su LS `calFiltro`, compleanni e festività sulle preferenze esistenti, applicato a Mese, Agenda e `calVisibili`; `evVisibile` non modificata perché la usa anche la serie); `tests/filtro.js`, `tests/grafica.js`.
+
+**v0.72** (richiesta dell'utente: il calendario collegato contiene già gli eventi passati): `importaPassati` riscritta in `24-calendario-scambio.js` (`recParse`, `recRisolvi`, `recCand`, conferma dei nomi incerti per nome distinto); scrive solo `S.storico` (`rec:1`, marcatura non nota), non modifica gli eventi; `tests/recupero.js`. Da provare a mano con il calendario vero.

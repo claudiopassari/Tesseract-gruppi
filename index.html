@@ -173,6 +173,8 @@ button.chip:hover{border-color:var(--mut)}
 .imp-r select{max-width:9rem}
 .imp-r .mut{grid-column:2;font-size:.78rem;line-height:1.4}
 .imp-l{max-height:48vh;overflow:auto}
+.ip-tk{display:grid;grid-template-columns:1fr minmax(8rem,13rem);gap:.3rem .6rem;align-items:center;padding:.25rem 0;border-bottom:1px solid var(--bd)}
+.ip-tk select{min-width:0;max-width:100%}
 .chip.on{background:var(--on);color:var(--onink);border-color:var(--on)}
 .seg{display:inline-flex;align-items:stretch;min-height:var(--bh-m);box-sizing:border-box;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;padding:.125rem;gap:.1rem}
 .seg button{border:0;background:none;padding:.2rem .9rem;border-radius:6px;font-size:var(--fb);font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
@@ -2247,7 +2249,7 @@ button.ds-li{cursor:pointer}
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Esporta gli eventi in un file iCalendar (.ics, leggibile da Google Calendar e dagli altri calendari) oppure in un file JSON di Tesseract, che conserva anche la composizione dei gruppi. L'importazione non crea duplicati: gli eventi già presenti sono saltati. I compleanni non si esportano.</div>
       <label class="tg"><input type="checkbox" id="x-tutti"><span>Includi anche gli eventi non creati dall'applicazione<small>Per impostazione predefinita sono esportati solo quelli dell'app.</small></span></label>
       <label class="tg"><input type="checkbox" id="x-drive" checked><span>Copia il file anche nella cartella Drive delle esportazioni</span></label>
-      <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Riconosce i nomi negli eventi passati del calendario e li conta come preparazioni">Preparazioni passate…</button></div>
+      <div class="row"><button class="btn" id="x-ics" type="button">Esporta .ics</button><button class="btn" id="x-json" type="button">Esporta .json</button><button class="btn" id="x-imp" type="button">Importa…</button><button class="btn" id="x-pass" type="button" title="Legge gli incontri passati del calendario, riconosce i fratelli e li registra nello storico (Frequenza e Abbinamenti)">Recupera lo storico dal calendario…</button></div>
       <input type="file" id="x-file" accept=".ics,.json,text/calendar,application/json" hidden>
     </div>
     <div class="card"><h2>Aspetto</h2>
@@ -2557,7 +2559,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.71.3',SW_DATA='13/12/2026';
+const SW_VER='0.72',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -5357,31 +5359,63 @@ function analizzaTesto(testo){const IX=S.persone.map(p=>({id:p.id,c:nrm(p.cognom
   chiudi();const tipo=gruppi.length>1?'martedi':'sabato';
   const gs=gruppi.map(g=>{const us=unitaDa(g.ids);const rk=g.resp!=null?us.findIndex(u=>u.includes(g.resp)):-1;if(rk>0)us.unshift(us.splice(rk,1)[0]);return {unita:us,resp:us.length?uk(us[0]):null}});
   return {tipo,gruppi:gs,unita:gs.length===1||tipo==='sabato'?gs.flatMap(g=>g.unita):null,nonric,n:gs.reduce((s,g)=>s+g.unita.flat().length,0)}}
+/* ---- v0.72: recupero dello storico dal calendario collegato. Tutto sul dispositivo: nessun nome esce, nessun evento viene modificato. ---- */
+/* Righe «Gruppo N: …» (Parola) e «PREPARA: …» (Eucaristia); elenchi separati da virgola, coppie «A e B», «Nome D» con l'iniziale del cognome. */
+function recToken(s){return String(s||'').split(/\s*[,;]\s*/).map(t=>t.replace(/^[\s\-•*·–]+|[\s.]+$/g,'').trim()).filter(t=>t&&t.length<=60&&!/\d/.test(t)&&!/definire|\bpane\b|\bbeta\b|\btbd\b|\?|^x+$/i.test(t))}
+function recParse(testo){const gr=[];let prep=null;
+  String(testo||'').split(/\n/).forEach(r=>{const r1=r.replace(/^[\s\-•*·–]+/,'');let m=r1.match(/^gruppo\s*\d*\s*[:\-–]\s*(.*)$/i);
+    if(m){gr.push(recToken(m[1]));return}
+    m=r1.match(/^prepar\w*\s*:\s*(.*)$/i);if(m)prep=recToken(m[1])});
+  if(gr.length>1)return {tipo:'martedi',gruppi:gr.filter(g=>g.length)};
+  const l=gr.length?gr[0]:prep;return l&&l.length?{tipo:'sabato',gruppi:[l]}:null}
+function recIX(){return S.persone.map(p=>({id:p.id,c:nrm(p.cognome).split(' ').filter(Boolean),n:nrm(p.nome).split(' ').filter(Boolean)}))}
+function recCand(parte,IX){const w=nrm(parte).split(' ').filter(Boolean);if(!w.length)return [];
+  return IX.filter(x=>{if(!x.n.length||x.n[0]!==w[0])return false;let k=1;while(k<w.length&&k<x.n.length&&w[k]===x.n[k])k++;return w.slice(k).every(r=>x.c.some(c=>c.startsWith(r)))}).map(x=>x.id)}
+/* Una voce di elenco → {unita:[[id…]…]} se riconosciuta senza dubbi, altrimenti {amb:[unità probabili]}. */
+function recRisolvi(tok,IX){const alt=[],base=tok.replace(/\(([^)]*)\)/g,(_,a)=>{alt.push(a);return ' '}).replace(/\s+/g,' ').trim();
+  const parti=base.split(/\s+e\s+/i).map(s=>s.trim()).filter(Boolean);
+  const c=parti.map(p=>recCand(p,IX));if(parti.length===1)alt.forEach(a=>recCand(a,IX).forEach(i=>{if(!c[0].includes(i))c[0].push(i)}));
+  if(!c.length)return {amb:[]};
+  if(c.every(x=>x.length===1))return {unita:unitaDa(c.map(x=>x[0]))};
+  if(c.length===2){const cp=[];c[0].forEach(a=>c[1].forEach(b=>{const p=S.byId.get(a),q=partner(p);if(q&&q.id===b)cp.push([a,b].sort((x,y)=>x-y))}));
+    if(cp.length===1)return {unita:cp};if(cp.length>1)return {amb:cp}}
+  return {amb:[...new Set(c.flat())].map(i=>[i])}}
 async function importaPassati(){
   if(G.stato!=='google'&&!S.eventi.some(e=>e.tipo==='altro')){toast('Occorre l\'accesso Google per leggere il calendario.');return}
-  modale(`<h2>Preparazioni passate</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Legge gli eventi già presenti nel calendario, riconosce i nomi dei fratelli nella descrizione e, per gli eventi scelti, registra l'elenco nell'evento stesso (testo e orario restano invariati). In questo modo le preparazioni contano nei contatori. Solo gli eventi creati dall'account collegato sono modificabili.</div>
-    <div class="fld"><label for="ip-per">Periodo</label><select id="ip-per"><option value="1">ultimo anno</option><option value="2">ultimi 2 anni</option><option value="3" selected>ultimi 3 anni</option><option value="5">ultimi 5 anni</option></select></div>
-    <div id="ip-ris"></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="ip-cerca" type="button">Cerca eventi</button><button class="btn pri" id="ip-ok" type="button" hidden>Importa</button></div>`,h=>{
-    let cand=[];
-    const conta=()=>{const n=$$('.imp-r',h).filter(r=>$('input[type=checkbox]',r).checked&&$('select',r).value!=='-').length;const b=$('#ip-ok',h);b.textContent=`Importa ${n} eventi`;b.disabled=!n};
+  modale(`<h2>Recupera lo storico dal calendario</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Legge gli incontri già presenti nel calendario (righe «Gruppo 1: …» o «PREPARA: …»), riconosce i fratelli e li registra nello storico, così contano per la Frequenza e gli Abbinamenti. Gli eventi del calendario non vengono modificati e i nomi non lasciano il dispositivo. Nomi incerti o non trovati vanno confermati qui sotto.</div>
+    <div class="fld"><label for="ip-per">Periodo</label><select id="ip-per"><option value="1">ultimo anno</option><option value="2">ultimi 2 anni</option><option value="3">ultimi 3 anni</option><option value="5" selected>ultimi 5 anni</option></select></div>
+    <div id="ip-ris"></div><div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="ip-cerca" type="button">Cerca eventi</button><button class="btn pri" id="ip-ok" type="button" hidden>Recupera</button></div>`,h=>{
+    let cand=[],tok=new Map();const ris=new Map(),IX=recIX();
+    const pre=/eucar|celebraz|parola|per le case|gruppi/i,esc0=/credo|veglia|pane|catech/i;
+    const unTxt=u=>u.map(i=>{const p=S.byId.get(i);return p?p.nome:'?'}).join(' e ');
+    const unitaTok=k=>{const t=tok.get(k);if(ris.has(k))return ris.get(k)||[];return t&&t.r.unita?t.r.unita:[]};
+    const valuta=(x,tipo)=>{const vis=new Set(),gs=x.p.gruppi.map(g=>{const us=[];g.forEach(t=>unitaTok(nrm(t)).forEach(u=>{const nu=u.filter(i=>!vis.has(i));nu.forEach(i=>vis.add(i));if(nu.length)us.push(nu)}));return us}).filter(g=>g.length);
+      return tipo==='sabato'?{n:vis.size,unita:gs.flat()}:{n:vis.size,gruppi:gs}};
+    const valT=u=>u.map(x=>x.join(',')).join(';'),parT=s=>s==='-'?null:s.split(';').map(a=>a.split(',').map(Number));
+    const agg=()=>{let n=0;$$('.imp-r',h).forEach(r=>{const x=cand[+r.dataset.i],t=$('select',r).value,on=$('input[type=checkbox]',r).checked,v=t==='-'?{n:0}:valuta(x,t);
+      const dub=x.p.gruppi.flat().filter(k=>!unitaTok(nrm(k)).length).length;
+      $('.mut',r).textContent=`${v.n} fratelli riconosciuti${dub?` · ${dub} nomi da confermare`:''}`;if(on&&t!=='-'&&v.n)n++});
+      const b=$('#ip-ok',h);b.textContent=`Recupera ${n} ${n===1?'evento':'eventi'}`;b.disabled=!n};
+    const tutti=()=>S.persone.slice().sort((a,b)=>(a.cognome+a.nome).localeCompare(b.cognome+b.nome,'it')).map(p=>`<option value="${p.id}">${esc(p.cognome+' '+p.nome)}</option>`).join('');
     $('#ip-cerca',h).addEventListener('click',async()=>{const b=$('#ip-cerca',h);b.disabled=true;b.textContent='Ricerca…';
       try{const a=new Date();a.setFullYear(a.getFullYear()-(+$('#ip-per',h).value));const now=new Date();
         const l=G.stato==='google'?await calLista(a,now,false):S.eventi.filter(e=>new Date(e.inizio)>=a&&new Date(e.inizio)<=now);
-        cand=l.filter(e=>e.tipo==='altro'&&e.descrizione).map(e=>({e,r:analizzaTesto(e.descrizione)})).filter(x=>x.r.n>=2).sort((x,y)=>y.e.inizio.localeCompare(x.e.inizio));
-        const pre=/prepar|celebr|eucar|sabato|marted|gruppi|case|parola/i;
-        $('#ip-ris',h).innerHTML=cand.length?`<div class="imp-l">${cand.map((x,i)=>`<div class="imp-r"><input type="checkbox" data-i="${i}"${pre.test(x.e.titolo)?' checked':''} aria-label="Importa"><div><b>${x.e.inizio.slice(8,10)}/${x.e.inizio.slice(5,7)}/${x.e.inizio.slice(0,4)}</b> · ${esc(x.e.titolo)}<div style="margin-top:.25rem"><select data-t="${i}" aria-label="Tipo"><option value="sabato"${x.r.tipo==='sabato'?' selected':''}>${esc(incNome('sab'))}</option><option value="martedi"${x.r.tipo==='martedi'?' selected':''}>${esc(incNome('mar'))}</option><option value="-">Ignora</option></select></div></div><div class="mut">${x.r.n} fratelli riconosciuti${x.r.nonric.length?` · non riconosciute: ${esc(x.r.nonric.slice(0,4).join(', '))}${x.r.nonric.length>4?'…':''}`:''}</div></div>`).join('')}</div>`:'<div class="note"><svg class="i s"><use href="#i-info"/></svg><span>Nessun evento con almeno due nomi riconosciuti in questo periodo.</span></div>';
-        $('#ip-ok',h).hidden=!cand.length;b.hidden=false;conta()}
+        cand=l.filter(e=>e.tipo==='altro'&&e.descrizione&&!stTrova(e.id)&&new Date(e.inizio)<=now).map(e=>({e,p:recParse(e.descrizione)})).filter(x=>x.p).sort((x,y)=>y.e.inizio.localeCompare(x.e.inizio));
+        tok=new Map();ris.clear();
+        cand.forEach(x=>x.p.gruppi.flat().forEach(t=>{const k=nrm(t);if(!k)return;if(!tok.has(k))tok.set(k,{t,r:recRisolvi(t,IX),n:0});tok.get(k).n++}));
+        const dub=[...tok].filter(([,v])=>!v.r.unita).sort((x,y)=>y[1].n-x[1].n);
+        const hd=dub.length?`<div class="mut" style="margin:.6rem 0 .2rem;font-size:.84rem"><b>${dub.length} ${dub.length===1?'nome da confermare':'nomi da confermare'}</b> (scegli il fratello, oppure lascia «Ignora»)</div><div class="imp-l" style="max-height:24vh">${dub.map(([k,v])=>`<div class="ip-tk"><span><b>${esc(v.t)}</b> <span class="mut">(${v.n} ${v.n===1?'volta':'volte'})</span></span><select data-k="${esc(k)}" aria-label="Fratello per ${esc(v.t)}"><option value="-">Ignora</option>${v.r.amb&&v.r.amb.length?`<optgroup label="Probabili">${v.r.amb.map(u=>`<option value="${valT([u])}">${esc(unTxt(u))} ${esc(S.byId.get(u[0]).cognome)}</option>`).join('')}</optgroup>`:''}<optgroup label="Tutti i fratelli">${tutti()}</optgroup></select></div>`).join('')}</div>`:'';
+        $('#ip-ris',h).innerHTML=cand.length?hd+`<div class="mut" style="margin:.6rem 0 .2rem;font-size:.84rem"><b>${cand.length} ${cand.length===1?'evento':'eventi'}</b> con un elenco di nomi</div><div class="imp-l">${cand.map((x,i)=>{const sel=pre.test(x.e.titolo)&&!esc0.test(x.e.titolo);return `<div class="imp-r" data-i="${i}"><input type="checkbox"${sel?' checked':''} aria-label="Recupera"><div><b>${x.e.inizio.slice(8,10)}/${x.e.inizio.slice(5,7)}/${x.e.inizio.slice(0,4)}</b> · ${esc(x.e.titolo)}<div style="margin-top:.25rem"><select aria-label="Tipo"><option value="sabato"${x.p.tipo==='sabato'?' selected':''}>${esc(incNome('sab'))}</option><option value="martedi"${x.p.tipo==='martedi'?' selected':''}>${esc(incNome('mar'))}</option><option value="-">Ignora</option></select></div></div><div class="mut"></div></div>`}).join('')}</div>`:'<div class="note"><svg class="i s"><use href="#i-info"/></svg><span>Nessun evento con righe «Gruppo N:» o «PREPARA:» in questo periodo.</span></div>';
+        $('#ip-ok',h).hidden=!cand.length;agg()}
       catch(er){errore(er)}finally{b.disabled=false;b.textContent='Cerca di nuovo'}});
-    h.addEventListener('change',conta);
-    $('#ip-ok',h).addEventListener('click',async()=>{const b=$('#ip-ok',h);b.disabled=true;let n=0,ko=0,nr=0;
-      const sel=$$('.imp-r',h).map((r,i)=>({i,on:$('input[type=checkbox]',r).checked,t:$('select',r).value})).filter(x=>x.on&&x.t!=='-');
-      for(const x of sel){b.textContent=`Importazione ${n+ko+1}/${sel.length}…`;const {e,r}=cand[x.i];let o=Object.assign({},e,{tipo:x.t});
-        if(x.t==='sabato'){const us=r.gruppi.flatMap(g=>g.unita);o.unita=us;o.gruppi=null;o.membri=us.flat()}else{o.gruppi=r.gruppi.map(g=>({unita:g.unita,resp:g.resp}));o.unita=null;o.membri=o.gruppi.flatMap(g=>g.unita).flat()}
-        nr+=r.nonric.length;
-        try{if(G.stato==='google'){const pr=perG(o,true).extendedProperties.private;pr.sim='';const j=await api(`${CAL}/${enc(e.id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({extendedProperties:{private:pr}})});unisciEv([daG(j)])}
-          else{const ex=S.eventi.find(v=>v.id===e.id);if(ex)Object.assign(ex,o)}n++}catch(er){ko++;if(er.sess){errore(er);break}}}
-      chiudiHost();registra('calendario',`Preparazioni passate: ${n} eventi riconosciuti e registrati${ko?`, ${ko} non modificabili`:''}${nr?`; ${nr} righe di testo non riconosciute`:''}`);aggiornaIndicatore();rendiCal();rinfresca();
-      toast(`Registrati ${n} eventi${ko?`; ${ko} non modificabili da questo account`:''}.`)})})}
+    h.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k!=null)ris.set(k,parT(e.target.value));agg()});
+    $('#ip-ok',h).addEventListener('click',()=>{let n=0,pers=0;
+      $$('.imp-r',h).forEach(r=>{const x=cand[+r.dataset.i],t=$('select',r).value;if(!$('input[type=checkbox]',r).checked||t==='-'||stTrova(x.e.id))return;
+        const v=valuta(x,t);if(!v.n)return;const o={id:'ev:'+x.e.id,ev:String(x.e.id),tipo:t,inizio:(x.e.inizio.length>10?x.e.inizio:x.e.inizio+'T00:00').slice(0,16),titolo:x.e.titolo||''};
+        if(t==='sabato')o.unita=v.unita;else o.gruppi=v.gruppi.map(g=>({unita:g,resp:null}));
+        o.t=null;o.stato='pubblicato';o.marc='ignota';o.cic=null;o.rec=1;S.storico.push(o);n++;pers+=v.n});
+      if(n){stOrdina();stCambiato();modificato('Storico recuperato dal calendario');registra('calendario',`Storico recuperato dal calendario: ${n} eventi, ${pers} presenze`);rinfresca()}
+      chiudiHost();toast(n?`Recuperati ${n} eventi nello storico.`:'Nessun evento recuperato.')})})}
 $('#x-pass').addEventListener('click',importaPassati);
 $('#x-file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importaCal(f)});
 /* ---- Aspetto: temi e font ---- */
@@ -5801,7 +5835,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={uk,hk,attiva,pesoGiri,pesoParam,coprepPesi,PESO_BETA,criteri,ruoliFam,ruoliSel,haFam,GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
+window.__tesseract={uk,hk,attiva,pesoGiri,pesoParam,coprepPesi,PESO_BETA,criteri,ruoliFam,ruoliSel,haFam,GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,recParse,recRisolvi,recIX,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
    dal codice, diventano data-tip appena compaiono (MutationObserver), così il browser
