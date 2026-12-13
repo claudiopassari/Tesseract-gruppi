@@ -32,6 +32,7 @@ esegui(c, async browser => {
   const p = id => s.persone.find(x => x.id === id) || {};
 
   ok(s.persone.length === 10, 'nessuna persona persa: ' + s.persone.length);
+  ok(s.persone.every(x => x.nome2 === ''), 'v0.72.2: «Altri nomi» vuoto per i file precedenti');
   ok(p(1).livello === 4 && p(1).campoFuturo === 'resta', 'livello valido e campo sconosciuto conservati');
   ok(p(2).livello === -1 && p(3).livello === 0, 'riallineamento della scala Frequenza (schema < 3)');
   ok(p(4).livello === -1 && !('stato' in p(4)), 'stato «perso» convertito in «Ha lasciato»');

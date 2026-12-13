@@ -9,6 +9,7 @@ function apriRegistro(){
 const XCOLS=[
  {k:'id',h:'ID',w:7,al:'c',id:1},
  {k:'nome',h:'Nome',w:17},
+ {k:'nome2',h:'Altri nomi',w:14},
  {k:'cognome',h:'Cognome',w:19},
  {k:'sesso',h:'Sesso',w:8,al:'c',lista:['M','F']},
  {k:'coppia',h:'Famiglia',w:24},
@@ -31,7 +32,7 @@ const XCOLS=[
  {k:'prec',h:'Preparazioni precedenti',w:14,al:'c'}];
 const hintCol=c=>({
  id:'Numero progressivo, utile per ordinare l\'elenco. Lasciare vuoto per una nuovo fratello.',
- nome:'Nome di battesimo. Obbligatorio.',cognome:'Cognome. Obbligatorio.',sesso:'M oppure F.',
+ nome:'Nome di battesimo (solo il primo). Obbligatorio.',nome2:'Altri nomi di battesimo (facoltativo): salvati ma mai mostrati, servono a riconoscere il fratello.',cognome:'Cognome. Obbligatorio.',sesso:'M oppure F.',
  coppia:'Solo per i coniugi: scrivere lo stesso testo (ad esempio «Rossi») nelle due righe. Vuoto per i singoli.',
  telefono:'Numero di telefono (facoltativo).',email:'Indirizzo email del fratello (facoltativo). Ciascun coniuge ha il proprio.',indirizzo:'Via, numero civico, CAP e città: serve per la mappa. Per i coniugi è lo stesso.',
  nasc:'GG/MM/AAAA, oppure GG/MM se l\'anno non è noto.',
@@ -64,7 +65,7 @@ const statoDa=v=>{const s=norm(v);return /^per/.test(s)?'perso':/^(sal|pad|def|c
 function livDa(v){const s=norm(v);if(/^-?[0-4]$/.test(s))return +s;if(/^(ha lasc|lasc|usc|pers)/.test(s))return -1;if(/^(salit|al padre|padre|def|mort)/.test(s))return 0;if(/^ass/.test(s))return 4;if(/^reg/.test(s))return 3;if(/^salt/.test(s))return 2;if(/^(occ|lont|out|mai|non)/.test(s))return 1;return 3}
 const ECC=['andrea','luca','nicola','mattia','elia','tobia','gianluca','joshua','enea','saba'];
 const sessoDaNome=n=>{const s=norm(n).split(/\s+/)[0];return /a$/.test(s)&&!ECC.includes(s)?'F':'M'};
-const SIN={id:'id',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_gruppo_unico:'dispS',sempre_escluso:'escludi',sempre_incluso:'forza',idoneo_come_referente:'idoneo',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',email:'email',e_mail:'email',mail:'email',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
+const SIN={id:'id',altri_nomi:'nome2',altro_nome:'nome2',secondo_nome:'nome2',secondi_nomi:'nome2',famiglia:'coppia',idoneo:'idoneo',disponibile_singolo:'dispS',disponibile_gruppo_unico:'dispS',sempre_escluso:'escludi',sempre_incluso:'forza',idoneo_come_referente:'idoneo',disponibile_distribuzione:'dispM',disp_singolo:'dispS',disp_distribuzione:'dispM',preparato_nel_ciclo:'ciclo',preparato:'ciclo',preparazioni_precedenti:'prec',tel:'telefono',cellulare:'telefono',email:'email',e_mail:'email',mail:'email',telefono:'telefono',via:'indirizzo',residenza:'indirizzo',indirizzo:'indirizzo',ruolo:'ruoli',ruoli:'ruoli',presenza:'livello',livello:'livello',frequenza:'livello',cognome:'cognome',nome:'nome',nomi:'nome',sesso:'sesso',coppia:'coppia',casa:'casa',auto:'auto',macchina:'auto',raro:'raro',escludi:'escludi',forza:'forza',figli:'figli',nota_carisma:'carismaNota',carisma:'carismaNota',precedenti:'prec',stato:'stato',preparazioni:'prec',nascita:'nasc',data_di_nascita:'nasc',compleanno:'nasc'};
 const slug=h=>norm(h).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 function colDa(h){const s=slug(h);if(SIN[s])return SIN[s];if(/^disp/.test(s)){const a=slug(incNome('sab')),b=slug(incNome('mar'));if(/singol|unico|sab|euc/.test(s)||(a.length>2&&s.includes(a)))return 'dispS';if(/distrib|mart|paro/.test(s)||(b.length>2&&s.includes(b)))return 'dispM'}return null}
 const csvLeggi=testo=>csvLeggiRighe(csvParse(testo));
@@ -82,7 +83,7 @@ function csvLeggiRighe(righe){
       let s1=sessoDaNome(n1),s2=sessoDaNome(n2);if(s1===s2){s1='M';s2='F';doppi++}
       const k='__riga'+(ncp++);const a=normP(Object.assign({id:0,nome:n1,cognome:cg,sesso:s1},JSON.parse(JSON.stringify(base)))),b=normP(Object.assign({id:0,nome:n2,cognome:cg,sesso:s2},JSON.parse(JSON.stringify(base))));
       if(a.email)emSc++;a.nasc=b.nasc='';a.email=b.email='';a._c=b._c=k;coppie.set(k,[a,b]);out.push(a,b);return}
-    const p=normP(Object.assign({id:0,nome:o.nome||'',cognome:o.cognome||'',sesso:/^(f|donna|moglie)/i.test(o.sesso||'')?'F':/^(m|uomo|marito)/i.test(o.sesso||'')?'M':''},base));if(!emailOk(p.email))emErr.push(i+2);
+    const p=normP(Object.assign({id:0,nome:o.nome||'',nome2:o.nome2||'',cognome:o.cognome||'',sesso:/^(f|donna|moglie)/i.test(o.sesso||'')?'F':/^(m|uomo|marito)/i.test(o.sesso||'')?'M':''},base));if(!emailOk(p.email))emErr.push(i+2);
     p._c=(o.coppia||'').trim();p._id=/^\d+$/.test(o.id||'')?+o.id:null;if(p._c){if(!coppie.has(p._c))coppie.set(p._c,[]);coppie.get(p._c).push(p)}out.push(p)});
   let nc=0;const ss=[];coppie.forEach((l,k)=>{
     if(l.length===1)avvisi.push(`Famiglia «${k}»: una sola riga, trattata come singolo.`);
@@ -94,17 +95,17 @@ function csvLeggiRighe(righe){
   if(emSc)avvisi.push(`${emSc} righe con due nomi avevano un'email: non è stata importata, perché ogni coniuge ha la propria.`);
   out.forEach(p=>{delete p._c});
   return {persone:out,coppie:nc,avvisi,cols:new Set(col.filter(Boolean))}}
-const chiaveP=p=>norm(p.nome)+'|'+norm(p.cognome);
+const chiaveP=p=>norm(p.nome)+'|'+norm(p.cognome),chiaveP2=p=>norm((p.nome+' '+(p.nome2||'')).trim())+'|'+norm(p.cognome);
 function applicaImport(nuovi,modo,cols){
-  if(modo==='sostituisci'){const vecchi=new Map(S.persone.map(p=>[chiaveP(p),p])),usati=new Set();
+  if(modo==='sostituisci'){const vecchi=new Map(),usati=new Set();S.persone.forEach(p=>[chiaveP2(p),chiaveP(p)].forEach(k=>{if(!vecchi.has(k))vecchi.set(k,p)}));
     const vecId=new Map(S.persone.map(p=>[p.id,p]));
     nuovi.forEach(n=>{let v=null;if(n._id!=null){const c=vecId.get(n._id);if(c&&!usati.has(c)&&(norm(c.cognome)===norm(n.cognome)||norm(c.nome)===norm(n.nome)))v=c}
-      if(!v){const c=vecchi.get(chiaveP(n));if(c&&!usati.has(c))v=c}
+      if(!v)for(const k of [chiaveP(n),chiaveP2(n)]){const c=vecchi.get(k);if(c&&!usati.has(c)){v=c;break}}
       if(v){n.id=v.id;usati.add(v);if(v.indirizzo===n.indirizzo&&v.lat!=null){n.lat=v.lat;n.lng=v.lng}if(cols)['idoneo','dispS','dispM','ciclo','email'].forEach(k=>{if(!cols.has(k))n[k]=v[k]})}});
     nuovi.forEach(n=>{delete n._id});
     let nx=Math.max(0,...S.persone.map(p=>p.id),...nuovi.map(p=>p.id))+1;nuovi.forEach(n=>{if(!n.id)n.id=nx++});S.persone=nuovi}
-  else{nuovi.forEach(n=>{delete n._id});const ex=new Set(S.persone.map(chiaveP));let nx=nuovoId(),off=S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0),sal=0;const mp=new Map();
-    nuovi.forEach(n=>{if(ex.has(chiaveP(n))){sal++;return}n.id=nx++;if(n.coppiaId!=null){if(!mp.has(n.coppiaId))mp.set(n.coppiaId,++off);n.coppiaId=mp.get(n.coppiaId)}S.persone.push(n)});
+  else{nuovi.forEach(n=>{delete n._id});const ex=new Set(S.persone.flatMap(p=>[chiaveP(p),chiaveP2(p)]));let nx=nuovoId(),off=S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0),sal=0;const mp=new Map();
+    nuovi.forEach(n=>{if(ex.has(chiaveP(n))||ex.has(chiaveP2(n))){sal++;return}n.id=nx++;if(n.coppiaId!=null){if(!mp.has(n.coppiaId))mp.set(n.coppiaId,++off);n.coppiaId=mp.get(n.coppiaId)}S.persone.push(n)});
     if(sal)toast(`${sal} fratelli già presenti sono stati saltati.`)}
   S.persone.forEach(p=>{if(p.coppiaId!=null&&S.persone.filter(q=>q.coppiaId===p.coppiaId).length!==2)p.coppiaId=null});
   const du=unicitaRuoli();sincronizzaCoppie();

@@ -57,6 +57,7 @@ esegui(c, async browser => {
   remoto = JSON.parse(JSON.stringify(remoto));
   const rp = id => remoto.persone.find(p => p.id === id);
   rp(a).tel = '3330000001';
+  rp(a).nome2 = 'Secondo';
   rp(b).nome = 'NomeRemoto';
   remoto.persone = remoto.persone.filter(p => p.id !== x);
   remoto.persone.push(Object.assign(JSON.parse(JSON.stringify(rp(a))), { id: maxId + 1, nome: 'Remota', cognome: 'Nuova', tel: '', coppiaId: null }));
@@ -70,9 +71,10 @@ esegui(c, async browser => {
     riindicizza(); }, { b, y, n: maxId + 1 });
 
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m1')) === true, 'seconda integrazione: dati cambiati');
-  const r = await page.evaluate(() => window.__tesseract.S.persone.map(p => ({ id: p.id, nome: p.nome, cognome: p.cognome, tel: p.tel, indirizzo: p.indirizzo })));
+  const r = await page.evaluate(() => window.__tesseract.S.persone.map(p => ({ id: p.id, nome: p.nome, nome2: p.nome2, cognome: p.cognome, tel: p.tel, indirizzo: p.indirizzo })));
   const per = id => r.find(p => p.id === id) || {};
   ok(per(a).tel === '3330000001', 'modifica remota accolta (telefono)');
+  ok(per(a).nome2 === 'Secondo', 'modifica remota accolta (altri nomi, v0.72.2)');
   ok(per(b).nome === 'NomeLocale', 'conflitto sullo stesso campo: prevale la modifica locale');
   ok(per(y).indirizzo === 'Via di prova 1', 'modifica locale conservata (indirizzo)');
   ok(!r.some(p => p.id === x), 'eliminazione remota applicata');

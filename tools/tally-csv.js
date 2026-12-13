@@ -36,7 +36,9 @@ function converti(testo) {
   const ind = (v, n, cap, com) => [[v, n].filter(Boolean).join(' '), [cap, com].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const figli = r => { const o = []; for (let i = 1; i <= 15; i++) { const n = col(r, `Nome del figlio ${i}`); if (!n) continue; const d = dt(col(r, `Data di nascita del figlio ${i}`)); o.push(d ? `${n} (${d})` : n); } return o.join(', '); };
   const EM = 'Email Gmail per il calendario condiviso (facoltativa)';
-  const out = [['Nome', 'Cognome', 'Sesso', 'Famiglia', 'Telefono', 'Email', 'Indirizzo', 'Data di nascita', 'Casa', 'Auto', 'Figli']];
+  // v0.72.2: «Laura Maria» → nome «Laura», altri nomi «Maria» (salvati in Tesseract, mai mostrati); le parentesi valgono come altri nomi.
+  const sep = n => { const al = []; const b = String(n || '').replace(/\(([^)]*)\)/g, (_, a) => { if (a.trim()) al.push(a.trim()); return ' '; }).replace(/\s+/g, ' ').trim(); const w = b.split(' ').filter(Boolean); return [w[0] || '', [...w.slice(1), ...al].join(' ')]; };
+  const out = [['Nome', 'Altri nomi', 'Cognome', 'Sesso', 'Famiglia', 'Telefono', 'Email', 'Indirizzo', 'Data di nascita', 'Casa', 'Auto', 'Figli']];
   let nf = 0;
   righe.forEach((r, i) => {
     const fam = /famiglia/i.test(col(r, 'Come ti iscrivi?')) || !!col(r, 'Nome del marito');
@@ -44,10 +46,10 @@ function converti(testo) {
       // Per le famiglie valgono le domande «della famiglia» (le domande del singolo possono avere valori residui).
       const cg = col(r, 'Cognome della famiglia (cognome del marito)'), I = ind(col(r, 'Via o piazza', 1), col(r, 'Numero civico', 1), col(r, 'CAP', 1), col(r, 'Comune', 1));
       const ca = sn(col(r, 'La famiglia mette a disposizione la casa per i gruppi?')), au = sn(col(r, "La famiglia ha un'automobile a disposizione?")), fi = figli(r), k = `${cg || 'Famiglia'} ${++nf}`;
-      out.push([col(r, 'Nome del marito'), cg, 'M', k, col(r, 'Telefono del marito'), col(r, EM.replace('Gmail', 'Gmail del marito')), I, dt(col(r, 'Data di nascita del marito')), ca, au, fi]);
-      out.push([col(r, 'Nome della moglie'), col(r, 'Cognome della moglie') || cg, 'F', k, col(r, 'Telefono della moglie'), col(r, EM.replace('Gmail', 'Gmail della moglie')), I, dt(col(r, 'Data di nascita della moglie')), ca, au, fi]);
+      out.push([...sep(col(r, 'Nome del marito')), cg, 'M', k, col(r, 'Telefono del marito'), col(r, EM.replace('Gmail', 'Gmail del marito')), I, dt(col(r, 'Data di nascita del marito')), ca, au, fi]);
+      out.push([...sep(col(r, 'Nome della moglie')), col(r, 'Cognome della moglie') || cg, 'F', k, col(r, 'Telefono della moglie'), col(r, EM.replace('Gmail', 'Gmail della moglie')), I, dt(col(r, 'Data di nascita della moglie')), ca, au, fi]);
     } else {
-      out.push([col(r, 'Nome'), col(r, 'Cognome'), /^(d|f)/i.test(col(r, 'Sesso')) ? 'F' : 'M', '', col(r, 'Telefono'), col(r, EM),
+      out.push([...sep(col(r, 'Nome')), col(r, 'Cognome'), /^(d|f)/i.test(col(r, 'Sesso')) ? 'F' : 'M', '', col(r, 'Telefono'), col(r, EM),
         ind(col(r, 'Via o piazza'), col(r, 'Numero civico'), col(r, 'CAP'), col(r, 'Comune')), dt(col(r, 'Data di nascita')),
         sn(col(r, 'Metti a disposizione la tua casa per i gruppi?')), sn(col(r, "Hai un'automobile a disposizione?")), figli(r)]);
     }

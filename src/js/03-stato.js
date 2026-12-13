@@ -74,7 +74,11 @@ const nuovaCoppia=()=>S.persone.reduce((m,p)=>Math.max(m,p.coppiaId||0),0)+1;
 /* Email della singolo fratello (v0.49): spazi tolti, minuscole. Il controllo del formato avvisa ma non blocca. Non è un dato comune ai coniugi. */
 const normEmail=s=>String(s==null?'':s).replace(/\s+/g,'').toLowerCase();
 const emailOk=s=>!s||/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(s);
-function normP(p){p.nome=String(p.nome||'');p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':p.sesso==='M'?'M':'';p.tel=String(p.tel||'');p.email=normEmail(p.email);p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
+/* v0.72.2: altri nomi di battesimo («Laura Maria» → nome «Laura», altri nomi «Maria»; «Agata (Irene)» → «Agata», «Irene»).
+   Gli altri nomi si salvano e servono a riconoscere il fratello (ricerca, doppioni, recupero dello storico): non si mostrano mai. */
+function separaNome(s){const al=[];let b=String(s||'').replace(/\(([^)]*)\)/g,(_,a)=>{if(a.trim())al.push(a.trim());return ' '}).replace(/\s+/g,' ').trim();
+  const w=b.split(' ').filter(Boolean);return [w[0]||'',[...w.slice(1),...al].join(' ')]}
+function normP(p){p.nome=String(p.nome||'');p.nome2=String(p.nome2||'').trim();p.cognome=String(p.cognome||'');p.sesso=p.sesso==='F'?'F':p.sesso==='M'?'M':'';p.tel=String(p.tel||'');p.email=normEmail(p.email);p.nasc=String(p.nasc||'').trim();p.indirizzo=String(p.indirizzo||'');
   p.ruoli=Object.assign(ruoliVuoti(),p.ruoli||{});Object.keys(p.ruoli).forEach(k=>{p.ruoli[k]=!!p.ruoli[k]});
   {let lv=+p.livello;if(![-1,0,1,2,3,4].includes(lv))lv=3;if(p.raro)lv=Math.min(lv,2);if(p.stato==='perso'){lv=-1;MIGR.perso++}else if(p.stato==='padre'){lv=0;MIGR.padre++}p.livello=lv;delete p.raro;delete p.stato}
   ['casa','auto','escludi','forza','idoneo'].forEach(k=>{p[k]=!!p[k]});p.dispS=p.dispS!==false;p.dispM=p.dispM!==false;p.ciclo=p.ciclo?1:0;
@@ -98,7 +102,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.72.1',SW_DATA='13/12/2026';
+const SW_VER='0.72.2',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}

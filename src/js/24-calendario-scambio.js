@@ -75,7 +75,7 @@ function recParse(testo){const gr=[];let prep=null;
     m=r1.match(/^prepar\w*\s*:\s*(.*)$/i);if(m)prep=recToken(m[1])});
   if(gr.length>1)return {tipo:'martedi',gruppi:gr.filter(g=>g.length)};
   const l=gr.length?gr[0]:prep;return l&&l.length?{tipo:'sabato',gruppi:[l]}:null}
-function recIX(){return S.persone.map(p=>({id:p.id,c:nrm(p.cognome).split(' ').filter(Boolean),n:nrm(p.nome).split(' ').filter(Boolean)}))}
+function recIX(){return S.persone.map(p=>({id:p.id,c:nrm(p.cognome).split(' ').filter(Boolean),n:nrm(p.nome+' '+(p.nome2||'')).split(' ').filter(Boolean)}))}
 /* Il nome del calendario può essere uno qualsiasi dei nomi di battesimo («Laura» o «Maria» per «Laura Maria»); le parole che seguono
    sono altri nomi, oppure l'inizio (anche solo l'iniziale) di un cognome. */
 function recCand(parte,IX){const w=nrm(parte).split(' ').filter(Boolean);if(!w.length)return [];

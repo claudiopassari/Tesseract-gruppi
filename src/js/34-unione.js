@@ -63,7 +63,7 @@ function unScan(){clearTimeout(UN.t);const nuovi=S.persone.filter(p=>!UN.noti.ha
   nuovi.forEach(p=>UN.noti.add(p.id));
   const tr=unCerca(nuovi);tr.forEach(c=>{if(!UN.prop.some(x=>x.a===c.a&&x.b===c.b))UN.prop.push(c)});unAvviso()}
 /* ---- Dettagli dei campi confrontati ---- */
-const UN_CAMPI=[['cognome','Cognome'],['nome','Nome'],['sesso','Sesso'],['tel','Telefono'],['email','Email'],['nasc','Nascita'],['indirizzo','Indirizzo'],['figli','Figli'],['ruoli','Ruoli'],['carismaNota','Nota carisma'],
+const UN_CAMPI=[['cognome','Cognome'],['nome','Nome'],['nome2','Altri nomi'],['sesso','Sesso'],['tel','Telefono'],['email','Email'],['nasc','Nascita'],['indirizzo','Indirizzo'],['figli','Figli'],['ruoli','Ruoli'],['carismaNota','Nota carisma'],
   ['livello','Frequenza'],['casa','Casa'],['auto','Auto'],['forza','Sempre incluso'],['escludi','Sempre escluso'],['idoneo','Idoneo come referente'],['dispS','Disponibile al Gruppo unico'],['dispM','Disponibile alla Distribuzione'],['ciclo','Preparato nel ciclo'],['prec','Preparazioni precedenti']];
 const unRuoliTxt=p=>RUOLI.filter(r=>p.ruoli[r[0]]).map(r=>r[2]).join(', ');
 function unTesto(p,k){switch(k){case 'sesso':return p.sesso==='M'?'Maschio':p.sesso==='F'?'Femmina':'';
@@ -73,7 +73,7 @@ function unTesto(p,k){switch(k){case 'sesso':return p.sesso==='M'?'Maschio':p.se
 const unUguali=(p,q,k)=>k==='ruoli'?JSON.stringify(RUOLI.map(r=>!!p.ruoli[r[0]]))===JSON.stringify(RUOLI.map(r=>!!q.ruoli[r[0]])):k==='indirizzo'?unN(p.indirizzo)===unN(q.indirizzo):unTesto(p,k)===unTesto(q,k);
 const unEventi=id=>S.eventi.filter(e=>(e.membri||[]).includes(id)).length;
 /* Più dati compilati; a parità più eventi nel calendario; a parità l'identificativo più basso (la più vecchia). */
-function unPunti(p){return ['nome','cognome','sesso','tel','email','nasc','indirizzo','figli','carismaNota'].filter(k=>String(p[k]||'').trim()).length+RUOLI.filter(r=>p.ruoli[r[0]]).length+(p.lat!=null?1:0)}
+function unPunti(p){return ['nome','nome2','cognome','sesso','tel','email','nasc','indirizzo','figli','carismaNota'].filter(k=>String(p[k]||'').trim()).length+RUOLI.filter(r=>p.ruoli[r[0]]).length+(p.lat!=null?1:0)}
 function unTenuta(p,q){const a=unPunti(p),b=unPunti(q);if(a!==b)return a>b?[p,q,`ha più dati compilati (${Math.max(a,b)} contro ${Math.min(a,b)})`]:[q,p,`ha più dati compilati (${Math.max(a,b)} contro ${Math.min(a,b)})`];
   const x=unEventi(p.id),y=unEventi(q.id);if(x!==y)return x>y?[p,q,'compare in più eventi del calendario']:[q,p,'compare in più eventi del calendario'];
   return p.id<q.id?[p,q,'è la più vecchia']:[q,p,'è la più vecchia']}
@@ -140,4 +140,16 @@ async function unUnisci(idK,idR,sc){const K=S.byId.get(idK),R=S.byId.get(idR);if
 /* ---- Comando «Cerca doppioni» ---- */
 function unRicerca(){const tr=unCerca(S.persone);UN.prop=tr;unBase();if(!tr.length){toast('Nessun possibile doppione tra i contatti.');unAvviso();return}unAvviso();unApri()}
 $('#f-unione').addEventListener('click',()=>{$('#f-amenu').hidden=true;$('#f-altro').setAttribute('aria-expanded','false');unRicerca()});
+/* ---- v0.72.2: «Separa i secondi nomi…»: i nomi di più parole (o con parentesi) si dividono in nome e altri nomi, con anteprima e conferma. ---- */
+function nomiDaSeparare(){return S.persone.filter(p=>{const [a,b]=separaNome(p.nome);return b&&a!==p.nome.trim()})}
+function apriSeparaNomi(){const l=nomiDaSeparare();
+  if(!l.length){toast('Nessun nome di più parole da separare.');return}
+  modale(`<h2>Separa i secondi nomi</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Per ogni fratello scelto resta come nome solo la prima parola; le altre vanno in «Altri nomi», che si salvano ma non compaiono nell'elenco, nei bigliettini, nel calendario o nel portale. Togli la spunta ai nomi composti che vuoi mostrare per intero. Si può annullare.</div>
+    <div class="imp-l">${l.map(p=>{const [a,b]=separaNome(p.nome);return `<label class="imp-r sn-r"><input type="checkbox" data-sn="${p.id}" checked><div><b>${esc(p.nome)}</b> ${esc(p.cognome)}<div class="mut">nome «${esc(a)}» · altri nomi «${esc([b,p.nome2].filter(Boolean).join(' '))}»</div></div></label>`}).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sn-ok" type="button"></button></div>`,h=>{
+    const conta=()=>{const n=$$('[data-sn]:checked',h).length,b=$('#sn-ok',h);b.textContent=`Separa ${n} ${n===1?'nome':'nomi'}`;b.disabled=!n};conta();h.addEventListener('change',conta);
+    $('#sn-ok',h).addEventListener('click',()=>{const ids=$$('[data-sn]:checked',h).map(i=>+i.dataset.sn);
+      ids.forEach(id=>{const p=S.byId.get(id);if(!p)return;const [a,b]=separaNome(p.nome);p.nome=a;p.nome2=[b,p.nome2].filter(Boolean).join(' ')});
+      chiudiHost();if(!ids.length)return;ordina();modificato(`Secondi nomi separati: ${ids.length}`);rendiFratelli();rendiDettaglio();rinfresca();toast(`Separati ${ids.length} nomi.`)})})}
+$('#f-nomi2').addEventListener('click',()=>{$('#f-amenu').hidden=true;$('#f-altro').setAttribute('aria-expanded','false');apriSeparaNomi()});
 Object.assign(window.__tesseract,{datiFile,nuovoId,UN,unConfronta,unCerca,unScan,unRicerca,unUnisci,unRespingi,unAlias,unRimappaTutti,unBase,unApri,unDlg,unValide,unChiave,unPunti,unTenuta});

@@ -58,7 +58,7 @@ function listaF(){const q=norm(filt.q);
   const base=vistaEl==='per'?famiglie().flatMap(f=>f.ps.map(p=>({key:f.key,ps:[p],fam:f}))):famiglie();
   const inc=filt.fl.has('incompl')?new Set(completezza(S.persone,complOpz()).schede.map(x=>x.key)):null;
   const l=base.filter(f=>{const ps=f.ps;if(TB.nuovi.size&&ps.some(p=>TB.nuovi.has(p.id)))return true;
-    if(q&&!norm(ps.map(p=>`${p.nome} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
+    if(q&&!norm(ps.map(p=>`${p.nome} ${p.nome2||''} ${p.cognome} ${p.indirizzo} ${p.figli}`).join(' ')).includes(q))return false;
     if(filt.ruoli.size){const ks=[...filt.ruoli],h=k=>ps.some(p=>p.ruoli[k]);if(!(filt.rmode==='E'?ks.every(h):ks.some(h)))return false}
     const lv=Math.max(...ps.map(p=>p.livello));if((lv<filt.fmin||lv>filt.fmax)&&!ps.some(p=>filt.keep.has(p.id)))return false;
     const nfam=(f.fam||f).ps.length;if(filt.tipo==='coppie'&&nfam<2)return false;if(filt.tipo==='singoli'&&nfam>1)return false;
