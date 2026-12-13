@@ -7,6 +7,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
+| **v0.68.1** | Sorteggio: «Almeno un cantore» diventa «Almeno un ruolo» con scelta tra cantori, lettori, ostiari, didascali (specifica sotto; domande aperte). | medio (motore del sorteggio, file dati della serie) |
+| **v0.68.2** | Sorteggio: finestra «Chi manca alla chiusura del ciclo» per Gruppo unico e Serie (specifica sotto; domande aperte). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -27,6 +29,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 10 (fatto) | v0.67.5 (festività civili italiane e cristiane nel calendario e nella serie) | controllo a mano delle festività dell'anno |
 | 11 (fatto) | v0.67.6 (colori e simboli, Impostazioni del calendario, compleanni nell'app) e v0.67.7 (compleanni nel calendario della comunità, CSV di Contatti) | prova a mano con Google; spegnere i compleanni di Contatti in Google Calendar |
 | 12 (fatto) | v0.68 (regole grafiche comuni, Sorteggio, Calendario, telefono) | prova a mano: Sorteggio e Calendario su PC e telefono, in tutti i temi |
+| 13 | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prima il briefing con le risposte alle domande aperte; poi prova a mano di Gruppo unico, Distribuzione e Serie |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -170,6 +173,29 @@ Decisioni dell'utente (dicembre 2026): la serie in corso si salva nel file dati 
 - Test in `compatibilita.js`, `sincronizzazione.js`, `serie.js`.
 - Cronologia di annulla e ripeti nel file: non inclusa (domanda dell'utente aperta: possibile con un limite di voci per sorteggio).
 
+## Specifica: «Almeno un ruolo» nel sorteggio (v0.68.1)
+
+Richiesta dell'utente (dicembre 2026, sessione 5). Oggi l'opzione «Almeno un cantore per gruppo» (`#s-cant`, `#m-cant`, parametro `cant` in `parSab`/`parMar`, `info(u).cant` con `eCant`) vale solo per i cantori.
+
+- **Deciso**: l'opzione diventa «Almeno un ruolo per gruppo», spenta per impostazione predefinita. Accesa, mostra i ruoli selezionabili: **cantori** (Cantore e Capo-cantore), **lettori** (Lettore e, se esiste, Capo-lettore), **ostiari**, **didascali**. Esclusi: catechisti, presbiteri, corresponsabili (e gli altri ruoli di servizio). Vale per Gruppo unico, Distribuzione (ogni gruppo) e i passi della Serie. Si usa raramente in Distribuzione: comportamento come oggi per i cantori quando i fratelli con il ruolo sono meno dei gruppi.
+- **Formato dei dati**: il parametro `cant` sta anche in `par` dei passi della serie salvati nel file dati. Conversione esplicita: `cant:true` → ruoli scelti `['cant']`; nuovo campo con valore predefinito (nessun ruolo); `compatibilita.js` e, se la serie si fonde per campo, `sincronizzazione.js`.
+- **Domande aperte (da porre all'utente nel briefing, prima del codice)**:
+  1. Con più ruoli accesi (es. cantori e lettori) servono *tutti* (almeno un cantore **e** almeno un lettore) oppure *uno qualsiasi*? Proposta: tutti, ogni ruolo è un vincolo a sé.
+  2. Coppie: basta che uno dei due coniugi abbia il ruolo? Proposta: sì, come oggi per i cantori.
+  3. «Capo-lettore» non esiste tra i ruoli (`RUOLI` in `03-stato.js`: resp, vice, corr, cat, capoc, cant, ost, did, lett, pres, carisma). Va aggiunto come nuovo ruolo (sigla, colore, CSV, modulo, PDF) oppure no? Proposta: aggiungerlo come ruolo vero, in una versione propria o nella stessa v0.68.1.
+  4. Riga informativa sotto l'opzione: per ogni ruolo acceso, quanti fratelli lo hanno (es. «Cantori 4 (2) · Ostiari 3»), come oggi per i cantori? Proposta: sì.
+
+## Specifica: chi manca alla chiusura del ciclo (v0.68.2)
+
+Richiesta dell'utente (dicembre 2026, sessione 5): nel Gruppo unico e nella Serie (i sorteggi che gestiscono il ciclo di preparazione) un pulsante apre una finestra con tutti quelli che mancano alla chiusura del ciclo. Diversa da `apriCiclo` (`16-sorteggio-verifica.js`), che elenca le coppie con dati discordanti.
+
+- **Deciso**: la finestra dà tutte le informazioni utili: quanti bigliettini mancano (famiglie o singoli, cioè le unità del sorteggio), quante persone, percentuale di completamento del ciclo, elenco delle unità con i nomi.
+- **Domande aperte (da porre all'utente nel briefing)**:
+  1. Chi non può chiudere il ciclo («Sempre escluso», non disponibile per il tipo, carisma escluso): sezione separata «Non sorteggiabili» con il motivo? Proposta: sì.
+  2. Serie: stato attuale più un segno su chi è già assegnato a un passo successivo? Proposta: sì.
+  3. Posizione del pulsante: accanto a «Ciclo / Libero» nei Parametri e su «Ancora da preparare N» nella barra di stato? Proposta: entrambi.
+  4. Per ogni voce: data dell'ultima preparazione, ordinamento dal più lontano? Proposta: sì.
+
 ## Specifica: regole grafiche comuni (v0.68, fatta) e revisione grafica completa (v0.70)
 
 Decisione dell'utente (dicembre 2026): la revisione si divide. Prima del cruscotto (v0.68) solo le regole comuni (misure dei pulsanti, spaziature, riquadri, posizione del comando principale) con una bozza da approvare e la correzione dei casi più evidenti; dopo il cruscotto (v0.70) la revisione completa qui sotto, cruscotto compreso.
@@ -188,6 +214,8 @@ Dopo «Serie e mese» (v0.67), che cambia la pagina dei Sorteggi: rivederla prim
 - **Tutte le pagine**: stessa altezza e spaziatura delle barre dei comandi, stesso ordine (azione principale a sinistra, annulla e ripeti nella stessa posizione), pulsanti segmentati della stessa misura, allineamento dei titoli dei riquadri.
 - **Metodo**: schermate prima e dopo a 390, 800, 1280 e 1920 px nei 6 temi; si cambia di proposito solo l'aspetto dei comandi, nessuna funzione. `confronta-stili` sulle pagine non toccate (atteso «0 differenze»).
 - Prima del codice: alcune bozze a confronto da scegliere, come per l'icona.
+- **Motivo della barra d'intestazione** (richiesta della sessione 5, non urgente): non una texture ma un motivo che richiami un tessuto reale ed elegante. Tema Scriptorium (scuro): motivo floreale. Temi chiari rosso, verde e blu (pergamena): motivo regale. Da proporre in bozze a confronto, come il resto della v0.70.
+- Da fare nella v0.70 perché rinviato dalla v0.68: menu «Altro» nelle Impostazioni e nella barra del Calendario al telefono, riga riassuntiva dei Parametri chiusi, stesso margine interno per tutti i riquadri, colori predefiniti degli eventi (Pomodoro vicino al rosso dell'app).
 
 ## Specifica: avvisi e notifiche (v0.57, fatta)
 

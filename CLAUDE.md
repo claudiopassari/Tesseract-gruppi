@@ -42,6 +42,8 @@ Modifiche che non cambiano il programma (test, documentazione, strumenti) non ca
 
 ## Piano di lavoro
 
+**Prima il briefing, poi il codice.** Per ogni nuovo lavoro: si legge la specifica in `TODO.md`, si riassume all'utente cosa si farà, si pongono le domande aperte (domanda, breve contesto, opzioni, proposta) e si aspetta un **«procedi» esplicito**. Frasi come «fai come credi» valgono per le scelte di dettaglio, non come via libera al codice. Bozze, documenti e `TODO.md` si possono aggiornare senza via libera; `src/` no.
+
 `TODO.md` contiene l'ordine delle versioni, i **lotti** e le specifiche. Regola: **un lotto per comando**. Un lotto è una sequenza di versioni contigue che si eseguono di seguito, senza chiedere conferma tra l'una e l'altra; non si fa altro.
 
 - Ogni versione del lotto si rilascia da sola: build, tutti i test verdi, documenti (sezione «Versioni»), commit, push. Poi si passa alla successiva.
