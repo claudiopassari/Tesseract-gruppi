@@ -148,7 +148,7 @@ function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null
   <div class="cg-bar" style="margin-top:.6rem">${ch('cv','mese',v,'Mese')}<span class="cg-vcal">${ch('cv','cal',v,'Calendario')}</span>${ch('cv','prox',v,'Prossimi 30 giorni')}${ch('cv','anno',v,'Anno intero')}<span class="sep"></span>${ch('cf','tutti',compFil,'Tutti')}${ch('cf','fr',compFil,'Fratelli')}${ch('cf','fi',compFil,'Figli')}<span class="sep"></span><button class="btn sm" id="cg-pdf" type="button">PDF…</button></div>
   <div class="cg${(v==='mese'||v==='prox')&&L.length>6?' dc':''}">${corpo}</div>
   <div class="mut" style="font-size:.78rem">${nF} fratelli${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} fratelli senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
-  <div class="cg-gc">${compOpz().pub?`<span>Calendario della comunità: ${esc(compStatoTesto())}</span><button class="btn sm" id="cg-ver" type="button">Verifica e aggiorna…</button>`:`<span>Compleanni non pubblicati nel calendario della comunità (Impostazioni).</span>`}${senza?`<span>${senza===1?'1 fratello':senza+' fratelli'} senza data</span><button class="btn sm" id="cg-csv" type="button">Recupera da Google Contatti (CSV)…</button>`:''}</div>
+  <div class="cg-gc">${compOpz().pub?`<span>Calendario della comunità: ${esc(compStatoTesto())}</span><button class="btn sm" id="cg-ver" type="button">Verifica e aggiorna…</button>${G.stato==='google'?'<button class="btn sm" id="cg-togli" type="button" title="Cancella dal calendario tutti i compleanni creati da Tesseract e spegne la pubblicazione">Togli tutti i compleanni…</button>':''}`:`<span>Compleanni non pubblicati nel calendario della comunità (Impostazioni).</span>`}${senza?`<span>${senza===1?'1 fratello':senza+' fratelli'} senza data</span><button class="btn sm" id="cg-csv" type="button">Recupera da Google Contatti (CSV)…</button>`:''}</div>
   <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
     $('.modal',h).classList.add('modg');$('#scr',h).classList.add('scg');
     if(compH)h.removeEventListener('click',compH);
@@ -158,6 +158,7 @@ function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null
       else if(f){compFil=f.dataset.cf;apriCompleanni()}
       else if(ev.target.closest('#cg-pdf'))apriPdfComp()
       else if(ev.target.closest('#cg-ver')){chiudiHost();compApriVerifica()}
-      else if(ev.target.closest('#cg-csv')){chiudiHost();compCsvApri()}};
+      else if(ev.target.closest('#cg-csv')){chiudiHost();compCsvApri()}
+      else if(ev.target.closest('#cg-togli')){chiudiHost();compTogliTutti()}};
     h.addEventListener('click',compH)})}
 $('#f-comp').addEventListener('click',()=>{compMese=null;compVista='mese';apriCompleanni()});

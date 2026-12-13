@@ -2286,7 +2286,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.67.7',SW_DATA='13/12/2026';
+const SW_VER='0.67.8',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -3310,7 +3310,7 @@ function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null
   <div class="cg-bar" style="margin-top:.6rem">${ch('cv','mese',v,'Mese')}<span class="cg-vcal">${ch('cv','cal',v,'Calendario')}</span>${ch('cv','prox',v,'Prossimi 30 giorni')}${ch('cv','anno',v,'Anno intero')}<span class="sep"></span>${ch('cf','tutti',compFil,'Tutti')}${ch('cf','fr',compFil,'Fratelli')}${ch('cf','fi',compFil,'Figli')}<span class="sep"></span><button class="btn sm" id="cg-pdf" type="button">PDF…</button></div>
   <div class="cg${(v==='mese'||v==='prox')&&L.length>6?' dc':''}">${corpo}</div>
   <div class="mut" style="font-size:.78rem">${nF} fratelli${nC?` e ${nC} figli`:''}${v==='mese'||v==='cal'?' nel mese':v==='prox'?' nei prossimi 30 giorni':' nell\'anno'}${senza?` · ${senza} fratelli senza data di nascita`:''}${fsd?` · ${fsd} figli senza data`:''}${inv?` · ${inv} date non riconosciute`:''}. L'età è quella che si compie nell'anno. La data si inserisce nella scheda del fratello (GG/MM, anno facoltativo) o nel file Excel; per i figli si scrive accanto al nome, ad esempio «Anna (12/03/2015)».</div>
-  <div class="cg-gc">${compOpz().pub?`<span>Calendario della comunità: ${esc(compStatoTesto())}</span><button class="btn sm" id="cg-ver" type="button">Verifica e aggiorna…</button>`:`<span>Compleanni non pubblicati nel calendario della comunità (Impostazioni).</span>`}${senza?`<span>${senza===1?'1 fratello':senza+' fratelli'} senza data</span><button class="btn sm" id="cg-csv" type="button">Recupera da Google Contatti (CSV)…</button>`:''}</div>
+  <div class="cg-gc">${compOpz().pub?`<span>Calendario della comunità: ${esc(compStatoTesto())}</span><button class="btn sm" id="cg-ver" type="button">Verifica e aggiorna…</button>${G.stato==='google'?'<button class="btn sm" id="cg-togli" type="button" title="Cancella dal calendario tutti i compleanni creati da Tesseract e spegne la pubblicazione">Togli tutti i compleanni…</button>':''}`:`<span>Compleanni non pubblicati nel calendario della comunità (Impostazioni).</span>`}${senza?`<span>${senza===1?'1 fratello':senza+' fratelli'} senza data</span><button class="btn sm" id="cg-csv" type="button">Recupera da Google Contatti (CSV)…</button>`:''}</div>
   <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,h=>{
     $('.modal',h).classList.add('modg');$('#scr',h).classList.add('scg');
     if(compH)h.removeEventListener('click',compH);
@@ -3320,7 +3320,8 @@ function apriCompleanni(){const n=new Date(),y=n.getFullYear();if(compMese==null
       else if(f){compFil=f.dataset.cf;apriCompleanni()}
       else if(ev.target.closest('#cg-pdf'))apriPdfComp()
       else if(ev.target.closest('#cg-ver')){chiudiHost();compApriVerifica()}
-      else if(ev.target.closest('#cg-csv')){chiudiHost();compCsvApri()}};
+      else if(ev.target.closest('#cg-csv')){chiudiHost();compCsvApri()}
+      else if(ev.target.closest('#cg-togli')){chiudiHost();compTogliTutti()}};
     h.addEventListener('click',compH)})}
 $('#f-comp').addEventListener('click',()=>{compMese=null;compVista='mese';apriCompleanni()});
 /* ---- Registro ---- */
@@ -6885,6 +6886,8 @@ function compCambiaVista(){const a=$('#i-cfr'),b=$('#i-cfi');LS.s('compleanniVis
    Opzioni nel file dati (`impost.comp`: pub, eta, figli). Verifica in sola lettura a ogni accesso con Google; si scrive solo
    dopo l'anteprima e la conferma. Chi non è più previsto perde solo i compleanni futuri. */
 var CP=null;  /* ultima verifica: {t, y0, crea, mod, togli, inv, err} */
+var COMP_ANNO0=2026;  /* primo anno in cui Tesseract può aver pubblicato compleanni (v0.67.7) */
+var COMP_RIATTIVA='Per riavere i compleanni di Google Contatti: sull\'account della comunità, in Google Calendar, rimettere la spunta su «Compleanni» tra «I miei calendari».';
 var COMP_NOTA='Evento gestito da Tesseract: le modifiche fatte qui vengono sovrascritte al prossimo aggiornamento.';
 function normComp(o){o=o&&typeof o==='object'?o:{};return {pub:o.pub===true,eta:o.eta!==false,figli:o.figli===true}}
 function compIdEv(y,ck){return ('tesscomp'+y+String(ck)).toLowerCase().replace(/[^0-9a-v]/g,'0')}
@@ -6962,11 +6965,12 @@ async function compApplica(c,prog){const op=[...c.crea.map(x=>()=>compCrea(x.d).
   try{await compVerifica()}catch(e){}try{rendiCal()}catch(e){}return {n,ko,sess}}
 /* Toglie tutti i compleanni di Tesseract dal calendario (dall'inizio dell'anno) e spegne la pubblicazione. */
 async function compTogliTutti(){if(G.stato!=='google'){toast('Per modificare il calendario della comunità serve l\'accesso Google.');return}
-  const y0=new Date().getFullYear();let l;try{l=(await calLista(new Date(y0,0,1),new Date(y0+6,0,1),true)).filter(evCompleanno)}catch(e){errore(e);return}
-  if(!l.length){toast('Nel calendario non ci sono compleanni di Tesseract.');if(compOpz().pub)compImposta('pub',false);return}
-  const ok=await conferma('Togliere tutti i compleanni?',`Si cancellano dal calendario della comunità ${l.length===1?'1 evento':l.length+' eventi'} di compleanno creati da Tesseract, dal ${y0} in poi, e la pubblicazione si spegne. Gli altri eventi non si toccano.`,'Togli i compleanni');
+  /* v0.67.8: tutti gli anni dalla prima pubblicazione possibile (2026), non solo dall'anno in corso. */
+  const y0=new Date().getFullYear(),da=Math.min(COMP_ANNO0,y0);let l;try{l=(await calLista(new Date(da,0,1),new Date(y0+6,0,1),true)).filter(evCompleanno)}catch(e){errore(e);return}
+  if(!l.length){toast('Nel calendario non ci sono compleanni di Tesseract. '+COMP_RIATTIVA);if(compOpz().pub)compImposta('pub',false);return}
+  const ok=await conferma('Togliere tutti i compleanni?',`Si cancellano dal calendario della comunità ${l.length===1?'1 evento':l.length+' eventi'} di compleanno creati da Tesseract, di tutti gli anni dal ${da} in poi, e la pubblicazione si spegne. Gli altri eventi non si toccano.<span style="display:block;margin-top:.6rem"><b>Dopo:</b> ${COMP_RIATTIVA}</span>`,'Togli i compleanni');
   if(!ok)return;const c={y0,crea:[],mod:[],togli:l.map(e=>({e,motivo:'tolti tutti'})),inv:0};compImposta('pub',false);
-  const r=await compApplica(c);if(r.sess){errore(r.sess);return}toast(r.ko?`Tolti ${r.n} eventi; ${r.ko} non tolti.`:`Tolti ${r.n===1?'1 evento':r.n+' eventi'} di compleanno.`)}
+  const r=await compApplica(c);if(r.sess){errore(r.sess);return}toast((r.ko?`Tolti ${r.n} eventi; ${r.ko} non tolti.`:`Tolti ${r.n===1?'1 evento':r.n+' eventi'} di compleanno.`)+' '+COMP_RIATTIVA)}
 /* Opzioni della comunità (file dati). */
 function compImposta(k,v){S.impost.comp=Object.assign(normComp(S.impost.comp),{[k]:!!v});salvaImp();CP=null;compAggImpCom();try{rendiCal()}catch(e){}try{aggNotifiche()}catch(e){}
   if(compOpz().pub&&G.stato==='google')compVerifica().catch(()=>{})}

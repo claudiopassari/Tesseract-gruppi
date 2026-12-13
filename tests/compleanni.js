@@ -128,11 +128,22 @@ esegui(c, async browser => {
 
   // ---- Togli tutti ----
   await T(() => window.__tesseract.mostra('impostazioni'));
-  await page.click('#i-ctogli'); await page.waitForSelector('#cf-y'); await page.click('#cf-y');
+  // Un compleanno di un anno precedente pubblicato per errore: va tolto anch'esso (dal 2026, v0.67.8).
+  cal.set('tesscomp2026f999', { id: 'tesscomp2026f999', status: 'confirmed', summary: 'Compleanno Vecchio V.', start: { date: '2026-01-02' }, end: { date: '2026-01-03' }, extendedProperties: { private: { tess: '1', tipo: 'compleanno', ck: 'f999', anno: '2026' } } });
+  rich.length = 0;
+  await page.click('#i-ctogli'); await page.waitForSelector('#cf-y');
+  ok(await T(() => /dal 2026 in poi/.test(document.querySelector('#host .modal').textContent) && /rimettere la spunta su «Compleanni» tra «I miei calendari»/.test(document.querySelector('#host .modal').textContent)), 'Togli tutti: dal 2026 e promemoria per riattivare i compleanni di Contatti');
+  await page.click('#cf-y');
   await page.waitForFunction(() => window.__tesseract.datiFile().impost.comp.pub === false, null, { timeout: 30000 });
   await page.waitForTimeout(300);
   ok([...cal.values()].filter(e => e.status !== 'cancelled' && /^tesscomp/.test(e.id)).length === 0, 'tolti tutti i compleanni dal calendario');
   ok(await T(() => !document.querySelector('#i-cpub').checked && /spenta/.test(document.querySelector('#i-cstato').textContent)), 'pubblicazione spenta');
+  ok(cal.get('tesscomp2026f999').status === 'cancelled', 'Togli tutti: tolto anche il compleanno di un anno precedente');
+  ok(await T(() => [...document.querySelectorAll('#toasts .tst')].some(t => /I miei calendari/.test(t.textContent))), 'Togli tutti: messaggio finale con il promemoria');
+  // Finestra Compleanni: con la pubblicazione attiva c'è anche «Togli tutti i compleanni…».
+  await T(() => { const t = window.__tesseract; t.S.impost.comp.pub = true; t.mostra('fratelli'); document.querySelector('#f-comp').click(); });
+  ok(await T(() => !!document.querySelector('#cg-togli') && !!document.querySelector('#cg-ver')), 'finestra Compleanni: «Verifica e aggiorna…» e «Togli tutti i compleanni…»');
+  await T(() => { const t = window.__tesseract; t.chiudiHost(); t.S.impost.comp.pub = false; t.mostra('impostazioni'); });
 
   // ---- Recupero dal CSV di Google Contatti ----
   const dati = await T(() => { const S = window.__tesseract.S, l = S.persone.filter(p => p.livello >= 1 && p.nasc); const a = l[0], b = l[1], cc = l[2]; a.nasc = ''; return { a: [a.nome, a.cognome, a.id], b: [b.nome, b.cognome, b.id, b.nasc], c: [cc.nome, cc.cognome, cc.id, cc.nasc] }; });

@@ -146,6 +146,7 @@ Decisioni dell'utente (dicembre 2026). Un solo calendario della comunità, condi
 - I compleanni non contano come gruppi, non entrano nello storico né nelle esportazioni .ics e .json; nell'app si aprono in sola lettura.
 - Finestra Compleanni: in fondo lo stato del calendario e «Verifica e aggiorna…», poi «N fratelli senza data · Recupera da Google Contatti (CSV)…».
 - Test in `tests/colori.js` e `tests/compleanni.js` (Google Calendar simulato), `compatibilita.js`, `sincronizzazione.js`.
+- **v0.67.8 (fatta)**, richiesta dell'utente: «Togli tutti i compleanni…» cancella tutti gli anni dal 2026 (`COMP_ANNO0`), non solo dall'anno in corso; promemoria nella conferma e nel messaggio finale per riattivare a mano i compleanni di Google Contatti (non riattivabili dal programma); comando anche nella finestra Compleanni.
 - Scelte fatte senza chiedere (non cambiano la specifica): simbolo «Persone» chiamato «Gruppo» (il lessico del programma esclude «persone»); i compleanni già trascorsi dell'anno in corso si creano anch'essi, per avere l'anno completo; gli eventi non sono «occupato» nel calendario; il recupero dal CSV riguarda solo i fratelli, non i figli; nel riepilogo i compleanni di troppo per la stessa persona e lo stesso anno si tolgono come doppioni.
 
 ## Specifica: festività (v0.67.5, fatta)
@@ -385,3 +386,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67.6**: colori e simboli degli eventi per tipo in `40-stile-eventi.js` (predefiniti `evStile0`, scelte in `impost.calStile` nel file dati con fusione per voce, selettore `apriStilePick`, `perG`/`daG` con `colorId` e simbolo nelle proprietà nascoste, «Applica agli eventi già pubblicati…»); Impostazioni del calendario in tre riquadri; compleanni calcolati nel calendario dell'app e della serie in `41-compleanni.js`. Test in `tests/colori.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.67.7**: compleanni pubblicati nel calendario della comunità in `41-compleanni.js`: eventi annuali per l'anno in corso e il successivo con identificativo fisso, verifica in sola lettura all'accesso, riepilogo prima di scrivere (aperto da solo a gennaio), voce «Da fare», opzioni `impost.comp` nel file dati (pubblicazione, età, figli), «Togli tutti i compleanni…», recupero delle date dal CSV di Google Contatti. Test in `tests/compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
+
+**v0.67.8**: «Togli tutti i compleanni…» su tutti gli anni dal 2026, promemoria per riattivare i compleanni di Google Contatti, comando anche nella finestra Compleanni. Test in `tests/compleanni.js`.

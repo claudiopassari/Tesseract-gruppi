@@ -55,6 +55,8 @@ function compCambiaVista(){const a=$('#i-cfr'),b=$('#i-cfi');LS.s('compleanniVis
    Opzioni nel file dati (`impost.comp`: pub, eta, figli). Verifica in sola lettura a ogni accesso con Google; si scrive solo
    dopo l'anteprima e la conferma. Chi non è più previsto perde solo i compleanni futuri. */
 var CP=null;  /* ultima verifica: {t, y0, crea, mod, togli, inv, err} */
+var COMP_ANNO0=2026;  /* primo anno in cui Tesseract può aver pubblicato compleanni (v0.67.7) */
+var COMP_RIATTIVA='Per riavere i compleanni di Google Contatti: sull\'account della comunità, in Google Calendar, rimettere la spunta su «Compleanni» tra «I miei calendari».';
 var COMP_NOTA='Evento gestito da Tesseract: le modifiche fatte qui vengono sovrascritte al prossimo aggiornamento.';
 function normComp(o){o=o&&typeof o==='object'?o:{};return {pub:o.pub===true,eta:o.eta!==false,figli:o.figli===true}}
 function compIdEv(y,ck){return ('tesscomp'+y+String(ck)).toLowerCase().replace(/[^0-9a-v]/g,'0')}
@@ -132,11 +134,12 @@ async function compApplica(c,prog){const op=[...c.crea.map(x=>()=>compCrea(x.d).
   try{await compVerifica()}catch(e){}try{rendiCal()}catch(e){}return {n,ko,sess}}
 /* Toglie tutti i compleanni di Tesseract dal calendario (dall'inizio dell'anno) e spegne la pubblicazione. */
 async function compTogliTutti(){if(G.stato!=='google'){toast('Per modificare il calendario della comunità serve l\'accesso Google.');return}
-  const y0=new Date().getFullYear();let l;try{l=(await calLista(new Date(y0,0,1),new Date(y0+6,0,1),true)).filter(evCompleanno)}catch(e){errore(e);return}
-  if(!l.length){toast('Nel calendario non ci sono compleanni di Tesseract.');if(compOpz().pub)compImposta('pub',false);return}
-  const ok=await conferma('Togliere tutti i compleanni?',`Si cancellano dal calendario della comunità ${l.length===1?'1 evento':l.length+' eventi'} di compleanno creati da Tesseract, dal ${y0} in poi, e la pubblicazione si spegne. Gli altri eventi non si toccano.`,'Togli i compleanni');
+  /* v0.67.8: tutti gli anni dalla prima pubblicazione possibile (2026), non solo dall'anno in corso. */
+  const y0=new Date().getFullYear(),da=Math.min(COMP_ANNO0,y0);let l;try{l=(await calLista(new Date(da,0,1),new Date(y0+6,0,1),true)).filter(evCompleanno)}catch(e){errore(e);return}
+  if(!l.length){toast('Nel calendario non ci sono compleanni di Tesseract. '+COMP_RIATTIVA);if(compOpz().pub)compImposta('pub',false);return}
+  const ok=await conferma('Togliere tutti i compleanni?',`Si cancellano dal calendario della comunità ${l.length===1?'1 evento':l.length+' eventi'} di compleanno creati da Tesseract, di tutti gli anni dal ${da} in poi, e la pubblicazione si spegne. Gli altri eventi non si toccano.<span style="display:block;margin-top:.6rem"><b>Dopo:</b> ${COMP_RIATTIVA}</span>`,'Togli i compleanni');
   if(!ok)return;const c={y0,crea:[],mod:[],togli:l.map(e=>({e,motivo:'tolti tutti'})),inv:0};compImposta('pub',false);
-  const r=await compApplica(c);if(r.sess){errore(r.sess);return}toast(r.ko?`Tolti ${r.n} eventi; ${r.ko} non tolti.`:`Tolti ${r.n===1?'1 evento':r.n+' eventi'} di compleanno.`)}
+  const r=await compApplica(c);if(r.sess){errore(r.sess);return}toast((r.ko?`Tolti ${r.n} eventi; ${r.ko} non tolti.`:`Tolti ${r.n===1?'1 evento':r.n+' eventi'} di compleanno.`)+' '+COMP_RIATTIVA)}
 /* Opzioni della comunità (file dati). */
 function compImposta(k,v){S.impost.comp=Object.assign(normComp(S.impost.comp),{[k]:!!v});salvaImp();CP=null;compAggImpCom();try{rendiCal()}catch(e){}try{aggNotifiche()}catch(e){}
   if(compOpz().pub&&G.stato==='google')compVerifica().catch(()=>{})}
