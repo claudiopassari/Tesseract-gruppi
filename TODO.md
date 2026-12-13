@@ -10,7 +10,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.68.1** | Sorteggio: «Almeno un cantore» diventa «Almeno un ruolo» con scelta tra cantori, lettori, ostiari, didascali (specifica sotto). | medio (motore del sorteggio, file dati della serie) |
 | **v0.68.2** | Sorteggio: finestra «Chi manca alla chiusura del ciclo» per Gruppo unico e Serie (specifica sotto). | basso |
 | **v0.68.3** | Ruolo Capo-lettore nella famiglia «lettori» (specifica sotto). | basso-medio (modulo esterno) |
-| **v0.68.4** | Nomi degli incontri (Celebrazione, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
+| **v0.68.4** | Nomi degli incontri (Eucaristia, Parola) al posto di sabato e martedì nei testi visibili (specifica sotto; da confermare). | basso |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -207,10 +207,10 @@ Decisione dell'utente (sessione 6): il Capo-lettore esiste nella comunità ed è
 
 ## Specifica: nomi degli incontri al posto di sabato e martedì (v0.68.4, da confermare)
 
-Osservazione dell'utente (sessione 6): sabato e martedì sono un uso della comunità; altre comunità hanno giorni diversi. I due incontri si chiamano **Celebrazione** (oggi «sab») e **Parola** (oggi «mar»).
-- Esiste già: `S.impost.inc` (`INC0`/`normInc` in `03-stato.js`, `incT`/`aggInc` in `25-aspetto.js`) con nome e giorno configurabili nelle Impostazioni; i testi con `data-inc` e le etichette `dispS`/`dispM` li seguono.
-- Da fare: nome predefinito «Eucaristia» → «Celebrazione» (solo per chi non ha scelto un nome); revisione dei testi visibili ancora scritti con «sabato»/«martedì» (modello prima della sostituzione, avvisi, descrizioni, storico, README).
-- Proposta: **non** rinominare gli identificatori interni (`sab`/`mar`, `parSab`/`parMar`, `#s-*`/`#m-*`, tipi di evento `sabato`/`martedi`, campi `dispS`/`dispM`): sono nel file dati, nelle proprietà nascoste degli eventi già pubblicati su Google Calendar e nella fusione; il cambio richiederebbe una migrazione su dati e calendari esterni senza effetto visibile. Al più, un commento in `03-stato.js` che ne spiega il significato.
+Osservazione dell'utente (sessione 6): sabato e martedì sono un uso della comunità; altre comunità hanno giorni diversi. I due incontri sono **Eucaristia** (oggi «sab») e **Parola** (oggi «mar»); «Celebrazione» è generico e non si usa (si celebrano sia l'Eucaristia sia la Parola).
+- Esiste già: `S.impost.inc` (`INC0`/`normInc` in `03-stato.js`, `incT`/`aggInc` in `25-aspetto.js`) con nome e giorno configurabili nelle Impostazioni; i testi con `data-inc` e le etichette `dispS`/`dispM` li seguono. Nomi predefiniti invariati: «Eucaristia», «Parola».
+- Da fare: revisione dei testi visibili ancora scritti con «sabato»/«martedì» (modello prima della sostituzione, avvisi, descrizioni, storico, README), sostituiti con `incNome('sab')`/`incNome('mar')` o con il giorno scelto.
+- **Non** si rinominano gli identificatori interni (`sab`/`mar`, `parSab`/`parMar`, `#s-*`/`#m-*`, tipi di evento `sabato`/`martedi`, campi `dispS`/`dispM`): sono nel file dati, nelle proprietà nascoste degli eventi già pubblicati su Google Calendar e nella fusione. Commento in `03-stato.js` che ne spiega il significato.
 
 ## Specifica: regole grafiche comuni (v0.68, fatta) e revisione grafica completa (v0.70)
 
