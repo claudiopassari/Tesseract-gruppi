@@ -2349,44 +2349,67 @@ function genera(n){
   const eventi=[];let eid=1;
   const lastDow=(dow,k)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);while(d.getDay()!==dow)d.setDate(d.getDate()-1);d.setDate(d.getDate()-7*(k-1));return d};
   const gruppoS=sz=>{const us=sh(tutte.filter(u=>!u.some(i=>byId.get(i).escludi||byId.get(i).livello<=1||byId.get(i).ruoli.carisma)));const g=[];let n=0;for(const u of us){if(n>=sz)break;if(n+u.length<=sz+1){g.push(u);n+=u.length}}return g};
-  for(let k=1;k<=26;k++){const d=lastDow(6,k),g=gruppoS(7);eventi.push({id:'e'+eid++,tipo:'sabato',titolo:'Preparazione della celebrazione',inizio:ymd(d)+'T21:00',fine:ymd(d)+'T23:00',luogo:'Luogo A (esempio), Via Esempio 1, 20100 Milano',descrizione:'',unita:g,membri:g.flat()})}
-  for(let k=1;k<=5;k++){const d=lastDow(2,k),us=sh(tutte),gr=Array.from({length:6},()=>({unita:[],n:0,resp:null}));
+  for(let k=1;k<=26;k++){const d=lastDow(6,k),g=gruppoS(7);eventi.push({id:'e'+eid++,tipo:'sabato',titolo:'Preparazione dell\'Eucaristia',inizio:ymd(d)+'T21:00',fine:ymd(d)+'T23:00',luogo:'Luogo A (esempio), Via Esempio 1, 20100 Milano',descrizione:'',unita:g,membri:g.flat()})}
+  const attive=tutte.filter(u=>!u.some(i=>byId.get(i).livello<1||byId.get(i).ruoli.carisma)),nG=Math.max(6,Math.round(attive.flat().length/7));   /* Parola: solo i fratelli attivi, gruppi da circa 7 */
+  for(let k=1;k<=5;k++){const d=lastDow(2,k),us=sh(attive),gr=Array.from({length:nG},()=>({unita:[],n:0,resp:null}));
     us.forEach(u=>{const m=Math.min(...gr.map(g=>g.n)),c=gr.filter(g=>g.n===m),g=c[Math.floor(f()*c.length)];g.unita.push(u);g.n+=u.length});
-    gr.forEach(g=>{g.resp=Math.min(...g.unita[Math.floor(f()*g.unita.length)])});
+    gr.forEach(g=>{const r=g.unita.flat().filter(i=>['resp','vice','corr'].some(x=>byId.get(i).ruoli[x]));g.resp=r.length?r[Math.floor(f()*r.length)]:Math.min(...g.unita[Math.floor(f()*g.unita.length)])});   /* responsabile del gruppo: chi ha un ruolo di responsabilità, se c'è */
     eventi.push({id:'e'+eid++,tipo:'martedi',titolo:'Gruppi nelle case',inizio:ymd(d)+'T21:00',fine:ymd(d)+'T23:00',luogo:'',descrizione:'',gruppi:gr.map(g=>({unita:g.unita,resp:g.resp})),membri:us.flat()})}
-  eventi.filter(e=>e.tipo==='sabato').slice(0,3).forEach(e=>e.membri.forEach(id=>{byId.get(id).ciclo=1}));
+  eventi.filter(e=>e.tipo==='sabato').slice(0,4).forEach(e=>e.membri.forEach(id=>{byId.get(id).ciclo=1}));
   return {persone:out,eventi};
 }
 
-
-/* v0.56: variante con più fratelli (?demo=60), per provare il programma alla scala reale (60-70 fratelli).
-   Famiglie e singoli generati con una casualità ripetibile e separata da quella del calendario, così i primi
-   20 restano identici. Solo dati inventati: telefoni +39 000…, email @example.com, numeri civici casuali.
-   Pochi difetti voluti (commentati «DIFETTO»), in proporzione a quelli dei primi 20. */
+/* v0.69.2: comunità dimostrativa di 70 fratelli (predefinita; ?demo=N per altre misure, da 20 a 200).
+   I primi 20 sono quelli fissi di genera(); gli altri sono generati con una casualità ripetibile e separata da quella
+   del calendario. Coerenza voluta: chi partecipa di più ha più ruoli (Assiduo: un servizio principale e spesso un
+   secondo; Regolare: di norma uno; Saltuario: talvolta uno; Occasionale: nessuno). Didascali e catechisti sono
+   coppie (RUOLI_COPPIA). Un presbitero, un carisma, un fratello che ha lasciato. Pochi difetti voluti, commentati
+   «DIFETTO». Solo dati inventati: telefoni +39 000…, email @example.com, numeri civici casuali. */
 function aggiuntive(n,out,per,fam){
-  const g=rng(60060),pick=a=>a[Math.floor(g()*a.length)],tra=(a,b)=>a+Math.floor(g()*(b-a+1)),sì=p=>g()<p;
-  const NM=['Luca','Giovanni','Alessandro','Federico','Simone','Riccardo','Lorenzo','Filippo','Nicola','Enrico','Michele','Fabio','Claudio','Massimo','Antonio','Daniele','Tommaso','Pietro','Giacomo','Alberto'];
-  const NF=['Sara','Valentina','Federica','Alessia','Martina','Ilaria','Roberta','Cristina','Monica','Barbara','Silvia','Lucia','Francesca','Elisa','Beatrice','Camilla','Giorgia','Anna','Caterina','Veronica'];
-  const CG=['Rinaldi','Caruso','Ferri','Galli','Martini','Lombardi','Testa','Mariani','Pellegrini','Palumbo','Sala','Fabbri','Bellini','Benedetti','Guerra','Monti','Parisi','Cattaneo','Sartori','Longo','Vitale','Gentile','Morelli','Ferraro','D\'Amico','Bernardi','Rizzo','Grassi','Marchetti','Orlando','Villani','Neri'];
-  const VIE=['Via Mecenate','Viale Lombardia','Via Inganni','Via Washington','Via Novara','Viale Fulvio Testi','Via Ornato','Via Tortona','Via Bergognone','Via Plana','Via Ripamonti','Viale Corsica','Via Stradivari','Via Gallarate','Via Comasina','Via dei Missaglia','Via Rubattino','Via Mac Mahon','Via Lorenteggio','Via Padova'];
-  const RUOLI=['cant','lett','ost','cat','did','cant lett','',''];
-  const usati=new Set(out.map(p=>p.cognome));const cogn=()=>{let c,t=0;do c=pick(CG);while(usati.has(c)&&++t<40);usati.add(c);return c};   /* esaurita la lista, i cognomi si ripetono */
+  const g=rng(70070),pick=a=>a[Math.floor(g()*a.length)],tra=(a,b)=>a+Math.floor(g()*(b-a+1)),sì=p=>g()<p;
+  /* senza i nomi dei figli dei 20 fissi (Luca, Sara, Pietro, Anna, Tommaso, Matilde, Giovanni, Irene), cercati dai test */
+  const NM=['Alessandro','Federico','Simone','Riccardo','Lorenzo','Filippo','Nicola','Enrico','Michele','Fabio','Claudio','Massimo','Antonio','Daniele','Giacomo','Alberto','Gabriele','Vincenzo','Mattia','Samuele'];
+  const NF=['Valentina','Federica','Alessia','Martina','Ilaria','Roberta','Cristina','Monica','Barbara','Lucia','Elisa','Beatrice','Camilla','Giorgia','Caterina','Veronica','Benedetta','Agnese','Noemi','Serena','Daniela'];
+  const CG=['Rinaldi','Caruso','Ferri','Galli','Martini','Lombardi','Testa','Mariani','Pellegrini','Palumbo','Sala','Fabbri','Bellini','Benedetti','Guerra','Monti','Parisi','Cattaneo','Sartori','Longo','Vitale','Gentile','Morelli','Ferraro','D\'Amico','Bernardi','Rizzo','Grassi','Marchetti','Orlando','Villani','Neri','Mancini','Lombardo','Ruggiero','Basile','Fiore','Coppola','De Luca','Valentini','Silvestri','Farina','Piras','Messina','Bassi','Riva','Donati','Pagano'];
+  const VIE=['Via Mecenate','Viale Lombardia','Via Inganni','Via Washington','Via Novara','Viale Fulvio Testi','Via Ornato','Via Tortona','Via Bergognone','Via Plana','Via Ripamonti','Viale Corsica','Via Stradivari','Via Gallarate','Via Comasina','Via dei Missaglia','Via Lorenteggio','Via Padova','Via Pacini','Via Imbonati','Viale Zara','Via Giambellino'];
+  const usati=new Set(out.map(p=>p.cognome));const cogn=()=>{let c,t=0;do c=pick(CG);while(usati.has(c)&&++t<60);usati.add(c);return c};   /* esaurita la lista, i cognomi si ripetono */
   const data=(a,b)=>`${String(tra(1,28)).padStart(2,'0')}/${String(tra(1,12)).padStart(2,'0')}/${tra(a,b)}`;
   const posto=()=>({indirizzo:`${pick(VIE)} ${tra(1,180)}, 201${String(tra(21,62)).padStart(2,'0')} Milano`,lat:+(45.44+g()*0.08).toFixed(4),lng:+(9.12+g()*0.13).toFixed(4)});
-  const liv=()=>pick([4,4,3,3,3,3,2,2,1]);
-  let tel=200,c=100,k=0;const T=()=>'+39 000 0000 '+(tel++);
+  const liv=()=>pick([4,4,4,3,3,3,3,3,2,2,1]);   /* media vicina a 3 (Regolare) */
+  let tel=200,c=100,k=0,rot=0,cop=0;const T=()=>'+39 000 0000 '+(tel++);
   const em=(no,co)=>(no+'.'+co).toLowerCase().replace(/[^a-z.]/g,'')+'@example.com';
-  while(out.length<n){k++;
-    if(n-out.length>=2&&k%5!==0&&k%5!==3){   /* famiglie e singoli alternati, circa 3 famiglie ogni 2 singoli */
-      const co=cogn(),m=pick(NM),f=pick(NF),an=tra(1958,1992),nf=tra(0,4),fig=Array.from({length:nf},()=>pick(NM.concat(NF))+' ('+data(Math.max(an+24,2000),2022)+')').join(', ');
-      const pp=posto(),dif=k===7?'ind':k===16?'email':'';
-      if(dif==='ind'){pp.indirizzo='';pp.lat=null;pp.lng=null}   /* DIFETTO (famiglia n. 7): indirizzo mancante */
-      fam(++c,pp.indirizzo,pp.lat==null?null:[pp.lat,pp.lng],{casa:sì(.5),auto:sì(.8),figli:fig,livello:liv(),dispS:sì(.9),dispM:sì(.9)},
-        {nome:m,cognome:co,sesso:'M',tel:T(),nasc:data(an,an),email:dif==='email'?m.toLowerCase()+'@example':em(m,co),ruoli:pick(RUOLI),idoneo:sì(.3)},   /* DIFETTO (famiglia n. 16): email non valida */
-        {nome:f,cognome:sì(.4)?co:cogn(),sesso:'F',tel:T(),nasc:data(an+tra(-3,3),an+tra(-3,3)),email:sì(.7)?em(f,co):'',ruoli:pick(RUOLI)});
+  /* servizio principale a rotazione, così le famiglie di ruoli restano bilanciate; il capo (capoc, capol) e la responsabilità
+     (resp, vice, corr) vanno solo a chi partecipa sempre */
+  const FAM=['lett','cant','ost','lett','cant','resp'];
+  const serv=(l,m)=>{const f=FAM[rot++%FAM.length];
+    if(f==='resp')return l>=4?pick(['vice','corr','corr']):m?'ost':'lett';
+    if(f==='cant')return l>=4&&sì(.35)?'capoc':'cant';
+    if(f==='lett')return l>=4&&sì(.35)?'capol':'lett';
+    return f};
+  const ruoli=(l,m)=>{if(l<=1)return '';
+    if(l===2)return sì(.4)?pick(['lett','ost','cant']):'';
+    const r=[serv(l,m)];
+    if(l>=4&&sì(.6)){const x=serv(3,m);if(x!==r[0]&&!(['cant','capoc'].includes(x)&&['cant','capoc'].includes(r[0]))&&!(['lett','capol'].includes(x)&&['lett','capol'].includes(r[0])))r.push(x)}
+    else if(l===3&&sì(.15)){const x=pick(['ost','lett','cant']);if(x!==r[0])r.push(x)}
+    return [...new Set(r)].join(' ')};
+  const DIF={4:'ind',10:'email',14:'tel',22:'nasc'};   /* DIFETTO: un caso per tipo, nei numeri di unità indicati */
+  while(out.length<n){k++;const dif=DIF[k]||'';
+    if(k===8&&out.length<n){per(Object.assign(posto(),{nome:'Ugo',cognome:cogn(),sesso:'M',tel:T(),nasc:'02/03/1961',email:'',auto:true,ruoli:'pres',livello:4}));continue}   /* presbitero della comunità */
+    if(k===17&&out.length<n){per(Object.assign(posto(),{nome:'Lucia',cognome:cogn(),sesso:'F',tel:T(),nasc:'11/06/1994',email:'',ruoli:'carisma',carismaNota:'Itinerante',livello:3}));continue}
+    if(k===26&&out.length<n){per(Object.assign(posto(),{nome:'Carlo',cognome:cogn(),sesso:'M',tel:'',nasc:'09/09/1966',email:'',livello:-1}));continue}   /* ha lasciato */
+    if(n-out.length>=2&&k%3!==0){   /* due famiglie ogni singolo */
+      const co=cogn(),m=pick(NM),f=pick(NF),an=tra(1962,1994),l=liv(),nf=l>=3?tra(1,5):tra(0,3),
+        fig=Array.from({length:nf},()=>pick(NM.concat(NF))+' ('+data(Math.max(an+24,2000),2024)+')').join(', ');
+      const pp=posto();if(dif==='ind'){pp.indirizzo='';pp.lat=null;pp.lng=null}   /* DIFETTO: indirizzo mancante */
+      let rm=ruoli(l,true),rf=ruoli(l,false);
+      if(l>=4&&!/resp|vice|corr/.test(rm)){rm=('corr '+rm).trim();rf=('corr '+rf).trim()}   /* corresponsabili in coppia, tra gli assidui */
+      if(l>=3&&cop++%3===0){const cp=sì(.5)?'did':'cat';rm=(rm+' '+cp).trim();rf=(rf+' '+cp).trim()}   /* didascali e catechisti in coppia */
+      fam(++c,pp.indirizzo,pp.lat==null?null:[pp.lat,pp.lng],{casa:nf>=2||sì(.5),auto:sì(.85),figli:fig,livello:l,dispS:sì(.92),dispM:sì(.92)},
+        {nome:m,cognome:co,sesso:'M',tel:T(),nasc:data(an,an),email:dif==='email'?m.toLowerCase()+'@example':em(m,co),ruoli:rm,idoneo:l>=4&&sì(.6)},   /* DIFETTO: email non valida */
+        {nome:f,cognome:sì(.4)?co:cogn(),sesso:'F',tel:dif==='tel'?'':T(),nasc:dif==='nasc'?'':data(an+tra(-3,3),an+tra(-3,3)),email:sì(.7)?em(f,co):'',ruoli:rf,idoneo:l>=4&&sì(.3)});   /* DIFETTO: telefono o data di nascita mancanti */
     }else{
-      const s=sì(.5)?'M':'F',no=pick(s==='M'?NM:NF),co=cogn(),pp=posto();
-      per(Object.assign(pp,{nome:no,cognome:co,sesso:s,tel:k===10?'':T(),nasc:data(1950,2002),email:sì(.8)?em(no,co):'',auto:sì(.5),casa:sì(.2),ruoli:pick(RUOLI),livello:liv(),idoneo:sì(.15),dispS:sì(.9),dispM:sì(.9)}));   /* DIFETTO (singolo n. 10): telefono mancante */
+      const s=sì(.5)?'M':'F',no=pick(s==='M'?NM:NF),co=cogn(),pp=posto(),l=liv();
+      per(Object.assign(pp,{nome:no,cognome:co,sesso:s,tel:dif==='tel'?'':T(),nasc:data(1955,2003),email:sì(.8)?em(no,co):'',auto:sì(.5),casa:sì(.25),ruoli:ruoli(l,s==='M'),livello:l,idoneo:l>=4&&sì(.3),dispS:sì(.92),dispM:sì(.92)}));
     }}
 }
 /* ================= Stato ================= */
@@ -2489,7 +2512,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.69.1',SW_DATA='13/12/2026';
+const SW_VER='0.69.2',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -2521,7 +2544,7 @@ function caricaDati(j){
   if(MIGR.perso||MIGR.padre){const t=`Conversione dello Stato in Frequenza: ${MIGR.perso} «persi» diventano «Ha lasciato», ${MIGR.padre} «saliti al Padre» diventano «Salito al Padre». Verificare nell'Elenco e salvare.`;registra('sistema',t);setTimeout(()=>toast(t),600)}}
 function init(demo){
   if(S.srt==='ser'){S.srt='sab';S.mode='sab';S.sing=null}S.serie=null;
-  if(demo){const d=genera(typeof demo==='number'?demo:20);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.unite=[];S.respinti=[];S.storico=[];S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e);evStileLocale(e)});stRecupera(S.eventi,true)}
+  if(demo){const d=genera(typeof demo==='number'?demo:70);S.persone=d.persone.map(normP);sincronizzaCoppie();S.luoghi=JSON.parse(JSON.stringify(LUOGHI0));S.unite=[];S.respinti=[];S.storico=[];S.registro=[];riindicizza();S.eventi=d.eventi;S.eventi.forEach(e=>{e.descrizione=testoStruttura(e);evStileLocale(e)});stRecupera(S.eventi,true)}
   else{S.persone=[];S.luoghi=[];S.unite=[];S.respinti=[];S.storico=[];S.registro=[];riindicizza();S.eventi=[]}
   Object.assign(G,{fileId:null,fileName:'',fileMod:null,origine:null,rev:1,ora:'',fitt:!!demo});resetDH();G.snap=contenuto()}
 /* ---- Registro e cronologia delle modifiche ---- */
@@ -4777,7 +4800,7 @@ setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMens
 async function caricaDemo(silent,n){
   if(G.stato==='google'){toast('Con l\'account Google collegato i dati dimostrativi non sono disponibili.');return false}
   if(!silent&&(S.persone.length||G.sporco)){if(!await conferma('Carica dati dimostrativi','I dati attualmente in memoria saranno sostituiti da dati fittizi, che non vengono mai salvati. Il file originale non viene modificato. Continuare?','Carica'))return false}
-  init(n>20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} fratelli): non vengono salvati.`);return true}
+  init(n>=20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} fratelli): non vengono salvati.`);return true}
 /* ---- Avvio e uscita ---- */
 async function avviaGoogle(){
   let lista=await fileDati();let nuovo=false,vuoto=false;
@@ -5114,11 +5137,11 @@ function rendiFileImp(){
     ${statoFile()}
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg?'':' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
-    <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo60" type="button"${gg?' disabled':''}>Versione con 60 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
+    <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg?' disabled':''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
     <h3>Cartelle su Drive</h3>${riga('dati','File dati',DEF_CART.dati)}${riga('backup','Backup (mensili, manuali, di sicurezza)',DEF_CART.backup)}${riga('export','Esportazioni del calendario',DEF_CART.export)}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='demo60')caricaDemo(false,60);else if(a==='bk')backupManuale();else salva('sov');return}
+  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='demo20')caricaDemo(false,20);else if(a==='bk')backupManuale();else salva('sov');return}
   const k=b.dataset.pc||b.dataset.pd;if(!k)return;
   try{
     if(b.dataset.pd){S.impost.drive[k]=null;salvaImp(false);rendiFileImp();return}
@@ -5466,7 +5489,7 @@ function modaleAccesso(){
       <button class="avv-b" id="ma-f" type="button"><b>Apri un file dal dispositivo</b><span>File dati di Tesseract (.json) salvato in precedenza.</span></button>
       <button class="avv-b" id="ma-c" type="button"><b>Importa un elenco CSV</b><span>Crea l'elenco a partire da un foglio di calcolo.</span></button>
     </div>
-    <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-d" type="button" title="Circa 20 fratelli fittizi, con alcuni dati mancanti voluti, per provare il programma. Non vengono salvate.">Prova con dati dimostrativi</button><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
+    <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-d" type="button" title="Una comunità fittizia di 70 fratelli, con alcuni dati mancanti voluti, per provare il programma. Non vengono salvate.">Prova con dati dimostrativi</button><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
     $('#ma-n',h).addEventListener('click',chiudiHost);
     $('#ma-d',h).addEventListener('click',async()=>{if(await caricaDemo(true)){mostra('dashboard');toast('Dati dimostrativi caricati: non vengono salvati.')}});
     $('#ma-f',h).addEventListener('click',()=>$('#file-in').click());
@@ -5477,7 +5500,7 @@ S.impost.mappa={fornitore:'osm',chiave:''};
 renderTutto();mostra('dashboard');
 /* v0.55: prova rapida. Con «?demo» (o «#demo») nell'indirizzo il programma si apre direttamente con i dati
    dimostrativi, senza schermata iniziale e senza collegarsi a Google: il file su Drive non viene toccato. */
-const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return v>20?Math.min(v,200):20})();
+const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return Number.isFinite(v)?Math.max(20,Math.min(v,200)):70})();
 (async()=>{
   if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('dashboard');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} fratelli): non vengono salvati.`);return}
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}
@@ -5688,7 +5711,7 @@ const TIP_MAPPA=[
   ['[data-fa="sov"],[data-fc="sov"]','Salva subito i dati su Drive'],['[data-fa="bk"],[data-fc="bk"]','Crea una copia datata nella cartella Backup'],
   ['[data-fa="drive"],[data-fc="drive"]','Apre un file dati dalla cartella dei dati su Drive'],['[data-fa="recupera"],[data-fc="recupera"]','Sostituisce i dati con un backup scelto dall\'elenco'],
   ['[data-fa="loc"],[data-fc="loc"]','Apre un file dati salvato sul dispositivo'],['[data-fa="copia"],[data-fc="copia"]','Scarica una copia del file dati sul dispositivo'],
-  ['[data-fa="demo"]','Carica circa 20 fratelli fittizi per provare il programma; non vengono salvate'],['[data-fa="demo60"]','Carica 60 fratelli fittizi, per provare il programma alla scala reale; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
+  ['[data-fa="demo"]','Carica una comunità fittizia di 70 fratelli per provare il programma; non vengono salvate'],['[data-fa="demo20"]','Carica solo 20 fratelli fittizi, per prove rapide; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
   ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con un nome per riga'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con i nomi di ogni gruppo sulla stessa riga'],
   ['#x-ics','Esporta gli eventi in un file .ics, leggibile da qualsiasi calendario'],['#x-json','Esporta gli eventi in un file .json'],['#x-imp','Importa eventi da un file .ics o .json'],
   ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],

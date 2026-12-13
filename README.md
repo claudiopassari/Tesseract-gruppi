@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.69.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.69.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.69.2
+
+- **Dati dimostrativi: una comunità di 70 fratelli.** Ai 20 di base, invariati, si aggiungono 50 fratelli fittizi in famiglie e singoli, con frequenza media vicina a «Regolare» e ruoli coerenti con la frequenza: chi partecipa sempre ha di solito due servizi (e solo tra loro ci sono capi-cantori, capi-lettori e corresponsabili), chi partecipa con regolarità uno, chi partecipa di rado nessuno o quasi. Didascali, catechisti e corresponsabili sono in coppia; ci sono un presbitero, un carisma e un fratello che ha lasciato. Pochi dati mancanti voluti, per vedere gli avvisi di completezza.
+- Il calendario di esempio ha le Parole a gruppi da circa 7, con i soli fratelli attivi e il responsabile del gruppo scelto tra chi ha un ruolo di responsabilità; il titolo delle Eucaristie è «Preparazione dell'Eucaristia».
+- `?demo` apre i 70 fratelli; `?demo=N` resta per altre misure (da 20 a 200). In Impostazioni il secondo pulsante diventa «Versione ridotta con 20 fratelli».
 
 ## Novità della v0.69.1
 

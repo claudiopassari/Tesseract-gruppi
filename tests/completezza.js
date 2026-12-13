@@ -74,11 +74,15 @@ esegui(c, async browser => {
   await page.click('#host [data-crq]');
   ok(await page.locator('#host .modal').count() === 1 && await page.locator('#host [data-cpl]').count() === 0, 'richiesta di aggiornamento aperta');
   // Dati dimostrativi (v0.52): ogni difetto voluto è riconosciuto, i dati completi no.
-  const dm = await page.evaluate(() => { const t = window.__tesseract; t.caricaDemo(true);
+  const dm = await page.evaluate(() => { const t = window.__tesseract; t.caricaDemo(true, 20);
     const r = t.completezza(t.S.persone, t.complOpz()), nome = k => t.S.persone.find(p => (p.coppiaId != null ? 'c' + p.coppiaId : 's' + p.id) === k).cognome;
     return { n: r.schede.length, v: Object.fromEntries(r.schede.map(s => [nome(s.key), s.voci.map(v => v.id).sort().join(',')])) }; });
   const atteso = { Colombo: 'emailx,figli', Ferrari: 'ind', Ricci: 'anno', Gallo: 'tel', Costa: 'telx', Fontana: 'geo', Moretti: 'nasc', Santoro: 'sesso' };
   ok(JSON.stringify(dm.v, Object.keys(dm.v).sort()) === JSON.stringify(atteso, Object.keys(atteso).sort()), 'demo: difetti voluti riconosciuti ' + JSON.stringify(dm.v));
   ok(dm.n === 8, 'demo: 8 schede da completare (Serra, non attivo, escluso) ' + dm.n);
+  // v0.69.2: nei 70 fratelli predefiniti, 4 difetti voluti in più fra i 50 aggiunti (il fratello che ha lasciato è escluso)
+  const d70 = await page.evaluate(() => { const t = window.__tesseract; t.caricaDemo(true);
+    const r = t.completezza(t.S.persone, t.complOpz()); return { tot: t.S.persone.length, n: r.schede.length, v: r.schede.map(s => s.voci.map(v => v.id).join(',')).sort().join(' ') }; });
+  ok(d70.tot === 70 && d70.n === 12 && /\bemailx\b.*/.test(d70.v), 'demo da 70: 12 schede da completare ' + JSON.stringify(d70));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

@@ -49,7 +49,7 @@ const TIP_MAPPA=[
   ['[data-fa="sov"],[data-fc="sov"]','Salva subito i dati su Drive'],['[data-fa="bk"],[data-fc="bk"]','Crea una copia datata nella cartella Backup'],
   ['[data-fa="drive"],[data-fc="drive"]','Apre un file dati dalla cartella dei dati su Drive'],['[data-fa="recupera"],[data-fc="recupera"]','Sostituisce i dati con un backup scelto dall\'elenco'],
   ['[data-fa="loc"],[data-fc="loc"]','Apre un file dati salvato sul dispositivo'],['[data-fa="copia"],[data-fc="copia"]','Scarica una copia del file dati sul dispositivo'],
-  ['[data-fa="demo"]','Carica circa 20 fratelli fittizi per provare il programma; non vengono salvate'],['[data-fa="demo60"]','Carica 60 fratelli fittizi, per provare il programma alla scala reale; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
+  ['[data-fa="demo"]','Carica una comunità fittizia di 70 fratelli per provare il programma; non vengono salvate'],['[data-fa="demo20"]','Carica solo 20 fratelli fittizi, per prove rapide; non vengono salvate'],['[data-pc]','Sceglie un\'altra cartella su Drive'],
   ['#i-fmt [data-v="esteso"]','Descrizione degli eventi con un nome per riga'],['#i-fmt [data-v="compatto"]','Descrizione degli eventi con i nomi di ogni gruppo sulla stessa riga'],
   ['#x-ics','Esporta gli eventi in un file .ics, leggibile da qualsiasi calendario'],['#x-json','Esporta gli eventi in un file .json'],['#x-imp','Importa eventi da un file .ics o .json'],
   ['#i-tema','Colori del programma'],['#i-font','Carattere del testo'],

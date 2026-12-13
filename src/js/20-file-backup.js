@@ -79,7 +79,7 @@ setInterval(()=>{if(G.stato==='google'&&!G.fitt&&!G.incorso&&G.fileId)backupMens
 async function caricaDemo(silent,n){
   if(G.stato==='google'){toast('Con l\'account Google collegato i dati dimostrativi non sono disponibili.');return false}
   if(!silent&&(S.persone.length||G.sporco)){if(!await conferma('Carica dati dimostrativi','I dati attualmente in memoria saranno sostituiti da dati fittizi, che non vengono mai salvati. Il file originale non viene modificato. Continuare?','Carica'))return false}
-  init(n>20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} fratelli): non vengono salvati.`);return true}
+  init(n>=20?n:true);azzeraSessione();chiudiHost();renderTutto();if(!silent)toast(`Dati dimostrativi caricati (${S.persone.length} fratelli): non vengono salvati.`);return true}
 /* ---- Avvio e uscita ---- */
 async function avviaGoogle(){
   let lista=await fileDati();let nuovo=false,vuoto=false;

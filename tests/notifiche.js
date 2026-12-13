@@ -15,7 +15,7 @@ esegui(c, async browser => {
 
   // Da fare: dati incompleti con i dati dimostrativi.
   c.ok(await ids() === 'compl', 'da fare: dati incompleti ' + await ids());
-  c.ok(await ev(() => /8 schede/.test(window.__tesseract.daFare()[0].t)), 'da fare: 8 schede incomplete nei dati dimostrativi');
+  c.ok(await ev(() => /12 schede/.test(window.__tesseract.daFare()[0].t)), 'da fare: 12 schede incomplete nei dati dimostrativi');
   const n0 = await conta();
   c.ok(n0 >= 2, 'contatore con voci nuove (da fare e messaggio di apertura): ' + n0);
 

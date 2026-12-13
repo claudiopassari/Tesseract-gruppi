@@ -44,43 +44,66 @@ function genera(n){
   const eventi=[];let eid=1;
   const lastDow=(dow,k)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);while(d.getDay()!==dow)d.setDate(d.getDate()-1);d.setDate(d.getDate()-7*(k-1));return d};
   const gruppoS=sz=>{const us=sh(tutte.filter(u=>!u.some(i=>byId.get(i).escludi||byId.get(i).livello<=1||byId.get(i).ruoli.carisma)));const g=[];let n=0;for(const u of us){if(n>=sz)break;if(n+u.length<=sz+1){g.push(u);n+=u.length}}return g};
-  for(let k=1;k<=26;k++){const d=lastDow(6,k),g=gruppoS(7);eventi.push({id:'e'+eid++,tipo:'sabato',titolo:'Preparazione della celebrazione',inizio:ymd(d)+'T21:00',fine:ymd(d)+'T23:00',luogo:'Luogo A (esempio), Via Esempio 1, 20100 Milano',descrizione:'',unita:g,membri:g.flat()})}
-  for(let k=1;k<=5;k++){const d=lastDow(2,k),us=sh(tutte),gr=Array.from({length:6},()=>({unita:[],n:0,resp:null}));
+  for(let k=1;k<=26;k++){const d=lastDow(6,k),g=gruppoS(7);eventi.push({id:'e'+eid++,tipo:'sabato',titolo:'Preparazione dell\'Eucaristia',inizio:ymd(d)+'T21:00',fine:ymd(d)+'T23:00',luogo:'Luogo A (esempio), Via Esempio 1, 20100 Milano',descrizione:'',unita:g,membri:g.flat()})}
+  const attive=tutte.filter(u=>!u.some(i=>byId.get(i).livello<1||byId.get(i).ruoli.carisma)),nG=Math.max(6,Math.round(attive.flat().length/7));   /* Parola: solo i fratelli attivi, gruppi da circa 7 */
+  for(let k=1;k<=5;k++){const d=lastDow(2,k),us=sh(attive),gr=Array.from({length:nG},()=>({unita:[],n:0,resp:null}));
     us.forEach(u=>{const m=Math.min(...gr.map(g=>g.n)),c=gr.filter(g=>g.n===m),g=c[Math.floor(f()*c.length)];g.unita.push(u);g.n+=u.length});
-    gr.forEach(g=>{g.resp=Math.min(...g.unita[Math.floor(f()*g.unita.length)])});
+    gr.forEach(g=>{const r=g.unita.flat().filter(i=>['resp','vice','corr'].some(x=>byId.get(i).ruoli[x]));g.resp=r.length?r[Math.floor(f()*r.length)]:Math.min(...g.unita[Math.floor(f()*g.unita.length)])});   /* responsabile del gruppo: chi ha un ruolo di responsabilità, se c'è */
     eventi.push({id:'e'+eid++,tipo:'martedi',titolo:'Gruppi nelle case',inizio:ymd(d)+'T21:00',fine:ymd(d)+'T23:00',luogo:'',descrizione:'',gruppi:gr.map(g=>({unita:g.unita,resp:g.resp})),membri:us.flat()})}
-  eventi.filter(e=>e.tipo==='sabato').slice(0,3).forEach(e=>e.membri.forEach(id=>{byId.get(id).ciclo=1}));
+  eventi.filter(e=>e.tipo==='sabato').slice(0,4).forEach(e=>e.membri.forEach(id=>{byId.get(id).ciclo=1}));
   return {persone:out,eventi};
 }
 
-
-/* v0.56: variante con più fratelli (?demo=60), per provare il programma alla scala reale (60-70 fratelli).
-   Famiglie e singoli generati con una casualità ripetibile e separata da quella del calendario, così i primi
-   20 restano identici. Solo dati inventati: telefoni +39 000…, email @example.com, numeri civici casuali.
-   Pochi difetti voluti (commentati «DIFETTO»), in proporzione a quelli dei primi 20. */
+/* v0.69.2: comunità dimostrativa di 70 fratelli (predefinita; ?demo=N per altre misure, da 20 a 200).
+   I primi 20 sono quelli fissi di genera(); gli altri sono generati con una casualità ripetibile e separata da quella
+   del calendario. Coerenza voluta: chi partecipa di più ha più ruoli (Assiduo: un servizio principale e spesso un
+   secondo; Regolare: di norma uno; Saltuario: talvolta uno; Occasionale: nessuno). Didascali e catechisti sono
+   coppie (RUOLI_COPPIA). Un presbitero, un carisma, un fratello che ha lasciato. Pochi difetti voluti, commentati
+   «DIFETTO». Solo dati inventati: telefoni +39 000…, email @example.com, numeri civici casuali. */
 function aggiuntive(n,out,per,fam){
-  const g=rng(60060),pick=a=>a[Math.floor(g()*a.length)],tra=(a,b)=>a+Math.floor(g()*(b-a+1)),sì=p=>g()<p;
-  const NM=['Luca','Giovanni','Alessandro','Federico','Simone','Riccardo','Lorenzo','Filippo','Nicola','Enrico','Michele','Fabio','Claudio','Massimo','Antonio','Daniele','Tommaso','Pietro','Giacomo','Alberto'];
-  const NF=['Sara','Valentina','Federica','Alessia','Martina','Ilaria','Roberta','Cristina','Monica','Barbara','Silvia','Lucia','Francesca','Elisa','Beatrice','Camilla','Giorgia','Anna','Caterina','Veronica'];
-  const CG=['Rinaldi','Caruso','Ferri','Galli','Martini','Lombardi','Testa','Mariani','Pellegrini','Palumbo','Sala','Fabbri','Bellini','Benedetti','Guerra','Monti','Parisi','Cattaneo','Sartori','Longo','Vitale','Gentile','Morelli','Ferraro','D\'Amico','Bernardi','Rizzo','Grassi','Marchetti','Orlando','Villani','Neri'];
-  const VIE=['Via Mecenate','Viale Lombardia','Via Inganni','Via Washington','Via Novara','Viale Fulvio Testi','Via Ornato','Via Tortona','Via Bergognone','Via Plana','Via Ripamonti','Viale Corsica','Via Stradivari','Via Gallarate','Via Comasina','Via dei Missaglia','Via Rubattino','Via Mac Mahon','Via Lorenteggio','Via Padova'];
-  const RUOLI=['cant','lett','ost','cat','did','cant lett','',''];
-  const usati=new Set(out.map(p=>p.cognome));const cogn=()=>{let c,t=0;do c=pick(CG);while(usati.has(c)&&++t<40);usati.add(c);return c};   /* esaurita la lista, i cognomi si ripetono */
+  const g=rng(70070),pick=a=>a[Math.floor(g()*a.length)],tra=(a,b)=>a+Math.floor(g()*(b-a+1)),sì=p=>g()<p;
+  /* senza i nomi dei figli dei 20 fissi (Luca, Sara, Pietro, Anna, Tommaso, Matilde, Giovanni, Irene), cercati dai test */
+  const NM=['Alessandro','Federico','Simone','Riccardo','Lorenzo','Filippo','Nicola','Enrico','Michele','Fabio','Claudio','Massimo','Antonio','Daniele','Giacomo','Alberto','Gabriele','Vincenzo','Mattia','Samuele'];
+  const NF=['Valentina','Federica','Alessia','Martina','Ilaria','Roberta','Cristina','Monica','Barbara','Lucia','Elisa','Beatrice','Camilla','Giorgia','Caterina','Veronica','Benedetta','Agnese','Noemi','Serena','Daniela'];
+  const CG=['Rinaldi','Caruso','Ferri','Galli','Martini','Lombardi','Testa','Mariani','Pellegrini','Palumbo','Sala','Fabbri','Bellini','Benedetti','Guerra','Monti','Parisi','Cattaneo','Sartori','Longo','Vitale','Gentile','Morelli','Ferraro','D\'Amico','Bernardi','Rizzo','Grassi','Marchetti','Orlando','Villani','Neri','Mancini','Lombardo','Ruggiero','Basile','Fiore','Coppola','De Luca','Valentini','Silvestri','Farina','Piras','Messina','Bassi','Riva','Donati','Pagano'];
+  const VIE=['Via Mecenate','Viale Lombardia','Via Inganni','Via Washington','Via Novara','Viale Fulvio Testi','Via Ornato','Via Tortona','Via Bergognone','Via Plana','Via Ripamonti','Viale Corsica','Via Stradivari','Via Gallarate','Via Comasina','Via dei Missaglia','Via Lorenteggio','Via Padova','Via Pacini','Via Imbonati','Viale Zara','Via Giambellino'];
+  const usati=new Set(out.map(p=>p.cognome));const cogn=()=>{let c,t=0;do c=pick(CG);while(usati.has(c)&&++t<60);usati.add(c);return c};   /* esaurita la lista, i cognomi si ripetono */
   const data=(a,b)=>`${String(tra(1,28)).padStart(2,'0')}/${String(tra(1,12)).padStart(2,'0')}/${tra(a,b)}`;
   const posto=()=>({indirizzo:`${pick(VIE)} ${tra(1,180)}, 201${String(tra(21,62)).padStart(2,'0')} Milano`,lat:+(45.44+g()*0.08).toFixed(4),lng:+(9.12+g()*0.13).toFixed(4)});
-  const liv=()=>pick([4,4,3,3,3,3,2,2,1]);
-  let tel=200,c=100,k=0;const T=()=>'+39 000 0000 '+(tel++);
+  const liv=()=>pick([4,4,4,3,3,3,3,3,2,2,1]);   /* media vicina a 3 (Regolare) */
+  let tel=200,c=100,k=0,rot=0,cop=0;const T=()=>'+39 000 0000 '+(tel++);
   const em=(no,co)=>(no+'.'+co).toLowerCase().replace(/[^a-z.]/g,'')+'@example.com';
-  while(out.length<n){k++;
-    if(n-out.length>=2&&k%5!==0&&k%5!==3){   /* famiglie e singoli alternati, circa 3 famiglie ogni 2 singoli */
-      const co=cogn(),m=pick(NM),f=pick(NF),an=tra(1958,1992),nf=tra(0,4),fig=Array.from({length:nf},()=>pick(NM.concat(NF))+' ('+data(Math.max(an+24,2000),2022)+')').join(', ');
-      const pp=posto(),dif=k===7?'ind':k===16?'email':'';
-      if(dif==='ind'){pp.indirizzo='';pp.lat=null;pp.lng=null}   /* DIFETTO (famiglia n. 7): indirizzo mancante */
-      fam(++c,pp.indirizzo,pp.lat==null?null:[pp.lat,pp.lng],{casa:sì(.5),auto:sì(.8),figli:fig,livello:liv(),dispS:sì(.9),dispM:sì(.9)},
-        {nome:m,cognome:co,sesso:'M',tel:T(),nasc:data(an,an),email:dif==='email'?m.toLowerCase()+'@example':em(m,co),ruoli:pick(RUOLI),idoneo:sì(.3)},   /* DIFETTO (famiglia n. 16): email non valida */
-        {nome:f,cognome:sì(.4)?co:cogn(),sesso:'F',tel:T(),nasc:data(an+tra(-3,3),an+tra(-3,3)),email:sì(.7)?em(f,co):'',ruoli:pick(RUOLI)});
+  /* servizio principale a rotazione, così le famiglie di ruoli restano bilanciate; il capo (capoc, capol) e la responsabilità
+     (resp, vice, corr) vanno solo a chi partecipa sempre */
+  const FAM=['lett','cant','ost','lett','cant','resp'];
+  const serv=(l,m)=>{const f=FAM[rot++%FAM.length];
+    if(f==='resp')return l>=4?pick(['vice','corr','corr']):m?'ost':'lett';
+    if(f==='cant')return l>=4&&sì(.35)?'capoc':'cant';
+    if(f==='lett')return l>=4&&sì(.35)?'capol':'lett';
+    return f};
+  const ruoli=(l,m)=>{if(l<=1)return '';
+    if(l===2)return sì(.4)?pick(['lett','ost','cant']):'';
+    const r=[serv(l,m)];
+    if(l>=4&&sì(.6)){const x=serv(3,m);if(x!==r[0]&&!(['cant','capoc'].includes(x)&&['cant','capoc'].includes(r[0]))&&!(['lett','capol'].includes(x)&&['lett','capol'].includes(r[0])))r.push(x)}
+    else if(l===3&&sì(.15)){const x=pick(['ost','lett','cant']);if(x!==r[0])r.push(x)}
+    return [...new Set(r)].join(' ')};
+  const DIF={4:'ind',10:'email',14:'tel',22:'nasc'};   /* DIFETTO: un caso per tipo, nei numeri di unità indicati */
+  while(out.length<n){k++;const dif=DIF[k]||'';
+    if(k===8&&out.length<n){per(Object.assign(posto(),{nome:'Ugo',cognome:cogn(),sesso:'M',tel:T(),nasc:'02/03/1961',email:'',auto:true,ruoli:'pres',livello:4}));continue}   /* presbitero della comunità */
+    if(k===17&&out.length<n){per(Object.assign(posto(),{nome:'Lucia',cognome:cogn(),sesso:'F',tel:T(),nasc:'11/06/1994',email:'',ruoli:'carisma',carismaNota:'Itinerante',livello:3}));continue}
+    if(k===26&&out.length<n){per(Object.assign(posto(),{nome:'Carlo',cognome:cogn(),sesso:'M',tel:'',nasc:'09/09/1966',email:'',livello:-1}));continue}   /* ha lasciato */
+    if(n-out.length>=2&&k%3!==0){   /* due famiglie ogni singolo */
+      const co=cogn(),m=pick(NM),f=pick(NF),an=tra(1962,1994),l=liv(),nf=l>=3?tra(1,5):tra(0,3),
+        fig=Array.from({length:nf},()=>pick(NM.concat(NF))+' ('+data(Math.max(an+24,2000),2024)+')').join(', ');
+      const pp=posto();if(dif==='ind'){pp.indirizzo='';pp.lat=null;pp.lng=null}   /* DIFETTO: indirizzo mancante */
+      let rm=ruoli(l,true),rf=ruoli(l,false);
+      if(l>=4&&!/resp|vice|corr/.test(rm)){rm=('corr '+rm).trim();rf=('corr '+rf).trim()}   /* corresponsabili in coppia, tra gli assidui */
+      if(l>=3&&cop++%3===0){const cp=sì(.5)?'did':'cat';rm=(rm+' '+cp).trim();rf=(rf+' '+cp).trim()}   /* didascali e catechisti in coppia */
+      fam(++c,pp.indirizzo,pp.lat==null?null:[pp.lat,pp.lng],{casa:nf>=2||sì(.5),auto:sì(.85),figli:fig,livello:l,dispS:sì(.92),dispM:sì(.92)},
+        {nome:m,cognome:co,sesso:'M',tel:T(),nasc:data(an,an),email:dif==='email'?m.toLowerCase()+'@example':em(m,co),ruoli:rm,idoneo:l>=4&&sì(.6)},   /* DIFETTO: email non valida */
+        {nome:f,cognome:sì(.4)?co:cogn(),sesso:'F',tel:dif==='tel'?'':T(),nasc:dif==='nasc'?'':data(an+tra(-3,3),an+tra(-3,3)),email:sì(.7)?em(f,co):'',ruoli:rf,idoneo:l>=4&&sì(.3)});   /* DIFETTO: telefono o data di nascita mancanti */
     }else{
-      const s=sì(.5)?'M':'F',no=pick(s==='M'?NM:NF),co=cogn(),pp=posto();
-      per(Object.assign(pp,{nome:no,cognome:co,sesso:s,tel:k===10?'':T(),nasc:data(1950,2002),email:sì(.8)?em(no,co):'',auto:sì(.5),casa:sì(.2),ruoli:pick(RUOLI),livello:liv(),idoneo:sì(.15),dispS:sì(.9),dispM:sì(.9)}));   /* DIFETTO (singolo n. 10): telefono mancante */
+      const s=sì(.5)?'M':'F',no=pick(s==='M'?NM:NF),co=cogn(),pp=posto(),l=liv();
+      per(Object.assign(pp,{nome:no,cognome:co,sesso:s,tel:dif==='tel'?'':T(),nasc:data(1955,2003),email:sì(.8)?em(no,co):'',auto:sì(.5),casa:sì(.25),ruoli:ruoli(l,s==='M'),livello:l,idoneo:l>=4&&sì(.3),dispS:sì(.92),dispM:sì(.92)}));
     }}
 }

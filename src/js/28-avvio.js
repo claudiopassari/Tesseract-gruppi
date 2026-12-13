@@ -16,7 +16,7 @@ function modaleAccesso(){
       <button class="avv-b" id="ma-f" type="button"><b>Apri un file dal dispositivo</b><span>File dati di Tesseract (.json) salvato in precedenza.</span></button>
       <button class="avv-b" id="ma-c" type="button"><b>Importa un elenco CSV</b><span>Crea l'elenco a partire da un foglio di calcolo.</span></button>
     </div>
-    <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-d" type="button" title="Circa 20 fratelli fittizi, con alcuni dati mancanti voluti, per provare il programma. Non vengono salvate.">Prova con dati dimostrativi</button><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
+    <div class="row" style="justify-content:center;margin-top:.7rem"><button class="btn" id="ma-d" type="button" title="Una comunità fittizia di 70 fratelli, con alcuni dati mancanti voluti, per provare il programma. Non vengono salvate.">Prova con dati dimostrativi</button><button class="btn" id="ma-n" type="button">Continua senza file</button></div>`,h=>{
     $('#ma-n',h).addEventListener('click',chiudiHost);
     $('#ma-d',h).addEventListener('click',async()=>{if(await caricaDemo(true)){mostra('dashboard');toast('Dati dimostrativi caricati: non vengono salvati.')}});
     $('#ma-f',h).addEventListener('click',()=>$('#file-in').click());
@@ -27,7 +27,7 @@ S.impost.mappa={fornitore:'osm',chiave:''};
 renderTutto();mostra('dashboard');
 /* v0.55: prova rapida. Con «?demo» (o «#demo») nell'indirizzo il programma si apre direttamente con i dati
    dimostrativi, senza schermata iniziale e senza collegarsi a Google: il file su Drive non viene toccato. */
-const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return v>20?Math.min(v,200):20})();
+const AVVIO_DEMO=(()=>{const q=new URLSearchParams(location.search),h=/^#demo(?:=(\d+))?$/.exec(location.hash);if(!q.has('demo')&&!h)return 0;const v=parseInt(q.has('demo')?q.get('demo'):h[1],10);return Number.isFinite(v)?Math.max(20,Math.min(v,200)):70})();
 (async()=>{
   if(AVVIO_DEMO){await caricaDemo(true,AVVIO_DEMO);mostra('dashboard');toast(`Dati dimostrativi aperti dall'indirizzo (${S.persone.length} fratelli): non vengono salvati.`);return}
   if(cid()&&leggiTokSess()){try{await avviaGoogle()}catch(e){G.stato='demo';init(false);azzeraSessione();renderTutto();errore(e);modaleAccesso()}return}

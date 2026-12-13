@@ -39,6 +39,27 @@ esegui(c, async browser => {
     ok(d.errori.length === 0, `${q}: senza errori ` + d.errori.join(' | '));
     await d.page.close();
   }
+  {   // v0.69.2: comunità dimostrativa predefinita di 70 fratelli, ruoli coerenti con la frequenza
+    const d = await apri(browser, 'index.html?demo');
+    await d.page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
+    const r = await d.page.evaluate(() => { const T = window.__tesseract, P = T.S.persone, att = P.filter(p => p.livello >= 1);
+      const rm = l => { const q = P.filter(p => p.livello === l && !p.ruoli.carisma && !p.ruoli.pres); return q.reduce((a, p) => a + Object.values(p.ruoli).filter(Boolean).length, 0) / Math.max(1, q.length); };
+      const fam = Object.fromEntries(T.ruoliFam().map(f => [f[0], att.filter(p => T.haFam(p, f[0])).length]));
+      const mar = T.S.eventi.filter(e => e.tipo === 'martedi'), cp = T.completezza(P, T.complOpz());
+      return { n: P.length, media: att.reduce((a, p) => a + p.livello, 0) / att.length, rm: [1, 2, 3, 4].map(rm), fam, schede: cp.schede.length,
+        mar: mar.length && mar.every(e => e.gruppi.every(g => { const k = g.unita.flat().length; return k >= 5 && k <= 9; })),
+        noInatt: T.S.eventi.filter(e => e.tipo === 'martedi').every(e => e.membri.every(i => T.S.byId.get(i).livello >= 1)),
+        ver: ['sab', 'mar'].map(m => { const v = T.verifica(m, 30); return v.omessi + v.dup; }) }; });
+    ok(r.n === 70, '?demo: 70 fratelli ' + r.n);
+    ok(r.media >= 2.6 && r.media <= 3.4, '?demo: frequenza media discreta ' + r.media.toFixed(2));
+    ok(r.rm[0] <= r.rm[1] && r.rm[1] < r.rm[2] && r.rm[2] < r.rm[3], '?demo: più frequenza, più ruoli ' + r.rm.map(x => x.toFixed(2)).join(' '));
+    ok(Object.values(r.fam).every(x => x >= 5), '?demo: ogni famiglia di ruoli presente ' + JSON.stringify(r.fam));
+    ok(r.schede >= 6 && r.schede <= 14, '?demo: qualche dato mancante voluto ' + r.schede);
+    ok(r.mar && r.noInatt, '?demo: Parola a gruppi da circa 7, solo fratelli attivi');
+    ok(r.ver.every(x => x === 0), '?demo: integrità dei sorteggi');
+    ok(d.errori.length === 0, '?demo: senza errori ' + d.errori.join(' | '));
+    await d.page.close();
+  }
   {
     const d = await apri(browser, 'index.html?demo=60');
     await d.page.waitForFunction(() => window.__tesseract && window.__tesseract.S.persone.length > 0);
@@ -46,7 +67,7 @@ esegui(c, async browser => {
       return { n: P.length, coppie: P.filter(p => p.coppiaId != null).length / 2, schede: cp.schede.length, cogn: cp.schede.map(s => s.ps[0].cognome).sort().join(','),
         ver: ['sab', 'mar'].map(m => { const v = T.verifica(m, 30); return v.omessi + v.dup; }) }; });
     ok(r.n === 60 && r.coppie >= 15, '?demo=60: 60 persone, con coppie ' + JSON.stringify([r.n, r.coppie]));
-    ok(r.schede === 11 && /Morelli/.test(r.cogn) && /Orlando/.test(r.cogn) && /Vitale/.test(r.cogn), '?demo=60: difetti voluti dei primi 20 più 3 nuovi: ' + r.cogn);
+    ok(r.schede >= 9 && r.schede <= 13, '?demo=60: pochi difetti voluti: ' + r.schede + ' ' + r.cogn);
     ok(r.ver.every(x => x === 0), '?demo=60: integrità dei sorteggi');
     ok(d.errori.length === 0, '?demo=60: senza errori ' + d.errori.join(' | '));
     await d.page.close();

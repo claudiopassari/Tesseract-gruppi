@@ -9,8 +9,8 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
 | **v0.69 (fatta)** | Dashboard: prima scheda, aperta all'avvio; fascia «Da fare» fissa; riquadri Comunità, Dati, Programmazione (13 settimane), Ciclo, Frequenza, Compleanni, Chi siamo; impostazioni della Dashboard nel file dati (specifica sotto). | alto |
 | **v0.69.1 (fatta)** | Associazioni nella Dashboard: riquadro e pannello in sola lettura (Volte; Eucaristia, Parola, Insieme; periodi 1 mese–sempre; fasce e graduatoria); la scheda Abbinamenti esce dalla barra. | medio |
-| **v0.69.2** | Peso nel tempo in giri (T½ automatico, r) per tabella e sorteggio, con simulazione di 3 anni. | alto |
-| **v0.69.3** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
+| **v0.69.3** | Peso nel tempo in giri (T½ automatico, r) per tabella e sorteggio, con simulazione di 3 anni. | alto |
+| **v0.69.4** | «Sposta a un'altra data» per un solo gruppo già in calendario (prima: verificare che lo storico segua la data). | medio |
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
 
@@ -33,7 +33,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 13 (fatto) | v0.68.1 (almeno un ruolo) e v0.68.2 (chi manca alla chiusura del ciclo) | prova a mano di Gruppo unico, Distribuzione e Serie |
 | 14 (fatto) | v0.68.3 (Capo-lettore) e v0.68.4 (nomi degli incontri nei testi visibili) | prova a mano: ruoli e sigle, CSV con i ruoli, Impostazioni → Incontri con nomi e giorni diversi |
 | 15 (fatto) | v0.69 (Dashboard) e v0.69.1 (associazioni nella Dashboard) | prova a mano su 14", 21" e telefono |
-| 16 | v0.69.2 (peso in giri) e v0.69.3 (sposta un gruppo) | prova a mano dei sorteggi con il peso |
+| 16 | v0.69.3 (peso in giri) e v0.69.4 (sposta un gruppo) | prova a mano dei sorteggi con il peso |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -373,6 +373,8 @@ Decisioni e bozze nella sezione «Note per il cruscotto» qui sotto; layout «A 
 - **Griglia**: 12 colonne; sotto 1700 px ordine A; da 1700 px Programmazione e Ciclo affiancati; da 2300 px tre riquadri per riga; al telefono una colonna con i quattro numeri in una fascia. I riquadri sono funzioni indipendenti in un elenco ordinato (`DS_RIQ`).
 - **Test** `tests/dashboard.js`: avvio sulla Dashboard, numeri uguali a quelli delle altre viste (`mancanti`, completezza, compleanni), copertura delle date (evento con e senza gruppo, serie, ritmo alterno), voce «Da fare», clic che aprono il dettaglio, telefono a una colonna; `compatibilita.js` e `sincronizzazione.js` per `impost.dash`.
 - **v0.69.1**: riquadro Associazioni (Eucaristia/Parola, fasce, prime coppie da abbinare) e pannello in sola lettura con matrice, fasce e vista per fratello, periodi 1, 3, 6 mesi, 1, 2, 3, 5, 10 anni, sempre (predefinito: sempre per l'Eucaristia, 1 anno per la Parola); fasce assolute per l'Eucaristia e relative al valore atteso per la Parola; data da cui è disponibile lo storico. La scheda Abbinamenti esce dalla barra (F10 apre il pannello).
+
+**v0.69.2**: dati dimostrativi con una comunità di 70 fratelli (i 20 fissi più 50 generati in modo ripetibile): frequenza media vicina a «Regolare», ruoli coerenti con la frequenza (chi partecipa di più ha più ruoli; capi e corresponsabili solo tra gli assidui; didascali, catechisti e corresponsabili in coppia), pochi dati mancanti voluti; Parola di esempio a gruppi da circa 7 con soli fratelli attivi e responsabile scelto tra chi ha un ruolo di responsabilità; «Versione ridotta con 20 fratelli» in Impostazioni; test in `smoke.js` e `completezza.js` (aggiornati `notifiche.js` e `unione.js`).
 
 ## Note per il cruscotto (sessione 6)
 

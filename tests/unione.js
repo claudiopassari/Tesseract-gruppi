@@ -76,10 +76,10 @@ esegui(c, async browser => {
   c.ok(await ev(() => document.querySelectorAll('#host .modal tr.und').length > 0), 'differenze evidenziate');
   await page.click('#un-ok');
   await page.waitForTimeout(300);
-  const dopo = await ev(([e, m, dup]) => { const T = window.__tesseract, S = T.S, E = S.eventi.find(x => x.id === e), M = S.eventi.find(x => x.id === m); return {
+  const dopo = await ev(([e, m, dup, ng]) => { const T = window.__tesseract, S = T.S, E = S.eventi.find(x => x.id === e), M = S.eventi.find(x => x.id === m); return {
     gone: !S.byId.has(dup), unita: JSON.stringify(E.unita), membri: E.membri.includes(1) && !E.membri.includes(dup),
-    gr: M.gruppi.some(g => g.unita.flat().includes(1)) && !M.gruppi.some(g => g.unita.flat().includes(dup)), resp: M.gruppi.filter(g => g.unita.flat().includes(1)).map(g => g.resp === Math.min(...g.unita.find(u => u.includes(1)))),
-    unite: JSON.stringify(S.unite), reg: S.registro.slice(-4).some(r => /Unione di contatti/.test(r.m)), prop: T.UN.prop.length, id: T.nuovoId(), modale: !!document.querySelector('#host .modal') }; }, [pre.e, pre.m, dup]);
+    gr: M.gruppi.some(g => g.unita.flat().includes(1)) && !M.gruppi.some(g => g.unita.flat().includes(dup)), resp: [M.gruppi[ng].resp === 1],   // v0.69.2: il referente del gruppo di prova era il doppione, ora è l'identificativo conservato
+    unite: JSON.stringify(S.unite), reg: S.registro.slice(-4).some(r => /Unione di contatti/.test(r.m)), prop: T.UN.prop.length, id: T.nuovoId(), modale: !!document.querySelector('#host .modal') }; }, [pre.e, pre.m, dup, pre.ng]);
   c.ok(dopo.gone, 'unione: la persona eliminata non c\'è più');
   c.ok(dopo.membri && /\[1\]/.test(dopo.unita), 'evento del sabato: identificativo rimappato su quello conservato ' + dopo.unita);
   c.ok(dopo.gr && dopo.resp.every(Boolean), 'gruppi del martedì: identificativo e referente rimappati');
