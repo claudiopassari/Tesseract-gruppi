@@ -14,6 +14,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
+| **v0.72.5** | Marito prima della moglie nei nomi delle famiglie (bigliettini, testi del calendario, lavagna, portale); portale aggiornato anche quando cambia l'elenco dei fratelli (specifica sotto). | basso |
 | **v0.72 (fatta)** | Recupero dello storico dal calendario collegato (specifica sotto). | medio |
 | **v0.71.3 (fatta)** | «Pubblica il sorteggio unico» / «Pubblica la distribuzione»; filtro «Mostra» del Calendario. | basso |
 
@@ -442,6 +443,17 @@ Scopo: un account che non ha mai usato Tesseract ma ha già, nel calendario, gli
 - Finestra di conferma: elenco degli eventi con casella e tipo; per ogni token ambiguo o non trovato (una sola volta per token distinto) un menu con i «Probabili», tutti i fratelli e «Ignora».
 - Scrittura: voci di `S.storico` `{id:'ev:'+id, ev, tipo, inizio, titolo, unita|gruppi, t:null, stato:'pubblicato', marc:'ignota', cic:null, rec:1}`; le voci già presenti si saltano (`stTrova`). Nessuna modifica agli eventi del calendario, nessuna marcatura del ciclo. Formato dati invariato (`rec` esiste).
 - Test: nomi inventati nello stesso formato, Calendar simulato (`tests/recupero.js`).
+
+## Specifica: marito prima della moglie, aggiornamento del portale (v0.72.5)
+
+Richiesta dell'utente (dicembre 2026): nei bigliettini e nel calendario alcune famiglie compaiono con la moglie prima del marito («Daniela e Claudio»); deve essere sempre prima il marito, poi la moglie. Da fare **dopo il «procedi»**; per ora solo in coda.
+
+- **Causa probabile**: le unità sono liste di identificativi ordinate per numero (`unitaDa`, `costruisciUnita`); `upers(u)` le restituisce in quell'ordine, quindi se la moglie ha l'identificativo più basso (ordine di inserimento, importazioni con «Sostituisci» che conservano i vecchi) compare prima. L'ordine alfabetico non c'entra, o c'entra solo di riflesso.
+- **Regola proposta**: in un'unità di due fratelli, prima chi ha `sesso==='M'`, poi `'F'`; stesso sesso o sesso mancante: ordine attuale (per identificativo). L'identificativo dell'unità (`uk`, il più basso) non cambia, quindi sorteggi, storico e file dati restano compatibili.
+- **Dove**: un solo punto, `upers` in `03-stato.js` (e le funzioni che costruiscono il testo senza passarne: `unitLabel`, `testoStruttura`, lavagna, targhette, portale `portaleDati` che ordina per `nomeC`, storico). Da verificare con `grep` tutti i punti che ordinano per identificativo o per `ps[0]`/`ps[1]`.
+- **Eventi già pubblicati**: il testo scritto nel calendario resta com'è finché l'evento non viene aggiornato; valutare «Applica agli eventi già pubblicati…» (già presente per colori e simboli) oppure una voce nel testo del Da fare.
+- **Test**: coppia con la moglie con l'identificativo più basso (e coppia dello stesso sesso) nei testi «Nomi in linea» e «Nomi a capo», nella lavagna e nel portale.
+- **Insieme, da confermare con l'utente**: il portale si riscrive dopo ogni modifica ai fratelli (nomi, frequenza), con `portaleProgramma` da `modificato` (debounce già presente; scrive solo se l'impronta cambia). Oggi si aggiorna solo dopo la pubblicazione o l'eliminazione di un evento, e a ogni accesso a Google.
 
 ## Rimandato
 
