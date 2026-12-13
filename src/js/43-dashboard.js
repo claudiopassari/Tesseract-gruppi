@@ -126,9 +126,12 @@ document.addEventListener('click',e=>{const p=e.target.closest('#p-dashboard');i
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('#p-dashboard [data-ds]');if(c&&e.target===c){e.preventDefault();dsApri(c.dataset.ds)}});
 /* ---------- Impostazioni → Dashboard ---------- */
 function dsAggImp(){const d=dsImp(),s=(id,v)=>{const x=document.getElementById(id);if(x&&document.activeElement!==x)x.value=v};
-  s('i-dsdim',d.dim);s('i-dssog',d.soglia);s('i-dsant',d.anticipo);s('i-dspar',d.parola);if(S.tab==='dashboard')dsRendi()}
+  s('i-dsdim',d.dim);s('i-dssog',d.soglia);s('i-dsant',d.anticipo);s('i-dspar',d.parola);s('i-dsth',d.th);s('i-dsr',d.r);dsPesoInfo();if(S.tab==='dashboard')dsRendi()}
+/* v0.69.4: emivita automatica calcolata ora, accanto al campo che la forza. */
+function dsPesoInfo(){const x=document.getElementById('i-dsth-a');if(!x)return;let P;try{const f=new Date();f.setHours(23,59,59,999);P=pesoGiri(pubblicazioni().filter(e=>new Date(e.inizio)<=f))}catch(e){return}
+  const g=v=>v.toFixed(1).replace('.',',').replace(/,0$/,'');x.textContent=`0 = automatica: ora ${g(P.Tauto)} giri (${P.N} fratelli attivi, gruppi da ${g(P.g)}).${dsImp().th?' In uso: '+dsImp().th+' giri.':''}`}
 function dsDimSorteggio(){const x=document.getElementById('s-dim');if(x)x.value=dsImp().dim}
-{const el=document.getElementById('i-dsh');if(el)el.addEventListener('change',e=>{const t=e.target,k={'i-dsdim':'dim','i-dssog':'soglia','i-dsant':'anticipo','i-dspar':'parola'}[t.id];if(!k)return;
-  const d=dsImp();d[k]=t.value;S.impost.dash=normDash(d);t.value=S.impost.dash[k];if(k==='dim')dsDimSorteggio();salvaImp();try{aggNotifiche()}catch(_){}})}
+{const el=document.getElementById('i-dsh');if(el)el.addEventListener('change',e=>{const t=e.target,k={'i-dsdim':'dim','i-dssog':'soglia','i-dsant':'anticipo','i-dspar':'parola','i-dsth':'th','i-dsr':'r'}[t.id];if(!k)return;
+  const d=dsImp();d[k]=t.value;S.impost.dash=normDash(d);t.value=S.impost.dash[k];if(k==='dim')dsDimSorteggio();dsPesoInfo();salvaImp();try{aggNotifiche()}catch(_){}})}
 dsAggImp();dsDimSorteggio();if(S.tab==='dashboard')dsRendi();
 if(window.__tesseract)Object.assign(window.__tesseract,{dsRendi,dsStato,dsDaFare,dsScoperte,dsCiclo,dsComunita,dsDati,dsFrequenza,dsSettimane,dsChiSiamo,dsImp,normDash,dsAttesa,DS_RIQ});

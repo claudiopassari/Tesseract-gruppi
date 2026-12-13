@@ -62,8 +62,8 @@ esegui(c, async browser => {
 
   // 4. Impostazioni nel file dati.
   r = await T(() => { const t = window.__tesseract; return { def: JSON.stringify(t.normDash()), bad: JSON.stringify(t.normDash({ dim: 0, soglia: 99, anticipo: 'x', parola: 5 })), ok: JSON.stringify(t.normDash({ dim: 9, soglia: 36, anticipo: 30, parola: '2' })), file: JSON.stringify(t.datiFile().impost.dash) }; });
-  ok(r.def === '{"dim":7,"soglia":12,"anticipo":14,"parola":"1"}' && r.bad === r.def, 'valori predefiniti e correzione dei valori non validi');
-  ok(r.ok === '{"dim":9,"soglia":36,"anticipo":30,"parola":"2"}' && r.file === r.def, 'valori validi conservati; impost.dash nel file dati');
+  ok(r.def === '{"dim":7,"soglia":12,"anticipo":14,"parola":"1","th":0,"r":50}' && r.bad === r.def, 'valori predefiniti e correzione dei valori non validi');
+  ok(r.ok === '{"dim":9,"soglia":36,"anticipo":30,"parola":"2","th":0,"r":50}' && r.file === r.def, 'valori validi conservati; impost.dash nel file dati');
   await T(() => window.__tesseract.mostra('impostazioni'));
   await page.fill('#i-dsdim', '9'); await page.dispatchEvent('#i-dsdim', 'change');
   r = await T(() => ({ dim: window.__tesseract.S.impost.dash.dim, sdim: document.querySelector('#s-dim').value }));

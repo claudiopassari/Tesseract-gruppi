@@ -161,8 +161,12 @@ esegui(c, async browser => {
     caricaDati(JSON.parse(JSON.stringify(f))); const senza = JSON.stringify(datiFile().impost.dash);
     const g = JSON.parse(JSON.stringify(f)); g.impost = Object.assign({}, g.impost, { dash: { dim: 9, soglia: 40, anticipo: 21, parola: '2' } });
     caricaDati(g); return { senza, con: JSON.stringify(datiFile().impost.dash), sdim: document.querySelector('#s-dim').value, imp: JSON.stringify(S.impost.dash) }; }, FILE_V1);
-  ok(kd.senza === '{"dim":7,"soglia":12,"anticipo":14,"parola":"1"}', 'Dashboard: file precedente con i valori predefiniti ' + kd.senza);
-  ok(kd.con === '{"dim":9,"soglia":12,"anticipo":21,"parola":"2"}' && kd.imp === kd.con, 'Dashboard: impostazioni lette, soglia fuori intervallo corretta ' + kd.con);
+  ok(kd.senza === '{"dim":7,"soglia":12,"anticipo":14,"parola":"1","th":0,"r":50}', 'Dashboard: file precedente con i valori predefiniti ' + kd.senza);
+  ok(kd.con === '{"dim":9,"soglia":12,"anticipo":21,"parola":"2","th":0,"r":50}' && kd.imp === kd.con, 'Dashboard: impostazioni lette, soglia fuori intervallo corretta; file della v0.69 senza peso: emivita automatica e r 50% ' + kd.con);
+  // v0.69.4: emivita e peso delle volte precedenti (impost.dash.th, .r) letti dal file.
+  const kp = await page.evaluate(f => { const { caricaDati, datiFile } = window.__tesseract; const g = JSON.parse(JSON.stringify(f));
+    g.impost = Object.assign({}, g.impost, { dash: { dim: 7, th: 15, r: 30 } }); caricaDati(g); return datiFile().impost.dash; }, FILE_V1);
+  ok(kp.th === 15 && kp.r === 30, 'peso nel tempo: emivita 15 giri e r 30% letti dal file ' + JSON.stringify(kp));
 
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);

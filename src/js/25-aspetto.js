@@ -18,7 +18,7 @@ $('#i-tex').addEventListener('change',e=>{TEX=e.target.checked;LS.s('tex',TEX);a
 $('#i-tema').addEventListener('change',e=>{S.impost.tema=e.target.value;salvaImp(false);applicaAspetto()});
 $('#i-font').addEventListener('change',e=>{S.impost.font=e.target.value;salvaImp(false);applicaAspetto()});
 const GIORNI=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
-function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b,dsp:b}[k]}
+function incT(k){const a=incNome('sab'),b=incNome('mar');return {dispS:'Disp. '+a,dispM:'Disp. '+b,'sub-sab':'un solo gruppo · '+a,'sub-mar':'gruppi delle case · '+b,'fonte-tutti':a+' e '+b,'fonte-sab':'Solo '+a,'fonte-mar':'Solo '+b,'ab-sab':a,'ab-mar':b,dsp:b,dsp2:b,dss2:a}[k]}
 function aggInc(rendi){
   const a=incNome('sab'),b=incNome('mar');
   FLAGS.find(f=>f[0]==='dispS')[1]='Disponibile per «'+a+'»';FLAGS.find(f=>f[0]==='dispM')[1]='Disponibile per «'+b+'»';

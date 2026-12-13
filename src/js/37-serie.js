@@ -67,11 +67,11 @@ function serAbb(i,base){const m=new Map(base||[]);S.serie.b.slice(0,i).forEach(p
 async function serieSorteggia(){serSalva();const se=S.serie,i=se.i,p=se.b[i];if(!p)return;
   if(i<=se.blocco){toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');return}
   try{
-    if(p.tipo==='sab'){const o=parSab(),abb=o.abb?serAbb(i,coprepPesi(o.fonte||'tutti',o.orz||36)):null;
+    if(p.tipo==='sab'){const o=parSab(),abb=o.abb?serAbb(i,coprepPesi(o.fonte||'tutti')):null;
       const gen=w=>conIntegrita(()=>genSab(o,serStatoPrima(i,o.ciclo),{prev:p.board,locks:S.lock,wrap:w,serie:true,abb}));
       let bd=gen();if(bd.chiedi){const r=await chiediFineCiclo(bd.chiedi,o.dim);if(r==='annulla')return;bd=gen(r)}
       p.board=bd}
-    else{const o=parMar(),abb=serAbb(i,o.abb?coprepPesi(o.fonte||'tutti',o.orz||36):null),serS=serAbb(i,null),usati=new Set();
+    else{const o=parMar(),abb=serAbb(i,o.abb?coprepPesi(o.fonte||'tutti'):null),serS=serAbb(i,null),usati=new Set();
       se.b.slice(0,i).forEach(q=>{if(q.tipo==='mar'&&q.board)q.board.cont.slice(0,-1).forEach(c=>{if(c.resp!=null)usati.add(c.resp)})});
       const nRip=ids=>{const ks=[...new Set(ids.map(hkId).filter(Boolean))];let c=0;for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++)if(serS.get(ks[x]<ks[y]?ks[x]+'|'+ks[y]:ks[y]+'|'+ks[x]))c++;return c};
       const val=bd=>{let rp=0,rr=0;bd.cont.slice(0,-1).forEach(c=>{rp+=nRip(c.unita.flat());if(c.resp!=null&&usati.has(c.resp))rr++});return {rp,rr,pt:rp+rr*6}};

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.69.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.69.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.69.4
+
+**Peso degli abbinamenti nel tempo.** Conta non solo quante volte due fratelli hanno preparato insieme, ma anche quanto tempo fa.
+- Il tempo si misura in **giri**, non in mesi: per la Parola un giro è un incontro davvero preparato, per l'Eucaristia un ciclo. Pausa estiva, settimane alterne, periodi senza distribuzione e sabati preparati da altre comunità non falsano il conto.
+- Ogni volta insieme vale r^k · 2^(−età/T½): la più recente vale 1 se è dell'ultimo giro e dimezza ogni T½ giri; le precedenti contano r volte meno l'una dell'altra.
+- **Emivita T½** automatica, (fratelli attivi − 1) ÷ (dimensione media dei gruppi − 1): circa 10 giri con 60 fratelli e gruppi da 7. Si può forzare nelle Impostazioni (sezione Dashboard), insieme al **peso delle volte precedenti** r (predefinito 50%). Entrambi sono nel file dati.
+- **Abbinamenti**: nuova misura «Peso nel tempo» accanto a «Volte», in matrice, fasce (relative alla media) e vista per fratello.
+- **Sorteggio**: «Favorisci chi ha preparato meno insieme» usa lo stesso peso (l'orizzonte in mesi non c'è più); per l'Eucaristia costruisce 24 gruppi possibili e tiene quello con il peso medio per coppia più basso. In una simulazione di 3 anni (120 Eucaristie, 60 fratelli dimostrativi) i fratelli mai incontrati da ciascuno scendono da circa 17 a circa 3 su 51. La casualità è ridotta: l'opzione resta facoltativa.
 
 ## Novità della v0.69.3
 

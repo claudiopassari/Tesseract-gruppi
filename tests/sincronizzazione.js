@@ -248,9 +248,9 @@ esegui(c, async browser => {
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('b2')) === false, 'compleanni: stato stabile');
   // v0.69: impostazioni della Dashboard (impost.dash), fusione per voce.
   remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('d0'));
-  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.dash = Object.assign({}, remoto.impost.dash, { soglia: 24 });
-  await page.evaluate(() => { const { S } = window.__tesseract; S.impost.dash = Object.assign({}, S.impost.dash, { parola: '2' }); });
-  ok(await page.evaluate(() => window.__tesseract.integraRemoto('d1')) === true && await page.evaluate(() => JSON.stringify(window.__tesseract.S.impost.dash)) === '{"dim":7,"soglia":24,"anticipo":14,"parola":"2"}', 'Dashboard: soglia cambiata altrove e ritmo cambiato qui, sommati');
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.dash = Object.assign({}, remoto.impost.dash, { soglia: 24, th: 14 });
+  await page.evaluate(() => { const { S } = window.__tesseract; S.impost.dash = Object.assign({}, S.impost.dash, { parola: '2', r: 70 }); });
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('d1')) === true && await page.evaluate(() => JSON.stringify(window.__tesseract.S.impost.dash)) === '{"dim":7,"soglia":24,"anticipo":14,"parola":"2","th":14,"r":70}', 'Dashboard: soglia ed emivita cambiate altrove, ritmo e peso delle volte precedenti cambiati qui, sommati');
   remoto = await file();
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('d2')) === false, 'Dashboard: stato stabile');
   ok(errori.length === 0, 'nessun errore nei nuovi scenari: ' + errori.join(' | '));
