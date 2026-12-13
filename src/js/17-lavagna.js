@@ -23,8 +23,9 @@ function colHTML(m,b,ci){
     meta=`<span class="mt">Case ${cs}</span><span class="mt">Auto ${au}</span><span class="mt">Cantori ${cn}</span>`+fmHtml(fmGruppo(m,b,ci))+(m==='mar'?avvisi(c):avvisiSab(c)).map(w=>`<span class="mt w">${w}</span>`).join('')}
   return `<section class="col ${pool?'p':'c'+(ci%6)}${pool&&m==='mar'?' esc':''}" data-cont="${ci}" data-mode="${m}"><header><b>${nomeCont(m,b,ci)}</b><span>${ps.length} fratelli</span></header>${pool&&c.unita.length>6?'<input class="pq" type="text" placeholder="Cerca nell\'elenco">':''}<div class="meta">${meta}</div><div class="cl">${c.unita.map((u,ui)=>chipHTML(m,ci,ui,u,c,pool)).join('')||'<div class="mut" style="font-size:.8rem;padding:.5rem .2rem">Nessuno</div>'}</div></section>`}
 function rendiBoard(m){
-  const ser=serAttiva()&&m===S.mode;if(ser){serSalva();serieRighe()}
-  {const hs=$('#b-ser');if(hs&&m===S.mode){hs.hidden=!serAttiva();hs.innerHTML=serAttiva()?serieTesta():''}}
+  const ser=serAttiva()&&m===S.mode;
+  if(ser){serSalva();aggModoVis();if(S.serie.fase==='prog'){serieRighe();$('#b-ser').innerHTML=serieCal();stato();return}}
+  {const hs=$('#b-ser');if(hs&&m===S.mode){hs.hidden=!serAttiva();hs.innerHTML=serAttiva()?serieTesta():'';if(serAttiva()){iniDP(hs);if(lavBloccata())$$('.dpb',hs).forEach(b=>{b.disabled=true})}}}
   const b=S.board[m],el=bEl(m);if(b&&(m==='mar'||(b.par&&b.par.rsp)))sincResp(b);
   el.classList.toggle('lavro',ser&&lavBloccata());
   if(!b){el.innerHTML=ser?serieVuoto():`<div class="card vuoto">${ic('shuffle')}Nessun sorteggio effettuato.<br><span style="font-size:.85rem">Imposta i parametri e premi «Sorteggia» (F9).</span></div>`;stato();return}
@@ -36,8 +37,8 @@ function rendiBoard(m){
   stato();requestAnimationFrame(updSB);
 }
 function stato(){const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
-  if(ser){const se=S.serie,tutti=se.b.every(p=>!!p.board);$('#b-cal').disabled=!tutti;$('#b-cal .t').textContent=`Pubblica la serie (${se.b.length} eventi)`;$('#b-cal').title=tutti?'Pubblica tutti i sorteggi della serie in una sola volta':'Disponibile quando tutti i sorteggi della serie sono estratti'}
-  else{$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal .t').textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}}
+  $('#b-cal').hidden=ser;$('#b-go').hidden=ser;{const ni=$('#b-cal').nextElementSibling;if(ni&&ni.classList.contains('ib-i'))ni.hidden=ser}
+  if(!ser){$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal .t').textContent=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario'}}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length||lavBloccata(true))return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
@@ -124,8 +125,9 @@ $('#m-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#srt-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;impostaModo(b.dataset.m)});
 function impostaModo(m){if(m==='ser')serieEntra();else{if(serAttiva())serieEsci(m);S.srt=m;S.mode=m}
   MULTI.clear();chiudiPop();aggModoVis();if(serAttiva())serieRendi();else rendiBoard(S.mode);aggIxD();requestAnimationFrame(updSB)}
-function aggModoVis(){const ser=serAttiva(),m=S.mode;$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
-  $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!ser;$('#b-sab').hidden=m!=='sab';$('#b-mar').hidden=m!=='mar';$('#b-ser').hidden=!ser}
+function aggModoVis(){const ser=serAttiva(),m=S.mode,prog=ser&&S.serie&&S.serie.fase==='prog';$$('#srt-mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(ser?'ser':m)));
+  $('#par-sab').hidden=ser||m!=='sab';$('#par-mar').hidden=ser||m!=='mar';$('#par-ser').hidden=!prog;if(prog)$('#par-ser').classList.remove('coll');$('#b-sab').hidden=prog||m!=='sab';$('#b-mar').hidden=prog||m!=='mar';$('#b-ser').hidden=!ser;
+  $('#b-go').parentElement.hidden=prog;$('#p-sorteggio .srt').classList.toggle('sxe',ser&&!prog);$('#p-sorteggio .srt').classList.toggle('sxp',!!prog)}
 const dCorta=d=>d.slice(8,10)+'/'+d.slice(5,7);
 $('#b-go').addEventListener('click',sorteggia);
 $('#b-undo').addEventListener('click',()=>annulla(S.mode));$('#b-redo').addEventListener('click',()=>ripeti(S.mode));

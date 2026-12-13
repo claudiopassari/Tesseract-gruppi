@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.67.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.67.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.67.2
+
+- **Serie in due fasi.** La scheda «Serie» si apre nella **programmazione**: solo le righe numerate (tipo e data) e, sotto l'ultima, «+ Aggiungi un sorteggio», «− Togli l'ultimo», il numero, «Ricomincia» (torna a 2 sorteggi con le date stimate; chiede conferma solo se qualcosa è già estratto) e «Avvia la serie».
+- **Calendario della serie**, sempre visibile nella programmazione (al posto della lavagna sul PC, sotto le righe sul telefono): dal mese del primo al mese dell'ultimo sorteggio, almeno due mesi; giorni colorati per tipo con il numero del sorteggio, eventi già nel calendario segnati in grigio. Un tocco su un giorno libero aggiunge un sorteggio, con il tipo dato dal giorno dell'incontro (se il giorno non è di nessun incontro, lo chiede); un tocco su un sorteggio lo seleziona, poi un tocco su un giorno libero lo sposta.
+- **Esecuzione nella stessa scheda**, senza finestre: la barra compatta dei sorteggi, l'intestazione del sorteggio aperto con tipo e data modificabili, e un solo comando principale: «Sorteggia» → «Conferma e prosegui» → all'ultimo «Pubblica la serie». Accanto: «Rifai il sorteggio», «Indietro» e «Torna alla programmazione»; tornando alla programmazione i sorteggi restano, e «Riprendi la serie» riparte dal primo da estrarre.
+- **Modifiche dopo il sorteggio.** Cambiare la data senza cambiare l'ordine conserva il sorteggio; se l'ordine cambia, i sorteggi si rinumerano con un messaggio, restano estratti, i conflitti si evidenziano e il blocco di fine ciclo si toglie. Cambiare il tipo di un sorteggio estratto chiede conferma e lo cancella: va rifatto.
+- Tolti «Conferma l'ultimo» e il secondo «Conferma e prosegui»; nella serie il «Sorteggia» generale è nascosto. Sul telefono l'icona informativa isolata non compare più nella serie.
 
 ## Novità della v0.67.1
 

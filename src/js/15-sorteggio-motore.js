@@ -120,7 +120,7 @@ function chiediScelta(titolo,testo,bott){return new Promise(ris=>{modale(`<h2>${
 /* Esecuzione del sorteggio */
 async function sorteggia(){
   if(!S.persone.some(attiva)){toast('Nessun fratello attivo nell\'elenco: aprire un file o importare un elenco.');return}
-  if(serAttiva()){await serieSorteggia();return}
+  if(serAttiva()){if(S.serie.fase==='prog'){toast('Prima avvia la serie con «Avvia la serie».');return}await serieSorteggia();return}
   if(S.mode==='sab'){const o=parSab();
     try{const gen=w=>conIntegrita(()=>genSab(o,statoCiclo(),{prev:S.board.sab,locks:S.lock,wrap:w}));
       let bd=gen();

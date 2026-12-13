@@ -7,7 +7,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | Versione | Contenuto | Rischio |
 |---|---|---|
 | **v0.65 (fatta)** | Revisione dell'inserimento e del lessico: maschera a passi (Famiglia o Singolo, adulti, figli uno alla volta, «Salva e aggiungi un altro»), lessico «fratello/sorella» ovunque nei testi visibili e nei testi scritti nel calendario, controllo dei doppioni dopo l'inserimento, scelta delle colonne nell'esportazione PDF dell'elenco (specifica sotto). | medio |
-| **v0.67.2** | Serie in due fasi: programmazione con calendario interattivo, esecuzione nella stessa scheda (specifica sotto). | medio |
 | **v0.68** | Revisione grafica: allineamento e posizione dei pulsanti, coerenza tra le pagine, a partire dai Sorteggi (specifica sotto). | basso-medio |
 | **v0.69** | Cruscotto a due livelli (Preparazioni; Calendario; Comunità con compleanni). | alto |
 | **v0.70** | Portale dei fratelli. Condizionato: non si pubblica nel repository (pubblico, vietati i dati reali); prima si decide dove ospitarlo. | alto |
@@ -22,7 +21,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 4 (fatto) | v0.63 (unione dei contatti) e v0.64 (maschera di inserimento rapido, figli nell'elenco, termine «fratello») | prova a mano |
 | 5 (fatto) | v0.65 (revisione inserimento, lessico, colonne PDF) | prova a mano |
 | 6 (fatto) | v0.66 (marcatura e storico) e v0.67 (serie) | prova a mano (3 persone, una con iPhone, poi circa 60); v0.66 **stabile** |
-| **7** | v0.67.1 (frequenza, targhette, sigle) e v0.67.2 (serie in due fasi) | prova a mano, telefono compreso |
+| 7 (fatto) | v0.67.1 (frequenza, targhette, sigle) e v0.67.2 (serie in due fasi) | prova a mano, telefono compreso |
 | da soli | v0.68 revisione grafica (prima si sceglie tra bozze), v0.69 cruscotto, v0.70 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
@@ -107,7 +106,7 @@ Decisioni dell'utente (dicembre 2026).
 - Sigle anche in «Copia testo»; i testi pubblicati nel calendario restano con i nomi completi (lo storico si ricostruisce dagli identificativi, non dai nomi).
 - Test `tests/frequenza.js`.
 
-## Specifica: serie in due fasi (v0.67.2)
+## Specifica: serie in due fasi (v0.67.2, fatta)
 
 Decisioni dell'utente (dicembre 2026).
 
@@ -319,3 +318,5 @@ Struttura in moduli, build, CI, `CLAUDE.md`, test (`smoke`, `sincronizzazione`, 
 **v0.67**: serie come terzo tipo di sorteggio (`37-serie.js`: righe numerate con tipo e data, passo per passo con «Conferma e prosegui», marcatura provvisoria ricalcolata da `serieAnalisi`, conflitti evidenziati con `segniSab`, blocco a fine ciclo e «Sblocca e modifica», pubblicazione unica con `pubblicaSerieX` → `pubblicaLista`); avviso di fine ciclo anche nel gruppo unico singolo; tolti i campi «Sorteggi in serie» e la vecchia serie; telefono: lo scorrimento di `#content` non torna più in cima sotto i 1001 px (`26-navigazione.js`), tocco sul fratello → menu, maniglia più ampia; diciture senza «Eucaristia» o «celebrazione» fissi; test `tests/serie.js`.
 
 **v0.67.1**: frequenza media del gruppo con colore relativo alla comunità e rapportato alla dimensione del gruppo (`38-frequenza.js`: `fmCom`, `fmGruppo`, `fmHtml`, `fmRiep`), targhette con una riga per fratello (`chipPers`), sigle dei nomi (`sigleMappa`, `sigla`, `siglaU`) sulla lavagna e in «Copia testo» (`testoStruttura(e,fmt,true)`); test `tests/frequenza.js`.
+
+**v0.67.2**: serie in due fasi in `37-serie.js`: programmazione (righe, «+ Aggiungi un sorteggio», «− Togli l'ultimo», «Ricomincia», «Avvia la serie») con calendario interattivo `serieCal`/`serieCalClick` (aggiunta con tipo dal giorno dell'incontro, selezione, spostamento); esecuzione nella stessa scheda con barra dei sorteggi, intestazione con tipo e data modificabili e un solo comando principale `serieAvanti` (Sorteggia → Conferma e prosegui → Pubblica la serie), «Rifai il sorteggio», «Torna alla programmazione»; cambio di tipo con conferma e sorteggio da rifare, rinumerazione con messaggio, date occupate rifiutate; tolti «Conferma l'ultimo» e il secondo «Conferma e prosegui». Test in `tests/serie.js`.

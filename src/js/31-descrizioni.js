@@ -36,7 +36,7 @@ const TIP_MAPPA=[
   ['[data-mall]','Mostra sulla mappa tutte le famiglie dell\'elenco'],['[data-mnone]','Toglie dalla mappa tutte le famiglie dell\'elenco'],
   ['#srt-mode [data-m="sab"]','Sorteggio di un solo gruppo per l\'incontro singolo'],['#srt-mode [data-m="mar"]','Distribuzione di tutti in più gruppi, uno per casa'],
   ['#s-ciclo [data-v="ciclo"]','Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'],['#s-ciclo [data-v="libero"]','Sorteggio senza tenere conto del ciclo di preparazione'],
-  ['#s-dim','Numero di fratelli per gruppo'],['#sx-num','Numero di sorteggi della serie (da 2 a 20)'],['#sx-conf','Conferma questo sorteggio e passa al successivo'],['#sx-ind','Torna al sorteggio precedente'],
+  ['#s-dim','Numero di fratelli per gruppo'],['#sx-num','Numero di sorteggi della serie (da 2 a 20)'],['#sx-avvia','Passa al sorteggio: uno alla volta, nell\'ordine delle date'],['#sx-reset','Torna a 2 sorteggi con le date stimate'],
   ['#b-go','Esegue il sorteggio con le opzioni scelte','F9'],['#b-cal','Crea gli eventi del calendario con i gruppi sorteggiati'],
   ['#c-prev','Mese precedente'],['#c-oggi','Torna al mese corrente'],['#c-next','Mese successivo'],
   ['#c-vista [data-v="mese"]','Vista a griglia del mese'],['#c-vista [data-v="agenda"]','Elenco degli eventi in ordine di data'],
