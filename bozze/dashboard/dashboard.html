@@ -76,6 +76,21 @@ h1{font-size:1.5rem;margin:0}.sub{color:var(--mut);font-size:.85rem;margin:2px 0
 .tel .rk{grid-template-columns:6rem 1fr 2.4rem}
 .hide{display:none}
 .vw{display:none}.vw.on{display:block}
+/* variante «A con avvisi fissi» (af): barra finta di Tesseract, avvisi fissi, griglia per misura di schermo */
+.appbar{position:sticky;top:0;z-index:5;height:74px;background:var(--surf);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:18px;padding:0 18px}
+.appbar b{font-size:1.15rem;letter-spacing:.02em}.appbar .tb{display:flex;gap:4px}.appbar .tb span{padding:7px 12px;border-radius:8px;color:var(--mut);font-size:.88rem;font-weight:600}.appbar .tb span.on{background:var(--accs);color:var(--ink)}
+.fissi{position:sticky;top:74px;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:8px 16px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap}
+.fissi .lab{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-right:4px}
+.fissi .chip{flex:none}
+.af{padding:14px 16px;display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.af>*{grid-column:span 12;min-width:0}
+.af .kp{grid-column:span 3}
+.af .ci,.af .as{grid-column:span 6}
+.af .fr,.af .co,.af .ch{grid-column:span 4}
+@media (min-width:1700px){.af .pr{grid-column:span 8}.af .ci{grid-column:span 4}.af .as{grid-column:span 6}.af .fr,.af .co{grid-column:span 3}.af .ch{grid-column:span 6}}
+@media (min-width:2300px){.af .fr{order:1}.af .as,.af .co,.af .ch{order:2}.af .kp{grid-column:span 3}.af .pr{grid-column:span 6}.af .ci,.af .fr{grid-column:span 3}.af .as{grid-column:span 6}.af .co,.af .ch{grid-column:span 3}}
+.af .tl{grid-template-columns:5.6rem repeat(13,minmax(0,1fr))}
+@media (max-width:760px){.appbar .tb{display:none}.af{padding:10px;gap:10px}.af .kp{grid-column:span 6}.af .ci,.af .as,.af .fr,.af .co,.af .ch,.af .pr{grid-column:span 12}.af .tl{display:none}.fissi{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -194,9 +209,15 @@ const PAGINE={
   <div class="grid" style="gap:10px"><div class="card"><h2>Da fare adesso</h2><div class="chips" style="flex-direction:column;align-items:stretch">${DAFARE().replace('<div class="chips">','').replace(/<\/div>$/,'').replace(/class="chip/g,'style="border-radius:10px;width:100%" class="chip')}</div></div>
   ${COMUNITA}${CAL_CARD(true)}${CICLO}${ASSOC(true)}${FREQ}${COMPL}${ETA}</div></div>`,
  det:`<div class="pg">${DETTAGLIO}</div>`};
+const KP=[['Fratelli','users','60','attivi · 2 non più attivi'],['Famiglie','home','35','25 coppie · 10 singoli'],['Figli','child','31','in 17 famiglie'],['Dati','clip','87%','9 voci da completare']];
+PAGINE.af=`<div class="appbar"><b>Tesseract</b><div class="tb"><span class="on">Dashboard</span><span>Elenco</span><span>Sorteggio</span><span>Calendario</span><span>Mappa</span></div></div>
+ <div class="fissi"><span class="lab">Da fare · 5</span>${DAFARE().replace('<div class="chips">','').replace(/<\/div>$/,'')}</div>
+ <div class="af">${KP.map(([t,i,n,d])=>`<div class="card lnk kp"><h2>${t} ${go()}</h2><div class="kpi"><div class="ic">${ic(i)}</div><div><div class="big">${n}</div><div class="mut sm">${d}</div></div></div></div>`).join('')}
+ <div class="pr">${CAL_CARD(innerWidth<=760)}</div><div class="ci">${CICLO}</div><div class="as">${ASSOC(innerWidth<=760)}</div>
+ <div class="fr">${FREQ}</div><div class="co">${COMPL}</div><div class="ch">${ETA}</div></div>`;
 const h=(location.hash||'#a').slice(1);
 if(h==='chiaro')document.documentElement.dataset.tema='chiaro';
-$('#app').innerHTML=PAGINE[h==='chiaro'?'a':h]||PAGINE.a;
+$('#app').innerHTML=PAGINE[h==='chiaro'?'a':h]||PAGINE.a;if(h==='af')document.querySelectorAll('.pr>.card,.ci>.card,.as>.card,.fr>.card,.co>.card,.ch>.card').forEach(c=>c.style.height='100%');
 document.querySelectorAll('.tel .tl').forEach(e=>e.remove());
 </script>
 </body>
