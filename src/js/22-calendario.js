@@ -17,23 +17,39 @@ function rendiCal(){
     const p1=new Date(d.getFullYear(),d.getMonth(),1),off=(p1.getDay()+6)%7,st=new Date(p1);st.setDate(1-off);
     const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
     for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
-      const ev=S.eventi.filter(e=>{if(!evVisibile(e))return false;const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+      const ev=S.eventi.filter(e=>{if(!evVisibile(e)||!calFiltroVis(e))return false;const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
       const fs=festGiorno(k),cv=compGiornoVis(k),it=[...ev.map(e=>`<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(evTit(e))}</button>`),...cv.map(x=>`<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`)];
       h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${it.slice(0,3).join('')}${it.length>3?`<div class="more">+${it.length-3} altri</div>`:''}</div>`}
     corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
   }else{
     const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
-    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
+    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&calFiltroVis(e)&&t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
     const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
     {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if((festGiorno(k,fp)||compGiornoVis(k).length)&&!g.has(k))g.set(k,[])}}
     const gs=[...g].sort((x,y)=>x[0].localeCompare(y[0]));
     corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${compGiornoVis(k).map(x=>`<div class="it cvirt ${x.tipo}${evCls(x)}"${evSty(x)}><span class="h">compleanno</span><div><b>${esc(evTit(x))}</b><small>${esc(x.desc)}</small></div></div>`).join('')}${l.map(e=>`<div class="it ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(evTit(e))}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
   }
-  calSelBar();requestAnimationFrame(updSB);caricaVista();
+  calSelBar();calFiltroAgg();requestAnimationFrame(updSB);caricaVista();
 }
+/* ---- v0.71.3: filtro del Calendario («Mostra»): tipi di evento e, nello stesso elenco, compleanni e festività (stesse preferenze delle Impostazioni, sul dispositivo) ---- */
+function calFiltroPref(){const p=LS.g('calFiltro',null)||{};return {sab:p.sab!==false,mar:p.mar!==false,alt:p.alt!==false}}
+function calFiltroVis(e){const p=calFiltroPref();return e.tipo==='sabato'?p.sab:e.tipo==='martedi'?p.mar:e.tipo==='altro'?p.alt:true}
+function calFiltroVoci(){const f=calFiltroPref(),c=compPrefVista(),t=festPref();
+  return [['sab',incNome('sab'),f.sab],['mar',incNome('mar'),f.mar],['alt','Altri eventi',f.alt],['cfr','Compleanni dei fratelli',c.fr],['cfi','Compleanni dei figli',c.fi],['fciv','Festività civili',t.civ],['fcri','Festività cristiane',t.cri]]}
+function calFiltroAgg(){const b=$('#c-filtro');if(!b)return;const n=calFiltroVoci().filter(x=>!x[2]).length;b.classList.toggle('on',n>0);
+  b.innerHTML=`Mostra${n?` <span class="bd">${n} ${n===1?'nascosto':'nascosti'}</span>`:''}`;b.setAttribute('aria-label',n?`Mostra: ${n} ${n===1?'categoria nascosta':'categorie nascoste'}`:'Mostra')}
+function calFiltroSet(k,v){
+  if(k==='sab'||k==='mar'||k==='alt'){const f=calFiltroPref();f[k]=v;LS.s('calFiltro',f);rendiCal();return}
+  const ck={cfr:'#i-cfr',cfi:'#i-cfi',fciv:'#i-fciv',fcri:'#i-fcri'}[k],el=ck&&$(ck);if(!el)return;el.checked=v;
+  if(k==='cfr'||k==='cfi')compCambiaVista();else festCambia()}
+function calFiltroApri(a){
+  const corpo=()=>calFiltroVoci().map(([k,t,on])=>`<label class="cf-r"><input type="checkbox" data-cf="${k}"${on?' checked':''}><span>${esc(t)}</span></label>`).join('')+'<button type="button" data-cf-tutti="1" class="cf-t">Mostra tutto</button>';
+  const p=nuovoPop(corpo(),a,'calf');
+  p.addEventListener('change',e=>{const i=e.target.closest('[data-cf]');if(i)calFiltroSet(i.dataset.cf,i.checked)});
+  p.addEventListener('click',e=>{if(!e.target.closest('[data-cf-tutti]'))return;calFiltroVoci().forEach(([k,,on])=>{if(!on)calFiltroSet(k,true)});p.innerHTML=corpo()})}
 function calVisibili(){const d=S.cal.mese;
-  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>evVisibile(e)&&e.inizio.slice(0,7)===m)}
-  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b})}
+  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>evVisibile(e)&&calFiltroVis(e)&&e.inizio.slice(0,7)===m)}
+  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&calFiltroVis(e)&&t>=a&&t<=b})}
 function calSelBar(){const s=S.cal.sel,b=$('#c-sel');b.classList.toggle('on',!!s);b.setAttribute('aria-pressed',s?'true':'false');b.textContent=s?'Fine selezione':'Seleziona';
   const bar=$('#c-selbar');bar.hidden=!s;if(!s)return;const n=s.size;
   $('#c-seln').textContent=n===0?'Nessun evento selezionato':n===1?'1 evento selezionato':`${n} eventi selezionati`;
@@ -83,6 +99,7 @@ $('#c-corpo').addEventListener('click',e=>{
 $('#c-prev').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()-1,1);rendiCal()});
 $('#c-next').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()+1,1);rendiCal()});
 $('#c-oggi').addEventListener('click',()=>{S.cal.mese=new Date();rendiCal()});
+{const bf=$('#c-filtro');bf.addEventListener('pointerdown',()=>{bf._ap=!!$('#pop.calf')});bf.addEventListener('click',e=>{if(bf._ap){bf._ap=false;return}calFiltroApri(e.currentTarget)})}
 $('#c-agg').addEventListener('click',async()=>{S.cal.caricati=new Set();try{await caricaStorico()}catch(e){errore(e);return}rendiCal();rendiFratelli();toast('Calendario aggiornato.')});
 $('#c-vista').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.cal.vista=b.dataset.v;rendiCal()}});
 $('#c-nuovo').addEventListener('click',()=>apriEvento(null,{tipo:'altro',titolo:'',data:ymd(new Date())}));

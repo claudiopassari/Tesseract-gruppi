@@ -148,7 +148,7 @@ esegui(c, async browser => {
     await page.waitForSelector('#host [data-r="si"]', { timeout: 500 }).then(b => b.click()).catch(() => {});
     await page.waitForTimeout(150);
     const cb = await box('#b-cal');
-    ok(cb && cb.w >= 43 && cb.h >= 43 && await T(() => !document.querySelector('#b-cal').disabled && document.querySelector('#b-cal').getAttribute('aria-label') === 'Inserisci nel calendario'), m + ': «Inserisci nel calendario» nella barra in basso, bersaglio da 44 px ' + JSON.stringify(cb));
+    ok(cb && cb.w >= 43 && cb.h >= 43 && await T(`(() => !document.querySelector('#b-cal').disabled && document.querySelector('#b-cal').getAttribute('aria-label') === '${m === 'sab' ? 'Pubblica il sorteggio unico' : 'Pubblica la distribuzione'}' && document.querySelector('#b-cal .t').textContent.startsWith('Pubblica') && document.documentElement.scrollWidth <= innerWidth)()`), m + ': «Pubblica» (nome completo nell\'aria-label) nella barra in basso, bersaglio da 44 px, senza scorrimento laterale ' + JSON.stringify(cb));
     await page.click('#b-altro');
     ok(await T(() => ![...document.querySelectorAll('.pop button')].some(b => /calendario/i.test(b.textContent))), m + ': il menu «Altro» non ripete il comando');
     await page.keyboard.press('Escape');

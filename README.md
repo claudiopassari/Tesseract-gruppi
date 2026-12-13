@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.71.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.71.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.71.3
+
+Dalla prova con l'account di prova.
+- **«Pubblica il sorteggio unico» e «Pubblica la distribuzione»**: il comando che scrive nel calendario ha il nome del tipo di sorteggio (e «Aggiorna…» se l'evento esiste già). Al telefono resta «Pubblica» con l'icona; il nome completo è nella descrizione per i lettori di schermo.
+- **Filtro «Mostra» nel Calendario**: elenco con spunte per Eucaristia, Parola (i nomi sono quelli delle Impostazioni), Altri eventi, compleanni dei fratelli, compleanni dei figli, festività civili e cristiane, e «Mostra tutto». Vale per Mese, Agenda e «Seleziona tutti»; il pulsante indica quante categorie sono nascoste. Compleanni e festività restano sincronizzati con le Impostazioni; la scelta dei tipi di evento resta sul dispositivo. Gli eventi non vengono toccati: sono solo nascosti.
 
 ## Novità della v0.71.2
 

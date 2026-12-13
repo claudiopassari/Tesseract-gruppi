@@ -953,6 +953,16 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .evc.cvirt{cursor:default;opacity:.92}
 .agenda .it.cvirt{cursor:default;background:transparent;border-style:dashed;border-left-style:solid}
 .agenda .it.cvirt .h{font-weight:600;font-size:.78rem;color:var(--mut)}
+
+/* v0.71.3: filtro «Mostra» del Calendario */
+#c-filtro.on{border-color:var(--acc)}
+#c-filtro .bd{margin-left:.25rem}
+.pop.calf{padding:var(--sp1)}
+.pop.calf .cf-r{display:flex;align-items:center;gap:var(--sp2);padding:.4rem .6rem;border-radius:8px;cursor:pointer}
+.pop.calf .cf-r:hover{background:var(--accs)}
+.pop.calf .cf-r input{width:1.1rem;height:1.1rem;flex:none}
+.pop.calf .cf-t{justify-content:center;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;margin-top:var(--sp1);color:var(--acc)}
+@media (max-width:760px){.pop.calf .cf-r{min-height:var(--bh-t)}}
 .dp{position:relative}
 .dpb:hover{border-color:var(--acc)}
 .dpb:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
@@ -1795,13 +1805,15 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #p-sorteggio>.bar2[role=toolbar] .btn{min-width:var(--bh-t);justify-content:center}
 #b-go{flex:1}
 #b-sost,#b-copia,#b-info,.gsep{display:none}
-#b-cal .t{display:none}
+#b-go{flex:1 1 0}
+#b-cal{flex:1 1 0}
+#b-cal .tn{display:none}
 #b-altro{display:inline-flex}
 #srt-mode{flex:1 1 100%}
 #srt-mode button{flex:1;text-align:center;padding:.2rem .3rem;font-size:.93rem;white-space:nowrap}
 .sdesc{flex:1 1 100%}
 .pop.alt button{min-height:var(--bh-t)}
-#p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg{flex:1 1 0;margin-left:0}
+#p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg,#p-calendario .calhead #c-filtro{flex:1 1 0;margin-left:0}
 }
 /* v0.68.5: Elenco al telefono, selettori della vista (Famiglie/Fratelli/Figli, «Con i figli», Base/Compatta/Estesa, Dettaglio/Modifica)
    più bassi (32 px invece di 44) e stretti: si usano di rado e occupavano molto spazio. Stanno su una riga; vanno a capo solo se non
@@ -2097,7 +2109,7 @@ button.ds-li{cursor:pointer}
     <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
     <span class="sp"></span>
     <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
-    <button class="btn dk" id="b-cal" type="button" title="Inserisci i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Inserisci nel calendario</span></button>
+    <button class="btn dk" id="b-cal" type="button" title="Pubblica i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Pubblica<span class="tn"> il sorteggio unico</span></span></button>
     <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
     <button class="btn" id="b-altro" type="button" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi"><svg class="i s"><use href="#i-more"/></svg></button>
   </div>
@@ -2182,6 +2194,7 @@ button.ds-li{cursor:pointer}
     <span style="flex:1"></span>
     <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="agenda" type="button">Agenda</button></div>
     <span class="mut" id="c-stato" style="font-size:.8rem"></span>
+    <button class="btn" id="c-filtro" type="button" aria-haspopup="true" title="Scegli cosa mostrare nel calendario: tipi di evento, compleanni, festività">Mostra</button>
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
     <button class="btn" id="c-storico" type="button" title="Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura">Storico</button>
@@ -2544,7 +2557,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.71.2',SW_DATA='13/12/2026';
+const SW_VER='0.71.3',SW_DATA='13/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -4453,7 +4466,7 @@ function rendiBoard(m){
 }
 function stato(){try{aggMancaTop()}catch(e){}const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
   $('#b-cal').hidden=ser;$('#b-go').hidden=ser;{const ni=$('#b-cal').nextElementSibling;if(ni&&ni.classList.contains('ib-i'))ni.hidden=ser}
-  if(!ser){const tx=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario';$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal').setAttribute('aria-label',tx);$('#b-cal .t').textContent=tx}}
+  if(!ser){const vb=b&&b.eventoId?'Aggiorna':'Pubblica',nm=S.mode==='mar'?'la distribuzione':'il sorteggio unico';$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal').setAttribute('aria-label',`${vb} ${nm}`);$('#b-cal .t').innerHTML=`${vb}<span class="tn"> ${nm}</span>`}}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length||lavBloccata(true))return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}
@@ -4965,23 +4978,39 @@ function rendiCal(){
     const p1=new Date(d.getFullYear(),d.getMonth(),1),off=(p1.getDay()+6)%7,st=new Date(p1);st.setDate(1-off);
     const oggi=ymd(new Date());let h=['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<div class="dw">${x}</div>`).join('');
     for(let i=0;i<42;i++){const c=new Date(st);c.setDate(st.getDate()+i);const k=ymd(c);
-      const ev=S.eventi.filter(e=>{if(!evVisibile(e))return false;const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
+      const ev=S.eventi.filter(e=>{if(!evVisibile(e)||!calFiltroVis(e))return false;const g=giorniEv(e);return g[0]<=k&&k<=g[1]}).sort((a,b)=>a.inizio.localeCompare(b.inizio));
       const fs=festGiorno(k),cv=compGiornoVis(k),it=[...ev.map(e=>`<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno?'':(giorniEv(e)[0]===k?e.inizio.slice(11,16)+' ':'↳ ')}${esc(evTit(e))}</button>`),...cv.map(x=>`<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`)];
       h+=`<div class="dd${c.getMonth()!==d.getMonth()?' fuori':''}${k===oggi?' oggi':''}${fs&&fs.civ?' fciv':''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs?`<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>`:''}${it.slice(0,3).join('')}${it.length>3?`<div class="more">+${it.length-3} altri</div>`:''}</div>`}
     corpo.innerHTML=`<div class="cal${S.cal.sel?' selm':''}">${h}</div>`;
   }else{
     const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);
-    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
+    const ev=S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&calFiltroVis(e)&&t>=a&&t<=b}).sort((x,y)=>x.inizio.localeCompare(y.inizio));
     const g=new Map();ev.forEach(e=>{const k=e.inizio.slice(0,10);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
     {const fp=festPref();for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const k=ymd(x);if((festGiorno(k,fp)||compGiornoVis(k).length)&&!g.has(k))g.set(k,[])}}
     const gs=[...g].sort((x,y)=>x[0].localeCompare(y[0]));
     corpo.innerHTML=`<div class="agenda">${gs.map(([k,l])=>`<div class="g"><h3>${esc(fmtData(new Date(k+'T12:00:00')))}</h3>${(fs=>fs?`<div class="it fest${fs.civ?' fciv':''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>`:'')(festGiorno(k))}${compGiornoVis(k).map(x=>`<div class="it cvirt ${x.tipo}${evCls(x)}"${evSty(x)}><span class="h">compleanno</span><div><b>${esc(evTit(x))}</b><small>${esc(x.desc)}</small></div></div>`).join('')}${l.map(e=>`<div class="it ${e.tipo}${evCls(e)}${S.cal.sel&&S.cal.sel.has(e.id)?' sel':''}"${evSty(e)} data-e="${esc(e.id)}">${S.cal.sel?'<span class="ck"></span>':''}<span class="h">${e.tuttoGiorno?'tutto il giorno':e.inizio.slice(11,16)}</span><div><b>${esc(evTit(e))}</b>${(()=>{const g=giorniEv(e);return g[1]>g[0]?`<small>fino a ${esc(fmtData(dpD(g[1])))}</small>`:''})()}${e.luogo?`<small>${esc(e.luogo)}</small>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="vuoto">Nessun evento.</div>'}</div>`;
   }
-  calSelBar();requestAnimationFrame(updSB);caricaVista();
+  calSelBar();calFiltroAgg();requestAnimationFrame(updSB);caricaVista();
 }
+/* ---- v0.71.3: filtro del Calendario («Mostra»): tipi di evento e, nello stesso elenco, compleanni e festività (stesse preferenze delle Impostazioni, sul dispositivo) ---- */
+function calFiltroPref(){const p=LS.g('calFiltro',null)||{};return {sab:p.sab!==false,mar:p.mar!==false,alt:p.alt!==false}}
+function calFiltroVis(e){const p=calFiltroPref();return e.tipo==='sabato'?p.sab:e.tipo==='martedi'?p.mar:e.tipo==='altro'?p.alt:true}
+function calFiltroVoci(){const f=calFiltroPref(),c=compPrefVista(),t=festPref();
+  return [['sab',incNome('sab'),f.sab],['mar',incNome('mar'),f.mar],['alt','Altri eventi',f.alt],['cfr','Compleanni dei fratelli',c.fr],['cfi','Compleanni dei figli',c.fi],['fciv','Festività civili',t.civ],['fcri','Festività cristiane',t.cri]]}
+function calFiltroAgg(){const b=$('#c-filtro');if(!b)return;const n=calFiltroVoci().filter(x=>!x[2]).length;b.classList.toggle('on',n>0);
+  b.innerHTML=`Mostra${n?` <span class="bd">${n} ${n===1?'nascosto':'nascosti'}</span>`:''}`;b.setAttribute('aria-label',n?`Mostra: ${n} ${n===1?'categoria nascosta':'categorie nascoste'}`:'Mostra')}
+function calFiltroSet(k,v){
+  if(k==='sab'||k==='mar'||k==='alt'){const f=calFiltroPref();f[k]=v;LS.s('calFiltro',f);rendiCal();return}
+  const ck={cfr:'#i-cfr',cfi:'#i-cfi',fciv:'#i-fciv',fcri:'#i-fcri'}[k],el=ck&&$(ck);if(!el)return;el.checked=v;
+  if(k==='cfr'||k==='cfi')compCambiaVista();else festCambia()}
+function calFiltroApri(a){
+  const corpo=()=>calFiltroVoci().map(([k,t,on])=>`<label class="cf-r"><input type="checkbox" data-cf="${k}"${on?' checked':''}><span>${esc(t)}</span></label>`).join('')+'<button type="button" data-cf-tutti="1" class="cf-t">Mostra tutto</button>';
+  const p=nuovoPop(corpo(),a,'calf');
+  p.addEventListener('change',e=>{const i=e.target.closest('[data-cf]');if(i)calFiltroSet(i.dataset.cf,i.checked)});
+  p.addEventListener('click',e=>{if(!e.target.closest('[data-cf-tutti]'))return;calFiltroVoci().forEach(([k,,on])=>{if(!on)calFiltroSet(k,true)});p.innerHTML=corpo()})}
 function calVisibili(){const d=S.cal.mese;
-  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>evVisibile(e)&&e.inizio.slice(0,7)===m)}
-  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&t>=a&&t<=b})}
+  if(S.cal.vista==='mese'){const m=d.getFullYear()+'-'+z2(d.getMonth()+1);return S.eventi.filter(e=>evVisibile(e)&&calFiltroVis(e)&&e.inizio.slice(0,7)===m)}
+  const a=new Date();a.setDate(a.getDate()-30);const b=new Date();b.setDate(b.getDate()+120);return S.eventi.filter(e=>{const t=new Date(e.inizio);return evVisibile(e)&&calFiltroVis(e)&&t>=a&&t<=b})}
 function calSelBar(){const s=S.cal.sel,b=$('#c-sel');b.classList.toggle('on',!!s);b.setAttribute('aria-pressed',s?'true':'false');b.textContent=s?'Fine selezione':'Seleziona';
   const bar=$('#c-selbar');bar.hidden=!s;if(!s)return;const n=s.size;
   $('#c-seln').textContent=n===0?'Nessun evento selezionato':n===1?'1 evento selezionato':`${n} eventi selezionati`;
@@ -5031,6 +5060,7 @@ $('#c-corpo').addEventListener('click',e=>{
 $('#c-prev').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()-1,1);rendiCal()});
 $('#c-next').addEventListener('click',()=>{const d=S.cal.mese;S.cal.mese=new Date(d.getFullYear(),d.getMonth()+1,1);rendiCal()});
 $('#c-oggi').addEventListener('click',()=>{S.cal.mese=new Date();rendiCal()});
+{const bf=$('#c-filtro');bf.addEventListener('pointerdown',()=>{bf._ap=!!$('#pop.calf')});bf.addEventListener('click',e=>{if(bf._ap){bf._ap=false;return}calFiltroApri(e.currentTarget)})}
 $('#c-agg').addEventListener('click',async()=>{S.cal.caricati=new Set();try{await caricaStorico()}catch(e){errore(e);return}rendiCal();rendiFratelli();toast('Calendario aggiornato.')});
 $('#c-vista').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.cal.vista=b.dataset.v;rendiCal()}});
 $('#c-nuovo').addEventListener('click',()=>apriEvento(null,{tipo:'altro',titolo:'',data:ymd(new Date())}));

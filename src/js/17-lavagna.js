@@ -40,7 +40,7 @@ function rendiBoard(m){
 }
 function stato(){try{aggMancaTop()}catch(e){}const m=S.mode,b=S.board[m],h=S.hist[m],ser=serAttiva(),ro=lavBloccata();$('#b-undo').disabled=ro||!h.u.length;$('#b-redo').disabled=ro||!h.r.length;$('#b-sost').disabled=ro||!b;$('#b-copia').disabled=!b;$('#b-go').disabled=ro;
   $('#b-cal').hidden=ser;$('#b-go').hidden=ser;{const ni=$('#b-cal').nextElementSibling;if(ni&&ni.classList.contains('ib-i'))ni.hidden=ser}
-  if(!ser){const tx=b&&b.eventoId?'Aggiorna evento nel calendario':'Inserisci nel calendario';$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal').setAttribute('aria-label',tx);$('#b-cal .t').textContent=tx}}
+  if(!ser){const vb=b&&b.eventoId?'Aggiorna':'Pubblica',nm=S.mode==='mar'?'la distribuzione':'il sorteggio unico';$('#b-cal').disabled=!b;$('#b-cal').title='';$('#b-cal').setAttribute('aria-label',`${vb} ${nm}`);$('#b-cal .t').innerHTML=`${vb}<span class="tn"> ${nm}</span>`}}
 /* ---- Lavagna: modifiche ---- */
 function snap(m){const h=S.hist[m];h.u.push(JSON.stringify(S.board[m]));if(h.u.length>80)h.u.shift();h.r=[]}
 function annulla(m){const h=S.hist[m];if(!h.u.length||lavBloccata(true))return;const old=S.board[m];h.r.push(JSON.stringify(old));S.board[m]=JSON.parse(h.u.pop());S.board[m].reg=old.reg;S.board[m].eventoId=old.eventoId;rendiBoard(m)}

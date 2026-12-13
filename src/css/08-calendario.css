@@ -81,3 +81,13 @@
 .evc.cvirt{cursor:default;opacity:.92}
 .agenda .it.cvirt{cursor:default;background:transparent;border-style:dashed;border-left-style:solid}
 .agenda .it.cvirt .h{font-weight:600;font-size:.78rem;color:var(--mut)}
+
+/* v0.71.3: filtro «Mostra» del Calendario */
+#c-filtro.on{border-color:var(--acc)}
+#c-filtro .bd{margin-left:.25rem}
+.pop.calf{padding:var(--sp1)}
+.pop.calf .cf-r{display:flex;align-items:center;gap:var(--sp2);padding:.4rem .6rem;border-radius:8px;cursor:pointer}
+.pop.calf .cf-r:hover{background:var(--accs)}
+.pop.calf .cf-r input{width:1.1rem;height:1.1rem;flex:none}
+.pop.calf .cf-t{justify-content:center;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;margin-top:var(--sp1);color:var(--acc)}
+@media (max-width:760px){.pop.calf .cf-r{min-height:var(--bh-t)}}
