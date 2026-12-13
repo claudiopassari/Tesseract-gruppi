@@ -91,6 +91,11 @@ h1{font-size:1.5rem;margin:0}.sub{color:var(--mut);font-size:.85rem;margin:2px 0
 @media (min-width:2300px){.af .fr{order:1}.af .as,.af .co,.af .ch{order:2}.af .kp{grid-column:span 3}.af .pr{grid-column:span 6}.af .ci,.af .fr{grid-column:span 3}.af .as{grid-column:span 6}.af .co,.af .ch{grid-column:span 3}}
 .af .tl{grid-template-columns:5.6rem repeat(13,minmax(0,1fr))}
 @media (max-width:760px){.appbar .tb{display:none}.af{padding:10px;gap:10px}.af .kp{grid-column:span 6}.af .ci,.af .as,.af .fr,.af .co,.af .ch,.af .pr{grid-column:span 12}.af .tl{display:none}.fissi{padding:6px 10px}}
+.tl .r-a{display:none}
+.mix{display:inline-flex;gap:2px;align-items:center}.mix .m{display:inline-block;width:8px;height:8px;border-radius:2px}.mix .man{background:var(--g6)}.mix .fes{background:var(--oro);transform:rotate(45deg);width:7px;height:7px}.mix .cmp{width:auto;height:auto;background:var(--g3);color:#1b1a14;font-size:.6rem;font-weight:700;font-style:normal;padding:0 4px;border-radius:99px}
+@media (max-width:1599px){.af .tl .r-x{display:none}.af .tl .r-a{display:grid}.af .tl div.rl.r-a{display:block}.af .tl .cell{height:20px}.af .pr .legend{margin-top:8px!important}}
+.kpband{display:none}
+@media (max-width:760px){.af .kp{display:none}.af .kpband{display:flex;grid-column:span 12;justify-content:space-between;padding:10px 12px}.kpband div{text-align:center;flex:1}.kpband div+div{border-left:1px solid var(--bd)}.kpband b{display:block;font-size:1.35rem;line-height:1.1}.kpband span{font-size:.7rem;color:var(--mut)}.appbar{height:52px}.fissi{top:52px}}
 </style>
 </head>
 <body>
@@ -154,15 +159,15 @@ const COMUNITA=`<div class="grid g4">
 const CAL=(tel)=>{const wk=['14','21','28','4','11','18','25','1','8','15','22','1','8'];
  const EU=['pub','alt','sor','pro','pro','no',0,0,0,0,0,0,0],PA=['pub',0,'pro','pro','pro',0,0,0,0,0,0,0,0].map((v,i)=>i===1?'no':v);
  const MAN=[1,0,0,1,0,0,0,0,1,0,0,0,1],FES=[0,1,1,1,0,0,0,0,1,0,0,0,0],CMP=[3,1,2,2,1,2,0,1,2,1,2,1,0];
- const row=(l,f)=>`<div class="rl">${l}</div>`+wk.map((_,i)=>`<div class="cell">${f(i)}</div>`).join('');
+ const row=(l,f,c)=>`<div class="rl ${c||''}">${l}</div>`+wk.map((_,i)=>`<div class="cell ${c||''}">${f(i)}</div>`).join('');
  return `<div class="tl"><div></div><div class="mo" style="grid-column:span 3">Dicembre 2026</div><div class="mo" style="grid-column:span 4">Gennaio 2027</div><div class="mo" style="grid-column:span 4">Febbraio</div><div class="mo" style="grid-column:span 2">Marzo</div>
  <div class="rl">Settimana</div>${wk.map(w=>`<div class="wk">${w}</div>`).join('')}
  ${row('Eucaristia',i=>EU[i]?`<span class="dot ${EU[i]}"></span>`:`<span class="dot" style="opacity:.0"></span>`)}
  ${row('Parola',i=>PA[i]?`<span class="dot ${PA[i]}"></span>`:'')}
- ${row('Altri eventi',i=>MAN[i]?'<span class="dot man"></span>':'')}
- ${row('Festività',i=>FES[i]?'<span class="dot fes"></span>':'')}
- ${row('Compleanni',i=>CMP[i]?`<span class="dot cmp">${CMP[i]}</span>`:'')}</div>
- <div class="legend" style="margin-top:12px"><span><i style="background:var(--g0)"></i>Pubblicato</span><span><i style="background:var(--g1)"></i>Sorteggiato, da pubblicare</span><span><i style="border:2px dashed var(--g4)"></i>In calendario, da sorteggiare</span><span><i style="border:2px solid var(--acc);background:var(--accs)"></i>Manca</span><span><i style="background:var(--g6)"></i>Evento manuale</span><span><i style="background:var(--g4)"></i>Eucaristia di un'altra comunità (inserita a mano)</span></div>`};
+ ${row('Altri eventi',i=>MAN[i]?'<span class="dot man"></span>':'','r-x')}
+ ${row('Festività',i=>FES[i]?'<span class="dot fes"></span>':'','r-x')}
+ ${row('Compleanni',i=>CMP[i]?`<span class="dot cmp">${CMP[i]}</span>`:'','r-x')}${row('Altro',i=>{const t=(MAN[i]?'<i class="m man"></i>':'')+(FES[i]?'<i class="m fes"></i>':'')+(CMP[i]?`<i class="m cmp">${CMP[i]}</i>`:'');return t?`<span class="mix">${t}</span>`:''},'r-a')}</div>
+ <div class="legend" style="margin-top:12px"><span><i style="background:var(--g0)"></i>Pubblicato</span><span><i style="background:var(--g1)"></i>Sorteggiato, da pubblicare</span><span><i style="border:2px dashed var(--g4)"></i>In calendario, da sorteggiare</span><span><i style="border:2px solid var(--acc);background:var(--accs)"></i>Manca</span><span><i style="background:var(--g6)"></i>Evento manuale</span><span class="r-a-leg"><i style="background:var(--g3);border-radius:99px"></i>Compleanni (numero)</span><span><i style="background:var(--g4)"></i>Eucaristia di un'altra comunità (inserita a mano)</span></div>`};
 const CAL_CARD=(tel)=>`<div class="card lnk"><h2>${ic('cal')} Programmazione · prossimi 3 mesi ${go('Calendario')}</h2>
  <div class="row" style="gap:20px;margin-bottom:12px;flex-wrap:wrap"><div><span class="big" style="font-size:1.6rem">5</span><span class="mut sm"> Eucaristie su 13</span></div><div><span class="big" style="font-size:1.6rem">4</span><span class="mut sm"> Parole su 13</span></div><div class="mut sm" style="flex:1;min-width:150px">Programmato fino al <b style="color:var(--ink)">19 gennaio</b>: <b style="color:var(--warn)">5 settimane su 13</b></div></div>
  ${tel?`<div class="list"><div class="it">${ic('cal')}<span>Sab 19 dic · Eucaristia</span><span class="tag">pubblicato</span></div><div class="it">${ic('cal')}<span>Mar 22 dic · Parola</span><span class="tag warn">manca</span></div><div class="it">${ic('cal')}<span>Sab 26 dic · Eucaristia</span><span class="tag">pubblicato</span></div><div class="it">${ic('cal')}<span>Sab 2 gen · Eucaristia</span><span class="tag prev">da pubblicare</span></div></div>`:CAL()}</div>`;
@@ -212,10 +217,10 @@ const PAGINE={
 const KP=[['Fratelli','users','60','attivi · 2 non più attivi'],['Famiglie','home','35','25 coppie · 10 singoli'],['Figli','child','31','in 17 famiglie'],['Dati','clip','87%','9 voci da completare']];
 PAGINE.af=`<div class="appbar"><b>Tesseract</b><div class="tb"><span class="on">Dashboard</span><span>Elenco</span><span>Sorteggio</span><span>Calendario</span><span>Mappa</span></div></div>
  <div class="fissi"><span class="lab">Da fare · 5</span>${DAFARE().replace('<div class="chips">','').replace(/<\/div>$/,'')}</div>
- <div class="af">${KP.map(([t,i,n,d])=>`<div class="card lnk kp"><h2>${t} ${go()}</h2><div class="kpi"><div class="ic">${ic(i)}</div><div><div class="big">${n}</div><div class="mut sm">${d}</div></div></div></div>`).join('')}
+ <div class="af"><div class="card lnk kpband"><div><b>60</b><span>fratelli</span></div><div><b>35</b><span>famiglie</span></div><div><b>31</b><span>figli</span></div><div><b>87%</b><span>dati</span></div></div>${KP.map(([t,i,n,d])=>`<div class="card lnk kp"><h2>${t} ${go()}</h2><div class="kpi"><div class="ic">${ic(i)}</div><div><div class="big">${n}</div><div class="mut sm">${d}</div></div></div></div>`).join('')}
  <div class="pr">${CAL_CARD(innerWidth<=760)}</div><div class="ci">${CICLO}</div><div class="as">${ASSOC(innerWidth<=760)}</div>
  <div class="fr">${FREQ}</div><div class="co">${COMPL}</div><div class="ch">${ETA}</div></div>`;
-const h=(location.hash||'#a').slice(1);
+const h=(location.hash||'#af').slice(1);
 if(h==='chiaro')document.documentElement.dataset.tema='chiaro';
 $('#app').innerHTML=PAGINE[h==='chiaro'?'a':h]||PAGINE.a;if(h==='af')document.querySelectorAll('.pr>.card,.ci>.card,.as>.card,.fr>.card,.co>.card,.ch>.card').forEach(c=>c.style.height='100%');
 document.querySelectorAll('.tel .tl').forEach(e=>e.remove());
