@@ -14,7 +14,7 @@ esegui(c, async browser => {
   for (const p of ['s', 'm']) {
     const u = await T(p => { const g = document.querySelector('#' + p + '-fmb'), d = g.nextElementSibling; return { b: [...g.querySelectorAll('button')].map(b => b.textContent + ':' + b.dataset.v).join(','), on: g.querySelector('.on').dataset.v, d: d.textContent }; }, p);
     ok(u.b === 'Spenta:0,Lieve:20,Media:15,Forte:10' && u.on === '0', p + ': quattro livelli, spenta per impostazione');
-    ok(/oltre il 20% \(Lieve\), il 15% \(Media\) o il 10% \(Forte\)/.test(u.d) && /Rischi/.test(u.d) && /partecipano più assiduamente/.test(u.d) && /più è forte, più l'effetto cresce/.test(u.d), p + ': descrizione breve con soglie e rischi');
+    ok(/oltre il 20% \(Lieve\), il 15% \(Media\) o il 10% \(Forte\)/.test(u.d) && /Rischi/.test(u.d) && /partecipano più assiduamente/.test(u.d) && /Vantaggi/.test(u.d) && /reggono meglio le assenze/.test(u.d) && /Più è forte, più l'effetto cresce/.test(u.d), p + ': descrizione breve con soglie e rischi');
   }
   // ---- Gruppo unico ----
   const prova = (m, v, n) => T(([m, v, n]) => {
