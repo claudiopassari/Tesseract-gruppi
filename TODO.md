@@ -551,6 +551,16 @@ Strada consigliata (lotto 20, ordine di valore)
 3. **v0.74.2 — file col nome della comunità e Impostazioni semplificate**: `TesserACT_<Comunità>.json` con rinomina, comandi ridotti e senza doppioni, cartelle fisse, bozze da approvare prima.
 Le domande aperte sopra restano valide; si aggiunge: 7. Togliere la scelta delle cartelle personalizzate? (proposta: sì).
 
+**Nuovo progetto dell'utente (14/12/2026): bozza, backup a rotazione, anteprima dei backup** (sostituisce i requisiti 4–5 e il piano sopra dove in conflitto; domande aperte in fondo)
+- Causa dei molti backup nello stesso giorno: ogni operazione «distruttiva» crea un backup di sicurezza (`backupSicurezza`: importazione CSV «sostituisci», «Apri dal dispositivo», recupero, unione dei contatti, moduli compilati, file comparso), senza limite né pulizia. Più il manuale e il mensile.
+- **Due modi di lavoro**: «File della comunità» (agganciato, salvataggio automatico) e **«Bozza»** (non agganciata). Importazione CSV, «Apri dal dispositivo» e «Apri un backup» aprono sempre una bozza: salvataggio automatico spento da solo, fascia rossa fissa «Bozza: non viene salvata in <Comunità>», bozza conservata sul dispositivo. Comandi: «Torna al file della comunità» (scarta), «Scarica la bozza», «Sostituisci il file della comunità con la bozza» (backup di sicurezza, due conferme, la seconda col nome della comunità da digitare). Ritorno al file: messaggio evidente «Salvataggio automatico ripreso su <Comunità>».
+- **Indicatore in alto**: nome della comunità (= nome del file) e stato: verde salvato, giallo in corso o da salvare, rosso bozza, non agganciato o errore.
+- **Backup a rotazione** (cartella `Tesseract/Backup`, nomi leggibili e ordinabili, es. `<Comunità> · giornaliero · 2026-12-14.json`): giornaliero al primo accesso del giorno (ultimi 7), settimanale (ultimi 8), mensile (ultimi 12), di sicurezza (ultimi 10); i più vecchi vanno nel cestino di Drive (30 giorni di ulteriore margine). Le versioni del file conservate da Drive restano un livello in più.
+- **Backup: anteprima separata dal ripristino**: «Apri un backup» lo carica come bozza in sola consultazione; il ripristino è il comando «Sostituisci» della bozza.
+- **Copia sul dispositivo**: promemoria ogni 30 giorni dall'ultima «Scarica una copia», rinviabile.
+- «File e salvataggi»: file agganciato con percorso, ultimo salvataggio, backup per tipo con data, ultima copia sul dispositivo; testi esplicativi.
+- Domande: 8. giornaliero unico sovrascritto (proposta dell'utente) o ultimi 7 (proposta)? 9. conferma digitando il nome della comunità? 10. interruttore manuale del salvataggio automatico oltre alla bozza (proposta: no, lo stato lo decide la modalità)? 11. promemoria della copia: 30 o 90 giorni?
+
 ## Specifica: registro diagnostico (v0.72.7, fatta)
 
 Richiesta dell'utente (dicembre 2026): un sistema efficiente e duraturo di log e registrazione degli eventi, così che a ogni bug l'utente **copia e incolla il testo** nella conversazione. Da fare **per primo**, perché serve a diagnosticare i problemi di salvataggio (v0.74). Solo in coda: dopo il **«procedi»**.
