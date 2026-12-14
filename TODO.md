@@ -14,6 +14,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
+| **v0.72.7 (da fare per prima)** | Registro diagnostico: rapporto copiabile con un tocco per le segnalazioni di errori (specifica sotto). | basso-medio |
 | **v0.74** | Revisione del sistema di salvataggio: un solo file per account col nome della comunità, verifica dell'aggancio, salvataggio automatico con interruttore, sospensione e avviso rosso dopo l'importazione di un CSV, comando «Usa questi dati e sovrascrivi»; Impostazioni di file e salvataggi più semplici (specifica e domande sotto). | alto |
 | **v0.73** | Contatori d'uso del programma: come, quando e quanto viene usato (specifica e domande sotto). | medio-alto |
 | **v0.72.5** | Marito prima della moglie nei nomi delle famiglie (bigliettini, testi del calendario, lavagna, portale); portale aggiornato anche quando cambia l'elenco dei fratelli (specifica sotto). | basso |
@@ -516,6 +517,18 @@ Richiesta dell'utente (dicembre 2026): con l'accesso a Google, caricando un CSV 
 4. Per «Annulla l'importazione»: ricaricare i dati da Drive, o usare l'annullamento (`annullaDati`)? Proposta: ricaricare da Drive.
 5. Gli altri file nella cartella (duplicati, copie) si spostano in `Backup` con conferma?
 6. Il file locale (senza Google) resta com'è (si scarica con «Salva con nome»)?
+
+## Specifica: registro diagnostico (v0.72.7)
+
+Richiesta dell'utente (dicembre 2026): un sistema efficiente e duraturo di log e registrazione degli eventi, così che a ogni bug l'utente **copia e incolla il testo** nella conversazione. Da fare **per primo**, perché serve a diagnosticare i problemi di salvataggio (v0.74). Solo in coda: dopo il **«procedi»**.
+
+- **Stato attuale**: esiste solo il «Registro modifiche» (`S.registro`, fino a 1000 voci nel file dati, `apriRegistro`): è un diario delle azioni (dati, sorteggi, calendario, file, sistema), si scarica in `.txt`, ma non registra errori, esito e durata delle richieste a Drive e Calendar, stato del salvataggio, errori della pagina, versione e dispositivo.
+- **Registro diagnostico**, separato e **sul dispositivo** (`localStorage`, nessuna modifica al file dati): buffer circolare delle ultime 500 voci (tetto di dimensione, circa 200 KB), che sopravvive al ricaricamento della pagina. Voce: ora, livello (info, avviso, errore), area (avvio, salvataggio, drive, calendario, importazione, portale, interfaccia), messaggio breve, dati tecnici minimi (stato HTTP, durata, esito, numero di righe).
+- **Cosa registra**: ogni chiamata della funzione `api()` (metodo, tipo di richiesta senza identificativi, stato, durata, errore, nuovi tentativi); ogni salvataggio (modo, esito, indicatore, `G.pausa`, `G.sporco`, `G.errSalva`, identificativo del file abbreviato); i cambi di stato del collegamento (accesso, scadenza del token, file agganciato, file comparso); le importazioni (numero di righe, avvisi, modalità); gli avvisi e i messaggi mostrati; gli errori non gestiti (`window.onerror`, `unhandledrejection`).
+- **Rapporto**: comando «Copia il rapporto per la segnalazione» (Impostazioni e menu file) che mette negli appunti un blocco di testo: intestazione (versione e data, browser, schermo, in linea, accesso Google sì/no, stato del file e dell'indicatore, tipo di dispositivo) e ultime 150 voci. Fallback: testo selezionabile in una finestra e scaricamento `.txt`.
+- **Privacy** (vincolo): mai nomi, email, telefoni, indirizzi, testi degli eventi, token, chiavi API, contenuto delle richieste; identificativi di file e cartelle solo con gli ultimi 4 caratteri. Test dedicato che, con i dati dimostrativi, verifica l'assenza di nomi e chiavi nel rapporto.
+- **Domande aperte**: includere anche le ultime 30 voci del Registro modifiche nel rapporto? Lunghezza predefinita (150 voci)? Un livello «dettagliato» attivabile da un interruttore per le prove?
+- **Test**: `tests/diagnostica.js` (voci per salvataggio riuscito, errore di Drive, importazione; rapporto senza dati personali; tetto del buffer; persistenza al ricaricamento).
 
 ## Rimandato
 
