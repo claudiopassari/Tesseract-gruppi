@@ -174,6 +174,7 @@ function stato() {
   $('#b-undo').disabled = ro || !h.u.length;
   $('#b-redo').disabled = ro || !h.r.length;
   $('#b-sost').disabled = ro || !b;
+  $('#b-bil').disabled = ro || !b;
   $('#b-copia').disabled = !b;
   $('#b-bozza').disabled = !b || ser;
   $('#b-bozza').hidden = ser;
@@ -728,6 +729,7 @@ $('#b-altro').addEventListener('click', e => {
   e.stopPropagation();
   const v = [
     ['b-sost', 'Sostituisci un fratello'],
+    ['b-bil', 'Ribilancia i gruppi'],
     ['b-copia', 'Copia testo'],
     ['b-bozza', 'Salva in bozza'],
     ['b-info', 'Come funziona il sorteggio']
@@ -755,6 +757,7 @@ $('#b-altro').addEventListener('click', e => {
 $('#b-undo').addEventListener('click', () => annulla(S.mode));
 $('#b-redo').addEventListener('click', () => ripeti(S.mode));
 $('#b-sost').addEventListener('click', apriSostituisci);
+$('#b-bil').addEventListener('click', () => ribilancia());
 $('#b-cal').addEventListener('click', () => {
   if (serAttiva()) pubblicaSerieX();
   else pubblicaDaBoard(S.mode);

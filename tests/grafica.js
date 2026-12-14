@@ -74,7 +74,7 @@ esegui(c, async browser => {
   await page.evaluate(() => { window.__copiato = null; navigator.clipboard.writeText = t => { window.__copiato = t; return Promise.resolve(); }; });
   await page.click('#b-altro'); await page.waitForSelector('#pop.alt');
   const voci = await T(() => [...document.querySelectorAll('#pop.alt [data-b]')].map(b => b.textContent));
-  ok(voci.length === 5 && voci.includes('Copia testo') && voci.includes('Salva in bozza') && !voci.includes('Bozze dei sorteggi') && voci.includes('Chi manca alla chiusura del ciclo'), 'menu «Altro»: cinque voci nel Gruppo unico, con «Chi manca alla chiusura del ciclo» (v0.68.2) e «Salva in bozza»; le bozze sono una scheda dalla v0.81 (' + voci.join(' / ') + ')');
+  ok(voci.length === 6 && voci.includes('Ribilancia i gruppi') && voci.includes('Copia testo') && voci.includes('Salva in bozza') && !voci.includes('Bozze dei sorteggi') && voci.includes('Chi manca alla chiusura del ciclo'), 'menu «Altro»: sei voci nel Gruppo unico, con «Ribilancia i gruppi» (v0.84.8), con «Chi manca alla chiusura del ciclo» (v0.68.2) e «Salva in bozza»; le bozze sono una scheda dalla v0.81 (' + voci.join(' / ') + ')');
   await page.click('#pop.alt [data-b="b-copia"]'); await page.waitForFunction(() => window.__copiato);
   ok(await T(() => /Gruppo|-/.test(window.__copiato) && !document.querySelector('#pop')), 'menu «Altro»: «Copia testo» copia e chiude il menu');
 

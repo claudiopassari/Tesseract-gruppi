@@ -616,7 +616,7 @@ Richiesta dell'utente (14/12/2026, sessione 9). Oggi (`37-serie.js`) la serie pa
 - **Elenco dei sorteggi sempre in ordine di data**, riordinato da solo.
 - **Risposte dell'utente**: fuori dai giorni d'incontro resta la finestra che chiede il tipo (quindi nessun sorteggio senza tipo). 1. Non selezionabili: giorni passati, giorni senza incontro, giorni con un evento dello stesso incontro. 2. Il tocco su un sorteggio lo seleziona per spostarlo; «Togli» nella riga. 3. Sempre due mesi affiancati (mese corrente e successivo), ‹ › per scorrere di un mese; a PC i due calendari grandi, su tutto lo spazio lasciato dal pannello dei sorteggi. 4. «Ricomincia» riporta a 0 sorteggi.
 
-## Specifica: ribilanciamento della frequenza media dei gruppi (in coda, da numerare)
+## Specifica: ribilanciamento della frequenza media dei gruppi (v0.84.8, fatta)
 
 Richiesta dell'utente (14/12/2026, sessione 9). Nuova opzione per tutti i tipi di sorteggio (gruppo unico, distribuzione, serie): a sorteggio finito, il programma confronta la frequenza media dei gruppi (`fmGruppo` in `38-frequenza.js`, rosso se z < −`FM_Z`, verde se z > `FM_Z`) e prova a ribilanciare i gruppi rossi scambiando unità (fratello singolo o coppia) con i gruppi verdi, poi con quelli in linea.
 - **Distribuzione**: scambi tra i gruppi della stessa sera.
@@ -627,6 +627,7 @@ Richiesta dell'utente (14/12/2026, sessione 9). Nuova opzione per tutti i tipi d
 - Proposte (da confermare): opzione nei parametri di ciascun tipo, spenta per impostazione, salvata con gli altri parametri; obiettivo: prima togliere i rossi, poi ridurre lo scarto tra il gruppo più debole e il più forte.
 - Rischi: nel gruppo unico, prendere i più assidui ora lascia i più deboli per la fine del ciclo (gli ultimi gruppi tendono a essere rossi); ogni scambio riduce la casualità e può rimettere insieme fratelli che hanno preparato insieme di recente (per questo il vincolo sul peso). Verifica con la simulazione di 3 anni di `peso.js`.
 - Test: nuovo `tests/ribilancia.js` (nessun vincolo violato su molte estrazioni, nessun rosso quando è possibile, lucchetti e referente intatti, opzione spenta = sorteggio invariato).
+- **Risposte dell'utente (14/12/2026)**: 1. niente opzione: solo un comando separato, attivato a mano quando serve. 2. entrambi gli obiettivi, nell'ordine proposto. 3. gruppo unico solo se rosso. 4. sì. In più: anteprima con gli stessi bigliettini dei gruppi cambiati e gli spostamenti evidenziati; conferma, annulla o «Riprova».
 
 ## Specifica: menu contestuale dell'app (in coda, da numerare)
 
@@ -898,6 +899,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.84.8**: Sorteggio, comando «Ribilancia» (`#b-bil`, nuovo modulo `53-ribilancia.js`: `rbCalcola` ricerca locale a scambi di unità della stessa dimensione, scelta casuale tra i 3 migliori per «Riprova»; obiettivo lessicografico deficit dei rossi `R`, poi scarto `D`; vincoli: `avvisi`/`avvisiSab` non aumentano, `rbFissi` (lucchetti, referenti, inseriti d'ufficio), peso degli abbinamenti `pesoGruppo` + `RB_PESO`; gruppo unico solo se rosso, entrate da `rbEntraSab` con `statoCiclo`/`serStatoPrima`; anteprima `rbAnteprima` con `colHTML`, `rbApplica` con `snap`). Nessuna modifica al formato dei dati. Test: `tests/ribilancia.js`.
 
 **v0.84.7**: Portale: «Elenco» e «Mostra» come icone SVG (freccia, filtro) con `aria-label`; pulsanti, ricerca e voci delle opzioni da 44 a 40 px (36 le voci). Richiesta dell'utente del 14/12/2026.
 

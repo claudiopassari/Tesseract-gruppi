@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.84.7** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.84.8** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.84.8
+
+Sorteggio: comando «Ribilancia».
+- Nuovo comando sulla lavagna (anche nella serie e, sul telefono, nel menu «Altro»), da usare solo se serve: confronta la frequenza media dei gruppi e propone scambi di fratelli o coppie per togliere prima i gruppi sotto la media (rossi), poi ridurre la distanza tra il gruppo più debole e il più forte.
+- Distribuzione: scambi tra i gruppi della sera. Gruppo unico: solo se è sotto la media, con chi è ancora da preparare e non estratto.
+- Restano rispettati vincoli (casa, auto, ruoli, referente), lucchetti, referenti e dimensioni dei gruppi; non si rimettono insieme fratelli che hanno preparato insieme di recente.
+- Prima di cambiare, un'anteprima mostra con i bigliettini i gruppi cambiati e chi è stato spostato (con il gruppo di provenienza): «Applica», «Riprova» per un'altra proposta, «Annulla». Dopo l'applicazione, «Annulla» della lavagna riporta i gruppi com'erano.
 
 ## Novità della v0.84.7
 

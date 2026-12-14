@@ -238,3 +238,14 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .mod-t{flex:1;min-width:0;display:flex;flex-direction:column}
 .mod-t small{font-size:.75rem}
 .mod-az{display:flex;gap:var(--sp1);flex:none}
+/* v0.84.8: anteprima del ribilanciamento */
+.modal.rb-m{width:min(84rem,96vw)}
+.rb-t{line-height:1.5;margin:.4rem 0 .8rem}
+.rb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:var(--sp3);align-items:start}
+.rb-g.rb-sab{grid-template-columns:minmax(0,1fr)}
+.rb-g .ib,.rb-g .uchip{pointer-events:none}
+.rb-g .uchip.rbmv{outline:2px solid var(--acc);outline-offset:-1px;background:var(--accs,rgba(0,0,0,.04))}
+.rb-g .rbda{display:block;font-weight:600;color:var(--acc);white-space:nowrap}
+.rb-u{margin:.6rem 0 0;font-size:.85rem}
+.rb-b{margin-top:var(--sp4);gap:var(--sp2);justify-content:flex-end}
+.rb-b [data-rb="no"]{margin-right:auto}
