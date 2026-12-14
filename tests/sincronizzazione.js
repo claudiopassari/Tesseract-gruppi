@@ -264,7 +264,7 @@ esegui(c, async browser => {
   remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('k4'));
   remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.calStile.sabato = { c: null, s: null };
   await page.evaluate(() => window.__tesseract.integraRemoto('k5'));
-  ok(await page.evaluate(() => window.__tesseract.tipoStile('sabato').c === '11'), 'colori: ripristino del predefinito fatto altrove accolto');
+  ok(await page.evaluate(() => window.__tesseract.tipoStile('sabato').c === '10'), 'colori: ripristino del predefinito fatto altrove accolto');
   // v0.67.7: opzioni dei compleanni (impost.comp), fusione per voce.
   remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('b0'));
   remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.comp.pub = true;

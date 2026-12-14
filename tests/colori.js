@@ -27,8 +27,8 @@ esegui(c, async browser => {
 
   // ---- Predefiniti e normalizzazione ----
   const st = await T(() => { const t = window.__tesseract; return ['sabato', 'martedi', 'compleanno', 'compfiglio', 'altro', 'xyz'].map(k => t.tipoStile(k)); });
-  ok(st[0].c === '11' && st[1].c === '9' && st[2].c === '5' && st[3].c === '6' && st[4].c === '8', 'colori predefiniti per tipo');
-  ok(st[0].s === '\u{1F465}' && st[1].s === '\u{1F4E6}' && st[2].s === '\u{1F382}' && st[3].s === '\u{1F388}' && st[4].s === '\u{1F4C5}' && st[5].c === '8', 'simboli predefiniti; tipo sconosciuto come gli eventi creati a mano');
+  ok(st[0].c === '10' && st[1].c === '2' && st[2].c === '11' && st[3].c === '6' && st[4].c === '8', 'colori predefiniti per tipo');
+  ok(st[0].s === '\u26EA' && st[1].s === '\u{1F3E0}' && st[2].s === '\u{1F382}' && st[3].s === '\u{1F388}' && st[4].s === '\u{1F4C5}' && st[5].c === '8', 'simboli predefiniti; tipo sconosciuto come gli eventi creati a mano');
   ok(await T(() => { const g = window.__tesseract.evSimL(); return g.length === 5 && g.reduce((n, x) => n + x[1].length, 0) === 28; }), 'set di 28 simboli in cinque gruppi');
   const nz = await T(() => window.__tesseract.normCalStile({ sabato: { c: '99', s: 'troppo lungo' }, martedi: { c: '3', s: 'nessuno' }, ignoto: { c: '1' }, altro: { c: null, s: '✨' } }));
   ok(JSON.stringify(nz) === JSON.stringify({ sabato: { c: null, s: null }, martedi: { c: '3', s: 'nessuno' }, altro: { c: null, s: '✨' } }), 'normCalStile: valori non validi scartati ' + JSON.stringify(nz));
@@ -62,9 +62,9 @@ esegui(c, async browser => {
     const r = t.daG({ id: 'x1', summary: a.summary, colorId: a.colorId, start: { dateTime: '2026-12-19T21:00:00+01:00' }, end: { dateTime: '2026-12-19T23:00:00+01:00' }, extendedProperties: { private: a.extendedProperties.private } });
     const n = t.daG({ id: 'x2', summary: '\u{1F465} Evento esterno', start: { date: '2026-12-20' }, end: { date: '2026-12-21' } });
     return { a: { s: a.summary, c: a.colorId, p: a.extendedProperties.private }, b: { s: b.summary, c: b.colorId }, r: { t: r.titolo, sim: r.sim, c: r.colorId, app: r.app }, n: { t: n.titolo, app: n.app, sim: n.sim } }; });
-  ok(g.a.s === '\u{1F465} Preparazione' && g.a.c === '11' && g.a.p.sim === '\u{1F465}' && g.a.p.cs === '' && g.a.p.ss === '', 'perG: simbolo nel titolo, colore e proprietà nascoste');
+  ok(g.a.s === '\u26EA Preparazione' && g.a.c === '10' && g.a.p.sim === '\u26EA' && g.a.p.cs === '' && g.a.p.ss === '', 'perG: simbolo nel titolo, colore e proprietà nascoste');
   ok(g.b.s === 'Preparazione' && g.b.c === '3', 'perG: scelta dell\'evento (colore Uva, nessun simbolo)');
-  ok(g.r.t === 'Preparazione' && g.r.sim === '\u{1F465}' && g.r.c === '11' && g.r.app, 'daG: simbolo tolto dal titolo alla lettura');
+  ok(g.r.t === 'Preparazione' && g.r.sim === '\u26EA' && g.r.c === '10' && g.r.app, 'daG: simbolo tolto dal titolo alla lettura');
   ok(g.n.t === '\u{1F465} Evento esterno' && !g.n.app && g.n.sim === '', 'daG: evento creato in Google lasciato intatto');
 
   // ---- Evento creato a mano, senza Google ----
@@ -97,8 +97,8 @@ esegui(c, async browser => {
   await T(() => { const { G } = window.__tesseract; Object.assign(G, { stato: 'google', tok: 't', exp: Date.now() + 3600e3, email: 'prova@example.org' }); });
   const r1 = await T(async () => { const t = window.__tesseract; const r = await t.salvaEvento({ tipo: 'martedi', titolo: 'Distribuzione', inizio: '2027-01-12T21:00', fine: '2027-01-12T23:00', luogo: '', descrizione: '', membri: [] }, null); return { t: r.titolo, c: r.colorId, sim: r.sim, id: r.id }; });
   const post = rich.find(x => x.m === 'POST');
-  ok(post && post.body.summary === '\u{1F4E6} Distribuzione' && post.body.colorId === '9' && post.body.extendedProperties.private.sim === '\u{1F4E6}', 'Google: titolo con simbolo e colore nella richiesta');
-  ok(r1.t === 'Distribuzione' && r1.c === '9' && r1.sim === '\u{1F4E6}', 'Google: evento letto senza simbolo nel titolo');
+  ok(post && post.body.summary === '\u{1F3E0} Distribuzione' && post.body.colorId === '2' && post.body.extendedProperties.private.sim === '\u{1F3E0}', 'Google: titolo con simbolo e colore nella richiesta');
+  ok(r1.t === 'Distribuzione' && r1.c === '2' && r1.sim === '\u{1F3E0}', 'Google: evento letto senza simbolo nel titolo');
   // Evento di Tesseract pubblicato prima della v0.67.6 (senza colore né simbolo) e uno creato in Google.
   cal.set('vecchio1', { id: 'vecchio1', status: 'confirmed', summary: 'Preparazione della celebrazione', start: { dateTime: new Date().getFullYear() + '-12-30T21:00:00+01:00' }, end: { dateTime: new Date().getFullYear() + '-12-30T23:00:00+01:00' }, extendedProperties: { private: { tess: '1', tipo: 'sabato' } } });
   cal.set('esterno1', { id: 'esterno1', status: 'confirmed', summary: 'Cena', start: { dateTime: new Date().getFullYear() + '-12-30T20:00:00+01:00' }, end: { dateTime: new Date().getFullYear() + '-12-30T22:00:00+01:00' } });
@@ -107,7 +107,7 @@ esegui(c, async browser => {
   ok(await T(() => /1 evento/.test(document.querySelector('#host .modal').textContent)), 'Google: anteprima con il solo evento da aggiornare');
   await page.click('#cf-y'); await page.waitForFunction(() => /Applica/.test(document.querySelector('#i-stapp').textContent));
   const pt = rich.filter(x => x.m === 'PATCH');
-  ok(pt.length === 1 && pt[0].id === 'vecchio1' && pt[0].body.colorId === '11' && pt[0].body.summary === '\u{1F465} Preparazione della celebrazione', 'Google: aggiornato solo l\'evento di Tesseract, con colore e simbolo');
+  ok(pt.length === 1 && pt[0].id === 'vecchio1' && pt[0].body.colorId === '10' && pt[0].body.summary === '\u26EA Preparazione della celebrazione', 'Google: aggiornato solo l\'evento di Tesseract, con colore e simbolo');
   ok(cal.get('esterno1').summary === 'Cena' && !cal.get('esterno1').colorId, 'Google: evento creato in Google non toccato');
   await T(() => { const { G } = window.__tesseract; G.stato = 'locale'; G.tok = null; });
 

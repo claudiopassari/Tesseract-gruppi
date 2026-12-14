@@ -940,7 +940,7 @@ function pubblicaSerieX() {
   }
   const ha = { sab: se.b.some(p => p.tipo === 'sab'), mar: se.b.some(p => p.tipo === 'mar') },
     T = SER_TIPI(),
-    l0 = S.luoghi[0] ? S.luoghi[0].nome + ', ' + S.luoghi[0].ind : '';
+    l0 = S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '';
   const fin = o => {
     const [h, mi] = String(o || '21:00')
       .split(':')
@@ -954,7 +954,7 @@ function pubblicaSerieX() {
     `<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
     ${ha.sab ? blocco('sab') : ''}${ha.mar ? blocco('mar') : ''}
     <div class="fld"><label for="sp-luogo">Luogo</label><select id="sp-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
-    <div class="fld" id="sp-alt-w" hidden><input type="text" id="sp-alt" placeholder="Nome e indirizzo"></div>
+    <div class="fld" id="sp-alt-w" hidden><input type="text" id="sp-alt" placeholder="Nome e indirizzo"></div>${luogoCasaHtml('sp', l0)}
     <div class="sxpl">${se.b
       .map((p, j) => {
         const ex = p.board.eventoId && S.eventi.some(e => e.id === p.board.eventoId),
@@ -971,15 +971,10 @@ function pubblicaSerieX() {
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,
     h => {
       h.querySelector('.modal').classList.add('sxm');
-      $('#sp-luogo', h).addEventListener('change', ev => {
-        $('#sp-alt-w', h).hidden = ev.target.value !== '__alt';
-      });
+      $('#sp-luogo', h).addEventListener('change', () => luogoSceltaAgg('sp', h));
       $('#sp-ok', h).addEventListener('click', async () => {
         const b = $('#sp-ok', h),
-          luogo =
-            $('#sp-luogo', h).value === '__alt'
-              ? $('#sp-alt', h).value.trim()
-              : $('#sp-luogo', h).value;
+          luogo = luogoLeggi('sp', h);
         b.disabled = true;
         const items = se.b.map((p, j) => {
           const tp = p.tipo === 'sab' ? 'sabato' : 'martedi';

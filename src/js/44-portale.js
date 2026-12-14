@@ -37,6 +37,7 @@ function portFino(oggi) {
 function portLuogo(t) {
   t = String(t || '').trim();
   if (!t) return '';
+  if (luogoCasaDi(t)) return t;
   const l = (S.luoghi || []).find(
     x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
   );

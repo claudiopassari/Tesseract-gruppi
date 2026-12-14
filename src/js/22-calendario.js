@@ -468,11 +468,7 @@ $('#c-vista').addEventListener('click', e => {
 $('#c-nuovo').addEventListener('click', () =>
   apriEvento(null, { tipo: 'altro', titolo: '', data: ymd(new Date()) })
 );
-const luoghiOpz = sel =>
-  S.luoghi
-    .map(l => ({ v: l.nome + (l.ind ? ', ' + l.ind : ''), t: l.nome }))
-    .map(o => `<option value="${esc(o.v)}"${o.v === sel ? ' selected' : ''}>${esc(o.t)}</option>`)
-    .join('');
+const luoghiOpz = sel => luoghiOpzioni(sel);
 const pulisciU = us => (us || []).map(u => u.filter(i => P(i))).filter(u => u.length);
 function strutturaDaBoard(m) {
   const b = S.board[m];
@@ -531,12 +527,11 @@ function apriEvento(id, def, agg) {
           const [h, mi] = (def.ora || '21:00').split(':').map(Number);
           return `${z2((h + 2) % 24)}:${z2(mi)}`;
         })(),
-    luogo: e ? e.luogo : S.luoghi[0] ? S.luoghi[0].nome + ', ' + S.luoghi[0].ind : '',
+    luogo: e ? e.luogo : S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '',
     desc: e ? e.descrizione : ''
   };
   if (st && (agg || nuovo)) val.desc = testoStruttura(Object.assign({ tipo }, st));
-  const inList =
-    !val.luogo || S.luoghi.some(l => l.nome + (l.ind ? ', ' + l.ind : '') === val.luogo);
+  const inList = luogoInElenco(val.luogo);
   const nPers = st
     ? st.unita
       ? st.unita.flat().length
@@ -550,7 +545,7 @@ function apriEvento(id, def, agg) {
     <div class="fld"><label>${tipo === 'altro' ? 'Data o intervallo di date' : 'Data'}</label>${dpHtml('ev-data', val.data, val.data2, { single: tipo !== 'altro', idEnd: 'ev-data2', label: "Data dell'evento" })}</div>
     <div class="inl"><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList ? ' selected' : ''}>Altro luogo…</option></select></div>
-    <div class="fld" id="ev-alt-w" ${inList ? 'hidden' : ''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList ? '' : esc(val.luogo)}"></div>
+    <div class="fld" id="ev-alt-w" ${inList ? 'hidden' : ''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList ? '' : esc(val.luogo)}"></div>${luogoCasaHtml('ev', val.luogo)}
     <div class="fld"><label for="ev-desc">Descrizione${st ? ' (testo dei gruppi)' : ''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
     <div class="row">${st ? `<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>` : ''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${
@@ -570,9 +565,7 @@ function apriEvento(id, def, agg) {
   host.innerHTML = dr;
   host.addEventListener('click', hostClick);
   iniDP(host);
-  $('#ev-luogo').addEventListener('change', ev => {
-    $('#ev-alt-w').hidden = ev.target.value !== '__alt';
-  });
+  $('#ev-luogo').addEventListener('change', () => luogoSceltaAgg('ev'));
   let cs = e ? (e.app ? e.cs || '' : e.colorId && evColore(e.colorId) ? e.colorId : '') : '',
     ss = e && e.app ? e.ss || '' : '';
   {
@@ -627,11 +620,10 @@ function apriEvento(id, def, agg) {
       cs,
       ss,
       cf,
-      luogo: $('#ev-luogo').value === '__alt' ? $('#ev-alt').value.trim() : $('#ev-luogo').value
+      luogo: luogoLeggi('ev')
     }));
   $('#ev-ok').addEventListener('click', async () => {
-    const luogo =
-      $('#ev-luogo').value === '__alt' ? $('#ev-alt').value.trim() : $('#ev-luogo').value;
+    const luogo = luogoLeggi('ev');
     const data = $('#ev-data').value,
       data2 = ($('#ev-data2') && $('#ev-data2').value) || data;
     if (!data) {

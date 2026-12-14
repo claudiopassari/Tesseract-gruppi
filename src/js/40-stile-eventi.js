@@ -90,9 +90,9 @@ function evTipiL() {
 /* Predefiniti provvisori: si rivedono in una revisione minore. */
 function evStile0() {
   return {
-    sabato: { c: '11', s: '\u{1F465}' },
-    martedi: { c: '9', s: '\u{1F4E6}' },
-    compleanno: { c: '5', s: '\u{1F382}' },
+    sabato: { c: '10', s: '\u26EA' } /* v0.79.1: Eucaristia verde scuro (Basilico) con chiesa */,
+    martedi: { c: '2', s: '\u{1F3E0}' } /* Parola verde chiaro (Salvia) con casa */,
+    compleanno: { c: '11', s: '\u{1F382}' } /* compleanni rosso (Pomodoro) con torta */,
     compfiglio: { c: '6', s: '\u{1F388}' },
     altro: { c: '8', s: '\u{1F4C5}' }
   };

@@ -23,21 +23,24 @@ const LUOGHI0 = [
     nome: 'Luogo A (esempio)',
     ind: 'Via Esempio 1, 20100 Milano',
     lat: 45.4685,
-    lng: 9.1824
+    lng: 9.1824,
+    casa: false
   },
   {
     id: 2,
     nome: 'Luogo B (esempio)',
     ind: 'Via Esempio 2, 20100 Milano',
     lat: 45.4521,
-    lng: 9.2034
+    lng: 9.2034,
+    casa: false
   },
   {
     id: 3,
     nome: 'Luogo C (esempio)',
     ind: 'Via Esempio 3, 20100 Milano',
     lat: 45.4803,
-    lng: 9.1702
+    lng: 9.1702,
+    casa: false
   }
 ];
 const IMP0 = {
@@ -515,7 +518,7 @@ const contenuto = () =>
     z: serieFile(),
     y: bozzeFile()
   });
-const SW_VER = '0.79',
+const SW_VER = '0.79.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -584,7 +587,8 @@ function caricaDati(j) {
     nome: String(l.nome || ''),
     ind: String(l.ind || ''),
     lat: typeof l.lat === 'number' ? l.lat : null,
-    lng: typeof l.lng === 'number' ? l.lng : null
+    lng: typeof l.lng === 'number' ? l.lng : null,
+    casa: l.casa === true /* v0.79.1: luogo «Case dei fratelli», senza indirizzo */
   }));
   S.unite = normUnite(j.unite);
   S.respinti = normRespinti(j.respinti);

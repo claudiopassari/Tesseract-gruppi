@@ -2131,7 +2131,7 @@ button.ds-li{cursor:pointer}
   <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi degli incontri">
     <h2>Luoghi degli incontri</h2>
     <div id="m-luoghi"></div>
-    <div class="row" style="justify-content:space-between;margin-top:.9rem"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:.9rem"><div class="row" style="gap:var(--sp2)"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn sm" id="m-luogo-casa" type="button" title="Luogo senza indirizzo per gli incontri nelle case: la casa si scrive in ogni evento"><svg class="i s"><use href="#i-plus"/></svg>Case dei fratelli</button></div><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
   </div></div>
 </section>
 
@@ -3703,21 +3703,24 @@ const LUOGHI0 = [
     nome: 'Luogo A (esempio)',
     ind: 'Via Esempio 1, 20100 Milano',
     lat: 45.4685,
-    lng: 9.1824
+    lng: 9.1824,
+    casa: false
   },
   {
     id: 2,
     nome: 'Luogo B (esempio)',
     ind: 'Via Esempio 2, 20100 Milano',
     lat: 45.4521,
-    lng: 9.2034
+    lng: 9.2034,
+    casa: false
   },
   {
     id: 3,
     nome: 'Luogo C (esempio)',
     ind: 'Via Esempio 3, 20100 Milano',
     lat: 45.4803,
-    lng: 9.1702
+    lng: 9.1702,
+    casa: false
   }
 ];
 const IMP0 = {
@@ -4195,7 +4198,7 @@ const contenuto = () =>
     z: serieFile(),
     y: bozzeFile()
   });
-const SW_VER = '0.79',
+const SW_VER = '0.79.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4264,7 +4267,8 @@ function caricaDati(j) {
     nome: String(l.nome || ''),
     ind: String(l.ind || ''),
     lat: typeof l.lat === 'number' ? l.lat : null,
-    lng: typeof l.lng === 'number' ? l.lng : null
+    lng: typeof l.lng === 'number' ? l.lng : null,
+    casa: l.casa === true /* v0.79.1: luogo «Case dei fratelli», senza indirizzo */
   }));
   S.unite = normUnite(j.unite);
   S.respinti = normRespinti(j.respinti);
@@ -10301,9 +10305,10 @@ function rendiLuoghi() {
   if (!b) return;
   b.innerHTML =
     S.luoghi
-      .map(
-        l =>
-          `<div class="lu${S.mapSel === 'L' + l.id ? ' sel' : ''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat == null ? ' disabled' : ''}>${ic('map', 's')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat == null ? (l.ind ? 'senza posizione: usare «Georeferenzia indirizzi»' : 'indirizzo mancante') : 'posizionato sulla mappa'}</small></div>`
+      .map(l =>
+        l.casa
+          ? `<div class="lu" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><small class="mut">Incontri nelle case: senza indirizzo e senza posizione sulla mappa; la casa si scrive nell'evento.</small></div>`
+          : `<div class="lu${S.mapSel === 'L' + l.id ? ' sel' : ''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat == null ? ' disabled' : ''}>${ic('map', 's')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat == null ? (l.ind ? 'senza posizione: usare «Georeferenzia indirizzi»' : 'indirizzo mancante') : 'posizionato sulla mappa'}</small></div>`
       )
       .join('') ||
     '<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">Nessun luogo inserito.</div>';
@@ -10349,13 +10354,18 @@ $('#m-luogo-add').addEventListener('click', () => {
     nome: '',
     ind: '',
     lat: null,
-    lng: null
+    lng: null,
+    casa: false
   };
   S.luoghi.push(l);
   modificato("Luogo d'incontro aggiunto");
   rendiLuoghi();
   const i = $(`#m-luoghi .lu[data-id="${l.id}"] input`);
   if (i) i.focus();
+});
+$('#m-luogo-casa').addEventListener('click', () => {
+  if (!luogoCasaAggiungi()) return;
+  rendiLuoghi();
 });
 /* ---- v0.62: georeferenziazione. Si invia solo il testo dell'indirizzo, mai i nomi. Il testo dell'indirizzo non si modifica mai:
    si scrivono solo le coordinate. Nessun filtro di area: si preferisce l'Italia, poi si cerca ovunque. ---- */
@@ -13379,7 +13389,8 @@ function daFile(j) {
       nome: String(l.nome || ''),
       ind: String(l.ind || ''),
       lat: typeof l.lat === 'number' ? l.lat : null,
-      lng: typeof l.lng === 'number' ? l.lng : null
+      lng: typeof l.lng === 'number' ? l.lng : null,
+      casa: l.casa === true
     })),
     unite: normUnite(j.unite),
     respinti: normRespinti(j.respinti),
@@ -15253,11 +15264,7 @@ $('#c-vista').addEventListener('click', e => {
 $('#c-nuovo').addEventListener('click', () =>
   apriEvento(null, { tipo: 'altro', titolo: '', data: ymd(new Date()) })
 );
-const luoghiOpz = sel =>
-  S.luoghi
-    .map(l => ({ v: l.nome + (l.ind ? ', ' + l.ind : ''), t: l.nome }))
-    .map(o => `<option value="${esc(o.v)}"${o.v === sel ? ' selected' : ''}>${esc(o.t)}</option>`)
-    .join('');
+const luoghiOpz = sel => luoghiOpzioni(sel);
 const pulisciU = us => (us || []).map(u => u.filter(i => P(i))).filter(u => u.length);
 function strutturaDaBoard(m) {
   const b = S.board[m];
@@ -15316,12 +15323,11 @@ function apriEvento(id, def, agg) {
           const [h, mi] = (def.ora || '21:00').split(':').map(Number);
           return `${z2((h + 2) % 24)}:${z2(mi)}`;
         })(),
-    luogo: e ? e.luogo : S.luoghi[0] ? S.luoghi[0].nome + ', ' + S.luoghi[0].ind : '',
+    luogo: e ? e.luogo : S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '',
     desc: e ? e.descrizione : ''
   };
   if (st && (agg || nuovo)) val.desc = testoStruttura(Object.assign({ tipo }, st));
-  const inList =
-    !val.luogo || S.luoghi.some(l => l.nome + (l.ind ? ', ' + l.ind : '') === val.luogo);
+  const inList = luogoInElenco(val.luogo);
   const nPers = st
     ? st.unita
       ? st.unita.flat().length
@@ -15335,7 +15341,7 @@ function apriEvento(id, def, agg) {
     <div class="fld"><label>${tipo === 'altro' ? 'Data o intervallo di date' : 'Data'}</label>${dpHtml('ev-data', val.data, val.data2, { single: tipo !== 'altro', idEnd: 'ev-data2', label: "Data dell'evento" })}</div>
     <div class="inl"><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList ? ' selected' : ''}>Altro luogo…</option></select></div>
-    <div class="fld" id="ev-alt-w" ${inList ? 'hidden' : ''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList ? '' : esc(val.luogo)}"></div>
+    <div class="fld" id="ev-alt-w" ${inList ? 'hidden' : ''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList ? '' : esc(val.luogo)}"></div>${luogoCasaHtml('ev', val.luogo)}
     <div class="fld"><label for="ev-desc">Descrizione${st ? ' (testo dei gruppi)' : ''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
     <div class="row">${st ? `<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>` : ''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${
@@ -15355,9 +15361,7 @@ function apriEvento(id, def, agg) {
   host.innerHTML = dr;
   host.addEventListener('click', hostClick);
   iniDP(host);
-  $('#ev-luogo').addEventListener('change', ev => {
-    $('#ev-alt-w').hidden = ev.target.value !== '__alt';
-  });
+  $('#ev-luogo').addEventListener('change', () => luogoSceltaAgg('ev'));
   let cs = e ? (e.app ? e.cs || '' : e.colorId && evColore(e.colorId) ? e.colorId : '') : '',
     ss = e && e.app ? e.ss || '' : '';
   {
@@ -15412,11 +15416,10 @@ function apriEvento(id, def, agg) {
       cs,
       ss,
       cf,
-      luogo: $('#ev-luogo').value === '__alt' ? $('#ev-alt').value.trim() : $('#ev-luogo').value
+      luogo: luogoLeggi('ev')
     }));
   $('#ev-ok').addEventListener('click', async () => {
-    const luogo =
-      $('#ev-luogo').value === '__alt' ? $('#ev-alt').value.trim() : $('#ev-luogo').value;
+    const luogo = luogoLeggi('ev');
     const data = $('#ev-data').value,
       data2 = ($('#ev-data2') && $('#ev-data2').value) || data;
     if (!data) {
@@ -23962,7 +23965,7 @@ function pubblicaSerieX() {
   }
   const ha = { sab: se.b.some(p => p.tipo === 'sab'), mar: se.b.some(p => p.tipo === 'mar') },
     T = SER_TIPI(),
-    l0 = S.luoghi[0] ? S.luoghi[0].nome + ', ' + S.luoghi[0].ind : '';
+    l0 = S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '';
   const fin = o => {
     const [h, mi] = String(o || '21:00')
       .split(':')
@@ -23976,7 +23979,7 @@ function pubblicaSerieX() {
     `<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
     ${ha.sab ? blocco('sab') : ''}${ha.mar ? blocco('mar') : ''}
     <div class="fld"><label for="sp-luogo">Luogo</label><select id="sp-luogo">${luoghiOpz(l0)}<option value="__alt">Altro luogo…</option></select></div>
-    <div class="fld" id="sp-alt-w" hidden><input type="text" id="sp-alt" placeholder="Nome e indirizzo"></div>
+    <div class="fld" id="sp-alt-w" hidden><input type="text" id="sp-alt" placeholder="Nome e indirizzo"></div>${luogoCasaHtml('sp', l0)}
     <div class="sxpl">${se.b
       .map((p, j) => {
         const ex = p.board.eventoId && S.eventi.some(e => e.id === p.board.eventoId),
@@ -23993,15 +23996,10 @@ function pubblicaSerieX() {
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,
     h => {
       h.querySelector('.modal').classList.add('sxm');
-      $('#sp-luogo', h).addEventListener('change', ev => {
-        $('#sp-alt-w', h).hidden = ev.target.value !== '__alt';
-      });
+      $('#sp-luogo', h).addEventListener('change', () => luogoSceltaAgg('sp', h));
       $('#sp-ok', h).addEventListener('click', async () => {
         const b = $('#sp-ok', h),
-          luogo =
-            $('#sp-luogo', h).value === '__alt'
-              ? $('#sp-alt', h).value.trim()
-              : $('#sp-luogo', h).value;
+          luogo = luogoLeggi('sp', h);
         b.disabled = true;
         const items = se.b.map((p, j) => {
           const tp = p.tipo === 'sab' ? 'sabato' : 'martedi';
@@ -24838,9 +24836,9 @@ function evTipiL() {
 /* Predefiniti provvisori: si rivedono in una revisione minore. */
 function evStile0() {
   return {
-    sabato: { c: '11', s: '\u{1F465}' },
-    martedi: { c: '9', s: '\u{1F4E6}' },
-    compleanno: { c: '5', s: '\u{1F382}' },
+    sabato: { c: '10', s: '\u26EA' } /* v0.79.1: Eucaristia verde scuro (Basilico) con chiesa */,
+    martedi: { c: '2', s: '\u{1F3E0}' } /* Parola verde chiaro (Salvia) con casa */,
+    compleanno: { c: '11', s: '\u{1F382}' } /* compleanni rosso (Pomodoro) con torta */,
     compfiglio: { c: '6', s: '\u{1F388}' },
     altro: { c: '8', s: '\u{1F4C5}' }
   };
@@ -26941,6 +26939,7 @@ function portFino(oggi) {
 function portLuogo(t) {
   t = String(t || '').trim();
   if (!t) return '';
+  if (luogoCasaDi(t)) return t;
   const l = (S.luoghi || []).find(
     x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
   );
@@ -28484,6 +28483,84 @@ Object.assign(window.__tesseract, {
   bozzaPubblicaUI,
   rimappaBozze
 });
+/* ---- Luogo «Case dei fratelli» (v0.79.1): luogo della comunità senza indirizzo ----
+   Il luogo ha `casa: true`: niente geocodifica né pin. Nel campo luogo dell'evento si scrive il suo nome,
+   seguito da «: » e dalla casa del singolo incontro, se indicata (es. «Case dei fratelli: Casa Bianchi»).
+   Solo function: chiamate anche da moduli precedenti. */
+function luogoTesto(l) {
+  return l.nome + (l.ind && !l.casa ? ', ' + l.ind : '');
+}
+function luogoCasaDi(t) {
+  t = String(t || '');
+  return (
+    (S.luoghi || []).find(l => l.casa && l.nome && (t === l.nome || t.startsWith(l.nome + ': '))) ||
+    null
+  );
+}
+function luogoCasaTesto(t) {
+  const l = luogoCasaDi(t);
+  return l && t.length > l.nome.length ? t.slice(l.nome.length + 2) : '';
+}
+/* opzioni del menu dei luoghi: il luogo «Case» resta scelto anche con la casa scritta */
+function luoghiOpzioni(sel) {
+  const lc = luogoCasaDi(sel);
+  return (S.luoghi || [])
+    .map(l => {
+      const v = luogoTesto(l),
+        on = v === sel || l === lc;
+      return `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l.nome)}</option>`;
+    })
+    .join('');
+}
+function luogoInElenco(t) {
+  return !t || !!luogoCasaDi(t) || (S.luoghi || []).some(l => luogoTesto(l) === t);
+}
+function luogoCasaHtml(pre, val) {
+  const on = !!luogoCasaDi(val);
+  return `<div class="fld" id="${pre}-casa-w"${on ? '' : ' hidden'}><input type="text" id="${pre}-casa" placeholder="Casa dell'incontro (facoltativo, es. Casa Bianchi)" value="${esc(luogoCasaTesto(val))}"></div>`;
+}
+/* mostra il campo giusto dopo la scelta nel menu: «Altro luogo…» o la casa */
+function luogoSceltaAgg(pre, root) {
+  const v = $('#' + pre + '-luogo', root).value,
+    alt = $('#' + pre + '-alt-w', root),
+    cw = $('#' + pre + '-casa-w', root);
+  if (alt) alt.hidden = v !== '__alt';
+  if (cw) cw.hidden = !luogoCasaDi(v);
+}
+function luogoLeggi(pre, root) {
+  const v = $('#' + pre + '-luogo', root).value;
+  if (v === '__alt') return $('#' + pre + '-alt', root).value.trim();
+  const l = luogoCasaDi(v),
+    c = $('#' + pre + '-casa', root);
+  const tx = l && c ? c.value.trim().replace(/\s+/g, ' ') : '';
+  return l ? l.nome + (tx ? ': ' + tx : '') : v;
+}
+function luogoCasaAggiungi() {
+  if ((S.luoghi || []).some(l => l.casa)) {
+    toast('Il luogo «Case dei fratelli» esiste già.');
+    return null;
+  }
+  const l = {
+    id: S.luoghi.reduce((m, x) => Math.max(m, x.id), 0) + 1,
+    nome: 'Case dei fratelli',
+    ind: '',
+    lat: null,
+    lng: null,
+    casa: true
+  };
+  S.luoghi.push(l);
+  modificato("Luogo d'incontro aggiunto: Case dei fratelli");
+  return l;
+}
+if (window.__tesseract)
+  Object.assign(window.__tesseract, {
+    luogoCasaDi,
+    luogoCasaTesto,
+    luogoLeggi,
+    luogoTesto,
+    luogoCasaAggiungi,
+    daFile
+  });
 })();
 </script>
 </body>

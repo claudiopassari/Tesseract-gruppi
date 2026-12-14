@@ -4,9 +4,10 @@ function rendiLuoghi() {
   if (!b) return;
   b.innerHTML =
     S.luoghi
-      .map(
-        l =>
-          `<div class="lu${S.mapSel === 'L' + l.id ? ' sel' : ''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat == null ? ' disabled' : ''}>${ic('map', 's')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat == null ? (l.ind ? 'senza posizione: usare «Georeferenzia indirizzi»' : 'indirizzo mancante') : 'posizionato sulla mappa'}</small></div>`
+      .map(l =>
+        l.casa
+          ? `<div class="lu" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><small class="mut">Incontri nelle case: senza indirizzo e senza posizione sulla mappa; la casa si scrive nell'evento.</small></div>`
+          : `<div class="lu${S.mapSel === 'L' + l.id ? ' sel' : ''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat == null ? ' disabled' : ''}>${ic('map', 's')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat == null ? (l.ind ? 'senza posizione: usare «Georeferenzia indirizzi»' : 'indirizzo mancante') : 'posizionato sulla mappa'}</small></div>`
       )
       .join('') ||
     '<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">Nessun luogo inserito.</div>';
@@ -52,13 +53,18 @@ $('#m-luogo-add').addEventListener('click', () => {
     nome: '',
     ind: '',
     lat: null,
-    lng: null
+    lng: null,
+    casa: false
   };
   S.luoghi.push(l);
   modificato("Luogo d'incontro aggiunto");
   rendiLuoghi();
   const i = $(`#m-luoghi .lu[data-id="${l.id}"] input`);
   if (i) i.focus();
+});
+$('#m-luogo-casa').addEventListener('click', () => {
+  if (!luogoCasaAggiungi()) return;
+  rendiLuoghi();
 });
 /* ---- v0.62: georeferenziazione. Si invia solo il testo dell'indirizzo, mai i nomi. Il testo dell'indirizzo non si modifica mai:
    si scrivono solo le coordinate. Nessun filtro di area: si preferisce l'Italia, poi si cerca ovunque. ---- */

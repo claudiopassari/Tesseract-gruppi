@@ -60,7 +60,7 @@ esegui(c, async browser => {
   ok(posts.length === attesi && cal.size === attesi, 'creati tutti gli eventi: ' + posts.length);
   const e0 = posts[0].body;
   ok(e0.start.date && e0.end.date > e0.start.date && !e0.start.dateTime && e0.reminders.useDefault === false && e0.reminders.overrides.length === 0 && e0.transparency === 'transparent', 'evento per l\'intera giornata, senza promemoria, non occupato');
-  ok(/^\u{1F382} Compleanno \S+( \S+)* \S+\.?$/u.test(e0.summary) && e0.colorId === '5' && /^[^\n]+ \(\d+ anni\)\n\nEvento gestito da Tesseract: le modifiche fatte qui vengono sovrascritte al prossimo aggiornamento\.$/.test(e0.description), 'titolo, colore e descrizione in testo semplice: ' + e0.summary + ' / ' + e0.description.split('\n')[0]);
+  ok(/^\u{1F382} Compleanno \S+( \S+)* \S+\.?$/u.test(e0.summary) && e0.colorId === '11' && /^[^\n]+ \(\d+ anni\)\n\nEvento gestito da Tesseract: le modifiche fatte qui vengono sovrascritte al prossimo aggiornamento\.$/.test(e0.description), 'titolo, colore e descrizione in testo semplice: ' + e0.summary + ' / ' + e0.description.split('\n')[0]);
   ok(!/<[a-z]/i.test(e0.description), 'descrizione senza HTML');
   ok(posts.every(x => /^tesscomp\d{4}[0-9a-v]+$/.test(x.body.id) && x.body.extendedProperties.private.tess === '1'), 'identificativi fissi e proprietà nascoste');
   ok(await T(() => /allineati/.test(document.querySelector('#i-cstato').textContent)), 'stato: anni allineati dopo l\'aggiornamento');

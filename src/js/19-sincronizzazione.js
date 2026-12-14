@@ -48,7 +48,8 @@ function daFile(j) {
       nome: String(l.nome || ''),
       ind: String(l.ind || ''),
       lat: typeof l.lat === 'number' ? l.lat : null,
-      lng: typeof l.lng === 'number' ? l.lng : null
+      lng: typeof l.lng === 'number' ? l.lng : null,
+      casa: l.casa === true
     })),
     unite: normUnite(j.unite),
     respinti: normRespinti(j.respinti),

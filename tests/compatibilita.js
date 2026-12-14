@@ -170,8 +170,8 @@ esegui(c, async browser => {
     caricaDati(JSON.parse(JSON.stringify(f))); const senza = { mem: JSON.stringify(S.impost.calStile), file: JSON.stringify(datiFile().impost.calStile), c: T.tipoStile('sabato').c };
     const g = JSON.parse(JSON.stringify(f)); g.impost = Object.assign({}, g.impost, { calStile: { sabato: { c: '7', s: '\u2B50' }, martedi: { c: '42', s: 'nessuno' }, sconosciuto: { c: '1' } } });
     caricaDati(g); const w = datiFile().impost.calStile; return { senza, w: JSON.stringify(w), s: T.tipoStile('sabato'), m: T.tipoStile('martedi') }; }, FILE_V1);
-  ok(ks.senza.mem === '{}' && ks.senza.file === '{}' && ks.senza.c === '11', 'colori: file precedente senza calStile, predefiniti');
-  ok(ks.w === JSON.stringify({ sabato: { c: '7', s: '\u2B50' }, martedi: { c: null, s: 'nessuno' } }) && ks.s.c === '7' && ks.s.s === '\u2B50' && ks.m.c === '9' && ks.m.s === '', 'colori: valori letti, colore non valido e tipo sconosciuto scartati ' + ks.w);
+  ok(ks.senza.mem === '{}' && ks.senza.file === '{}' && ks.senza.c === '10', 'colori: file precedente senza calStile, predefiniti');
+  ok(ks.w === JSON.stringify({ sabato: { c: '7', s: '\u2B50' }, martedi: { c: null, s: 'nessuno' } }) && ks.s.c === '7' && ks.s.s === '\u2B50' && ks.m.c === '2' && ks.m.s === '', 'colori: valori letti, colore non valido e tipo sconosciuto scartati ' + ks.w);
 
   // v0.67.7: opzioni dei compleanni nel file dati (impost.comp); i file precedenti: pubblicazione spenta.
   const kc = await page.evaluate(f => { const T = window.__tesseract, { S, caricaDati, datiFile } = T;
