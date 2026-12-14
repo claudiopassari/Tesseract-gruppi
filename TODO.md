@@ -15,6 +15,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
 | **v0.72.5** | Marito prima della moglie nei nomi delle famiglie (bigliettini, testi del calendario, lavagna, portale); portale aggiornato anche quando cambia l'elenco dei fratelli (specifica sotto). | basso |
+| **v0.72.6** | «Nessun incontro» in una data di Eucaristia o di Parola: la data non risulta più scoperta, senza avvisi né allerta (specifica sotto). | medio |
 | **v0.72 (fatta)** | Recupero dello storico dal calendario collegato (specifica sotto). | medio |
 | **v0.71.3 (fatta)** | «Pubblica il sorteggio unico» / «Pubblica la distribuzione»; filtro «Mostra» del Calendario. | basso |
 
@@ -454,6 +455,22 @@ Richiesta dell'utente (dicembre 2026): nei bigliettini e nel calendario alcune f
 - **Eventi già pubblicati**: il testo scritto nel calendario resta com'è finché l'evento non viene aggiornato; valutare «Applica agli eventi già pubblicati…» (già presente per colori e simboli) oppure una voce nel testo del Da fare.
 - **Test**: coppia con la moglie con l'identificativo più basso (e coppia dello stesso sesso) nei testi «Nomi in linea» e «Nomi a capo», nella lavagna e nel portale.
 - **Insieme, da confermare con l'utente**: il portale si riscrive dopo ogni modifica ai fratelli (nomi, frequenza), con `portaleProgramma` da `modificato` (debounce già presente; scrive solo se l'impronta cambia). Oggi si aggiorna solo dopo la pubblicazione o l'eliminazione di un evento, e a ogni accesso a Google.
+
+## Specifica: date senza incontro (v0.72.6)
+
+Richiesta dell'utente (dicembre 2026): un modo per dire al programma che in una certa data di Eucaristia o di Parola (oggi sabato e martedì) **non c'è l'incontro** (per esempio perché c'è un altro evento sostitutivo): non si deve aspettare nulla. Oggi quella data compare nella Dashboard come mancante («senza programmazione»), genera la voce «Da fare» e l'allerta, perché non è stata programmata, sorteggiata né pubblicata. Solo in coda: da fare dopo il **«procedi»**.
+
+- **Dove oggi si decide che una data manca**: `dsStato(m,k)` e `dsAttesa(m,k)` in `43-dashboard.js` (copertura delle date d'incontro, stati `pub`, `man`, `sor`, `pro`, `no`), `dsScoperte`/`dsDaFare` (voce «Da fare» e notifiche) e il riquadro Programmazione della Dashboard.
+- **Idea**: nuovo stato «nessun incontro» (`ni`) per una data e un tipo, scelto dall'utente. Una data con `ni` non è mai «scoperta»: nessuna voce «Da fare», nessuna allerta, nessun avviso nella Dashboard; compare in modo neutro («nessun incontro», con il motivo se indicato). Una data senza incontro ma con un evento già programmato o pubblicato: prevale l'evento (nessun conflitto da segnalare, o avviso lieve).
+- **Dove si imposta** (da decidere, vedi domande): dalla Dashboard, sulla casella della data (menu «Nessun incontro in questa data»), e/o dal Calendario; si toglie dallo stesso punto. Opzione per più date insieme (un periodo, per esempio le vacanze).
+- **Formato dati**: nuovo elenco nelle impostazioni della comunità nel file dati, per esempio `impost.dash.senza` = `[{d:'AAAA-MM-GG', t:'sab'|'mar', m:'motivo facoltativo'}]` con valore predefinito vuoto (`normDash`), fusione come elenco di impostazioni, aggiornamento di `compatibilita.js` e `sincronizzazione.js`. **Modifica del formato dei dati: da confermare prima.**
+- **Domande aperte**:
+  1. Vale per una singola data o anche per «tutte le date fino a…» (periodo)?
+  2. Un tipo solo (Eucaristia o Parola) o entrambi nello stesso giorno?
+  3. Chiedere un motivo («altro evento: …») o solo la spunta?
+  4. Le date passate possono essere segnate (per far quadrare la copertura)?
+  5. Il ritmo della Parola (martedì alterni) e le serie devono saltare quelle date quando si programma?
+- **Test**: data segnata → nessuna voce «Da fare» né allerta, Dashboard con stato neutro; data tolta → torna scoperta; evento già pubblicato in una data segnata; serie; compatibilità del file dati.
 
 ## Rimandato
 
