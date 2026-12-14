@@ -50,7 +50,7 @@ document.addEventListener('keydown',e=>{
 $('#btn-file').addEventListener('click',e=>{e.stopPropagation();const m=$('#menu-file');m.hidden=!m.hidden});
 $('#btn-salva').addEventListener('click',()=>salva('sov'));
 $('#menu-file').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;$('#menu-file').hidden=true;const c=b.dataset.fc;
-  if(c==='sov')salva('sov');else if(c==='bk')backupManuale();
+  if(c==='sov')salva('sov');else if(c==='bk')backupManuale();else if(c==='diag')apriDiagnostica();
   else if(c==='drive'){if(G.stato!=='google')toast('Accedere con Google per aprire i file da Drive.');else apriDaDrive()}
   else if(c==='recupera'){if(G.stato!=='google')toast('Accedere con Google per recuperare i backup da Drive.');else apriRecupero()}
   else if(c==='loc')$('#file-in').click();

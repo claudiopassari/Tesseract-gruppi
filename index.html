@@ -1995,6 +1995,7 @@ button.ds-li{cursor:pointer}
           <button data-fc="copia" type="button">Salva con nome sul dispositivo… <kbd>Ctrl + Maiusc + S</kbd></button>
           <hr>
           <button data-fc="log" type="button">Registro modifiche</button>
+          <button data-fc="diag" type="button">Copia il rapporto per la segnalazione…</button>
         </div>
       </div>
     </div>
@@ -2316,6 +2317,86 @@ button.ds-li{cursor:pointer}
 
 <script>
 (()=>{'use strict';
+/* ---- Registro diagnostico (v0.72.7) ----
+   Diario tecnico sul dispositivo (localStorage `tesseract.diag`, ultime DG_MAX voci, anche dopo il ricaricamento), separato dal
+   «Registro modifiche» del file dati. Serve alle segnalazioni: «Copia il rapporto» mette negli appunti versione, dispositivo, stato
+   del file e del salvataggio e le ultime voci. Mai dati personali: niente nomi, email, telefoni, indirizzi, testi degli eventi, token
+   o chiavi; identificativi lunghi ridotti alle ultime 4 lettere (`dgPulisci`).
+   Primo modulo: le funzioni dichiarate negli altri moduli sono già visibili (sollevamento) e qui vengono avvolte prima che qualsiasi
+   codice le usi, così anche l'accesso all'avvio è registrato. Solo `function` e `var`: nessuna costante degli altri moduli al caricamento. */
+var DG_MAX=500,DG_RAPP=150,DG_L=null,DG_T=0,DG_SES=Math.random().toString(36).slice(2,6),DG_IND='';
+function dgLeggi(){if(DG_L)return DG_L;try{const v=JSON.parse(localStorage.getItem('tesseract.diag')||'[]');DG_L=Array.isArray(v)?v.filter(x=>x&&typeof x.t==='number').slice(-DG_MAX):[]}catch(e){DG_L=[]}return DG_L}
+function dgScrivi(){DG_T=0;try{localStorage.setItem('tesseract.diag',JSON.stringify(dgLeggi()))}catch(e){try{DG_L=dgLeggi().slice(-Math.floor(DG_MAX/2));localStorage.setItem('tesseract.diag',JSON.stringify(DG_L))}catch(x){}}}
+/* Toglie ciò che potrebbe identificare persone o dare accesso: email, chiavi e identificativi lunghi, numeri di telefono. */
+function dgPulisci(s){return String(s==null?'':s).replace(/[^\s@]+@[^\s@]+/g,'[email]').replace(/\+?\d[\d\s]{7,}\d/g,'[numero]')
+  .replace(/[A-Za-z0-9_-]{16,}/g,m=>'…'+m.slice(-4)).replace(/\s+/g,' ').trim().slice(0,300)}
+/* Livelli: i (informazione), a (avviso), e (errore). Area: avvio, google, drive, calendario, salvataggio, file, importazione, pagina, … */
+function dg(a,l,m){const L=dgLeggi();L.push({t:Date.now(),s:DG_SES,l:l||'i',a:String(a||''),m:dgPulisci(m)});if(L.length>DG_MAX)L.splice(0,L.length-DG_MAX);
+  if(!DG_T)DG_T=setTimeout(dgScrivi,800)}
+function dgSvuota(){DG_L=[];dgScrivi()}
+function dgId(id){id=String(id||'');return id?(id.length>4?'…'+id.slice(-4):id):'nessuno'}
+/* Indirizzo di una richiesta a Google senza identificativi né valori dei parametri (solo i nomi, più `uploadType` e `alt`). */
+function dgUrl(u){try{const x=new URL(u),h=/upload/.test(x.pathname)?'drive-upload':/drive/.test(x.pathname)?'drive':/calendar/.test(x.pathname)?'calendario':x.hostname.split('.')[0];
+    const p=x.pathname.replace(/^\/(upload\/)?(drive\/v3|calendar\/v3)\/?/,'').split('/').map(s=>s.length>=12?'…'+s.slice(-4):s).join('/');
+    const q=[...x.searchParams.keys()].filter((k,i,a)=>a.indexOf(k)===i).map(k=>k==='uploadType'||k==='alt'?k+'='+x.searchParams.get(k):k).join('&');
+    return h+' '+p+(q?'?'+q:'')}catch(e){return 'richiesta'}}
+function dgSi(v){return v?'sì':'no'}
+function dgStato(){try{return `stato ${G.stato}${G.fitt?' (dimostrativi)':''} · file ${G.fileName||'nessuno'} ${dgId(G.fileId)} · origine ${G.origine||'—'} · sporco ${dgSi(G.sporco)} · pausa ${dgSi(G.pausa)} · errore ${dgSi(G.errSalva)} · tentativi ${G.tentativi||0} · in corso ${dgSi(G.incorso)}`}catch(e){return 'stato non disponibile'}}
+function dgIndTesto(){try{return G.incorso?'Salvataggio…':G.sporco?(G.errSalva?'Non salvato':G.pausa?'Sospeso':'Da salvare'):'Salvato'}catch(e){return ''}}
+function dgFmt(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}/${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,'0')}`}
+function dgRapporto(n){const L=dgLeggi().slice(-(n||DG_RAPP)),z=v=>String(v).padStart(2,'0'),d=new Date();let r=[];
+  try{r.push(`Tesseract · rapporto diagnostico · v${SW_VER} (${SW_DATA}) · ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`)}catch(e){r.push('Tesseract · rapporto diagnostico')}
+  r.push(`Dispositivo: ${dgPulisci(navigator.userAgent).slice(0,180)} · schermo ${innerWidth}×${innerHeight} @${devicePixelRatio||1} · in linea ${dgSi(navigator.onLine)} · lingua ${navigator.language||''}`);
+  r.push('Google e file: '+dgStato()+' · indicatore «'+dgIndTesto()+'»');
+  try{r.push(`Dati: ${S.persone.length} fratelli · ${S.eventi.length} eventi in memoria · ${(S.storico||[]).length} voci di storico · serie ${S.serie?S.serie.fase||'sì':'no'} · sessione ${DG_SES}`)}catch(e){}
+  r.push(`Ultime ${L.length} voci (dalla più vecchia; livello i = informazione, a = avviso, e = errore):`);
+  let ses='';L.forEach(x=>{if(x.s!==ses){ses=x.s;r.push(`— sessione ${ses}`)}r.push(`${dgFmt(x.t)} ${x.l} ${x.a}: ${x.m}`)});
+  return r.join('\n')}
+function apriDiagnostica(){const t=dgRapporto();
+  modale(`<h2>Rapporto per la segnalazione</h2><div class="mut" style="font-size:.82rem;line-height:1.5;margin-bottom:.6rem">Diario tecnico di questo dispositivo (ultime ${DG_MAX} voci): versione, stato del file e del salvataggio, richieste a Google con esito, errori. Non contiene nomi, email, telefoni, indirizzi né chiavi. Copialo e incollalo nella segnalazione.</div>
+    <textarea id="dg-t" readonly rows="14" style="width:100%;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto" aria-label="Rapporto diagnostico">${esc(t)}</textarea>
+    <div class="row" style="justify-content:space-between;margin-top:.8rem"><button class="btn" id="dg-sv" type="button" title="Cancella il diario di questo dispositivo">Svuota</button><span style="flex:1"></span><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="dg-sc" type="button">Scarica .txt</button><button class="btn pri" id="dg-cp" type="button">Copia il rapporto</button></div>`,h=>{
+    $('#dg-cp',h).addEventListener('click',async()=>{const ta=$('#dg-t',h);try{await navigator.clipboard.writeText(ta.value);toast('Rapporto copiato: incollalo nella segnalazione.')}catch(e){ta.focus();ta.select();try{document.execCommand('copy');toast('Rapporto copiato: incollalo nella segnalazione.')}catch(x){toast('Copia non riuscita: seleziona il testo e copialo a mano.')}}});
+    $('#dg-sc',h).addEventListener('click',()=>scarica('tesseract-rapporto.txt',$('#dg-t',h).value,'text/plain;charset=utf-8'));
+    $('#dg-sv',h).addEventListener('click',()=>{dgSvuota();dg('pagina','i','diario svuotato');$('#dg-t',h).value=dgRapporto()})})}
+/* ---- Agganci: le funzioni degli altri moduli vengono avvolte (stesso nome, stesso comportamento) ---- */
+function dgAvvolgi(nome,f,prima,dopo){return function(...a){let ctx;try{ctx=prima?prima(...a):undefined}catch(e){}
+  let r;try{r=f.apply(this,a)}catch(e){dg(nome,'e','eccezione: '+(e&&e.message||e));throw e}
+  if(r&&typeof r.then==='function')return r.then(v=>{try{if(dopo)dopo(v,ctx,...a)}catch(e){}return v},e=>{dg(nome,'e','errore: '+(e&&e.sess?'sessione scaduta':(e&&e.message||e)));throw e});
+  try{if(dopo)dopo(r,ctx,...a)}catch(e){}return r}}
+api=(f=>async function(url,opt){const t0=Date.now(),d=dgUrl(url),m=(opt&&opt.method)||'GET';
+  try{const r=await f(url,opt);dg('google','i',`${m} ${d} → ok · ${Date.now()-t0} ms`);return r}
+  catch(e){dg('google',e&&e.sess?'a':'e',`${m} ${d} → ${e&&e.sess?'sessione scaduta':(e&&e.status?e.status+' ':'')+(e&&e.message||e)} · ${Date.now()-t0} ms`);throw e}})(api);
+salva=dgAvvolgi('salvataggio',salva,modo=>{const c={m:modo,id:G.fileId,mod:G.fileMod,err:G.errSalva,p:G.pausa,sp:G.sporco};if(modo!=='auto')dg('salvataggio','i',`richiesto «${modo}» · ${dgStato()}`);return c},
+  (v,c)=>{if(!c)return;const cambio=c.id!==G.fileId||c.mod!==G.fileMod||c.err!==G.errSalva||c.p!==G.pausa;if(c.m==='auto'&&!cambio)return;
+    dg('salvataggio',G.errSalva?'e':G.pausa?'a':'i',`«${c.m}» → ${G.errSalva?'non riuscito':G.pausa?'sospeso':c.mod!==G.fileMod||c.id!==G.fileId?'scritto':'nessuna scrittura'} · ${dgStato()}`)});
+avviaGoogle=dgAvvolgi('avvio',avviaGoogle,()=>dg('avvio','i','accesso a Google: ricerca del file dati'),()=>dg('avvio','i',`accesso completato · ${dgStato()} · ${S.persone.length} fratelli`));
+caricaDaDrive=dgAvvolgi('file',caricaDaDrive,f=>dg('file','i',`apertura da Drive di «${f&&f.name}» ${dgId(f&&f.id)}`),()=>dg('file','i',`aperto · ${S.persone.length} fratelli · ${dgStato()}`));
+apriLocale=dgAvvolgi('file',apriLocale,f=>dg('file','i',`apertura dal dispositivo di «${f&&f.name}» (${f&&f.size||0} byte) · ${dgStato()}`),()=>dg('file','i',`dopo l'apertura dal dispositivo · ${S.persone.length} fratelli · ${dgStato()}`));
+applicaImport=dgAvvolgi('importazione',applicaImport,(n,modo,cols)=>dg('importazione','i',`CSV/Excel «${modo}»: ${(n||[]).length} righe, ${cols?cols.size:0} colonne riconosciute · prima ${S.persone.length} fratelli · ${dgStato()}`),()=>dg('importazione','i',`applicata · ${S.persone.length} fratelli · ${dgStato()}`));
+riconciliaFile=dgAvvolgi('file',riconciliaFile,l=>dg('file','a',`più file dati nella cartella (${(l||[]).length}): scelta richiesta`),f=>dg('file','i',`scelto ${f&&f.name||'nessuno'} ${dgId(f&&f.id)}`));
+adottaFileComparso=dgAvvolgi('file',adottaFileComparso,l=>dg('file','a',`file dati comparso su Drive (${(l||[]).length}) mentre non era agganciato: salvataggio sospeso`),()=>dg('file','i','dopo il file comparso · '+dgStato()));
+backupCrea=dgAvvolgi('backup',backupCrea,s=>({s}),(n,c)=>dg('backup','i',`creato (${c&&c.s})`));
+ripristinaBackup=dgAvvolgi('backup',ripristinaBackup,()=>dg('backup','i','ripristino da backup richiesto'),()=>dg('backup','i','dopo il ripristino · '+dgStato()));
+caricaDemo=dgAvvolgi('file',caricaDemo,()=>{},r=>{if(r)dg('file','i',`dati dimostrativi caricati (${S.persone.length} fratelli)`)});
+salvaLocale=dgAvvolgi('file',salvaLocale,()=>dg('file','i','scaricamento del file sul dispositivo'));
+scaricaCopia=dgAvvolgi('file',scaricaCopia,()=>dg('file','i','«Salva con nome sul dispositivo»'));
+integraRemoto=dgAvvolgi('salvataggio',integraRemoto,()=>dg('salvataggio','a','il file su Drive è cambiato da un altro dispositivo: fusione'),r=>dg('salvataggio','i','fusione: '+(r?'dati integrati':'nessun cambiamento')));
+accedi=dgAvvolgi('google',accedi,()=>dg('google','i','accesso richiesto'),()=>dg('google','i','dopo l\'accesso · '+dgStato()));
+esci=dgAvvolgi('google',esci,()=>dg('google','i','uscita richiesta · '+dgStato()));
+apriDaDrive=dgAvvolgi('file',apriDaDrive,()=>dg('file','i','«Apri da Drive» · '+dgStato()));
+migraDrive=dgAvvolgi('file',migraDrive,()=>{},r=>{if(r)dg('file','a','cartelle di Drive migrate alla struttura nuova')});
+richiediToken=dgAvvolgi('google',richiediToken,s=>({s:!!s}),(v,c)=>dg('google','i',`token ${c&&c.s?'rinnovato in silenzio':'ottenuto'}`));
+caricaStorico=dgAvvolgi('calendario',caricaStorico,()=>{},()=>dg('calendario','i',`eventi letti dal calendario · ${S.eventi.length} in memoria`));
+errore=(f=>function(e){dg('pagina',e&&e.sess?'a':'e','messaggio di errore: '+(e&&e.sess?'sessione Google scaduta':(e&&e.message||e)));return f(e)})(errore);
+avviso=(f=>function(id,o){try{const p=AVV.get(id);if(o&&(!p||p.liv!==o.liv))dg('avviso',o.liv==='err'?'e':o.liv==='avv'?'a':'i',`«${id}» (${o.liv||'info'})`);else if(!o&&p)dg('avviso','i',`«${id}» tolto`)}catch(e){}return f(id,o)})(avviso);
+aggiornaIndicatore=(f=>function(){const r=f();const t=dgIndTesto();if(t!==DG_IND){if(DG_IND||t!=='Salvato')dg('indicatore',t==='Non salvato'?'e':t==='Sospeso'?'a':'i',`${DG_IND||'—'} → ${t}`);DG_IND=t}return r})(aggiornaIndicatore);
+window.addEventListener('error',e=>dg('pagina','e',`errore: ${e.message||e} (${String(e.filename||'').split('/').pop()}:${e.lineno||0}:${e.colno||0})`));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;dg('pagina','e','promessa rifiutata: '+(r&&r.sess?'sessione scaduta':(r&&r.message||r)))});
+window.addEventListener('online',()=>dg('rete','i','in linea'));window.addEventListener('offline',()=>dg('rete','a','fuori linea'));
+document.addEventListener('visibilitychange',()=>{dg('pagina','i',document.hidden?'pagina nascosta':'pagina di nuovo visibile');if(document.hidden)dgScrivi()});
+window.addEventListener('pagehide',dgScrivi);
+dg('avvio','i','pagina aperta · '+(typeof location!=='undefined'?location.protocol+'//'+location.host+location.pathname:'')+(location.search?' (con parametri)':''));
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TEX=true;const LS={g(k,d){try{const v=localStorage.getItem('tesseract.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('tesseract.'+k,JSON.stringify(v))}catch(e){}}};
@@ -2564,7 +2645,7 @@ function sincronizzaCoppie(){let n=0;famiglie().forEach(f=>{if(f.ps.length<2)ret
   RUOLI_COPPIA.forEach(k=>{const v=f.ps.some(p=>p.ruoli[k]);f.ps.forEach(p=>{if(!!p.ruoli[k]!==v){p.ruoli[k]=v;n++}})})});return n}
 function unicitaRuoli(){let n=0;['resp','vice'].forEach(k=>{S.persone.filter(p=>p.ruoli[k]).slice(1).forEach(p=>{p.ruoli[k]=false;n++})});return n}
 const contenuto=()=>JSON.stringify({p:S.persone,l:S.luoghi,u:S.unite,x:S.respinti,s:S.storico,o:S.impost.orari,m:S.impost.mesi,g:S.impost.regCiclo,c:S.impost.comunita,n:S.impost.inc,f:S.impost.descFmt,k:S.impost.calStile||{},b:normComp(S.impost.comp),d:normDash(S.impost.dash),r:S.registro.filter(x=>x.tipo!=='file'),z:serieFile()});
-const SW_VER='0.72.4',SW_DATA='13/12/2026';
+const SW_VER='0.72.7',SW_DATA='14/12/2026';
 const datiFile=()=>(G.migraPend=false,{versione:4,sw:SW_VER,comunita:S.impost.comunita,aggiornato:new Date().toISOString(),persone:S.persone,luoghi:S.luoghi,unite:S.unite,respinti:S.respinti,storico:S.storico,impost:{orari:S.impost.orari,mesi:S.impost.mesi,regCiclo:S.impost.regCiclo,inc:S.impost.inc,descFmt:S.impost.descFmt,calStile:S.impost.calStile||{},comp:normComp(S.impost.comp),dash:normDash(S.impost.dash)},registro:S.registro.slice(-500),serie:serieFile()});
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
 function normUnite(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(r=>{if(r&&Number.isFinite(+r.da)&&Number.isFinite(+r.a)&&+r.da!==+r.a)m.set(+r.da,{da:+r.da,a:+r.a})});return [...m.values()]}
@@ -5278,13 +5359,13 @@ function rendiFileImp(){
   b.innerHTML=`<h2>File e salvataggi</h2>
     <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Etichetta salvata nel file dati e quindi comune a tutti i dispositivi. Non influisce sul nome né sulla ricerca del file dati, che è unico: <code>${esc(nomeFile())}</code></div></div>
     ${statoFile()}
-    <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button></div>
+    <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg?'':' disabled'}>Crea backup ora</button><button class="btn" data-fa="diag" type="button" title="Diario tecnico per segnalare un problema: senza nomi né dati personali">Rapporto per la segnalazione…</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg?'':' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg?'':' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg?' disabled':''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg?' disabled':''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg?'Non disponibili con l\'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall\'account per usarli.':'Elenco fittizio per provare l\'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario.'}</div>
     <h3>Cartelle su Drive</h3>${riga('dati','File dati',DEF_CART.dati)}${riga('backup','Backup (mensili, manuali, di sicurezza)',DEF_CART.backup)}${riga('export','Esportazioni del calendario',DEF_CART.export)}${riga('portale','Portale dei fratelli',DEF_CART.portale)}
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg?'':' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`}
 $('#i-file').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='demo20')caricaDemo(false,20);else if(a==='bk')backupManuale();else salva('sov');return}
+  if(b.dataset.fa){const a=b.dataset.fa;if(a==='drive')apriDaDrive();else if(a==='recupera')apriRecupero();else if(a==='loc')$('#file-in').click();else if(a==='copia')scaricaCopia();else if(a==='demo')caricaDemo();else if(a==='demo20')caricaDemo(false,20);else if(a==='bk')backupManuale();else if(a==='diag')apriDiagnostica();else salva('sov');return}
   const k=b.dataset.pc||b.dataset.pd;if(!k)return;
   try{
     if(b.dataset.pd){S.impost.drive[k]=null;salvaImp(false);rendiFileImp();return}
@@ -5524,7 +5605,7 @@ document.addEventListener('keydown',e=>{
 $('#btn-file').addEventListener('click',e=>{e.stopPropagation();const m=$('#menu-file');m.hidden=!m.hidden});
 $('#btn-salva').addEventListener('click',()=>salva('sov'));
 $('#menu-file').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;$('#menu-file').hidden=true;const c=b.dataset.fc;
-  if(c==='sov')salva('sov');else if(c==='bk')backupManuale();
+  if(c==='sov')salva('sov');else if(c==='bk')backupManuale();else if(c==='diag')apriDiagnostica();
   else if(c==='drive'){if(G.stato!=='google')toast('Accedere con Google per aprire i file da Drive.');else apriDaDrive()}
   else if(c==='recupera'){if(G.stato!=='google')toast('Accedere con Google per recuperare i backup da Drive.');else apriRecupero()}
   else if(c==='loc')$('#file-in').click();
@@ -5845,7 +5926,7 @@ aggInc();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bx.classList.contains('mfull'))set(false)});
   window.addEventListener('resize',()=>{if(window.innerWidth>1000&&bx.classList.contains('mfull'))set(false)});
   bx.appendChild(b);set(false)})();
-window.__tesseract={uk,hk,attiva,pesoGiri,pesoParam,coprepPesi,PESO_BETA,criteri,ruoliFam,ruoliSel,haFam,GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,separaNome,apriSeparaNomi,nomiDaSeparare,recParse,recRisolvi,recIX,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
+window.__tesseract={dg,dgRapporto,dgPulisci,dgLeggi,dgScrivi,dgSvuota,apriDiagnostica,DG_MAX,uk,hk,attiva,pesoGiri,pesoParam,coprepPesi,PESO_BETA,criteri,ruoliFam,ruoliSel,haFam,GQ,geoScan,geoParti,geocodifica,geoRiprendi,geocodificaMancanti,acConCivico,acScegli,acMostra,normNum,dialogoModulo,istruzioniModulo,scaricaModulo,promemoriaCopia,apriRaccoltaDati,modificato,sincronizza,integraRemoto,mergeVal,unisciLista,backupMensile,apriEvento,raccScadenzaDlg,controlloVuote,normP,riindicizza,pdx,parseFigli,dlgPersona,apriRecupero,riconciliaFile,backupLista,ripristinaBackup,proponiBackup,adottaFileComparso,cercaSez,cercaMog,DEF_CART,migraDrive,cartella,importaModuli,leggiModulo,applicaVoce,MODULO_HTML:()=>MODULO_HTML,avviaGoogle,caricaDaDrive,fileDati,backupMensile,backupSicurezza,backupManuale,apriLocale,pianificaAuto,testoStruttura,analizzaTesto,separaNome,apriSeparaNomi,nomiDaSeparare,recParse,recRisolvi,recIX,estraiRisposta,testoRichiesta,impColl,caricaDemo,init,caricaDati,costruisciUnita,testoStruttura,strutturaDaBoard,etaP,aHtml,daHtml,genSab,genMar,integrita,simula,verifica,riepilogo,motivoNo,statoCiclo,parSab,parMar,info,S,G,sorteggia,mostra,Mappa,indiceCas,csvLeggi,csvLeggiRighe,xlsxElenco,xlsxRighe,csvEsporta,valoriElenco,ruoliDa,livDa,applicaImport,salva,contenuto,famiglie,annullaDati,ripetiDati,filt,vista,apriRegistro,applicaAspetto,fontDisp,fattoreFont,leggiICS,costruisciICS,apriCiclo,discCiclo,aggRiep,aggInc,normInc,sessoOk,coppieStessoSesso,LIV,normEmail,emailOk,testoContatto,completezza,complOpz,apriCompletezza,complTesto,aggiornaCompl,impostaSesso,notaBackup,bkDaLista,statoFile,GLOSSARIO,rendiFileImp,colDa};
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
    dal codice, diventano data-tip appena compaiono (MutationObserver), così il browser

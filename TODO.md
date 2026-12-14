@@ -14,7 +14,6 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
-| **v0.72.7 (da fare per prima)** | Registro diagnostico: rapporto copiabile con un tocco per le segnalazioni di errori (specifica sotto). | basso-medio |
 | **v0.74** | Revisione del sistema di salvataggio: un solo file per account col nome della comunità, verifica dell'aggancio, salvataggio automatico con interruttore, sospensione e avviso rosso dopo l'importazione di un CSV, comando «Usa questi dati e sovrascrivi»; Impostazioni di file e salvataggi più semplici (specifica e domande sotto). | alto |
 | **v0.73** | Contatori d'uso del programma: come, quando e quanto viene usato (specifica e domande sotto). | medio-alto |
 | **v0.72.5** | Marito prima della moglie nei nomi delle famiglie (bigliettini, testi del calendario, lavagna, portale); portale aggiornato anche quando cambia l'elenco dei fratelli (specifica sotto). | basso |
@@ -521,7 +520,7 @@ Richiesta dell'utente (dicembre 2026): con l'accesso a Google, caricando un CSV 
 5. Gli altri file nella cartella (duplicati, copie) si spostano in `Backup` con conferma?
 6. Il file locale (senza Google) resta com'è (si scarica con «Salva con nome»)?
 
-## Specifica: registro diagnostico (v0.72.7)
+## Specifica: registro diagnostico (v0.72.7, fatta)
 
 Richiesta dell'utente (dicembre 2026): un sistema efficiente e duraturo di log e registrazione degli eventi, così che a ogni bug l'utente **copia e incolla il testo** nella conversazione. Da fare **per primo**, perché serve a diagnosticare i problemi di salvataggio (v0.74). Solo in coda: dopo il **«procedi»**.
 
@@ -656,5 +655,7 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.72.2** (richiesta dell'utente: i secondi nomi vanno salvati ma mai mostrati): campo `nome2` (`normP`, predefinito vuoto; `separaNome` in `03-stato.js`); scheda «Altri nomi»; ricerca dell'Elenco; CSV/Excel colonna «Altri nomi» e `chiaveP2` nell'importazione; unione dei contatti (`UN_CAMPI`); recupero dello storico (`recIX`); «Separa i secondi nomi…» (`apriSeparaNomi` in `34-unione.js`); `tools/tally-csv.js` separa il nome; il modulo di raccolta resta invariato. Test: `tests/nomi.js`, `compatibilita.js`, `sincronizzazione.js`, `tally.js`.
 
 **v0.72.3** (richiesta dell'utente: la chiave API del portale non nel codice, distribuita tramite un file su Drive): `portChiaveCarica`/`portChiaveScrivi` in `44-portale.js`, chiamata dopo l'accesso (`20-file-backup.js`); file privato `TesserACT_ChiavePortale.json` in `Tesseract/Portale`; nessuna modifica al formato dati né eccezione a `CLAUDE.md`. Resta da provare con Drive vero. Limite noto: l'identificativo del file del portale e la chiave di cifratura (`S.impost.portale`) restano sul dispositivo; un secondo dispositivo creerebbe un nuovo portale (da valutare).  Test: `tests/chiaveportale.js`.
+
+**v0.72.7**: registro diagnostico sul dispositivo (`src/js/00-diagnostica.js`, primo modulo: avvolge `api`, `salva`, apertura, importazione, backup, fusione, accesso, avvisi, indicatore ed errori), rapporto «Copia il rapporto per la segnalazione…» nel menu file e nelle Impostazioni, nessun dato personale; test `tests/diagnostica.js`. Risposte alle domande aperte: il Registro modifiche non entra nel rapporto (contiene nomi); 150 voci; nessun livello «dettagliato».
 
 **v0.72.4** (richiesta dell'utente: portale gestito da più dispositivi): il file privato porta anche `portale` (`fid`, `k`, `pin`, `url`); `portChiaveCarica` adotta (Drive prevale), scrive ciò che manca; `portaleCrea` adotta se esiste; `portCfgSalva` dopo crea, file ricreato, elimina, codice, indirizzo. Nessun cambio al formato dati. Test: `tests/chiaveportale.js`. Da provare con Drive vero da due dispositivi.
