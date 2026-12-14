@@ -14,11 +14,11 @@ esegui(c, async browser => {
   const st0 = await ev(() => document.getElementById('i-stato').textContent);
   c.ok(/File dati/.test(st0) && /Dati dimostrativi/.test(st0) && /Cartella/.test(st0) && /Ultimo salvataggio/.test(st0), 'riepilogo: file, cartella, ultimo salvataggio');
   c.ok(/Ultima copia sul dispositivo\s*nessuno/.test(st0), 'riepilogo: nessuna copia sul dispositivo');
-  c.ok(!/Ultimo backup automatico/.test(st0), 'senza Google e senza backup: righe dei backup su Drive assenti');
+  c.ok(!/Ultimo backup mensile/.test(st0), 'senza Google e senza backup: righe dei backup su Drive assenti');
   await ev(() => window.__tesseract.notaBackup('manuale', 'TesserACT_Backup_2026-12-01_101500_manuale.json', new Date(2026, 11, 1, 10, 15).getTime()));
   const st1 = await ev(() => document.getElementById('i-stato').textContent);
   c.ok(/Ultimo backup manuale\s*01\/12\/2026 alle 10:15TesserACT_Backup_2026-12-01_101500_manuale\.json/.test(st1), 'backup manuale: data e nome del file');
-  c.ok(/Ultimo backup automatico\s*nessuno/.test(st1), 'backup automatico: nessuno');
+  c.ok(/Ultimo backup mensile\s*nessuno/.test(st1), 'backup mensile: nessuno');
   // Dall'elenco dei backup su Drive: il più recente per tipo, senza tornare indietro.
   const u = await ev(() => window.__tesseract.bkDaLista([
     { name: 'TesserACT_Backup_2026-10-01_090000_automatico.json' },
@@ -27,7 +27,7 @@ esegui(c, async browser => {
     { name: 'TesserACT_Backup_2026-11-20_120000_manuale.json' },
     { name: 'TesserACT_Backup_2026-11-21_120000_sicurezza.json' },
     { name: 'altro.json' }]));
-  c.ok(u.automatico.n === 'TesserACT_Backup_2026-11-01_090000_automatico.json', 'elenco Drive: ultimo automatico');
+  c.ok(u.mensile.n === 'TesserACT_Backup_2026-11-01_090000_automatico.json', 'elenco Drive: ultimo mensile (nomi precedenti «automatico»)');
   c.ok(u.manuale.n === 'TesserACT_Backup_2026-12-01_101500_manuale.json', 'elenco Drive: il manuale più recente già noto resta');
   c.ok(u.sicurezza && /sicurezza/.test(u.sicurezza.n), 'elenco Drive: ultimo di sicurezza');
   c.ok(await ev(() => /Ultimo backup di sicurezza/.test(document.getElementById('i-stato').textContent)), 'riepilogo aggiornato con il backup di sicurezza');

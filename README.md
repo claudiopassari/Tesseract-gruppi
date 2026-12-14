@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.74.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.74.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.74.2
+
+Backup a rotazione e «File e salvataggi» spiegato.
+- Al primo accesso del giorno (e ogni 6 ore) si crea, se manca, un backup **giornaliero**, uno **settimanale** (da lunedì) e uno **mensile**. Si tengono gli ultimi 7 giornalieri, 8 settimanali, 12 mensili e 10 di sicurezza; i più vecchi vanno nel cestino di Drive (altri 30 giorni di margine). I backup manuali e i file duplicati non vengono mai eliminati.
+- Nomi leggibili e ordinabili nella cartella `Tesseract/Backup`: «Comunità · giornaliero · 2026-12-14.json», «Comunità · sicurezza · 2026-12-14 10.32.05.json». I backup con i nomi precedenti sono riconosciuti («automatico» conta come mensile).
+- «File e salvataggi»: file, cartella, aggancio, ultimo salvataggio, ultimo backup per tipo, ultima copia sul dispositivo con il prossimo promemoria (ogni 30 giorni); testo che spiega file della comunità, indicatore, bozza e backup; cartelle fisse elencate.
+- Comandi rinominati nel menu file e nelle Impostazioni: «Ricarica da Drive», «Apri un backup…», «Scarica una copia…».
 
 ## Novità della v0.74.1
 

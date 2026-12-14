@@ -318,9 +318,7 @@ caricaDemo = dgAvvolgi(
 salvaLocale = dgAvvolgi('file', salvaLocale, () =>
   dg('file', 'i', 'scaricamento del file sul dispositivo')
 );
-scaricaCopia = dgAvvolgi('file', scaricaCopia, () =>
-  dg('file', 'i', '«Salva con nome sul dispositivo»')
-);
+scaricaCopia = dgAvvolgi('file', scaricaCopia, () => dg('file', 'i', '«Scarica una copia»'));
 integraRemoto = dgAvvolgi(
   'salvataggio',
   integraRemoto,
@@ -335,7 +333,7 @@ accedi = dgAvvolgi(
 );
 esci = dgAvvolgi('google', esci, () => dg('google', 'i', 'uscita richiesta · ' + dgStato()));
 apriDaDrive = dgAvvolgi('file', apriDaDrive, () =>
-  dg('file', 'i', '«Apri da Drive» · ' + dgStato())
+  dg('file', 'i', '«Ricarica da Drive» · ' + dgStato())
 );
 migraDrive = dgAvvolgi(
   'file',

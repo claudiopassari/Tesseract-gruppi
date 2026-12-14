@@ -13,21 +13,46 @@ const kbTxt = n =>
       : `${(+n / 1024).toFixed(1).replace('.', ',')} kB`;
 const nPers = n =>
   n == null ? 'fratelli non leggibili' : `${n} ${n === 1 ? 'fratello' : 'fratelli'}`;
-const tipoBk = n =>
-  /_sicurezza\.json$/.test(n || '')
-    ? 'automatico di sicurezza'
-    : /_manuale\.json$/.test(n || '')
-      ? 'manuale'
-      : /_duplicato\.json$/.test(n || '')
-        ? 'file dati duplicato'
-        : RE_BKM.test(n || '')
-          ? 'automatico mensile'
-          : 'backup';
+/* v0.74.2: tipo di un backup dal nome, nuovo («<Comunità> · giornaliero · 2026-12-14.json») o precedente
+   («TesserACT_Backup_2026-12-14_101500_manuale.json»; «automatico» e «mensile» valgono mensile). */
+const RE_BKN =
+  /^(.+) · (giornaliero|settimanale|mensile|sicurezza|manuale|duplicato) · (\d{4})-(\d\d)-(\d\d)(?: (\d\d)\.(\d\d)\.(\d\d))?\.json$/;
+function bkTipo(n) {
+  n = n || '';
+  const m = RE_BKN.exec(n);
+  if (m) return m[2];
+  if (/_sicurezza\.json$/.test(n)) return 'sicurezza';
+  if (/_manuale\.json$/.test(n)) return 'manuale';
+  if (/_duplicato\.json$/.test(n)) return 'duplicato';
+  if (RE_BKM.test(n)) return 'mensile';
+  return null;
+}
+const BK_NOMI = {
+  giornaliero: 'giornaliero',
+  settimanale: 'settimanale',
+  mensile: 'mensile',
+  sicurezza: 'di sicurezza',
+  manuale: 'manuale',
+  duplicato: 'file dati duplicato'
+};
+const tipoBk = n => BK_NOMI[bkTipo(n)] || 'backup';
+/* Nome leggibile e ordinabile; ora solo per i tipi che possono ripetersi nello stesso giorno. */
+const comBk = c =>
+  String(c || S.impost.comunita || '')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-') || 'Comunità';
+function nomeBackup(tipo, d, com) {
+  d = d || new Date();
+  const ora = ['sicurezza', 'manuale', 'duplicato'].includes(tipo)
+    ? ` ${z2(d.getHours())}.${z2(d.getMinutes())}.${z2(d.getSeconds())}`
+    : '';
+  return `${comBk(com)} · ${tipo} · ${ymd(d)}${ora}.json`;
+}
 async function spostaInBackup(f) {
   const bk = await cartella('backup'),
     base = await cartella('dati'),
     d = new Date(f.modifiedTime || Date.now());
-  const nome = `TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_duplicato.json`;
+  const nome = nomeBackup('duplicato', d);
   await api(`${DRV}/${f.id}?addParents=${enc(bk)}&removeParents=${enc(base)}&fields=id`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
@@ -78,24 +103,24 @@ async function riconciliaFile(lista) {
   });
 }
 /* v0.59: ultimi backup per tipo, mostrati in «File e salvataggi». Restano sul dispositivo (LS 'ultBackup') e sono aggiornati dall'elenco dei backup su Drive quando lo si legge. */
-const BK_TIPI = ['automatico', 'manuale', 'sicurezza', 'dispositivo'];
+const BK_TIPI = ['giornaliero', 'settimanale', 'mensile', 'manuale', 'sicurezza', 'dispositivo'];
+/* Backup tenuti per tipo (v0.74.2); i più vecchi vanno nel cestino di Drive. Manuali e duplicati restano. */
+const BK_TENUTI = { giornaliero: 7, settimanale: 8, mensile: 12, sicurezza: 10 };
 const bkChiave = n => {
-  const t = tipoBk(n);
-  return t === 'automatico mensile'
-    ? 'automatico'
-    : t === 'manuale'
-      ? 'manuale'
-      : t === 'automatico di sicurezza'
-        ? 'sicurezza'
-        : null;
+  const k = bkTipo(n);
+  return k && k !== 'duplicato' ? k : null;
 };
 const bkOra = n => {
+  const b = RE_BKN.exec(n || '');
+  if (b)
+    return new Date(+b[3], +b[4] - 1, +b[5], +(b[6] || 0), +(b[7] || 0), +(b[8] || 0)).getTime();
   const m = /_Backup_(\d{4})-(\d\d)-(\d\d)(?:_(\d\d)(\d\d)(\d\d))?/.exec(n || '');
   return m
     ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime()
     : 0;
 };
 function notaBackup(k, n, t) {
+  if (k === 'automatico') k = 'mensile';
   if (!BK_TIPI.includes(k) || !n) return;
   const u = LS.g('ultBackup', {}) || {};
   t = t || Date.now();
@@ -114,7 +139,7 @@ function bkDaLista(l) {
   });
   const u = LS.g('ultBackup', {}) || {};
   let cam = false;
-  ['automatico', 'manuale', 'sicurezza'].forEach(k => {
+  BK_TIPI.filter(k => k !== 'dispositivo').forEach(k => {
     if (m[k] && (!u[k] || (u[k].n !== m[k].n && m[k].t >= u[k].t))) {
       u[k] = m[k];
       cam = true;
@@ -209,7 +234,7 @@ async function apriRecupero() {
   }
   if (!l.length) {
     modale(
-      `<h2>Recupera da backup</h2><div class="vuoto">Nessun backup nella cartella Backup.</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`
+      `<h2>Apri un backup</h2><div class="vuoto">Nessun backup nella cartella Backup.</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`
     );
     return;
   }
@@ -229,7 +254,7 @@ async function apriRecupero() {
   const riga = (x, i, tit) =>
     `<button class="cand" data-i="${i}" type="button"><span style="white-space:nowrap">${esc(tit || fmtBk(x.f.modifiedTime))}</span><small>${esc((tit ? fmtBk(x.f.modifiedTime) + ' · ' : '') + tipoBk(x.f.name) + ' · ' + nPers(x.n) + (x.n === 0 ? ' (vuoto)' : '') + (x.f.size ? ' · ' + kbTxt(x.f.size) : ''))}</small></button>`;
   modale(
-    `<h2>Recupera da backup</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .6rem">I backup sono ordinati per data, qualunque sia il nome del file. Il recupero sostituisce i dati correnti, dopo un backup di sicurezza.</div><div class="cands" id="rb">${riga(en[0], 0, 'Più recente')}${en[1] ? riga(en[1], 1, 'Penultimo') : ''}${
+    `<h2>Apri un backup</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .6rem">I backup sono ordinati per data, qualunque sia il nome del file. Il backup si apre come bozza da consultare: il file della comunità non cambia finché non scegli «Sostituisci il file della comunità…» nella fascia blu.</div><div class="cands" id="rb">${riga(en[0], 0, 'Più recente')}${en[1] ? riga(en[1], 1, 'Penultimo') : ''}${
       en.length > 2
         ? `<div class="mut" style="font-size:.78rem;margin:.6rem 0 .2rem">Altri backup</div>${en
             .slice(2)
@@ -258,7 +283,7 @@ async function proponiBackup() {
     n = j && Array.isArray(j.persone) ? j.persone.length : null;
   } catch (e) {}
   modale(
-    `<h2>Nessun file dati su Drive</h2><p style="margin:.4rem 0 .8rem;line-height:1.5">Non esiste ancora il file dati: l'elenco è vuoto e il file sarà creato alla prima modifica. L'ultimo backup è del ${esc(fmtBk(f.modifiedTime))} (${esc(nPers(n))}).</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Elenco vuoto</button><button class="btn" id="pb-a" type="button">Altri backup…</button>${n > 0 ? '<button class="btn pri" id="pb-r" type="button">Recupera l\'ultimo</button>' : ''}</div>`,
+    `<h2>Nessun file dati su Drive</h2><p style="margin:.4rem 0 .8rem;line-height:1.5">Non esiste ancora il file dati: l'elenco è vuoto e il file sarà creato alla prima modifica. L'ultimo backup è del ${esc(fmtBk(f.modifiedTime))} (${esc(nPers(n))}).</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Elenco vuoto</button><button class="btn" id="pb-a" type="button">Altri backup…</button>${n > 0 ? '<button class="btn pri" id="pb-r" type="button">Apri l\'ultimo</button>' : ''}</div>`,
     h => {
       $('#pb-a', h).addEventListener('click', () => {
         chiudiHost();
@@ -299,7 +324,7 @@ async function apriDaDrive() {
   }
   if (!l.length) {
     modale(
-      `<h2>Apri da Drive</h2><div class="vuoto">Nessun file dati nella cartella dei dati: sarà creato al primo salvataggio.</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn pri" id="ad-r" type="button">Recupera da backup…</button></div>`,
+      `<h2>Ricarica da Drive</h2><div class="vuoto">Nessun file dati nella cartella dei dati: sarà creato al primo salvataggio.</div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn pri" id="ad-r" type="button">Apri un backup…</button></div>`,
       h => {
         $('#ad-r', h).addEventListener('click', () => {
           chiudiHost();
@@ -370,8 +395,7 @@ async function apriLocale(file) {
 const RE_BKM = /_Backup_(\d{4}-\d{2})-\d{2}(?:_\d{6})?(?:_(?:mensile|automatico))?\.json$/;
 async function backupCrea(sfx, dati) {
   const bk = await cartella('backup'),
-    d = new Date(),
-    n = `TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
+    n = nomeBackup(sfx, new Date(), dati && dati.comunita);
   await driveCrea(n, JSON.stringify(dati || datiFile()), bk);
   registra('file', 'Backup creato: ' + n);
   notaBackup(sfx, n);
@@ -388,9 +412,7 @@ async function backupManuale() {
     return;
   }
   if (G.stato !== 'google' || G.fitt) {
-    toast(
-      "Il backup su Drive richiede l'accesso con Google: usare «Salva con nome sul dispositivo»."
-    );
+    toast("Il backup su Drive richiede l'accesso con Google: usare «Scarica una copia».");
     return;
   }
   try {
@@ -402,28 +424,68 @@ async function backupManuale() {
     errore(e);
   }
 }
-async function backupMensile() {
-  if (!S.persone.length) return;
+/* v0.74.2: backup a rotazione al primo accesso del giorno (e ogni 6 ore): uno giornaliero, uno per settimana
+   (da lunedì) e uno per mese; si tengono gli ultimi 7, 8 e 12, e gli ultimi 10 di sicurezza. */
+const lunediDi = d => {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return ymd(x);
+};
+async function backupRotazione() {
+  if (!S.persone.length || G.bozza || !G.fileId) return 0;
   const oggi = new Date(),
-    mese = oggi.getFullYear() + '-' + z2(oggi.getMonth() + 1),
     bk = await cartella('backup');
   const l = await driveLista(
-    `'${bk}' in parents and trashed=false and mimeType='application/json'`
+    `'${bk}' in parents and trashed=false and mimeType='application/json'`,
+    'id,name,modifiedTime'
   );
   bkDaLista(l);
-  if (
-    l.some(f => {
-      const m = RE_BKM.exec(f.name);
-      return m && m[1] === mese;
-    })
-  )
-    return;
-  const n = `TesserACT_Backup_${ymd(oggi)}_${z2(oggi.getHours())}${z2(oggi.getMinutes())}${z2(oggi.getSeconds())}_automatico.json`;
-  await driveCrea(n, JSON.stringify(datiFile()), bk);
-  registra('file', 'Backup automatico mensile creato: ' + n);
-  notaBackup('automatico', n);
-  aggiornaIndicatore();
-  toast('Backup mensile creato: ' + n);
+  const per = {};
+  l.forEach(f => {
+    const k = bkTipo(f.name);
+    if (!BK_TENUTI[k]) return;
+    (per[k] = per[k] || []).push({ f, t: bkOra(f.name) || Date.parse(f.modifiedTime) || 0 });
+  });
+  const stesso = {
+    giornaliero: t => ymd(new Date(t)) === ymd(oggi),
+    settimanale: t => lunediDi(new Date(t)) === lunediDi(oggi),
+    mensile: t => ymd(new Date(t)).slice(0, 7) === ymd(oggi).slice(0, 7)
+  };
+  let creati = 0,
+    testo = null;
+  for (const k of ['giornaliero', 'settimanale', 'mensile']) {
+    if ((per[k] || []).some(x => stesso[k](x.t))) continue;
+    if (testo == null) testo = JSON.stringify(datiFile());
+    const n = nomeBackup(k, oggi),
+      r = await driveCrea(n, testo, bk);
+    (per[k] = per[k] || []).push({ f: { id: r.id, name: n }, t: oggi.getTime() });
+    registra('file', `Backup ${k} creato: ${n}`);
+    notaBackup(k, n);
+    creati++;
+  }
+  let tolti = 0;
+  for (const k of Object.keys(BK_TENUTI)) {
+    const v = (per[k] || []).sort((a, b) => b.t - a.t).slice(BK_TENUTI[k]);
+    for (const x of v) {
+      await api(`${DRV}/${x.f.id}?fields=id`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true })
+      });
+      tolti++;
+    }
+  }
+  if (tolti)
+    registra(
+      'file',
+      `Backup a rotazione: ${tolti} backup più vecchi spostati nel cestino di Drive`
+    );
+  if (creati || tolti) aggStatoFile();
+  return creati;
+}
+/* Nome storico, usato dall'avvio e dai test. */
+function backupMensile() {
+  return backupRotazione();
 }
 setInterval(() => {
   if (G.stato === 'google' && !G.fitt && !G.bozza && !G.incorso && G.fileId)

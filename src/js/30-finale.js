@@ -246,5 +246,10 @@ window.__tesseract = {
   bozzaTorna,
   bozzaSostituisci,
   bozzaOffri,
-  bozzaScarica
+  bozzaScarica,
+  backupRotazione,
+  nomeBackup,
+  bkTipo,
+  tipoBk,
+  backupCrea
 };
