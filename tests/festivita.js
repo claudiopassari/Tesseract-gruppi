@@ -54,7 +54,7 @@ esegui(c, async browser => {
   // ---- Calendario della serie ----
   await T(() => window.__tesseract.mostra('sorteggio'));
   await page.click('#srt-mode [data-m="ser"]');
-  await T(() => { const T_ = window.__tesseract; T_.serieData(0, '2026-12-22'); T_.serieData(1, '2026-12-26'); });
+  await T(() => { const T_ = window.__tesseract; T_.serieAggiungi('mar', '2026-12-22'); T_.serieAggiungi('sab', '2026-12-26'); });
   ok(await T(() => { const d = document.querySelector('#b-ser [data-cd="2026-12-25"]'), t = d.getAttribute('data-tip') || d.title; return d.classList.contains('fciv') && d.querySelector('.scf').textContent === 'Natale del Signore' && /Festività civile: Natale/.test(t); }), 'serie: festività nel giorno, con descrizione');
   ok(await T(() => { const d = document.querySelector('#b-ser [data-cd="2026-12-26"]'), t = d.getAttribute('data-tip') || d.title; return /^Sorteggio 2: /.test(t) && /Santo Stefano/.test(t) && !!d.querySelector('.scf'); }), 'serie: giorno con sorteggio e festività, entrambi nella descrizione');
   ok(await T(() => /festività/.test(document.querySelector('#b-ser .sxleg').textContent)), 'serie: legenda delle festività');

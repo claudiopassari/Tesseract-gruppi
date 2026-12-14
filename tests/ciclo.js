@@ -66,7 +66,7 @@ esegui(c, async browser => {
 
   // 7. Serie: chi è già in un gruppo unico della serie non pubblicato è «previsto»; pulsante nel pannello della serie.
   await page.click('#srt-mode [data-m="ser"]');
-  r = await T(() => { const t = window.__tesseract, S = t.S, k = S.serie.b.findIndex(p => p.tipo === 'sab'); S.serie.b[k].data = '2027-01-09';
+  r = await T(() => { const t = window.__tesseract, S = t.S, k = S.serie.b.length; t.serieAggiungi('sab', '2027-01-09');
     S.serie.b[k].board = t.genSab(Object.assign(t.parSab(), { dim: 4 }), t.statoCiclo(), { serie: true, wrap: 'si' });
     const m = t.mancanti(), ids = new Set(S.serie.b[k].board.cont[0].unita.flat()), att = m.voci.filter(v => v.u.some(id => ids.has(id))).length;
     return { nPrev: m.nPrev, att, data: (m.voci.find(v => v.prev) || {}).prev }; });
