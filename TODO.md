@@ -44,6 +44,9 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 16 (fatto) | v0.69.3 (difetti grafici dell'Elenco), v0.69.4 (peso in giri) e v0.69.5 (sposta un gruppo) | prova a mano dei sorteggi con il peso; Elenco su 14", 21" e telefono |
 | 17 (fatto) | v0.71 (portale, lato Tesseract) e v0.71.1 (pagina `portale.html`) | prova a mano con l'account vero, link tenuto per sé finché non funziona |
 | 18 (fatto) | v0.71.3 (etichette «Pubblica», filtro del Calendario) e v0.72 (recupero dello storico dal calendario) | prova a mano con l'account di prova |
+| 19 (prossimo) | v0.72.7 (registro diagnostico) e **verifica approfondita del salvataggio**: rapporto scritto su affidabilità, funzioni, pulsanti (quali hanno senso e quali no) e punti deboli, **senza modificare il codice del salvataggio**; poi si decide cosa correggere | l'utente legge il rapporto e decide |
+| 20 (dopo il lotto 19) | v0.74 (revisione del salvataggio: file unico, aggancio, interruttore, sospensione dopo il CSV, avviso rosso, sovrascrittura, Impostazioni semplificate), sulla base del rapporto | bozze da approvare, prova a mano |
+| in attesa (nessuna fretta) | v0.72.5 (marito prima della moglie, aggiornamento del portale), v0.72.6 (date senza incontro), v0.73 (contatori d'uso), v0.70 (revisione grafica), chiave API nel portale, avvisi sospesi, prove a mano | si riprendono dopo i lotti 19 e 20 |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
