@@ -312,11 +312,12 @@ function info(u) {
     coppia: u.length > 1
   };
 }
-/* sig (v0.67.1): sigle dei nomi al posto dei nomi completi, per «Copia testo»; i testi pubblicati restano con i nomi completi. */
-function testoStruttura(e, fmt, sig) {
+/* v0.83.1: nei testi del calendario solo i nomi, con le lettere del cognome puntate quando servono a distinguere (`sigla`);
+   il terzo argomento (sigle, v0.67.1) resta per compatibilità ma non cambia più il risultato. */
+function testoStruttura(e, fmt) {
   fmt = fmt || (S.impost && S.impost.descFmt) || 'esteso';
   const cmp = fmt === 'compatto',
-    unitLabel = sig ? siglaU : unitLabelC;
+    unitLabel = siglaU;
   if (e.tipo === 'sabato' && e.unita)
     return cmp
       ? 'Gruppo di preparazione: ' + e.unita.map(u => unitLabel(u)).join(', ')
@@ -520,7 +521,7 @@ const contenuto = () =>
     y: bozzeFile(),
     q: pauseFile()
   });
-const SW_VER = '0.83',
+const SW_VER = '0.83.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

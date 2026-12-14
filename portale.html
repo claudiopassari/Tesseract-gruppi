@@ -207,7 +207,7 @@ function barraAgg(){var c=document.getElementById('io-c');c.hidden=!ME;
   [].forEach.call(document.querySelectorAll('#s-modo button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===MODO))})}
 /* ---- Dati ---- */
 function idDi(n){var p=D.persone.find(function(x){return x.n===n});return p?p.i:null}
-function nomeDi(i){var p=D.persone.find(function(x){return x.i===i});return p?p.n:''}
+function nomeDi(i){var p=D.persone.find(function(x){return x.i===i});return p?(p.s||p.n):''}
 function tipoNome(t){var inc=D.inc||{};return t==='sab'?(inc.sab||'Eucaristia'):t==='mar'?(inc.mar||'Parola'):''}
 function dataLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
 function meseLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}

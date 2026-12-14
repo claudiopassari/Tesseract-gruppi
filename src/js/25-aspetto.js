@@ -155,9 +155,9 @@ function leggiInc() {
 );
 const FMTD = {
   esteso:
-    'Un nome per riga: «Gruppo 1», poi «- Nome Cognome [ref.]», «- Nome Cognome»… Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.',
+    'Un nome per riga: «Gruppo 1», poi «- Paola [ref.]», «- Marco e Anna», «- Luca C.»… Solo i nomi, con le lettere del cognome puntate quando servono a distinguere. Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.',
   compatto:
-    'Tutti i nomi del gruppo sulla stessa riga, utile con molti gruppi: «Gruppo 1: Nome Cognome [ref.], Nome Cognome, …», con una riga vuota tra un gruppo e il successivo. Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.'
+    'Tutti i nomi del gruppo sulla stessa riga, utile con molti gruppi: «Gruppo 1: Paola [ref.], Marco e Anna, Luca C., …», con una riga vuota tra un gruppo e il successivo. Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.'
 };
 function impColl() {
   const P = $('#p-impostazioni'),

@@ -60,6 +60,7 @@ esegui(c, async browser => {
   ok(d.eventi[1].l === luoghi[0] && d.eventi[2].l === luoghi[1] && !('l' in d.eventi[3]), 'contenuto: luogo solo se è tra i luoghi della comunità, senza indirizzo');
   const pri = await T(() => { const S = window.__tesseract.S; return S.persone.flatMap(p => [p.tel, p.email, p.indirizzo, p.nasc, p.figli]).concat(S.luoghi.map(l => l.ind)).filter(x => x && String(x).length > 4); });
   const testo = JSON.stringify(d);
+  ok(d.persone.some(p => p.s) && d.persone.every(p => !p.s || (p.s !== p.n && p.n.startsWith(p.s.split(' ')[0]))), 'contenuto: nome completo per la ricerca, solo il nome (cognome puntato se serve) per i gruppi');
   ok(!pri.some(x => testo.includes(x)) && !/3330000000|telefono|Via Privata/.test(testo), 'contenuto: nessun telefono, email, indirizzo, data di nascita o figlio');
   const nomi = d.persone.map(p => p.n);
   const att = await T(() => { const t = window.__tesseract; return t.S.persone.filter(t.attiva).length; });
@@ -205,7 +206,7 @@ esegui(c, async browser => {
   ok(await prem(pg, '[data-v=miei]') === 'true' && await pg.$$eval('#nomi li', l => l.length) === 0, 'pagina: scelto il nome, la vista passa a «Personali»');
   const attesi = dp.eventi.filter(e => e.d <= lim && (!e.g || inGr(e))).length;
   ok(await pg.$$eval('.ev', l => l.length) === attesi, 'pagina, «Personali»: i propri incontri dei prossimi 2 mesi e quelli senza gruppo (' + attesi + ')');
-  ok(await pg.$eval('.ev.mio .gr.mio .io', x => x.textContent) === io && await pg.$$eval('.ev.mio', l => l.every(c => c.querySelectorAll('.gr').length === 1)), 'pagina: solo il proprio gruppo, con il proprio nome evidenziato');
+  ok(await pg.$eval('.ev.mio .gr.mio .io', x => x.textContent) === (dp.persone.find(p => p.n === io).s || io) && await pg.$$eval('.ev.mio', l => l.every(c => c.querySelectorAll('.gr').length === 1)), 'pagina: solo il proprio gruppo, con il proprio nome evidenziato');
   ok(await pg.$$eval('.ev .ti', l => l.map(x => x.textContent).join('|')).then(t => t.includes('Convivenza') && !t.includes('Lontano')), 'pagina: evento senza gruppo visibile, oltre i 2 mesi nascosto');
   await pg.click('#oltre');
   ok(await pg.$$eval('.ev .ti', l => l.some(x => x.textContent.includes('Lontano'))), 'pagina: «Mostra anche i mesi successivi»');

@@ -20,6 +20,8 @@ function sigleMappa() {
     k = att
       .map(p => p.id + '\u0001' + p.nome + '\u0001' + p.cognome + '\u0001' + p.nasc)
       .join('\u0002');
+  if (!SIGC)
+    SIGC = { k: null, m: null }; /* chiamata prima dell'esecuzione del modulo (testi della demo) */
   if (SIGC.k === k && SIGC.m) return SIGC.m;
   const m = new Map(),
     gr = new Map();

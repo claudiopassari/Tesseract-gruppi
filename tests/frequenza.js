@@ -86,14 +86,14 @@ esegui(c, async browser => {
   ok(mr.box === mr.gruppi && mr.esc === 0, 'distribuzione: un riquadro per gruppo, nessuno sugli esclusi ' + JSON.stringify(mr));
   ok(/Frequenza media: (da \d,\d a \d,\d|\d,\d) \(comunità \d,\d\)/.test(mr.riep), 'riepilogo: intervallo delle medie dei gruppi');
 
-  // ---- «Copia testo» con le sigle; testo pubblicato con i nomi completi ----
+  // ---- «Copia testo» e testo pubblicato con le sigle (v0.83.1) ----
   await page.evaluate(() => { window.__copiato = null; navigator.clipboard.writeText = t => { window.__copiato = t; return Promise.resolve(); }; });
   await page.click('#b-copia'); await page.waitForFunction(() => window.__copiato);
   const cp = await T(() => { const { S, siglaU, testoStruttura, strutturaDaBoard } = window.__tesseract, b = S.board.mar, nm = x => { const p = S.persone.find(q => q.id === x[0]); return p.nome + ' ' + p.cognome; }, tutte = b.cont.flatMap(c => c.unita), u = tutte.find(x => !siglaU(x).includes(nm(x))) || tutte[0];
     const pub = testoStruttura(Object.assign({ tipo: 'martedi' }, strutturaDaBoard('mar')));
     return { t: window.__copiato, sig: siglaU(u), pub, full: u.map(id => { const p = S.persone.find(x => x.id === id); return p.nome + ' ' + p.cognome; }) }; });
   ok(cp.t.includes(cp.sig), '«Copia testo» usa le sigle: ' + cp.sig);
-  ok(cp.full.every(n => cp.pub.includes(n)) && !cp.t.includes(cp.full[0]), 'testo da pubblicare con i nomi completi, «Copia testo» no');
+  ok(cp.pub.includes(cp.sig) && !cp.pub.includes(cp.full[0]) && cp.pub === cp.t, 'v0.83.1: anche il testo da pubblicare usa solo i nomi (cognome puntato se serve), uguale a «Copia testo»');
 
   ok(errori.length === 0, 'nessun errore nella pagina: ' + errori.join(' | '));
 });

@@ -283,7 +283,23 @@ function riconosciRiga(riga, IX) {
       k = x.c.join(' ') + '|' + x.n[0];
     if (!m.has(k) || m.get(k).sc < sc) m.set(k, { id: x.id, sc });
   }
-  return [...m.values()].map(a => a.id);
+  const r = [...m.values()].map(a => a.id);
+  if (r.length) return r;
+  /* v0.83.1: testi con i soli nomi e il cognome puntato quando serve («Paola C.»): sigle dei fratelli attivi. */
+  const s = new Set();
+  sigleMappa().forEach((sg, id) => {
+    const w = nrm(sg).split(' ').filter(Boolean);
+    if (w.length && w.every(x => t.has(x))) s.add(id);
+  });
+  /* una sigla contenuta in un'altra («Paola» e «Paola C.») non conta due volte: vince la più lunga */
+  const l = [...s],
+    tok = id => nrm(sigleMappa().get(id)).split(' ');
+  return l.filter(
+    id =>
+      !l.some(
+        o => o !== id && tok(o).length > tok(id).length && tok(id).every(x => tok(o).includes(x))
+      )
+  );
 }
 function unitaDa(ids) {
   const s = new Set(ids),

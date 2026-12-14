@@ -122,12 +122,19 @@ function portaleDati(oggi) {
       inc: { sab: incNome('sab'), mar: incNome('mar') },
       dal: oggi,
       fino,
-      persone: ps.map((p, i) => ({ i: i + 1, n: nomeC(p) })),
+      persone: ps.map((p, i) => portPersona(p, i)),
       eventi: ev
     };
   if (mo.v) r.vuoti = portVuoti(oggi, fino);
   if (mo.c || mo.f) r.comp = portComp(oggi, fino, mo);
   return r;
+}
+/* v0.83.1: n nome completo (ricerca ed «Elenco» del portale), s solo il nome con il cognome puntato se serve (gruppi). */
+function portPersona(p, i) {
+  const o = { i: i + 1, n: nomeC(p) },
+    s = sigla(p);
+  if (s && s !== o.n) o.s = s;
+  return o;
 }
 /* v0.83: giorni d'incontro senza alcun evento dell'incontro e senza programmazione (serie, bozza); m = motivo se segnati
    «nessun incontro». */

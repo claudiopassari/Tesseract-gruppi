@@ -4049,11 +4049,12 @@ function info(u) {
     coppia: u.length > 1
   };
 }
-/* sig (v0.67.1): sigle dei nomi al posto dei nomi completi, per «Copia testo»; i testi pubblicati restano con i nomi completi. */
-function testoStruttura(e, fmt, sig) {
+/* v0.83.1: nei testi del calendario solo i nomi, con le lettere del cognome puntate quando servono a distinguere (`sigla`);
+   il terzo argomento (sigle, v0.67.1) resta per compatibilità ma non cambia più il risultato. */
+function testoStruttura(e, fmt) {
   fmt = fmt || (S.impost && S.impost.descFmt) || 'esteso';
   const cmp = fmt === 'compatto',
-    unitLabel = sig ? siglaU : unitLabelC;
+    unitLabel = siglaU;
   if (e.tipo === 'sabato' && e.unita)
     return cmp
       ? 'Gruppo di preparazione: ' + e.unita.map(u => unitLabel(u)).join(', ')
@@ -4257,7 +4258,7 @@ const contenuto = () =>
     y: bozzeFile(),
     q: pauseFile()
   });
-const SW_VER = '0.83',
+const SW_VER = '0.83.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -16710,7 +16711,23 @@ function riconosciRiga(riga, IX) {
       k = x.c.join(' ') + '|' + x.n[0];
     if (!m.has(k) || m.get(k).sc < sc) m.set(k, { id: x.id, sc });
   }
-  return [...m.values()].map(a => a.id);
+  const r = [...m.values()].map(a => a.id);
+  if (r.length) return r;
+  /* v0.83.1: testi con i soli nomi e il cognome puntato quando serve («Paola C.»): sigle dei fratelli attivi. */
+  const s = new Set();
+  sigleMappa().forEach((sg, id) => {
+    const w = nrm(sg).split(' ').filter(Boolean);
+    if (w.length && w.every(x => t.has(x))) s.add(id);
+  });
+  /* una sigla contenuta in un'altra («Paola» e «Paola C.») non conta due volte: vince la più lunga */
+  const l = [...s],
+    tok = id => nrm(sigleMappa().get(id)).split(' ');
+  return l.filter(
+    id =>
+      !l.some(
+        o => o !== id && tok(o).length > tok(id).length && tok(id).every(x => tok(o).includes(x))
+      )
+  );
 }
 function unitaDa(ids) {
   const s = new Set(ids),
@@ -17231,9 +17248,9 @@ function leggiInc() {
 );
 const FMTD = {
   esteso:
-    'Un nome per riga: «Gruppo 1», poi «- Nome Cognome [ref.]», «- Nome Cognome»… Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.',
+    'Un nome per riga: «Gruppo 1», poi «- Paola [ref.]», «- Marco e Anna», «- Luca C.»… Solo i nomi, con le lettere del cognome puntate quando servono a distinguere. Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.',
   compatto:
-    'Tutti i nomi del gruppo sulla stessa riga, utile con molti gruppi: «Gruppo 1: Nome Cognome [ref.], Nome Cognome, …», con una riga vuota tra un gruppo e il successivo. Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.'
+    'Tutti i nomi del gruppo sulla stessa riga, utile con molti gruppi: «Gruppo 1: Paola [ref.], Marco e Anna, Luca C., …», con una riga vuota tra un gruppo e il successivo. Il referente è il primo nome, seguito da «[ref.]». Il formato si può cambiare anche per il singolo evento.'
 };
 function impColl() {
   const P = $('#p-impostazioni'),
@@ -24617,6 +24634,8 @@ function sigleMappa() {
     k = att
       .map(p => p.id + '\u0001' + p.nome + '\u0001' + p.cognome + '\u0001' + p.nasc)
       .join('\u0002');
+  if (!SIGC)
+    SIGC = { k: null, m: null }; /* chiamata prima dell'esecuzione del modulo (testi della demo) */
   if (SIGC.k === k && SIGC.m) return SIGC.m;
   const m = new Map(),
     gr = new Map();
@@ -27223,12 +27242,19 @@ function portaleDati(oggi) {
       inc: { sab: incNome('sab'), mar: incNome('mar') },
       dal: oggi,
       fino,
-      persone: ps.map((p, i) => ({ i: i + 1, n: nomeC(p) })),
+      persone: ps.map((p, i) => portPersona(p, i)),
       eventi: ev
     };
   if (mo.v) r.vuoti = portVuoti(oggi, fino);
   if (mo.c || mo.f) r.comp = portComp(oggi, fino, mo);
   return r;
+}
+/* v0.83.1: n nome completo (ricerca ed «Elenco» del portale), s solo il nome con il cognome puntato se serve (gruppi). */
+function portPersona(p, i) {
+  const o = { i: i + 1, n: nomeC(p) },
+    s = sigla(p);
+  if (s && s !== o.n) o.s = s;
+  return o;
 }
 /* v0.83: giorni d'incontro senza alcun evento dell'incontro e senza programmazione (serie, bozza); m = motivo se segnati
    «nessun incontro». */
