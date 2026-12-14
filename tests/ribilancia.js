@@ -104,6 +104,61 @@ esegui(c, async browser => {
   await page.click('#b-bil');
   ok(await toastHa('non è sotto la media'), 'gruppo unico non rosso: messaggio, nessuna finestra');
 
+  // ---- Serie: tutti i sorteggi estratti, gruppi unici tra loro e distribuzioni ----
+  await page.click('#srt-mode [data-m="ser"]');
+  await T(async () => {
+    const t = window.__tesseract, S = t.S;
+    S.persone.forEach(p => { p.ciclo = 0; });
+    S.serie = t.serieNuova(0); t.serieRendi();
+    const d0 = new Date(); d0.setHours(12);
+    const g = n => { const x = new Date(d0); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+    const sab = t.serProssima('sab'), mar = t.serProssima('mar');
+    const piu = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+    [[sab, 'sab'], [piu(sab, 7), 'sab'], [piu(sab, 14), 'sab'], [mar, 'mar'], [piu(mar, 7), 'mar']].forEach(([d, tp]) => t.serieAggiungi(tp, d));
+    document.querySelector('#s-dim').value = 8;
+    await t.serieAvvia();
+    for (let k = 0; k < S.serie.b.length; k++) { t.serieVai(k); if (!S.serie.b[k].board) await t.serieSorteggia(); }
+  });
+  await page.waitForTimeout(200);
+  const sr = await T(() => {
+    const t = window.__tesseract, S = t.S, se = S.serie, out = { estratti: se.b.filter(p => p.board).length, giri: 0, peggio: 0, doppi: 0, avv: 0, dim: 0, fissi: 0, incrociati: 0, rossiP: 0, rossiD: 0 };
+    for (let g = 0; g < 8; g++) {
+      const voci = t.rbPianoSerie(), B = t.rbPiano(voci), r = t.rbMotore(B);
+      out.giri++; out.rossiP += r.prima.rossi; out.rossiD += r.dopo.rossi;
+      if (r.dopo.R > r.prima.R + 1e-9 || (r.dopo.R >= r.prima.R - 1e-9 && r.dopo.D > r.prima.D + 1e-9)) out.peggio++;
+      const visti = new Map();
+      B.forEach(X => {
+        const n = X.b.cont.length - 1, s = c => c.unita.reduce((a, u) => a + u.length, 0);
+        for (let ci = 0; ci < n; ci++) {
+          if (t.rbAvvisi(X.m, X.b.cont[ci]) > t.rbAvvisi(X.m, X.b0.cont[ci])) out.avv++;
+          if (s(X.b.cont[ci]) !== s(X.b0.cont[ci])) out.dim++;
+        }
+        const tutti = X.b.cont.flatMap(c => c.unita.map(u => Math.min(...u))), tutti0 = X.b0.cont.flatMap(c => c.unita.map(u => Math.min(...u)));
+        if (tutti.length !== tutti0.length || new Set(tutti).size !== tutti.length) out.doppi++;
+        [...X.fissi].forEach(k => { const w = cs => cs.findIndex(c => c.unita.some(u => Math.min(...u) === k)); if (w(X.b.cont) !== w(X.b0.cont)) out.fissi++; });
+        if (X.m === 'sab') X.b0.cont[0].unita.forEach(u => { const k = Math.min(...u); out.v0 = out.v0 || new Map(); out.v0.set(k, (out.v0.get(k) || 0) + 1); });
+        if (X.m === 'sab') X.b.cont[0].unita.forEach(u => { const k = Math.min(...u); visti.set(k, (visti.get(k) || 0) + 1); if (B.some(Y => Y !== X && Y.m === 'sab' && Y.b0.cont[0].unita.some(q => Math.min(...q) === k))) out.incrociati++; });
+      });
+      if ([...visti.values()].filter(v => v > 1).length > [...out.v0.values()].filter(v => v > 1).length) out.doppi++;
+      out.v0 = null;
+    }
+    return out;
+  });
+  ok(sr.estratti === 5, 'serie: cinque sorteggi estratti');
+  ok(sr.peggio === 0 && sr.doppi === 0 && sr.avv === 0 && sr.dim === 0 && sr.fissi === 0, 'serie: mai peggio, nessun fratello in più in due gruppi unici (gli inseriti d\'ufficio sono in tutti), vincoli, dimensioni, lucchetti e referenti rispettati ' + JSON.stringify(sr));
+  ok(sr.rossiD <= sr.rossiP, 'serie: gruppi rossi non aumentati');
+  ok(sr.incrociati > 0, 'serie: scambi tra gruppi unici di sorteggi diversi');
+  const prSer = await T(() => JSON.stringify(window.__tesseract.S.serie.b.map(p => p.board && p.board.cont)));
+  const conf0 = await T(() => window.__tesseract.serieAnalisi().filter(Boolean).reduce((a, x) => a + x.conf.length, 0));
+  const ap = await T(() => { const t = window.__tesseract, r = t.rbMotore(t.rbPiano(t.rbPianoSerie())); return r.scambi; });
+  if (ap) {
+    await page.click('#b-bil'); await page.waitForSelector('.modal.rb-m');
+    ok(await T(() => { const h = document.querySelector('.modal.rb-m'); return h.querySelectorAll('.rb-h').length >= 1 && [...h.querySelectorAll('.rb-h')].every(x => /^Sorteggio \d+ · /.test(x.textContent)) && /casualità/.test(h.querySelector('.rb-w').textContent) && /nei sorteggi della serie/.test(h.querySelector('.rb-t').textContent); }), 'serie: anteprima per sorteggio, con l\'avviso sulla casualità');
+    await page.click('.rb-b [data-rb="si"]');
+    const dopo = await T(() => { const t = window.__tesseract, se = t.S.serie, an = t.serieAnalisi(); return { b: JSON.stringify(se.b.map(p => p.board && p.board.cont)), conf: an.filter(Boolean).reduce((a, x) => a + x.conf.length, 0), hist: se.b.filter(p => p.hist && p.hist.u.length).length }; });
+    ok(dopo.b !== prSer && dopo.conf <= conf0 && dopo.hist >= 1, 'serie: «Applica» ridefinisce i sorteggi cambiati, nessun conflitto in più, «Annulla» disponibile per sorteggio ' + JSON.stringify({ conf0, conf: dopo.conf, hist: dopo.hist }));
+  } else ok(true, 'serie: già bilanciata, nessuno scambio');
+
   // ---- Telefono: voce nel menu «Altro» ----
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#b-altro');

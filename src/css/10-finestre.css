@@ -249,3 +249,5 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .rb-u{margin:.6rem 0 0;font-size:.85rem}
 .rb-b{margin-top:var(--sp4);gap:var(--sp2);justify-content:flex-end}
 .rb-b [data-rb="no"]{margin-right:auto}
+.rb-w{margin:0 0 .8rem;padding:var(--sp2) var(--sp3);border-left:3px solid var(--oro,#c9a64b);background:var(--surf2);font-size:.88rem;line-height:1.45}
+.rb-h{margin:var(--sp4) 0 var(--sp2);font-size:1rem}
