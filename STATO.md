@@ -2,7 +2,7 @@
 
 Aggiornato: 14/12/2026, fine sessione 6. Ultima versione: v0.72.7 (registro diagnostico), CI verde alla v0.72.4.
 
-**Avvio di una sessione**: leggere `CLAUDE.md` (regole) e questo file. NON leggere `TODO.md` per intero (circa 150 KB): cercare con `grep -n "^## Specifica: <argomento>" TODO.md` e leggere solo quella sezione. Non leggere `README.md` (107 KB), tranne la sezione della versione.
+**Avvio di una sessione**: `CLAUDE.md` (regole) si carica da solo; leggere questo file. Descrizione dei moduli e dei test: `docs/STRUTTURA.md`, solo se serve. NON leggere `TODO.md` per intero (circa 150 KB): cercare con `grep -n "^## Specifica: <argomento>" TODO.md` e leggere solo quella sezione. Non leggere `README.md` (107 KB), tranne la sezione della versione.
 
 **Prossimo comando**: tabella «Lotti» in `TODO.md`: lotto 20 (v0.74, v0.74.1, v0.74.2: salvataggio sicuro, bozza, backup a rotazione). Specifica: «Specifica: revisione del salvataggio (v0.74)», con rapporto di verifica, nuovo progetto (bozza e backup), colori dell'indicatore (verde salvato, giallo in corso, blu bozza, rosso problema), nome del file = nome della comunità. Serve il «procedi» dell'utente.
 
