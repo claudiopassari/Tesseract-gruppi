@@ -29,10 +29,11 @@ input:focus{outline:none;border-color:var(--acc)}
 button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--bd);background:var(--surf);color:var(--ink);padding:.6rem 1rem;min-height:48px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button.lk{border:none;background:none;color:var(--acc);text-decoration:underline;padding:.3rem 0;min-height:44px}
-.barra{padding:.2rem 0 .3rem;margin:0 0 .4rem}
+.barra{position:sticky;top:0;z-index:10;background:var(--bg);padding:.5rem 0 .55rem;margin:0 0 .4rem;border-bottom:1px solid var(--bd)}
 .cw{position:relative;margin:0 0 .5rem;display:flex;gap:.5rem}
 .cw .ci{position:relative;flex:1;min-width:0}
-#b-elenco{flex:none;min-height:auto;padding:.4rem .8rem;font-weight:600}
+#b-elenco,.cw #b-opz{flex:none;min-height:44px;padding:.3rem .75rem;font-weight:600;font-size:1rem}
+.cw #b-opz[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
 .lista{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
 .lista .lt{padding:1rem .9rem .5rem;max-width:680px;width:100%;margin:0 auto}
 .lista .lt h2{font-size:1.2rem;margin:0}
@@ -42,18 +43,17 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .lista .lc button.io{border-color:var(--acc);background:var(--accs)}
 .lista .lb{border-top:1px solid var(--bd);background:var(--surf);padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom))}
 .lista .lb button{display:block;width:100%;max-width:680px;margin:0 auto}
-.cw input{padding-right:2.6rem}
+.cw input{font-size:1rem;padding:.45rem .7rem;min-height:44px}
 .nomi{list-style:none;margin:0;padding:.3rem;position:absolute;left:0;right:0;top:100%;z-index:6;background:var(--surf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-height:50vh;overflow:auto}
 .nomi:empty{display:none}
 .nomi li button{width:100%;text-align:left;margin:0 0 .3rem;font-size:1.05rem;min-height:48px;border-color:transparent}
 .nomi li.ref{padding:.5rem}
-.io-c{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .5rem;font-size:1rem}
-.io-c b{font-size:1.1rem}
+.io-c{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .4rem;font-size:.95rem}
+.io-c b{font-size:1rem}
 .righe{display:flex;gap:.5rem;flex-wrap:wrap}
-.seg{display:flex;gap:0;border:2px solid var(--acc);border-radius:12px;overflow:hidden;flex:1 1 12rem}
+.seg{display:flex;gap:0;border:2px solid var(--acc);border-radius:12px;overflow:hidden;flex:1 1 9rem}
 .seg button{flex:1;border:none;border-radius:0;background:var(--surf);font-weight:600;min-height:44px;padding:.4rem .6rem}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-#b-opz{min-height:44px;padding:.4rem .8rem}
 .opz{margin:.5rem 0 0;padding:.6rem .8rem}
 .opz label{display:flex;align-items:center;gap:.6rem;font-weight:500;margin:.2rem 0;min-height:40px}
 .opz input{width:1.3rem;height:1.3rem}
@@ -165,7 +165,7 @@ function pronto(){
   VISTA=ME&&m.vista!=='tutti'?'miei':'tutti';MODO=m.modo==='mese'?'mese':'att';
   if(m.opz)OPZ={v:m.opz.v!==false,c:m.opz.c!==false,f:m.opz.f!==false,e:m.opz.e!==false};
   sub.textContent='';struttura();rendi()}
-/* ---- Barra: ricerca del nome, Personali/Tutti, Attività/Mese, Mostra ---- */
+/* ---- Barra fissa in alto: ricerca del nome, Elenco e Mostra; sotto Personali/Tutti e Attività/Mese ---- */
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function haVuoti(){return D.vuoti.length>0}
 function haComp(f){return D.comp.some(function(c){return !!c.f===f})}
@@ -174,11 +174,10 @@ function struttura(){
     (haComp(false)?'<label><input type="checkbox" data-o="c"'+(OPZ.c?' checked':'')+'> Compleanni dei fratelli</label>':'')+
     (haComp(true)?'<label><input type="checkbox" data-o="f"'+(OPZ.f?' checked':'')+'> Compleanni dei figli</label>':'')+
     (D.fe.length?'<label><input type="checkbox" data-o="e"'+(OPZ.e?' checked':'')+'> Festività</label>':'');
-  app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><input id="cerca" type="search" autocomplete="off" placeholder="Cerca il tuo nome" aria-label="Cerca un nome"><ul class="nomi" id="nomi"></ul></div><button type="button" id="b-elenco" aria-haspopup="dialog">Elenco</button></div>'+
+  app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><input id="cerca" type="search" autocomplete="off" placeholder="Cerca il tuo nome" aria-label="Cerca un nome"><ul class="nomi" id="nomi"></ul></div><button type="button" id="b-elenco" aria-haspopup="dialog">Elenco</button>'+(op?'<button type="button" id="b-opz" aria-expanded="false">Mostra</button>':'')+'</div>'+
     '<div class="io-c" id="io-c" hidden></div>'+
     '<div class="righe"><div class="seg" id="s-vis" role="group" aria-label="Quali incontri"><button type="button" data-v="miei">Personali</button><button type="button" data-v="tutti">Tutti</button></div>'+
-    '<div class="seg" id="s-modo" role="group" aria-label="Vista"><button type="button" data-m="att">Attività</button><button type="button" data-m="mese">Mese</button></div>'+
-    (op?'<button type="button" id="b-opz" aria-expanded="false">Mostra</button>':'')+'</div>'+(op?'<div class="card opz" id="opz" hidden>'+op+'</div>':'')+'</div><div id="corpo"></div>';
+    '<div class="seg" id="s-modo" role="group" aria-label="Vista"><button type="button" data-m="att">Attività</button><button type="button" data-m="mese">Mese</button></div></div>'+(op?'<div class="card opz" id="opz" hidden>'+op+'</div>':'')+'</div><div id="corpo"></div>';
   var i=document.getElementById('cerca'),ul=document.getElementById('nomi');
   function filtra(){var q=norm(i.value.trim()),l=!q?[]:D.persone.filter(function(p){return norm(p.n).split(/\s+/).some(function(w){return w.indexOf(q)===0})||norm(p.n).indexOf(q)===0});
     ul.innerHTML=l.slice(0,30).map(function(p){return '<li><button type="button" data-n="'+esc(p.n)+'">'+esc(p.n)+'</button></li>'}).join('')+(q&&!l.length?'<li class="ref">Nessun nome trovato.</li>':'')}

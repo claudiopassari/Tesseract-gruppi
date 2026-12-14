@@ -264,8 +264,12 @@ esegui(c, async browser => {
   await pg.waitForSelector('.ev');
   ok(await pg.$$eval('.sett', l => l.length) >= 1 && await pg.$$eval('.cmp', l => l.length) === 2 && await pg.$$eval('.vuoto', l => l.length) === 2, 'pagina #prova: separatori di settimana, compleanni, giorni senza preparazione');
   ok(await pg.$$eval('.vuoto', l => l.some(x => /nessun incontro \(vacanze\)/.test(x.textContent))), 'pagina: giorno «nessun incontro» con il motivo');
+  ok(await pg.$eval('.barra', b => getComputedStyle(b).position === 'sticky' && !!b.querySelector('.cw #b-opz') && !!b.querySelector('.cw #b-elenco') && !b.querySelector('.righe #b-opz')), 'pagina: barra fissa; ricerca, «Elenco» e «Mostra» sulla prima riga, filtri sotto');
+  await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  ok(await pg.$eval('.barra', b => Math.abs(b.getBoundingClientRect().top) < 1), 'pagina: la barra resta in alto scorrendo');
   await pg.click('#b-opz');
   await pg.click('[data-o=f]');
+  ok(await pg.$eval('#opz', o => !o.hidden && Math.abs(o.closest('.barra').getBoundingClientRect().top) < 1), 'pagina: «Mostra» si apre anche scorrendo, dentro la barra');
   ok(await pg.$$eval('.cmp', l => l.length) === 1, 'pagina: compleanni dei figli nascosti dal fratello');
   await pg.click('[data-o=v]');
   ok(await pg.$$eval('.vuoto', l => l.length) === 0, 'pagina: giorni senza preparazione nascosti dal fratello');
