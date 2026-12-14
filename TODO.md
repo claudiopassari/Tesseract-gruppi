@@ -48,7 +48,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 23 (fatto) | **Pulizia e autonomia**: v0.79 (ex v0.76: raccolta dati ridotta al solo modulo HTML), v0.79.1 (ex v0.76.1: luogo «Case dei fratelli», colori e simboli predefiniti), v0.80 (ex v0.79: jsPDF incorporato, prova da `file://`, zip congelato, avviso di licenza in Informazioni) | prova a mano del modulo; apertura dello zip senza rete |
 | 24 (fatto) | **Bozze nel Sorteggio**: v0.81 (scheda «Bozze»: card con anteprima, alternative affiancate, confronto, apri, pubblica, duplica, testo e PDF; specifica sotto). | prova a mano su PC e telefono con 3-4 bozze, alternative comprese |
 | 24-bis (fatto) | **Calendario di gestione**: v0.82, ex v0.77 (date da programmare nel Calendario, logica inversa con «pausa» e giorni senza incontro (assorbe la v0.72.6), «Ripeti», selezione multipla, vista «Due mesi») | prova a mano con Google |
-| 24-ter (dopo il 24-bis) | **Calendario: selezione dei giorni senza incontro e modelli di evento**: v0.83 (giorni senza incontro scelti sul calendario), v0.83.1 (modelli di evento «Eucaristia» e «Parola», nuovi colori predefiniti, «Case dei fratelli» sempre presente); specifica sotto | prova a mano con Google |
+| 24-ter (dopo il 24-bis) | **Portale e modelli di evento**: v0.83 (portale: calendario attività e mensile, colori degli eventi, giorni senza preparazione, compleanni facoltativi, ricerca per nome, «Personali/Tutti»), v0.84 (modelli di evento: 14 predefiniti, colori e simboli, pubblicazione dei sorteggi con il modello), v0.84.1 (giorni senza incontro scelti sul calendario); specifica «Portale e modelli di evento» sotto | prova a mano con Google e su telefono |
 | 25 | **Comandi e grafica**: v0.75 (inventario dei comandi, Impostazioni solo preferenze, coerenza dei nomi) e v0.70 (revisione grafica), insieme per spostare i comandi una volta sola; prima bozze da approvare | bozze da approvare, prova a mano su PC e telefono |
 | 26 | **Audit a strati** (mappa regola-test, test dei casi limite, lettura dei moduli critici: `15`, `19`, `36`, `37`, `22`, `24`; poi il resto solo se serve), con le segnalazioni di Angelo | **zip stabile 2** (da tenere almeno 2-3 versioni stabili) |
 | in coda, senza lotto | v0.73 (contatori d'uso, solo senza dati personali e con consenso); verifiche in console Google (a cura dell'utente: chiave API limitata a Drive API e al sito, secondo proprietario del progetto, ambito Calendar, ID client inattivi); guida «Se Google non funziona più»; annulla/ripeti nell'Elenco; accessibilità; aiuto in linea. **Tolta**: chiave API nel codice per 90 responsabili (non si apre al pubblico) | decisioni dell'utente |
@@ -606,6 +606,41 @@ Richiesta dell'utente (14/12/2026, sessione 9): nel Sorteggio, accanto a Gruppo 
 - Rischi: il selettore `#srt-mode` comanda oggi `S.mode` (sab, mar, serie) in molti punti: la scheda «Bozze» non deve diventare un quarto tipo di sorteggio (stato separato, nessun effetto su lavagna, pesi e pubblicazione). Coordinamento con il lotto «Comandi e grafica» (v0.75 e v0.70): i comandi delle bozze nascono già secondo le regole (comando principale a sinistra, «Altro»).
 - Domande: 1. Anteprima aperta o chiusa all'apertura della scheda? Proposta: chiusa, con una riga di riepilogo per gruppo; aperta se le bozze sono al massimo 3. 2. «Confronta» in questa versione o dopo? Proposta: in questa, in forma semplice. 3. Testo e PDF della bozza per i corresponsabili? Proposta: sì (si riusano il testo dell'evento e il PDF esistente). 4. La finestra «Bozze» della v0.78 si toglie? Proposta: sì, tutto nella scheda. 5. Posto nel piano: nuovo lotto 24 subito (il Calendario di gestione passa a lotto 25, v0.82) oppure insieme al lotto «Comandi e grafica»? Proposta: lotto 24 subito, perché il codice delle bozze è recente.
 - **Risposte dell'utente (14/12/2026, sessione 9)**: 1. anteprima chiusa (riga di riepilogo per gruppo). 2. «Confronta» subito, in forma semplice. 3. sì, testo dell'evento e PDF esistenti. 4. sì, la finestra si toglie. 5. lotto 24 subito.
+
+## Specifica: portale e modelli di evento (v0.83, v0.84, v0.84.1)
+
+Richiesta dell'utente (14/12/2026, sessione 9). **Sostituisce l'ordine della specifica successiva**: prima il portale (v0.83), poi i modelli (v0.84), poi la selezione dei giorni senza incontro (v0.84.1, punto 1 della specifica successiva, invariato).
+
+**v0.83, portale (`portale.html`, `portaleDati`).**
+- Apertura: codice di accesso (se impostato), poi subito il **calendario attività** su **Tutti**, senza scelta obbligatoria del nome. Viste: **Attività** (predefinita, elenco per giorno) e **Mese** (griglia mensile, navigazione nei mesi pubblicati).
+- **Ricerca per nome** sempre visibile, filtra mentre si scrive; scelto un nome, la vista passa da sola a **Personali**. Pulsante «Personali / Tutti» (oggi «Solo i miei / Tutti i gruppi»).
+- Nella vista Attività: **separatori di mese** (intestazione) e **di settimana** (linea al cambio di settimana).
+- Tutti i tipi di evento pubblicati, ciascuno con il **colore e il simbolo del calendario** (colore esadecimale calcolato nell'app e scritto nel file).
+- Opzioni (Impostazioni del portale nell'app, valori nel file; il fratello le vede ma non le cambia? vedi domanda): **giorni d'incontro senza preparazione** (linea sottile con il giorno e, se c'è, «nessun incontro» e il motivo); **compleanni dei fratelli**; **compleanni dei figli**.
+- Nuovo formato del file del portale (`formato: 2`: colori, simboli, giorni senza preparazione, compleanni); `portale.html` continua a leggere il formato 1. Test `portale.js`.
+- **Vincolo da cambiare**: `CLAUDE.md` vieta i compleanni in `portaleDati`. Serve il consenso esplicito dell'utente (domanda 1).
+
+**v0.84, modelli di evento** (sostituisce il punto 2 della specifica successiva). Ogni modello: origine (sorteggio o inserimento manuale), titolo, simbolo, colore, luogo (facoltativo), descrizione; **sempre modificabile**, anche dopo la scelta. «Nuovo evento» passa dalla scelta del modello. La pubblicazione dal Sorteggio e dalla serie usa il modello predefinito del tipo (sorteggio unico → «Eucaristia (di preparazione)»; distribuzione → «Parola (nelle case)»), modificabile prima di pubblicare. I colori seguono quanto possibile quelli dei ruoli. Campo `modelli` nel file dati (**modifica del formato**), fusione con `unisciLista`, `compatibilita.js`, `sincronizzazione.js`.
+
+| Modello | Origine | Simbolo (proposta) | Colore app e portale | Colore Google (11 disponibili) |
+|---|---|---|---|---|
+| Parola (nelle case) | distribuzione, serie | 🏠 | verde scuro | Basilico 10 |
+| Parola (in comunità) | manuale | ⛪ | verde chiaro | Salvia 2 |
+| Eucaristia (di preparazione) | sorteggio unico, serie | ✝️ | giallo scuro | Banana 5 |
+| Eucaristia (ospiti) | manuale | ✝️ | giallo chiaro | Banana 5 |
+| Convivenza mensile | manuale | ⛺ | arancione | Mandarino 6 |
+| Convivenza lunga | manuale | 🏔️ | rosso | Pomodoro 11 |
+| Compleanno | automatico | 🎂 | bianco | Grafite 8 |
+| Compleanno (figlio) | automatico | 🎈 | grigio chiaro | Grafite 8 |
+| Incontro con i catechisti | manuale | 📖 | rosso | Pomodoro 11 |
+| Evangelizzazione | manuale | 👥 | nero | Grafite 8 |
+| Traditio | manuale | 🤝 | nero | Grafite 8 |
+| Didascali | manuale | 🧸 | rosa | Fenicottero 4 |
+| Cantori | manuale | 🎵 | blu | Mirtillo 9 |
+| Altro | manuale | 📅 | viola | Vinaccia 3 |
+
+- Luogo predefinito «Nelle case» (oggi «Case dei fratelli», v0.79.1, rinominato), sempre presente.
+- Domande: 1. compleanni nel portale (cambia un vincolo di riservatezza); 2. due colori per modello (libero in app e portale, il più vicino tra gli 11 di Google); 3. «Incontro con i catechisti» rosso o verde come il ruolo; 4. le opzioni del portale le decide la comunità o il singolo fratello; 5. «Eucaristia» (grafia dell'app) e «Traditio».
 
 ## Specifica: giorni senza incontro sul calendario e modelli di evento (v0.83, v0.83.1)
 
