@@ -62,7 +62,7 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px
 </head>
 <body>
 <div class="wrap">
-<h1>Modulo dati della comunità <span class="rv">v8</span></h1>
+<h1>Modulo dati della comunità <span class="rv">v9</span></h1>
 <p class="inf" id="inf1">I dati servono soltanto all'organizzazione dei gruppi e restano nel file che invii al responsabile. Compila i campi, poi invia i dati provando in ordine i pulsanti numerati: 1 condivide un file di testo con l'app che scegli; 2 invia il testo su WhatsApp; 3 salva il file; 4 copia il testo.</p>
 <p class="inf" id="avv" hidden style="color:var(--acc);font-weight:600">Per condividere il file apri questa pagina in Safari (o nel browser del telefono), non nel browser interno di un'altra app: <a id="avl" href="https://claudiopassari.github.io/Tesseract-gruppi/modulo.html" target="_blank" rel="noopener">apri la pagina online</a>. In alternativa, a fine compilazione potrai inviare i dati con WhatsApp.</p>
 <div id="app"></div>
@@ -78,8 +78,8 @@ var VERS=1;
 var NUM='';NUM=/^[0-9]{8,15}$/.test(NUM)?NUM:'';
 var app=$('#app'),bar=$('#bar'),tst=$('#toast');
 var st={tipo:'famiglia',casa:'',auto:''};
-/* collegamento al ricevitore e dati precompilati: letti dalla parte finale del link, che non viene inviata ai server */
-var RIC=null,DL=null;
+/* dati precompilati: letti dalla parte finale del link, che non viene inviata ai server */
+var DL=null;
 function b64d(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder('utf-8').decode(a)}
 function cs(x,n){return String(x==null?'':x).replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,n||200)}
 function snc(x){x=cs(x,5).toLowerCase();return x==='sì'||x==='si'?'sì':x==='no'?'no':''}
@@ -89,9 +89,7 @@ function daLink(c){var g=(Array.isArray(c.g)?c.g:[]).slice(0,300).map(function(f
   return null}
 (function(){var h=(location.hash||'').replace(/^#/,''),o={};h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)o[x.slice(0,i)]=x.slice(i+1)});
   if(/^[0-9]{8,15}$/.test(o.n||''))NUM=o.n;
-  if(/^[A-Za-z0-9_-]{10,200}$/.test(o.r||'')&&/^[A-Za-z0-9]{4,20}$/.test(o.k||''))RIC={url:'https://script.google.com/macros/s/'+o.r+'/exec',k:o.k};
   if(o.d){try{DL=daLink(JSON.parse(b64d(o.d)))}catch(e){DL=null}}})();
-var MSG={chiusa:'La raccolta dei dati è chiusa.',scaduta:'La raccolta dei dati è scaduta.',codice:'Il link non è valido o è stato sostituito: chiedi un nuovo link al responsabile.',formato:'I dati non sono stati accettati dal ricevitore.',piena:'Il ricevitore ha raggiunto il limite di risposte in attesa: avvisa il responsabile.'};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(m){tst.textContent=m;tst.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){tst.style.display='none'},3200)}
@@ -116,7 +114,7 @@ function disegna(dati){
   app.innerHTML='<div class="card"><h2>Tipo di modulo</h2><div class="seg" id="tipo" role="group" aria-label="Tipo di modulo"><button type="button" data-t="famiglia">Famiglia (coppia)</button><button type="button" data-t="singolo">Singolo</button></div></div><div id="corpo"></div>';
   corpo(dati);
   bar.parentNode.classList.remove('hid');
-  bar.innerHTML=RIC?'<button class="btn" id="b-altro" type="button">Altre opzioni</button><button class="btn pri" id="b-invia" type="button">Invia</button>':'<button class="btn pri" id="b-cond" type="button">1. Condividi</button><button class="btn" id="b-wa" type="button">2. Invia testo su WhatsApp</button><button class="btn" id="b-salva" type="button">3. Salva file</button><button class="btn" id="b-copia" type="button">4. Copia testo</button>'}
+  bar.innerHTML='<button class="btn pri" id="b-cond" type="button">1. Condividi</button><button class="btn" id="b-wa" type="button">2. Invia testo su WhatsApp</button><button class="btn" id="b-salva" type="button">3. Salva file</button><button class="btn" id="b-copia" type="button">4. Copia testo</button>'}
 function corpo(dati){
   $('#corpo').innerHTML=st.tipo==='famiglia'?vistaFam():vistaSing();
   document.querySelectorAll('#tipo button').forEach(function(b){b.classList.toggle('on',b.dataset.t===st.tipo)});
@@ -176,7 +174,7 @@ function corpoTesto(d){var v=function(x){return x||''};var fg=function(f){return
   var p=d.persona,c=d.casa;
   return 'DATI DELLA CASA\nIndirizzo (via, numero, CAP, città): '+v(c.indirizzo)+'\nCasa per i gruppi (sì/no): '+sn(v(c.casa))+'\nAuto disponibile (sì/no): '+sn(v(c.auto))+'\nFigli (es. Anna (12/03/2015), Luca (01/07/2018)): '+fg(c.figli)+'\n\nDATI PERSONALI\nNome: '+v(p.nome)+'\nCognome: '+v(p.cognome)+'\nSesso (M/F): '+v(p.sesso)+'\nTelefono: '+v(p.tel)+'\nData di nascita (gg/mm/aaaa): '+v(p.nasc)}
 /* file compilato = questo stesso modulo con i dati incorporati */
-function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: v8\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
+function testo(d){return 'TESSERACT - RACCOLTA ANAGRAFICA\nModulo: v9\nCompilato il: '+d.compilato+'\n\n'+corpoTesto(d)}
 function nomeFile(d){var s=d.tipo==='famiglia'?(d.famiglia.cognome+'_'+d.marito.nome+'_e_'+d.moglie.nome):(d.persona.cognome+'_'+d.persona.nome);
   s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');return 'Modulo_Tesseract_'+(s||'compilato')+'.txt'}
 var LINK='https://claudiopassari.github.io/Tesseract-gruppi/modulo.html';
@@ -185,8 +183,6 @@ function scarica(nome,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'})
 function salva(){if(!valida())return;var d=leggi(),nome=nomeFile(d);scarica(nome,testo(d));toast('File salvato: '+nome+(IOS?' (app File).':' (cartella Download).'))}
 function wa(tx){return 'https://wa.me/'+NUM+'?text='+encodeURIComponent(tx)}
 function waChat(m){return 'https://wa.me/'+NUM+(m?'?text='+encodeURIComponent(m):'')}
-function smsUrl(tx){return 'sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(tx)}
-function mailUrl(tx){return 'mailto:?subject='+encodeURIComponent('Dati anagrafici')+'&body='+encodeURIComponent(tx)}
 /* copia negli appunti: da chiamare dentro il gesto dell'utente; la procedura per iPhone usa un campo selezionabile e un intervallo di selezione */
 function copiaIn(tx,ok,ko){var fatto=false;
   try{var a=document.createElement('textarea');a.value=tx;a.style.cssText='position:fixed;left:0;top:0;width:2em;height:2em;padding:0;border:0;outline:0;box-shadow:none;background:transparent;font-size:16px';a.setAttribute('aria-hidden','true');document.body.appendChild(a);
@@ -194,7 +190,7 @@ function copiaIn(tx,ok,ko){var fatto=false;
     fatto=document.execCommand('copy');a.remove()}catch(e){}
   if(fatto){ok();return}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(ok,ko)}else ko()}
-function mostraTesto(tx,motivo,intro,det){var h='<h2>Invio dei dati</h2><p>'+(intro?esc(intro)+' ':motivo?(/\s/.test(motivo)?'La condivisione non è disponibile in questo browser. ':'La condivisione non è riuscita ('+esc(motivo)+'). '):'')+'Tocca «WhatsApp con testo» per inviarlo come messaggio, oppure «Copia» e incolla il testo in una chat.</p><textarea readonly id="pt">'+esc(tx)+'</textarea><div class="rw"><a class="btn pri" id="p-w" target="_blank" rel="noopener" href="'+wa(tx)+'">WhatsApp con testo</a><button class="btn" id="p-c" type="button">Copia</button><a class="btn" id="p-m" href="'+smsUrl(tx)+'">Messaggio</a><a class="btn" id="p-e" href="'+mailUrl(tx)+'">Email</a>'+(navigator.share?'<button class="btn" id="p-s" type="button">Altre app…</button>':'')+'<a class="btn" id="p-l" target="_blank" rel="noopener" href="'+LINK+'">Apri la pagina online</a><button class="btn" id="p-x" type="button">Chiudi</button></div>'+(det?'<p class="inf" style="font-size:.74rem;margin-top:.5rem">Dettaglio tecnico: '+esc(det)+'</p>':'');
+function mostraTesto(tx,motivo,intro,det){var h='<h2>Invio dei dati</h2><p>'+(intro?esc(intro)+' ':motivo?(/\s/.test(motivo)?'La condivisione non è disponibile in questo browser. ':'La condivisione non è riuscita ('+esc(motivo)+'). '):'')+'Tocca «WhatsApp con testo» per inviarlo come messaggio, oppure «Copia» e incolla il testo in una chat.</p><textarea readonly id="pt">'+esc(tx)+'</textarea><div class="rw"><a class="btn pri" id="p-w" target="_blank" rel="noopener" href="'+wa(tx)+'">WhatsApp con testo</a><button class="btn" id="p-c" type="button">Copia</button>'+(navigator.share?'<button class="btn" id="p-s" type="button">Altre app…</button>':'')+'<a class="btn" id="p-l" target="_blank" rel="noopener" href="'+LINK+'">Apri la pagina online</a><button class="btn" id="p-x" type="button">Chiudi</button></div>'+(det?'<p class="inf" style="font-size:.74rem;margin-top:.5rem">Dettaglio tecnico: '+esc(det)+'</p>':'');
   $('#pc').innerHTML=h;$('#pan').classList.add('on');
   var s=$('#p-s');if(s)s.onclick=function(){navigator.share({title:'Dati anagrafici',text:tx}).then(function(){toast('Condiviso come messaggio.');$('#pan').classList.remove('on')}).catch(function(e){if(!e||e.name!=='AbortError')toast('Condivisione non riuscita'+(e&&e.name?' ('+e.name+')':'')+': usa «Copia».')})};
   $('#p-c').onclick=function(){var a=$('#pt');copiaIn(tx,function(){toast('Testo copiato: incollalo in una chat.')},function(){a.removeAttribute('readonly');a.focus();a.select();try{a.setSelectionRange(0,tx.length)}catch(e){}toast('Tieni premuto sul testo selezionato e scegli «Copia».')})};
@@ -220,31 +216,12 @@ function condividi(){if(!valida())return;var d=leggi(),nome=nomeFile(d),tx=testo
   navigator.share({files:[f],title:'Dati anagrafici'}).then(function(){toast('File condiviso: '+nome)}).catch(function(e){if(e&&e.name==='AbortError'){toast(IOS?'Condivisione annullata.':'Copia salvata in Download: '+nome)}else{pannelloAiuto('La condivisione non è riuscita ('+((e&&e.name)||'errore')+').')}})}
 function copia(){if(!valida())return;var t=testo(leggi());copiaIn(t,function(){toast('Testo copiato: incollalo in un messaggio.')},function(){mostraTesto(t,'','Copia automatica non disponibile.')})}
 
-/* invio diretto al ricevitore */
-var inv=false;
-function chiusa(m){app.innerHTML='<div class="card"><h2>Raccolta non disponibile</h2><p>'+esc(MSG[m]||'La raccolta non è disponibile.')+'</p></div>';bar.parentNode.classList.add('hid');$('#pan').classList.remove('on')}
-function controllaStato(){if(!RIC)return;fetch(RIC.url+'?az=stato&k='+encodeURIComponent(RIC.k),{redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&!j.attiva)chiusa(j.motivo)}).catch(function(){})}
-function fatto(d){inv=false;var n=d.tipo==='famiglia'?d.marito.nome+' e '+d.moglie.nome:d.persona.nome;app.innerHTML='<div class="card"><h2>Dati inviati</h2><p>Grazie'+(n?', '+esc(n):'')+': i dati sono stati inviati al responsabile, che li controllerà prima di inserirli. Puoi chiudere questa pagina.</p><button class="btn" id="b-rit" type="button" style="width:100%">Correggi e invia di nuovo</button></div>';bar.parentNode.classList.add('hid');window.__ult=d;window.scrollTo(0,0)}
-function fallito(tx,msg,def,det){if(def){chiusa(msg);return}mostraTesto(tx,null,msg+' Puoi inviare i dati in un altro modo.',det)}
-function invia(){if(inv||!RIC)return;if(!valida())return;var d=leggi(),tx=testo(d);inv=true;var b=$('#b-invia');if(b){b.disabled=true;b.textContent='Invio…'}
-  function fine(){inv=false;var b2=$('#b-invia');if(b2){b2.disabled=false;b2.textContent='Invia'}}
-  function tenta(n){var ctl=('AbortController' in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},40000);
-    fetch(RIC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({az:'invia',k:RIC.k,testo:tx}),redirect:'follow',signal:ctl?ctl.signal:undefined})
-      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
-      .then(function(t){clearTimeout(tm);var j;try{j=JSON.parse(t)}catch(e){throw new Error('risposta non valida')}
-        fine();if(j&&j.ok){fatto(d)}else{var e=(j&&j.err)||'errore';var def=e==='chiusa'||e==='scaduta'||e==='codice';if(def)fallito(tx,e,true);else fallito(tx,MSG[e]||'Invio non riuscito ('+e+').',false)}})
-      .catch(function(e){clearTimeout(tm);if(n<1&&!(e&&e.message==='risposta non valida')){setTimeout(function(){tenta(n+1)},1500);return}
-        fine();fallito(tx,'Invio non confermato: connessione assente o non riuscita.',false,((e&&e.name)||'')+(e&&e.message?': '+e.message:''))})}
-  tenta(0)}
-function altre(){$('#pc').innerHTML='<h2>Altri modi di inviare</h2><p>Da usare solo se «Invia» non funziona: prova in ordine.</p><div class="rw"><button class="btn pri" id="o-c" type="button">1. Condividi</button><button class="btn" id="o-w" type="button">2. Invia testo su WhatsApp</button><button class="btn" id="o-s" type="button">3. Salva file</button><button class="btn" id="o-t" type="button">4. Copia testo</button><button class="btn" id="o-x" type="button">Chiudi</button></div>';$('#pan').classList.add('on');
-  $('#o-w').onclick=function(){$('#pan').classList.remove('on');inviaTestoWA()};$('#o-c').onclick=function(){$('#pan').classList.remove('on');condividi()};$('#o-s').onclick=function(){$('#pan').classList.remove('on');salva()};$('#o-t').onclick=function(){$('#pan').classList.remove('on');copia()};$('#o-x').onclick=function(){$('#pan').classList.remove('on')}}
 /* eventi */
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.dataset.t){if(st.tipo!==t.dataset.t){var c=leggi();st.tipo=t.dataset.t;corpo(null);/* conserva i dati comuni */ var cm=c.tipo==='famiglia'?c.famiglia:c.casa;var ind=document.getElementById('indirizzo');if(ind&&cm.indirizzo)ind.value=cm.indirizzo;st.casa=cm.casa||st.casa;st.auto=cm.auto||st.auto;(cm.figli||[]).forEach(function(x){rigaFiglio(x.nome,x.nasc)});document.querySelectorAll('[data-sn]').forEach(segna)}return}
   if(t.dataset.v){var g=t.closest('[data-sn]');st[g.dataset.sn]=t.dataset.v;segna(g);var s=document.querySelector('[data-e="'+g.dataset.sn+'"]');if(s)s.textContent='';return}
   if(t.id==='addf'){var r=rigaFiglio('','');r.querySelector('input').focus();return}
   if(t.dataset.rm){t.closest('.fig').remove();return}
-  if(t.id==='b-invia'){invia();return}if(t.id==='b-altro'){altre();return}if(t.id==='b-rit'){disegna(window.__ult||null);return}
   if(t.id==='b-wa'){inviaTestoWA();return}if(t.id==='b-cond'){condividi();return}if(t.id==='b-salva'){salva();return}if(t.id==='b-copia'){copia();return}});
 function sincPk(pk){var tx=pk.closest('.dt').querySelector('input[data-d]'),r=PD(tx.value);pk.max=new Date().toISOString().slice(0,10);pk.value=r&&r.a!==null?r.a+'-'+('0'+r.m).slice(-2)+'-'+('0'+r.g).slice(-2):''}
 document.addEventListener('pointerdown',function(e){if(e.target.classList&&e.target.classList.contains('pk'))sincPk(e.target)});
@@ -279,9 +256,9 @@ document.addEventListener('focusout',function(e){if(e.target===AC.inp)acChiudi()
 addEventListener('resize',acChiudi);
 addEventListener('scroll',function(e){if(AC.box&&!(e.target&&e.target.nodeType===1&&AC.box.contains(e.target)))acChiudi()},true);
 disegna(DL);
-if(RIC){$('#inf1').textContent=DL?'I dati qui sotto sono quelli registrati dal responsabile: correggili se necessario e tocca «Invia». I dati arrivano al responsabile, che li verificherà prima di inserirli.':'I dati servono soltanto all\'organizzazione dei gruppi. Compila i campi e tocca «Invia»: i dati arrivano al responsabile, che li verificherà prima di inserirli.';controllaStato()}
-else if(IOS&&!navigator.share)$('#avv').hidden=false;
-window.__modulo={RIC:RIC,DL:DL,PD:PD,ND:ND,nomeFile:nomeFile,leggi:leggi,testo:testo,valida:valida,st:st};
+if(DL)$('#inf1').textContent='I dati qui sotto sono quelli registrati dal responsabile: correggili se necessario e rimandali provando in ordine i pulsanti numerati in fondo.';
+if(IOS&&!navigator.share)$('#avv').hidden=false;
+window.__modulo={DL:DL,PD:PD,ND:ND,nomeFile:nomeFile,leggi:leggi,testo:testo,valida:valida,st:st};
 })();
 </script>
 </body>

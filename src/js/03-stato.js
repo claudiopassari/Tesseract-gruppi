@@ -48,15 +48,6 @@ const IMP0 = {
   google: { clientId: '', apiKey: '', appId: '' },
   drive: { dati: null, backup: null, export: null, portale: null },
   portale: { fid: '', k: '', pin: '', url: '', imp: '', ora: '' },
-  racc: {
-    url: '',
-    chiave: '',
-    codice: '',
-    aperta: null,
-    scade: '',
-    scaduta: false,
-    inAttesa: null
-  },
   tema: 'scuro',
   font: 'sistema',
   regCiclo: 'chiedi',
@@ -135,13 +126,14 @@ const incCol = m => {
 (() => {
   const l = LS.g('impost', {}),
     o = Object.assign({}, IMP0, l);
-  ['mappa', 'orari', 'google', 'drive', 'racc', 'portale'].forEach(k => {
+  ['mappa', 'orari', 'google', 'drive', 'portale'].forEach(k => {
     o[k] = Object.assign({}, IMP0[k], l[k] || {});
   });
   if (l.mesi == null) o.mesi = { mese: 3, anno: 12, sempre: 1200 }[l.finestra] || 12;
   o.mesi = clampMesi(o.mesi);
   delete o.finestra;
   delete o.luoghi;
+  delete o.racc;
   o.inc = normInc(l.inc);
   o.dash = normDash(l.dash);
   S.impost = o;
@@ -523,7 +515,7 @@ const contenuto = () =>
     z: serieFile(),
     y: bozzeFile()
   });
-const SW_VER = '0.78.1',
+const SW_VER = '0.79',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

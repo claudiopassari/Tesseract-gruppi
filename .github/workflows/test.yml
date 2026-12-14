@@ -27,14 +27,11 @@ jobs:
       - name: Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Build aggiornata (index.html coincide con src/, modulo.html e Ricevitore_Tesseract.gs)
+      - name: Build aggiornata (index.html coincide con src/ e modulo.html)
         run: node tools/build.js --check
 
       - name: Moduli JS formattati (righe corte, tools/formatta.js)
         run: node tools/formatta.js --check
-
-      - name: Sintassi dello script del ricevitore
-        run: node -e "new Function(require('fs').readFileSync('Ricevitore_Tesseract.gs','utf8'))"
 
       - name: Test di regressione
         run: bash tests/runall.sh

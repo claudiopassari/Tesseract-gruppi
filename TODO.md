@@ -575,7 +575,7 @@ Richiesta dell'utente (14/12/2026): poca coerenza tra salvataggio dei dati (Driv
 - Parole fisse: «Salva/Backup» solo per il file della comunità; «Importa/Esporta» solo per elenco e calendario; «Pubblica» solo verso Google Calendar e il portale.
 - Primo passo: inventario di tutti i comandi (dove sono, cosa fanno, doppioni) da approvare; poi bozze; si valuta l'accorpamento con la revisione grafica (v0.70).
 
-## Specifica: raccolta dati ridotta (v0.76)
+## Specifica: raccolta dati ridotta (v0.76, fatta come v0.79)
 
 Richiesta dell'utente (14/12/2026): oggi la raccolta dei dati dai fratelli ha troppe opzioni, in parte inutilizzate. Si tiene **una sola via**: il **modulo HTML** (`modulo.html`).
 - Si **scarica il modulo** da mandare al fratello; il fratello lo compila e rimanda il testo (file `.txt` o testo incollato).
@@ -584,7 +584,7 @@ Richiesta dell'utente (14/12/2026): oggi la raccolta dei dati dai fratelli ha tr
 - Rischi: i file dati salvati con le impostazioni del ricevitore devono continuare ad aprirsi (si ignorano i campi, nessuna perdita); `MODULO_HTML` deve restare uguale a `modulo.html`; il vincolo «nessun indirizzo del ricevitore nel codice» decade con il ricevitore.
 - Domande: 1. «Copia testo» (testo del modulo incollato in un messaggio) si toglie anch'esso? Proposta: sì. 2. `Ricevitore_Tesseract.gs` si elimina dal repository o si sposta in una cartella `archivio/` fuori dalla build? Proposta: archivio, per poterlo riprendere con la raccolta futura. 3. Il fratello rimanda il testo anche per email dal modulo (apertura del programma di posta)? Proposta: solo copia e file.
 
-## Specifica: luoghi nelle case e colori predefiniti (v0.76.1)
+## Specifica: luoghi nelle case e colori predefiniti (v0.76.1, da fare come v0.79.1)
 
 - **Luogo «Case dei fratelli»**: un luogo speciale della comunità, **senza indirizzo**, che indica che l'incontro si tiene nelle case; la casa del singolo incontro si scrive di volta in volta (non si gestiscono case in elenco). Si sceglie come qualsiasi luogo nel sorteggio e nell'evento; nel testo dell'evento compare «Case dei fratelli» (e il testo libero della casa, se scritto). Niente geocodifica, niente pin sulla mappa. Nuovo campo nel luogo: va in `normP`/`caricaDati` con valore predefinito e in `compatibilita.js`.
 - **Colori e simboli predefiniti** (`evStile0`, `40-colori-simboli.js`; oggi: sabato rosso con persone, martedì blu con pacco, compleanno giallo con torta, figli arancione con palloncino): Eucaristia (sorteggio unico) **verde scuro** (basilico) con **chiesa**; Parola **verde chiaro** (salvia) con **casa**; compleanni **rosso** (pomodoro) con **torta**; compleanni dei figli **arancione** con **palloncino**. Vale per i nuovi eventi e per quelli senza scelta della comunità; le scelte già fatte in `S.impost.calStile` non cambiano; gli eventi già pubblicati si aggiornano solo con «Applica agli eventi già pubblicati…». Nota: il rosso è anche il colore dei problemi dell'indicatore di salvataggio, ma sono schermate diverse (Google Calendar e app).
@@ -791,3 +791,5 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **Lotto 20** (formattazione, senza nuova versione): `src/js/*.js` formattati con Prettier 3.10.3 (`tools/formatta.js`, `.prettierrc.json`: 100 caratteri, apici singoli, senza virgole finali); controllo di equivalenza dell'albero sintattico superato su tutti i moduli; righe 5.606 → 25.625, righe oltre 100 caratteri 3.180 → 1.011 (solo stringhe e modelli HTML, non spezzabili senza cambiare il testo prodotto); `index.html` +14,8%; CI: passo `formatta.js --check`.
 
 **v0.72.4** (richiesta dell'utente: portale gestito da più dispositivi): il file privato porta anche `portale` (`fid`, `k`, `pin`, `url`); `portChiaveCarica` adotta (Drive prevale), scrive ciò che manca; `portaleCrea` adotta se esiste; `portCfgSalva` dopo crea, file ricreato, elimina, codice, indirizzo. Nessun cambio al formato dati. Test: `tests/chiaveportale.js`. Da provare con Drive vero da due dispositivi.
+
+**v0.79** (ex v0.76, lotto 23): raccolta dati ridotta al modulo HTML (scarica il modulo, link del modulo, carica il file di testo, incolla il testo); tolti ricevitore Google (spostato in `archivio/`), raccolta online e messaggio con i campi; «Richiedi aggiornamento» apre il modulo precompilato; modulo v9 senza invio online, SMS ed email; impostazioni del ricevitore cancellate dal dispositivo. Scelte (proposte della specifica): «Copia testo» tolto; ricevitore in archivio; ritorno dal modulo solo con condivisione, WhatsApp, file e copia (niente email). Tenuto il link del modulo (stessa pagina, utile su iPhone). Test: `tests/raccolta.js`.

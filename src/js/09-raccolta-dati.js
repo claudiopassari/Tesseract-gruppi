@@ -2,29 +2,18 @@
 const rdVoce = (id, tit, desc) =>
   `<button class="rdi" id="${id}" type="button"><span class="rdt">${tit}</span><small>${desc}</small></button>`;
 function apriRaccoltaDati() {
-  const on = raccOk(),
-    r = S.impost.racc;
-  const stato = () =>
-    !on
-      ? 'Link online non collegato (facoltativo): le altre modalità funzionano senza alcun programma esterno.'
-      : !r.codice
-        ? 'Link online collegato. La raccolta non è ancora stata aperta.'
-        : raccTesto(r);
   modale(
     `<h2>Raccolta dati dai fratelli</h2>
-    <div class="note" style="margin:.4rem 0 .6rem"><svg class="i s"><use href="#i-info"/></svg><span id="rd-st">${esc(stato())}</span></div>
+    <div class="note" style="margin:.4rem 0 .6rem"><svg class="i s"><use href="#i-info"/></svg><span>Una sola via: il modulo. Il fratello lo compila sul telefono e ti rimanda il file di testo o il testo copiato; tu lo carichi qui, controlli e salvi nell'elenco.</span></div>
     <h3 class="rdh">Invia</h3>
     <div class="rdl">
-      ${rdVoce('rd-msg', 'Messaggio a un fratello', 'Prepara il testo con i campi da compilare, da inviare per WhatsApp, SMS o email.')}
-      ${rdVoce('rd-link', 'Copia il link del modulo', 'Pagina web del modulo: si apre da qualsiasi telefono, anche iPhone. Chi compila ti rimanda un file o un testo. Include le istruzioni da inviare e, se vuoi, il tuo numero per aprire la chat.')}
-      ${rdVoce('rd-file', 'Scarica il modulo (file)', 'Per chi non riesce ad aprire il link: il file si compila sul telefono e restituisce un file di testo. Include il testo delle istruzioni da inviare prima.')}
-      ${on ? rdVoce('rd-onl', 'Raccolta online…', 'Apri o chiudi la raccolta, imposta la scadenza, copia il link: le risposte arrivano da sole.') : rdVoce('rd-inst', 'Collega il link online (facoltativo)…', "Richiede di installare una sola volta un piccolo programma nell'account Google della comunità.")}
+      ${rdVoce('rd-file', 'Scarica il modulo', 'File HTML da inviare al fratello: si compila sul telefono, senza programmi e senza rete. Include il testo delle istruzioni da inviare prima.')}
+      ${rdVoce('rd-link', 'Copia il link del modulo', 'Lo stesso modulo come pagina web: utile su iPhone e iPad, dove aprire un file allegato è scomodo.')}
     </div>
     <h3 class="rdh">Ricevi</h3>
     <div class="rdl">
-      ${rdVoce('rd-inc', 'Incolla una o più risposte…', 'Testo copiato da una chat, da un SMS o da una email: più messaggi insieme sono letti tutti in una volta.')}
-      ${rdVoce('rd-imp', 'Importa moduli o chat esportata…', 'File di testo dei moduli compilati oppure esportazione di una chat WhatsApp.')}
-      ${on ? rdVoce('rd-ctrl', 'Controlla le risposte online', 'Scarica quelle arrivate e decidi quali accettare o scartare.') : ''}
+      ${rdVoce('rd-imp', 'Carica il file di testo…', 'Uno o più file di testo dei moduli compilati (anche una chat WhatsApp esportata).')}
+      ${rdVoce('rd-inc', 'Incolla il testo…', 'Testo del modulo copiato da una chat, da un SMS o da una email: più risposte insieme sono lette tutte in una volta.')}
     </div>
     <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" data-x="1" type="button">Chiudi</button></div>`,
     h => {
@@ -36,28 +25,10 @@ function apriRaccoltaDati() {
             fn();
           });
       };
-      v('rd-msg', () => apriRichiesta(null));
       v('rd-link', copiaLinkModulo);
       v('rd-file', scaricaModulo);
-      v('rd-onl', apriRaccolta);
-      v('rd-inst', raccInstalla);
       v('rd-inc', apriIncolla);
       v('rd-imp', () => $('#f-mods').click());
-      v('rd-ctrl', () => controllaRisposte());
-      if (on)
-        raccStato()
-          .then(() => {
-            const e = $('#rd-st');
-            if (e) e.textContent = raccTesto(S.impost.racc);
-          })
-          .catch(e => {
-            const x = $('#rd-st');
-            if (x)
-              x.textContent =
-                'Link online: ' +
-                ((e && e.message) || 'non raggiungibile') +
-                '. Le altre modalità restano disponibili.';
-          });
     }
   );
 }

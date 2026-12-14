@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.78.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.79** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.79
+
+Raccolta dei dati dai fratelli ridotta a una sola via: il modulo (ex v0.76 pianificata).
+- «Raccolta dati» ha quattro voci: **Scarica il modulo** (file HTML da inviare, si compila sul telefono anche senza rete), **Copia il link del modulo** (la stessa pagina online, comoda su iPhone e iPad), **Carica il file di testo…** e **Incolla il testo…**. Le risposte passano sempre dal controllo prima del salvataggio nell'elenco.
+- Tolti la raccolta online (ricevitore Google, link con codice e scadenza, «Controlla le risposte online») e il messaggio con i campi da compilare («Richiedi i dati a un fratello»). Lo script del ricevitore è conservato in `archivio/`, fuori dal programma.
+- «Richiedi aggiornamento» (scheda del fratello e finestra «Dati incompleti») prepara il **modulo precompilato** con i dati già registrati.
+- Modulo v9: in fondo restano i quattro pulsanti numerati (Condividi, Invia testo su WhatsApp, Salva file, Copia testo); tolti l'invio online, «Messaggio» (SMS) ed «Email». Le risposte dei moduli precedenti si leggono come prima.
+- Le impostazioni del ricevitore salvate sul dispositivo si cancellano all'avvio; i file della comunità non cambiano.
 
 ## Novità della v0.78.1
 
@@ -694,6 +703,6 @@ Il file `index.html` pubblicato è generato: il codice si modifica nei moduli di
 
 ## Privacy
 
-Il ricevitore della raccolta online gira nell'account Google della comunità: i moduli compilati restano nel suo Drive. Lo script `Ricevitore_Tesseract.gs` pubblicato qui contiene solo codice e un segnaposto per la chiave; la chiave vera, l'indirizzo del ricevitore e il codice del link non vanno mai inseriti nel repository.
+Il modulo di raccolta non invia dati a nessun server: il fratello rimanda il file o il testo al responsabile, che li carica in Tesseract (dalla v0.79; il ricevitore Google precedente è in `archivio/`). I dati del modulo precompilato viaggiano nella parte finale del link, che non arriva al server del sito.
 
 `.gitignore` esclude `dati/`, `*.tesseract`, `*.xlsx`, `*.csv`. Le chiavi API delle mappe si inseriscono in Impostazioni e restano sul dispositivo. Alla geocodifica si invia solo la stringa dell'indirizzo, mai i nomi. I dati dei fratelli nel file Drive non sono cifrati dall'app: sono protetti dall'account Google.

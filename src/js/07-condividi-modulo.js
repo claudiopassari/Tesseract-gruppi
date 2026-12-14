@@ -40,57 +40,6 @@ async function condividi(titolo, testo) {
     }
   );
 }
-const FIG_ET = 'Figli (es. Anna (12/03/2015), Luca (01/07/2018))';
-function testoModFam(a, b) {
-  const v = x => x || '';
-  return `DATI DELLA FAMIGLIA\nCognome della famiglia: ${v(a.cognome)}\nIndirizzo (via, numero, CAP, città): ${v(a.indirizzo) || v(b.indirizzo)}\nCasa per i gruppi (sì/no): ${v(a.casa) || v(b.casa)}\nAuto disponibile (sì/no): ${v(a.auto) || v(b.auto)}\n${FIG_ET}: ${v(a.figli) || v(b.figli)}\n\nMARITO\nNome: ${v(a.nome)}\nTelefono: ${v(a.tel)}\nData di nascita (gg/mm/aaaa): ${v(a.nasc)}\n\nMOGLIE\nNome: ${v(b.nome)}\nCognome: ${v(b.cognome)}\nTelefono: ${v(b.tel)}\nData di nascita (gg/mm/aaaa): ${v(b.nasc)}`;
-}
-function testoModSing(p) {
-  const v = x => x || '';
-  return `DATI DELLA CASA\nIndirizzo (via, numero, CAP, città): ${v(p.indirizzo)}\nCasa per i gruppi (sì/no): ${v(p.casa)}\nAuto disponibile (sì/no): ${v(p.auto)}\n${FIG_ET}: ${v(p.figli)}\n\nDATI PERSONALI\nNome: ${v(p.nome)}\nCognome: ${v(p.cognome)}\nSesso (M/F): ${v(p.sesso)}\nTelefono: ${v(p.tel)}\nData di nascita (gg/mm/aaaa): ${v(p.nasc)}`;
-}
-const datiForm = p => ({
-  nome: p.nome,
-  cognome: p.cognome,
-  sesso: p.sesso,
-  tel: p.tel,
-  indirizzo: p.indirizzo,
-  nasc: p.nasc,
-  figli: p.figli,
-  casa: p.casa ? 'sì' : 'no',
-  auto: p.auto ? 'sì' : 'no'
-});
-function testoRichiesta(p, modo) {
-  const c = p ? partner(p) : null;
-  modo = modo || (c ? 'fam' : p ? 'sing' : 'fam');
-  if (modo === 'sing') return testoModSing(p ? datiForm(p) : {});
-  if (!p) return testoModFam({}, {});
-  if (c) {
-    const [a, b] = [p, c].sort((x, y) => (x.sesso === y.sesso ? 0 : x.sesso === 'M' ? -1 : 1));
-    return testoModFam(datiForm(a), datiForm(b));
-  }
-  return p.sesso === 'F' ? testoModFam({}, datiForm(p)) : testoModFam(datiForm(p), {});
-}
-function apriRichiesta(p) {
-  let modo = p && partner(p) ? 'fam' : p ? 'sing' : 'fam';
-  const righe = m => (m === 'fam' ? 22 : 15);
-  modale(
-    `<h2>${p ? "Richiedi l'aggiornamento dei dati" : 'Richiedi i dati a un fratello'}</h2><div class="seg sm" id="rq-m" role="group" aria-label="Tipo di modulo" style="margin:.4rem 0 .6rem"><button data-m="fam" type="button" class="${modo === 'fam' ? 'on' : ''}">Famiglia (coppia)</button><button data-m="sing" type="button" class="${modo === 'sing' ? 'on' : ''}">Singolo</button></div><div class="mut" style="font-size:.84rem;line-height:1.5;margin:0 0 .8rem">Modulo da inviare su WhatsApp o altrove: chi lo riceve risponde scrivendo i dati dopo i due punti. Per leggere la risposta usa «Incolla una risposta».</div><div class="fld"><textarea class="rich-t" id="rq-t" rows="${righe(modo)}">${esc(testoRichiesta(p || null, modo))}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn" data-x="1" type="button">Chiudi</button><button class="btn" id="rq-c" type="button"><svg class="i s"><use href="#i-copy"/></svg>Copia</button><button class="btn pri" id="rq-s" type="button"><svg class="i s"><use href="#i-share"/></svg>Invia</button></div>`,
-    h => {
-      $('#rq-m', h).addEventListener('click', e => {
-        const b = e.target.closest('[data-m]');
-        if (!b) return;
-        modo = b.dataset.m;
-        $$('#rq-m button', h).forEach(x => x.classList.toggle('on', x === b));
-        const ta = $('#rq-t', h);
-        ta.value = testoRichiesta(p || null, modo);
-        ta.rows = righe(modo);
-      });
-      $('#rq-c', h).addEventListener('click', () => copiaTesto($('#rq-t', h).value));
-      $('#rq-s', h).addEventListener('click', () => condividi('Modulo dati', $('#rq-t', h).value));
-    }
-  );
-}
 const ALIAS = {
   cognomeFam: ['cognome della famiglia', 'cognome famiglia', 'cognome del marito'],
   nome: ['nome'],
@@ -482,10 +431,9 @@ function apriIncolla() {
     }
   );
 }
-const MODULO_VER = 8,
+const MODULO_VER = 9,
   LINK_MODULO = 'https://claudiopassari.github.io/Tesseract-gruppi/modulo.html';
 const MODULO_HTML = /*@file modulo.html*/;
-const RICEVITORE_GS = /*@file Ricevitore_Tesseract.gs*/;
 /* numero WhatsApp del responsabile: solo cifre con prefisso; '' = vuoto, null = non valido */
 function normNum(v) {
   let d = String(v || '').trim();

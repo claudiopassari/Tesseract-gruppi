@@ -342,7 +342,7 @@ function apriCompletezza() {
     const lista = sch
       .map(
         s =>
-          `<div class="cpl-r"><div class="cpl-n"><b>${esc(nomeScheda(s.ps))}</b><button type="button" class="btn sm" data-crq="${s.ps[0].id}" title="Prepara il messaggio per chiedere i dati mancanti">Richiedi aggiornamento</button></div><div class="cpl-v">${s.voci.map(v => `<button type="button" class="chip cl-${v.liv}" data-cv="${v.campo}" data-ck="${esc(s.key)}" data-cp="${v.pid == null ? '' : v.pid}" title="Apri la scheda e vai al campo">${esc(v.et)}${v.pid && s.ps.length > 1 && v.nome ? ' · ' + esc(v.nome) : ''}</button>`).join('')}</div></div>`
+          `<div class="cpl-r"><div class="cpl-n"><b>${esc(nomeScheda(s.ps))}</b><button type="button" class="btn sm" data-crq="${s.ps[0].id}" title="Prepara il modulo precompilato per chiedere i dati mancanti">Richiedi aggiornamento</button></div><div class="cpl-v">${s.voci.map(v => `<button type="button" class="chip cl-${v.liv}" data-cv="${v.campo}" data-ck="${esc(s.key)}" data-cp="${v.pid == null ? '' : v.pid}" title="Apri la scheda e vai al campo">${esc(v.et)}${v.pid && s.ps.length > 1 && v.nome ? ' · ' + esc(v.nome) : ''}</button>`).join('')}</div></div>`
       )
       .join('');
     return `<h2>Completezza dei dati</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.2rem 0 .7rem">Campi mancanti o da verificare, scheda per scheda. Un clic su una voce apre la scheda nel campo da completare. Il controllo non modifica i dati.</div>
@@ -380,7 +380,7 @@ function apriCompletezza() {
       if (t.dataset.crq) {
         const p = S.byId.get(+t.dataset.crq);
         chiudiHost();
-        if (p) apriRichiesta(p);
+        if (p) apriPrecompilato(p);
         return;
       }
       if (t.id === 'cpl-el') {

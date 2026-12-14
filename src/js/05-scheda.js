@@ -90,7 +90,7 @@ function rendiDettaglio() {
   const fam = cp ? FLAGS.filter(([k]) => !PF.includes(k)) : FLAGS;
   const addr = a.indirizzo || '';
   box.innerHTML = `<div class="dh"><span class="av c${colH(f.key)}" style="width:2.8rem;height:2.8rem;font-size:.9rem;flex:none">${esc(iniz(a))}</span><div class="dh-t"><h2>${esc(unitLabelF(f))}</h2><div class="mut" style="font-size:.82rem">${cp ? 'Coppia' : 'Singolo'}</div></div>
-      <div class="dh-a"><button class="ib2" data-act="condividi" type="button" title="Condividi contatto" aria-label="Condividi contatto">${ic('share')}</button><button class="ib2" data-act="richiedi" type="button" title="Richiedi aggiornamento" aria-label="Richiedi aggiornamento">${ic('copy')}</button></div></div>
+      <div class="dh-a"><button class="ib2" data-act="condividi" type="button" title="Condividi contatto" aria-label="Condividi contatto">${ic('share')}</button><button class="ib2" data-act="richiedi" type="button" title="Richiedi aggiornamento: modulo con i dati già registrati, da inviare al fratello" aria-label="Richiedi aggiornamento">${ic('copy')}</button></div></div>
     <div class="lbl">${cp ? 'Famiglia' : 'Opzioni'}</div>
     ${tgGrp(fam.map(([k]) => tgD(k, valCol(f, k))).join(''), cp ? 'Opzioni della famiglia (valgono per entrambi)' : 'Opzioni')}
     <div class="lbl">Frequenza${cp ? ' (entrambi)' : ''}</div>
@@ -110,7 +110,6 @@ function rendiDettaglio() {
       )
       .join('')}
     <details class="mn2"><summary>${ic('more', 's')}Altre azioni</summary><div class="mn2-b">
-      <button class="btn sm" data-act="precomp" type="button" title="Link del modulo con i dati già registrati, da inviare al fratello per conferma o correzione">${ic('share', 's')}Modulo precompilato…</button>
       ${cp ? `<button class="btn sm" data-act="sep" type="button">Separa la famiglia</button>` : `<button class="btn sm" data-act="unisci" type="button"${singoli.length ? '' : ' disabled'} title="${singoli.length ? "Apre l'elenco dei fratelli con cui formare una famiglia" : 'Nessun fratello disponibile (non in famiglia e di sesso opposto)'}">Unisci come famiglia…</button><button class="btn sm" data-act="coniuge" type="button">Aggiungi il coniuge</button>`}
       ${ps.map(p => `<button class="btn sm dg" data-act="elimina" data-pid="${p.id}" type="button">${ic('trash', 's')}Elimina ${esc(p.nome || 'fratello')}</button>`).join('')}
     </div></details>`;
@@ -506,10 +505,6 @@ $('#detail-body').addEventListener('click', async e => {
     return;
   }
   if (a === 'richiedi') {
-    apriRichiesta(p0);
-    return;
-  }
-  if (a === 'precomp') {
     apriPrecompilato(p0);
     return;
   }
