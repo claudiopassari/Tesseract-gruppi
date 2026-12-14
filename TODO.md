@@ -607,14 +607,14 @@ Richiesta dell'utente (14/12/2026, sessione 9): nel Sorteggio, accanto a Gruppo 
 - Domande: 1. Anteprima aperta o chiusa all'apertura della scheda? Proposta: chiusa, con una riga di riepilogo per gruppo; aperta se le bozze sono al massimo 3. 2. «Confronta» in questa versione o dopo? Proposta: in questa, in forma semplice. 3. Testo e PDF della bozza per i corresponsabili? Proposta: sì (si riusano il testo dell'evento e il PDF esistente). 4. La finestra «Bozze» della v0.78 si toglie? Proposta: sì, tutto nella scheda. 5. Posto nel piano: nuovo lotto 24 subito (il Calendario di gestione passa a lotto 25, v0.82) oppure insieme al lotto «Comandi e grafica»? Proposta: lotto 24 subito, perché il codice delle bozze è recente.
 - **Risposte dell'utente (14/12/2026, sessione 9)**: 1. anteprima chiusa (riga di riepilogo per gruppo). 2. «Confronta» subito, in forma semplice. 3. sì, testo dell'evento e PDF esistenti. 4. sì, la finestra si toglie. 5. lotto 24 subito.
 
-## Specifica: programmazione della serie dal calendario (v0.84.4, briefing)
+## Specifica: programmazione della serie dal calendario (v0.84.4, risposte avute)
 
 Richiesta dell'utente (14/12/2026, sessione 9). Oggi (`37-serie.js`) la serie parte con `SER_MIN` righe senza data (`serieNuova`), il calendario (`serieCal`) compare solo quando c'è almeno una data e copre i mesi delle date; il clic su un giorno dà la data alla prima riga senza data o aggiunge un sorteggio; fuori dai giorni d'incontro chiede il tipo; l'ordine si cambia trascinando o con «Ordina per data».
 - **Calendario subito visibile**, dal mese corrente e il successivo; pulsanti ‹ › per i mesi precedenti e successivi. **A PC** i mesi occupano tutto lo spazio libero (quanti ne stanno, almeno 2).
 - **Si parte con 0 sorteggi.** Ogni tocco su un giorno aggiunge un sorteggio in quella data: sorteggio unico nel giorno dell'Eucaristia, distribuzione nel giorno della Parola; in un altro giorno il tipo resta **vuoto** (da scegliere nella riga).
 - **Giorni senza incontro** (`pause`, v0.82) evidenziati nel calendario. I giorni in cui non si può preparare non si selezionano e compare un avviso con il motivo.
 - **Elenco dei sorteggi sempre in ordine di data**, riordinato da solo.
-- Domande: vedi la risposta all'utente (sessione 9).
+- **Risposte dell'utente**: fuori dai giorni d'incontro resta la finestra che chiede il tipo (quindi nessun sorteggio senza tipo). 1. Non selezionabili: giorni passati, giorni senza incontro, giorni con un evento dello stesso incontro. 2. Il tocco su un sorteggio lo seleziona per spostarlo; «Togli» nella riga. 3. Sempre due mesi affiancati (mese corrente e successivo), ‹ › per scorrere di un mese; a PC i due calendari grandi, su tutto lo spazio lasciato dal pannello dei sorteggi. 4. «Ricomincia» riporta a 0 sorteggi.
 
 ## Specifica: menu contestuale dell'app (in coda, da numerare)
 
