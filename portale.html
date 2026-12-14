@@ -32,7 +32,7 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .barra{position:sticky;top:0;z-index:10;background:var(--bg);padding:.5rem 0 .55rem;margin:0 0 .4rem;border-bottom:1px solid var(--bd)}
 .cw{position:relative;margin:0 0 .5rem;display:flex;gap:.5rem}
 .cw .ci{position:relative;flex:1;min-width:0}
-#b-elenco,.cw #b-opz{flex:none;min-height:44px;padding:.3rem .75rem;font-weight:600;font-size:1rem}
+#b-elenco,.cw #b-opz{flex:none;min-height:40px;width:44px;padding:0;display:grid;place-items:center}
 .cw #b-opz[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
 .lista{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
 .lista .lt{padding:1rem .9rem .5rem;max-width:680px;width:100%;margin:0 auto}
@@ -43,7 +43,7 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .lista .lc button.io{border-color:var(--acc);background:var(--accs)}
 .lista .lb{border-top:1px solid var(--bd);background:var(--surf);padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom))}
 .lista .lb button{display:block;width:100%;max-width:680px;margin:0 auto}
-.cw input{font-size:1rem;padding:.45rem .7rem;min-height:44px}
+.cw input{font-size:1rem;padding:.35rem .7rem;min-height:40px}
 .nomi{list-style:none;margin:0;padding:.3rem;position:absolute;left:0;right:0;top:100%;z-index:6;background:var(--surf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-height:50vh;overflow:auto}
 .nomi:empty{display:none}
 .nomi li button{width:100%;text-align:left;margin:0 0 .3rem;font-size:1.05rem;min-height:48px;border-color:transparent}
@@ -52,11 +52,11 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .io-c b{font-size:1rem}
 .righe{display:flex;gap:.5rem;flex-wrap:wrap}
 .seg{display:flex;gap:0;border:2px solid var(--acc);border-radius:12px;overflow:hidden;flex:1 1 9rem}
-.seg button{flex:1;border:none;border-radius:0;background:var(--surf);font-weight:600;min-height:44px;padding:.4rem .6rem}
+.seg button{flex:1;border:none;border-radius:0;background:var(--surf);font-weight:600;font-size:.95rem;min-height:40px;padding:.3rem .5rem}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 .opz{margin:.5rem 0 0;padding:.6rem .8rem}
-.opz label{display:flex;align-items:center;gap:.6rem;font-weight:500;margin:.2rem 0;min-height:40px}
-.opz input{width:1.3rem;height:1.3rem}
+.opz label{display:flex;align-items:center;gap:.6rem;font-weight:500;font-size:.95rem;margin:.1rem 0;min-height:36px}
+.opz input{width:1.15rem;height:1.15rem}
 .ev{border-left:7px solid var(--bd)}
 .ev.mio{box-shadow:0 0 0 2px var(--ec,var(--acc)) inset}
 .ev .dt{font-size:1.1rem;font-weight:700;text-transform:capitalize;margin:0}
@@ -174,7 +174,7 @@ function struttura(){
     (haComp(false)?'<label><input type="checkbox" data-o="c"'+(OPZ.c?' checked':'')+'> Compleanni dei fratelli</label>':'')+
     (haComp(true)?'<label><input type="checkbox" data-o="f"'+(OPZ.f?' checked':'')+'> Compleanni dei figli</label>':'')+
     (D.fe.length?'<label><input type="checkbox" data-o="e"'+(OPZ.e?' checked':'')+'> Festività</label>':'');
-  app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><input id="cerca" type="search" autocomplete="off" placeholder="Cerca il tuo nome" aria-label="Cerca un nome"><ul class="nomi" id="nomi"></ul></div><button type="button" id="b-elenco" aria-haspopup="dialog">Elenco</button>'+(op?'<button type="button" id="b-opz" aria-expanded="false">Mostra</button>':'')+'</div>'+
+  app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><input id="cerca" type="search" autocomplete="off" placeholder="Cerca il tuo nome" aria-label="Cerca un nome"><ul class="nomi" id="nomi"></ul></div><button type="button" id="b-elenco" aria-haspopup="dialog" aria-label="Elenco dei nomi" title="Elenco dei nomi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(op?'<button type="button" id="b-opz" aria-expanded="false" aria-label="Mostra: scegli cosa vedere" title="Mostra"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>':'')+'</div>'+
     '<div class="io-c" id="io-c" hidden></div>'+
     '<div class="righe"><div class="seg" id="s-vis" role="group" aria-label="Quali incontri"><button type="button" data-v="miei">Personali</button><button type="button" data-v="tutti">Tutti</button></div>'+
     '<div class="seg" id="s-modo" role="group" aria-label="Vista"><button type="button" data-m="att">Attività</button><button type="button" data-m="mese">Mese</button></div></div>'+(op?'<div class="card opz" id="opz" hidden>'+op+'</div>':'')+'</div><div id="corpo"></div>';

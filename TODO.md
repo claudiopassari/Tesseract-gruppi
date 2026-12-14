@@ -887,6 +887,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
 
+**v0.84.7**: Portale: «Elenco» e «Mostra» come icone SVG (freccia, filtro) con `aria-label`; pulsanti, ricerca e voci delle opzioni da 44 a 40 px (36 le voci). Richiesta dell'utente del 14/12/2026.
+
 **v0.84.6**: Portale (`portale.html`): barra `.barra` fissa (`position:sticky`); «Mostra» (`#b-opz`) spostato nella prima riga accanto a «Elenco», ricerca più compatta, filtri sulla seconda riga; pannello delle opzioni dentro la barra. Richiesta dell'utente del 14/12/2026. Test: `tests/portale.js`.
 
 **v0.84.5**: Portale (`portale.html`), «Personali»: tutti gli eventi visibili, nascosti solo i gruppi senza il nome scelto (`voci` non filtra più, `evHtml` mostra solo il proprio gruppo); evidenziazione del proprio gruppo e della scheda nel colore dell'evento (variabile `--ec` sulla scheda); messaggio «Nessun gruppo di preparazione con il tuo nome». Richiesta dell'utente del 14/12/2026. Test: `tests/portale.js`.
