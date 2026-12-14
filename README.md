@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.74** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.74.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.74.1
+
+Bozza: con l'accesso a Google, i dati che arrivano da fuori non toccano il file della comunità finché non lo si decide.
+- Importazione CSV o Excel (sostituzione o aggiunta), «Apri dal dispositivo» e l'apertura di un backup aprono una **bozza**: salvataggio automatico spento, indicatore blu «Bozza», fascia blu fissa «Bozza: non viene salvata in «Comunità»» con l'origine della bozza.
+- Comandi della fascia: «Torna al file della comunità» (scarta la bozza e rilegge il file da Drive), «Scarica la bozza», «Sostituisci il file della comunità…» (backup di sicurezza del file attuale, due conferme, la seconda scrivendo il nome della comunità; poi «Salvataggio automatico ripreso»).
+- La bozza resta sul dispositivo: al successivo accesso con lo stesso account si può riprendere o scartare.
+- In bozza non partono backup, aggiornamenti del portale né controlli di sincronizzazione; Ctrl+S spiega come concludere la bozza.
+- Senza Google nulla cambia.
 
 ## Novità della v0.74
 

@@ -442,14 +442,11 @@ $('#f-file').addEventListener('change', async e => {
       });
       $('#im-ok', h).addEventListener('click', async () => {
         chiudiHost();
-        if (modo === 'sostituisci' && G.stato === 'google' && !G.fitt) {
-          try {
-            await backupSicurezza("prima dell'importazione (sostituzione dell'elenco)");
-          } catch (e) {
-            errore(e);
-            toast('Backup di sicurezza non riuscito: importazione annullata.');
-            return;
-          }
+        /* v0.74.1: con Google l'importazione apre una bozza; il file della comunità cambia solo con «Sostituisci». */
+        if (bozzaUsata()) {
+          await bozzaApri('csv', '', () => applicaImport(r.persone, modo, r.cols));
+          toast('Importazione aperta come bozza: il file della comunità non è cambiato.');
+          return;
         }
         applicaImport(r.persone, modo, r.cols);
         toast('Importazione completata.');

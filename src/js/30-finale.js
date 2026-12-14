@@ -241,5 +241,10 @@ window.__tesseract = {
   statoInd,
   nomeFile,
   cartellaAzzera,
-  datiFile
+  datiFile,
+  bozzaApri,
+  bozzaTorna,
+  bozzaSostituisci,
+  bozzaOffri,
+  bozzaScarica
 };

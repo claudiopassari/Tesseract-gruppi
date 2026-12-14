@@ -26,7 +26,7 @@ function portAttivo() {
   return !!portImp().fid;
 }
 function portScrivibile() {
-  return G.stato === 'google' && !G.fitt;
+  return G.stato === 'google' && !G.fitt && !G.bozza;
 }
 /* ---- Contenuto ---- */
 function portFino(oggi) {

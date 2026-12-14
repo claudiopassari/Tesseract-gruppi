@@ -216,3 +216,14 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 /* v0.69.5: riquadro «Sposta a un'altra data» nella finestra dell'evento */
 .ev-sp{border:1px solid var(--bd);border-radius:10px;padding:var(--sp3);margin-top:var(--sp2);background:var(--surf2)}
 .ev-sp .inl{align-items:flex-end}
+/* v0.74.1: fascia blu della bozza, fissa sotto l'intestazione */
+.fascia{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp2) var(--sp4);margin:0 1.4rem var(--sp2);padding:var(--sp2) var(--sp3);border:1px solid #2f6fd0;border-left-width:4px;border-radius:8px;background:rgba(47,111,208,.12);color:var(--ink);font-size:.86rem}
+.fascia[hidden]{display:none}
+.fascia .fb-t{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .5rem;min-width:0}
+.fascia .fb-t .i{color:#2f6fd0}
+.fascia .fb-t small{color:var(--mut)}
+.fascia .fb-c{gap:var(--sp2);flex-wrap:wrap}
+@media (max-width:760px){
+.fascia{margin:0 .7rem var(--sp2)}
+.fascia .fb-c .btn{min-height:var(--bh-t,44px)}
+}

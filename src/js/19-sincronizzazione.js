@@ -420,6 +420,11 @@ async function salva(modo) {
     if (!auto) salvaLocale();
     return;
   }
+  /* v0.74.1: la bozza non si scrive mai nel file della comunità (solo con «Sostituisci»). */
+  if (G.bozza) {
+    if (!auto) bozzaAvvisoSalva();
+    return;
+  }
   if (G.agg && G.agg !== 'ok') {
     if (!auto) risolviAggancio();
     return;

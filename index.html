@@ -1217,6 +1217,17 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 /* v0.69.5: riquadro «Sposta a un'altra data» nella finestra dell'evento */
 .ev-sp{border:1px solid var(--bd);border-radius:10px;padding:var(--sp3);margin-top:var(--sp2);background:var(--surf2)}
 .ev-sp .inl{align-items:flex-end}
+/* v0.74.1: fascia blu della bozza, fissa sotto l'intestazione */
+.fascia{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp2) var(--sp4);margin:0 1.4rem var(--sp2);padding:var(--sp2) var(--sp3);border:1px solid #2f6fd0;border-left-width:4px;border-radius:8px;background:rgba(47,111,208,.12);color:var(--ink);font-size:.86rem}
+.fascia[hidden]{display:none}
+.fascia .fb-t{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .5rem;min-width:0}
+.fascia .fb-t .i{color:#2f6fd0}
+.fascia .fb-t small{color:var(--mut)}
+.fascia .fb-c{gap:var(--sp2);flex-wrap:wrap}
+@media (max-width:760px){
+.fascia{margin:0 .7rem var(--sp2)}
+.fascia .fb-c .btn{min-height:var(--bh-t,44px)}
+}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -2012,6 +2023,7 @@ button.ds-li{cursor:pointer}
       </div>
     </div>
   </header>
+  <div class="fascia" id="fascia" role="status" hidden></div>
   <div class="viewport" id="viewport">
     <div class="content" id="content"><div id="inner">
 
@@ -4170,7 +4182,7 @@ const contenuto = () =>
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile()
   });
-const SW_VER = '0.74',
+const SW_VER = '0.74.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -9942,14 +9954,11 @@ $('#f-file').addEventListener('change', async e => {
       });
       $('#im-ok', h).addEventListener('click', async () => {
         chiudiHost();
-        if (modo === 'sostituisci' && G.stato === 'google' && !G.fitt) {
-          try {
-            await backupSicurezza("prima dell'importazione (sostituzione dell'elenco)");
-          } catch (e) {
-            errore(e);
-            toast('Backup di sicurezza non riuscito: importazione annullata.');
-            return;
-          }
+        /* v0.74.1: con Google l'importazione apre una bozza; il file della comunità cambia solo con «Sostituisci». */
+        if (bozzaUsata()) {
+          await bozzaApri('csv', '', () => applicaImport(r.persone, modo, r.cols));
+          toast('Importazione aperta come bozza: il file della comunità non è cambiato.');
+          return;
         }
         applicaImport(r.persone, modo, r.cols);
         toast('Importazione completata.');
@@ -14305,6 +14314,11 @@ async function salva(modo) {
     if (!auto) salvaLocale();
     return;
   }
+  /* v0.74.1: la bozza non si scrive mai nel file della comunità (solo con «Sostituisci»). */
+  if (G.bozza) {
+    if (!auto) bozzaAvvisoSalva();
+    return;
+  }
   if (G.agg && G.agg !== 'ok') {
     if (!auto) risolviAggancio();
     return;
@@ -14605,6 +14619,26 @@ async function ripristinaBackup(f, j) {
   }
   const n = j.persone.length,
     cur = S.persone.length;
+  /* v0.74.1: il backup si apre come bozza da consultare; il ripristino è «Sostituisci» della bozza. */
+  if (bozzaUsata()) {
+    if (
+      G.bozza &&
+      !(await conferma(
+        'Apri un backup',
+        'La bozza aperta sarà sostituita dal backup. Continuare?',
+        'Apri il backup'
+      ))
+    )
+      return;
+    chiudiHost();
+    await bozzaApri('backup', fmtBk(f.modifiedTime) + ' · ' + tipoBk(f.name), () => {
+      caricaDati(j);
+      azzeraSessione();
+      resetDH();
+    });
+    toast(`Backup del ${fmtBk(f.modifiedTime)} aperto come bozza (${nPers(n)}).`);
+    return;
+  }
   if (
     !(await conferma(
       'Recupera da backup',
@@ -14725,6 +14759,7 @@ async function adottaFileComparso(ex) {
   }
 }
 async function apriDaDrive() {
+  if (G.bozza) return bozzaTorna();
   let l;
   try {
     l = await fileDati();
@@ -14768,31 +14803,24 @@ async function apriLocale(file) {
     toast('Il file non contiene un elenco di fratelli di Tesseract.');
     return;
   }
-  if (G.stato === 'google' && !G.fitt) {
+  /* v0.74.1: con Google il file del dispositivo si apre come bozza. */
+  if (bozzaUsata()) {
     if (
+      G.bozza &&
       !(await conferma(
         'Apri dal dispositivo',
-        'Il contenuto del file sostituirà i dati correnti e sarà salvato subito su Drive nel file di lavoro. Prima viene creato un backup di sicurezza. Continuare?',
-        'Sostituisci'
+        'La bozza aperta sarà sostituita dal contenuto del file. Continuare?',
+        'Apri'
       ))
     )
       return;
     chiudiHost();
-    try {
-      await backupSicurezza('prima di aprire ' + file.name);
-    } catch (e) {
-      errore(e);
-      toast('Backup di sicurezza non riuscito: file non aperto.');
-      return;
-    }
-    caricaDati(j);
-    G.forza = true;
-    azzeraSessione();
-    resetDH();
-    registra('file', 'Dati sostituiti con il contenuto di ' + file.name);
-    aggiornaIndicatore();
-    renderTutto();
-    toast('Dati sostituiti con il contenuto di ' + file.name + '.');
+    await bozzaApri('dispositivo', file.name, () => {
+      caricaDati(j);
+      azzeraSessione();
+      resetDH();
+    });
+    toast(file.name + ' aperto come bozza: il file della comunità non è cambiato.');
     return;
   }
   if (!(await confermaScarto())) return;
@@ -14811,11 +14839,11 @@ async function apriLocale(file) {
 }
 /* ---- Backup: uno al mese (primo accesso del mese), a richiesta e di sicurezza prima delle sostituzioni ---- */
 const RE_BKM = /_Backup_(\d{4}-\d{2})-\d{2}(?:_\d{6})?(?:_(?:mensile|automatico))?\.json$/;
-async function backupCrea(sfx) {
+async function backupCrea(sfx, dati) {
   const bk = await cartella('backup'),
     d = new Date(),
     n = `TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
-  await driveCrea(n, JSON.stringify(datiFile()), bk);
+  await driveCrea(n, JSON.stringify(dati || datiFile()), bk);
   registra('file', 'Backup creato: ' + n);
   notaBackup(sfx, n);
   return n;
@@ -14826,6 +14854,10 @@ async function backupSicurezza(mot) {
   return n;
 }
 async function backupManuale() {
+  if (G.bozza) {
+    toast('Bozza aperta: il backup si crea dal file della comunità. Usa «Scarica la bozza».');
+    return;
+  }
   if (G.stato !== 'google' || G.fitt) {
     toast(
       "Il backup su Drive richiede l'accesso con Google: usare «Salva con nome sul dispositivo»."
@@ -14865,7 +14897,8 @@ async function backupMensile() {
   toast('Backup mensile creato: ' + n);
 }
 setInterval(() => {
-  if (G.stato === 'google' && !G.fitt && !G.incorso && G.fileId) backupMensile().catch(() => {});
+  if (G.stato === 'google' && !G.fitt && !G.bozza && !G.incorso && G.fileId)
+    backupMensile().catch(() => {});
 }, 6 * 36e5);
 /* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
 async function caricaDemo(silent, n) {
@@ -14957,6 +14990,7 @@ async function avviaGoogle() {
   } else backupMensile().catch(() => {});
   await controlloVuote();
   await promemoriaCopia();
+  await bozzaOffri();
 }
 async function accedi() {
   try {
@@ -14975,6 +15009,9 @@ async function esci() {
     if (window.google && G.tok) google.accounts.oauth2.revoke(G.tok, () => {});
   } catch (e) {}
   Object.keys(CC).forEach(k => delete CC[k]);
+  G.bozza = null;
+  G.bozzaPrima = null;
+  rendiFascia();
   Object.assign(G, {
     tok: null,
     exp: 0,
@@ -15002,7 +15039,7 @@ async function esci() {
   modaleAccesso();
 }
 window.addEventListener('beforeunload', e => {
-  if (!G.fitt && (contenuto() !== G.snap || G.incorso || G.migraPend)) {
+  if (!G.fitt && !G.bozza && (contenuto() !== G.snap || G.incorso || G.migraPend)) {
     e.preventDefault();
     e.returnValue = '';
   }
@@ -19264,7 +19301,12 @@ window.__tesseract = {
   statoInd,
   nomeFile,
   cartellaAzzera,
-  datiFile
+  datiFile,
+  bozzaApri,
+  bozzaTorna,
+  bozzaSostituisci,
+  bozzaOffri,
+  bozzaScarica
 };
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
@@ -27303,7 +27345,7 @@ function portAttivo() {
   return !!portImp().fid;
 }
 function portScrivibile() {
-  return G.stato === 'google' && !G.fitt;
+  return G.stato === 'google' && !G.fitt && !G.bozza;
 }
 /* ---- Contenuto ---- */
 function portFino(oggi) {
@@ -28143,6 +28185,256 @@ function statoInd() {
   if (gg && G.errSalva) return { c: 'r', t: 'Non salvato', i: 'info' };
   if (gg && !G.fileId) return { c: 'y', t: 'Nessun file', i: 'save' };
   return { c: 'g', t: 'Salvato', i: 'ck' };
+}
+/* ---- v0.74.1: bozza ----
+   Importazione CSV o Excel, «Apri dal dispositivo» e «Apri un backup» non scrivono nel file della
+   comunità: aprono una bozza. In bozza il salvataggio automatico è spento, la fascia blu in alto lo
+   dice e offre tre comandi: «Torna al file della comunità» (scarta), «Scarica la bozza» e
+   «Sostituisci il file della comunità…» (backup di sicurezza e due conferme, la seconda digitando il
+   nome della comunità). La bozza resta sul dispositivo (LS 'bozza') e si può riprendere all'accesso.
+   Solo function e var: il modulo può essere chiamato prima di essere eseguito. */
+
+var BOZZA_ORIG = {
+  csv: 'importazione CSV o Excel',
+  dispositivo: 'file aperto dal dispositivo',
+  backup: 'backup aperto da Drive',
+  ripresa: 'bozza ripresa su questo dispositivo'
+};
+var bozzaTimer = null;
+
+/* La bozza vale solo con l'accesso a Google; senza Google il comportamento resta quello di sempre. */
+function bozzaUsata() {
+  return G.stato === 'google' && !G.fitt;
+}
+
+/* Copia dei dati nel formato del file, senza toccare la segnalazione di migrazione in sospeso. */
+function bozzaDati() {
+  var mp = G.migraPend,
+    d = datiFile();
+  G.migraPend = mp;
+  return d;
+}
+
+/* Entra in bozza (se non lo è già) e applica le modifiche con fn. */
+async function bozzaApri(orig, nome, fn) {
+  if (!G.bozza) {
+    if (G.sporco && G.fileId && (!G.agg || G.agg === 'ok') && !G.incorso) await salva('sov');
+    clearTimeout(G.tAuto);
+    clearTimeout(G.tRit);
+    G.tAuto = null;
+    G.tRit = null;
+    G.bozzaPrima = {
+      dati: JSON.stringify(bozzaDati()),
+      com: S.impost.comunita || '',
+      fileId: G.fileId,
+      fileName: G.fileName
+    };
+  }
+  G.bozza = { orig: orig, nome: nome || '', dal: Date.now() };
+  await fn();
+  registra('file', `Bozza aperta (${BOZZA_ORIG[orig] || orig}${nome ? ': ' + nome : ''})`);
+  dg('file', 'a', 'bozza aperta · ' + orig);
+  bozzaConserva();
+  rendiFascia();
+  aggiornaIndicatore();
+  renderTutto();
+}
+
+/* Copia della bozza sul dispositivo, al più una volta al secondo. */
+function bozzaConserva() {
+  if (!G.bozza) return;
+  clearTimeout(bozzaTimer);
+  bozzaTimer = setTimeout(function () {
+    if (!G.bozza) return;
+    try {
+      LS.s('bozza', {
+        email: G.email || '',
+        meta: G.bozza,
+        prima: G.bozzaPrima ? { com: G.bozzaPrima.com } : null,
+        dati: bozzaDati()
+      });
+    } catch (e) {
+      dg('file', 'e', 'bozza non conservata sul dispositivo');
+    }
+  }, 1000);
+}
+
+function bozzaChiudi() {
+  G.bozza = null;
+  G.bozzaPrima = null;
+  clearTimeout(bozzaTimer);
+  LS.s('bozza', null);
+  rendiFascia();
+}
+
+function bozzaComunita() {
+  return (G.bozzaPrima && G.bozzaPrima.com) || S.impost.comunita || 'Comunità';
+}
+
+/* Fascia blu fissa sotto l'intestazione, finché la bozza è aperta. */
+function rendiFascia() {
+  var f = document.getElementById('fascia');
+  if (!f) return;
+  if (!G.bozza) {
+    f.hidden = true;
+    f.innerHTML = '';
+    return;
+  }
+  var b = G.bozza,
+    da =
+      (BOZZA_ORIG[b.orig] || '') +
+      (b.nome ? ': ' + b.nome : '') +
+      (b.dal ? ' · ' + fmtBk(b.dal) : '');
+  f.hidden = false;
+  f.innerHTML =
+    `<span class="fb-t">${ic('doc', 's')}<b>Bozza: non viene salvata in «${esc(bozzaComunita())}»</b>` +
+    `<small>${esc(da)}</small></span>` +
+    '<span class="row fb-c">' +
+    '<button class="btn sm" type="button" data-fz="torna">Torna al file della comunità</button>' +
+    '<button class="btn sm" type="button" data-fz="scarica">Scarica la bozza</button>' +
+    '<button class="btn sm pri" type="button" data-fz="sostituisci">Sostituisci il file della comunità…</button>' +
+    '</span>';
+  if (!f._ok) {
+    f._ok = true;
+    f.addEventListener('click', function (e) {
+      var x = e.target.closest('[data-fz]');
+      if (!x) return;
+      var a = x.dataset.fz;
+      if (a === 'torna') bozzaTorna();
+      else if (a === 'scarica') bozzaScarica();
+      else bozzaSostituisci();
+    });
+  }
+}
+
+function bozzaAvvisoSalva() {
+  toast(
+    'Bozza: non viene salvata nel file della comunità. Usa «Sostituisci il file della comunità…» o «Scarica la bozza».'
+  );
+}
+
+/* Scarta la bozza e torna al file della comunità (riletto da Drive, se esiste). */
+async function bozzaTorna(senzaConferma) {
+  if (!G.bozza) return;
+  if (
+    !senzaConferma &&
+    !(await conferma(
+      'Torna al file della comunità',
+      `La bozza sarà scartata e si riapre «${esc(bozzaComunita())}» con il salvataggio automatico.`,
+      'Scarta la bozza'
+    ))
+  )
+    return;
+  chiudiHost();
+  var pr = G.bozzaPrima;
+  bozzaChiudi();
+  try {
+    if (pr && pr.fileId) await caricaDaDrive({ id: pr.fileId, name: pr.fileName });
+    else {
+      if (pr) caricaDati(JSON.parse(pr.dati));
+      G.fileId = null;
+      azzeraSessione();
+      resetDH();
+      segnaSalvato();
+      renderTutto();
+    }
+  } catch (e) {
+    errore(e);
+  }
+  registra('file', 'Bozza scartata: ritorno al file della comunità');
+  dg('file', 'i', 'bozza scartata');
+  aggiornaIndicatore();
+  toast('Salvataggio automatico ripreso su «' + bozzaComunita() + '».');
+}
+
+function bozzaScarica() {
+  var n = `TesserACT_${comSan()}_bozza_${ymd(new Date())}.json`;
+  scarica(n, JSON.stringify(bozzaDati()), 'application/json;charset=utf-8');
+  registra('file', 'Bozza scaricata sul dispositivo: ' + n);
+  toast('Bozza scaricata: ' + n);
+}
+
+/* Sostituzione del file della comunità con la bozza: backup di sicurezza e due conferme. */
+async function bozzaSostituisci() {
+  if (!G.bozza) return;
+  var com = bozzaComunita(),
+    n = S.persone.length;
+  if (
+    !(await conferma(
+      'Sostituisci il file della comunità',
+      `I dati della bozza (${esc(nPers(n))}) sostituiranno quelli del file «${esc(com)}» per tutti i dispositivi. Prima viene creato un backup di sicurezza del file attuale.${n === 0 ? ' <b>Attenzione: la bozza è vuota.</b>' : ''}`,
+      'Continua'
+    ))
+  )
+    return;
+  chiudiHost();
+  var v = await chiediTesto(
+    'Conferma la sostituzione',
+    `Per confermare scrivi il nome della comunità: <b>${esc(com)}</b>`,
+    '',
+    'Sostituisci'
+  );
+  if (v == null) return;
+  if (v.trim().toLowerCase() !== com.trim().toLowerCase()) {
+    toast('Il nome non corrisponde: sostituzione annullata.', { err: true });
+    return;
+  }
+  var pr = G.bozzaPrima;
+  try {
+    if (pr && pr.fileId) {
+      var vecchi = await driveLeggi(pr.fileId);
+      await backupCrea('sicurezza', vecchi);
+      registra('sistema', 'Backup di sicurezza prima della sostituzione con la bozza');
+    }
+  } catch (e) {
+    errore(e);
+    toast('Backup di sicurezza non riuscito: sostituzione annullata.');
+    return;
+  }
+  var orig = G.bozza.orig;
+  bozzaChiudi();
+  if (pr && pr.fileId) {
+    G.fileId = pr.fileId;
+    G.fileName = pr.fileName;
+  }
+  G.forza = true;
+  G.pausa = false;
+  registra('file', `File della comunità sostituito con la bozza (${BOZZA_ORIG[orig] || orig})`);
+  dg('file', 'a', 'file della comunità sostituito con la bozza');
+  await salva('sov');
+  aggiornaIndicatore();
+  renderTutto();
+  if (!G.errSalva && !(G.agg && G.agg !== 'ok'))
+    toast(
+      'File della comunità sostituito. Salvataggio automatico ripreso su «' +
+        (S.impost.comunita || com) +
+        '».'
+    );
+}
+
+/* All'accesso: una bozza rimasta sul dispositivo per questo account si può riprendere o scartare. */
+async function bozzaOffri() {
+  var x = LS.g('bozza', null);
+  if (!x || !x.dati || !bozzaUsata()) return;
+  if (x.email && G.email && x.email !== G.email) return;
+  var r = await chiediScelta(
+    'Bozza non conclusa',
+    `Su questo dispositivo c'è una bozza del ${esc(fmtBk((x.meta && x.meta.dal) || 0))} (${esc((x.meta && BOZZA_ORIG[x.meta.orig]) || 'bozza')}, ${esc(nPers((x.dati.persone || []).length))}). Riprenderla? Il file della comunità non è stato modificato.`,
+    [
+      ['scarta', 'Scartala'],
+      ['riprendi', 'Riprendi la bozza', 'pri']
+    ]
+  );
+  if (r === 'riprendi')
+    await bozzaApri('ripresa', '', function () {
+      caricaDati(x.dati);
+      azzeraSessione();
+      resetDH();
+    });
+  else if (r === 'scarta') {
+    LS.s('bozza', null);
+    registra('file', 'Bozza del dispositivo scartata');
+  }
 }
 })();
 </script>

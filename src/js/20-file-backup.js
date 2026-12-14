@@ -148,6 +148,26 @@ async function ripristinaBackup(f, j) {
   }
   const n = j.persone.length,
     cur = S.persone.length;
+  /* v0.74.1: il backup si apre come bozza da consultare; il ripristino è «Sostituisci» della bozza. */
+  if (bozzaUsata()) {
+    if (
+      G.bozza &&
+      !(await conferma(
+        'Apri un backup',
+        'La bozza aperta sarà sostituita dal backup. Continuare?',
+        'Apri il backup'
+      ))
+    )
+      return;
+    chiudiHost();
+    await bozzaApri('backup', fmtBk(f.modifiedTime) + ' · ' + tipoBk(f.name), () => {
+      caricaDati(j);
+      azzeraSessione();
+      resetDH();
+    });
+    toast(`Backup del ${fmtBk(f.modifiedTime)} aperto come bozza (${nPers(n)}).`);
+    return;
+  }
   if (
     !(await conferma(
       'Recupera da backup',
@@ -268,6 +288,7 @@ async function adottaFileComparso(ex) {
   }
 }
 async function apriDaDrive() {
+  if (G.bozza) return bozzaTorna();
   let l;
   try {
     l = await fileDati();
@@ -311,31 +332,24 @@ async function apriLocale(file) {
     toast('Il file non contiene un elenco di fratelli di Tesseract.');
     return;
   }
-  if (G.stato === 'google' && !G.fitt) {
+  /* v0.74.1: con Google il file del dispositivo si apre come bozza. */
+  if (bozzaUsata()) {
     if (
+      G.bozza &&
       !(await conferma(
         'Apri dal dispositivo',
-        'Il contenuto del file sostituirà i dati correnti e sarà salvato subito su Drive nel file di lavoro. Prima viene creato un backup di sicurezza. Continuare?',
-        'Sostituisci'
+        'La bozza aperta sarà sostituita dal contenuto del file. Continuare?',
+        'Apri'
       ))
     )
       return;
     chiudiHost();
-    try {
-      await backupSicurezza('prima di aprire ' + file.name);
-    } catch (e) {
-      errore(e);
-      toast('Backup di sicurezza non riuscito: file non aperto.');
-      return;
-    }
-    caricaDati(j);
-    G.forza = true;
-    azzeraSessione();
-    resetDH();
-    registra('file', 'Dati sostituiti con il contenuto di ' + file.name);
-    aggiornaIndicatore();
-    renderTutto();
-    toast('Dati sostituiti con il contenuto di ' + file.name + '.');
+    await bozzaApri('dispositivo', file.name, () => {
+      caricaDati(j);
+      azzeraSessione();
+      resetDH();
+    });
+    toast(file.name + ' aperto come bozza: il file della comunità non è cambiato.');
     return;
   }
   if (!(await confermaScarto())) return;
@@ -354,11 +368,11 @@ async function apriLocale(file) {
 }
 /* ---- Backup: uno al mese (primo accesso del mese), a richiesta e di sicurezza prima delle sostituzioni ---- */
 const RE_BKM = /_Backup_(\d{4}-\d{2})-\d{2}(?:_\d{6})?(?:_(?:mensile|automatico))?\.json$/;
-async function backupCrea(sfx) {
+async function backupCrea(sfx, dati) {
   const bk = await cartella('backup'),
     d = new Date(),
     n = `TesserACT_Backup_${ymd(d)}_${z2(d.getHours())}${z2(d.getMinutes())}${z2(d.getSeconds())}_${sfx}.json`;
-  await driveCrea(n, JSON.stringify(datiFile()), bk);
+  await driveCrea(n, JSON.stringify(dati || datiFile()), bk);
   registra('file', 'Backup creato: ' + n);
   notaBackup(sfx, n);
   return n;
@@ -369,6 +383,10 @@ async function backupSicurezza(mot) {
   return n;
 }
 async function backupManuale() {
+  if (G.bozza) {
+    toast('Bozza aperta: il backup si crea dal file della comunità. Usa «Scarica la bozza».');
+    return;
+  }
   if (G.stato !== 'google' || G.fitt) {
     toast(
       "Il backup su Drive richiede l'accesso con Google: usare «Salva con nome sul dispositivo»."
@@ -408,7 +426,8 @@ async function backupMensile() {
   toast('Backup mensile creato: ' + n);
 }
 setInterval(() => {
-  if (G.stato === 'google' && !G.fitt && !G.incorso && G.fileId) backupMensile().catch(() => {});
+  if (G.stato === 'google' && !G.fitt && !G.bozza && !G.incorso && G.fileId)
+    backupMensile().catch(() => {});
 }, 6 * 36e5);
 /* ---- Dati dimostrativi: solo da Impostazioni e solo senza collegamento Google ---- */
 async function caricaDemo(silent, n) {
@@ -500,6 +519,7 @@ async function avviaGoogle() {
   } else backupMensile().catch(() => {});
   await controlloVuote();
   await promemoriaCopia();
+  await bozzaOffri();
 }
 async function accedi() {
   try {
@@ -518,6 +538,9 @@ async function esci() {
     if (window.google && G.tok) google.accounts.oauth2.revoke(G.tok, () => {});
   } catch (e) {}
   Object.keys(CC).forEach(k => delete CC[k]);
+  G.bozza = null;
+  G.bozzaPrima = null;
+  rendiFascia();
   Object.assign(G, {
     tok: null,
     exp: 0,
@@ -545,7 +568,7 @@ async function esci() {
   modaleAccesso();
 }
 window.addEventListener('beforeunload', e => {
-  if (!G.fitt && (contenuto() !== G.snap || G.incorso || G.migraPend)) {
+  if (!G.fitt && !G.bozza && (contenuto() !== G.snap || G.incorso || G.migraPend)) {
     e.preventDefault();
     e.returnValue = '';
   }
