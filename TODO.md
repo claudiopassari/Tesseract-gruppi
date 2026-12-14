@@ -628,11 +628,11 @@ Richiesta dell'utente (14/12/2026, sessione 9). **Sostituisce l'ordine della spe
 | Parola (in comunità) | manuale | ⛪ | verde chiaro | Salvia 2 |
 | Eucaristia (di preparazione) | sorteggio unico, serie | ✝️ | giallo scuro | Banana 5 |
 | Eucaristia (ospiti) | manuale | ✝️ | giallo chiaro | Banana 5 |
-| Convivenza mensile | manuale | ⛺ | arancione | Mandarino 6 |
+| Convivenza mensile | manuale | 🏕️ | arancione | Mandarino 6 |
 | Convivenza lunga | manuale | 🏔️ | rosso | Pomodoro 11 |
 | Compleanno | automatico | 🎂 | bianco | Grafite 8 |
 | Compleanno (figlio) | automatico | 🎈 | grigio chiaro | Grafite 8 |
-| Incontro con i catechisti | manuale | 📖 | rosso | Pomodoro 11 |
+| Incontro con i catechisti | manuale | 🕊️ | rosso | Pomodoro 11 |
 | Evangelizzazione | manuale | 👥 | nero | Grafite 8 |
 | Traditio | manuale | 🤝 | nero | Grafite 8 |
 | Didascali | manuale | 🧸 | rosa | Fenicottero 4 |
@@ -640,7 +640,7 @@ Richiesta dell'utente (14/12/2026, sessione 9). **Sostituisce l'ordine della spe
 | Altro | manuale | 📅 | viola | Vinaccia 3 |
 
 - Luogo predefinito «Nelle case» (oggi «Case dei fratelli», v0.79.1, rinominato), sempre presente.
-- Domande: 1. compleanni nel portale (cambia un vincolo di riservatezza); 2. due colori per modello (libero in app e portale, il più vicino tra gli 11 di Google); 3. «Incontro con i catechisti» rosso o verde come il ruolo; 4. le opzioni del portale le decide la comunità o il singolo fratello; 5. «Eucaristia» (grafia dell'app) e «Traditio».
+- **Risposte dell'utente (sessione 9)**: sì alle proposte: compleanni nel portale solo se pubblicati nel calendario della comunità, nome e giorno senza anno né età (si aggiorna il vincolo in `CLAUDE.md`); due colori per modello (libero per app e portale, Google tra gli 11, modificabile); catechisti rosso; opzioni del portale: la comunità decide cosa si può mostrare, il fratello cosa vedere sul suo telefono; «Eucaristia», «Traditio». Simboli: Convivenza mensile 🏕️ (un giorno, ogni mese), Convivenza lunga 🏔️ (2-4 giorni, celebrativa); per i catechisti non il libro, associato alla Parola: 🕊️. I simboli mancanti (🏕️, 🏔️, 🧸, 🎵, 🎈, 🕊️ se assente) si aggiungono al selettore `evSimL`.
 
 ## Specifica: giorni senza incontro sul calendario e modelli di evento (v0.83, v0.83.1)
 
