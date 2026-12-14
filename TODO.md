@@ -624,14 +624,14 @@ Richiesta dell'utente (14/12/2026, sessione 9). **Sostituisce l'ordine della spe
 
 | Modello | Origine | Simbolo (proposta) | Colore app e portale | Colore Google (11 disponibili) |
 |---|---|---|---|---|
-| Parola (nelle case) | distribuzione, serie | 🏠 | verde scuro | Basilico 10 |
-| Parola (in comunità) | manuale | ⛪ | verde chiaro | Salvia 2 |
+| Parola (nelle case) | distribuzione, serie | 📖 | verde scuro | Basilico 10 |
+| Parola (in comunità) | manuale | 📖 | verde chiaro | Salvia 2 |
 | Eucaristia (di preparazione) | sorteggio unico, serie | ✝️ | giallo scuro | Banana 5 |
 | Eucaristia (ospiti) | manuale | ✝️ | giallo chiaro | Banana 5 |
-| Convivenza mensile | manuale | 🏕️ | arancione | Mandarino 6 |
-| Convivenza lunga | manuale | 🏔️ | rosso | Pomodoro 11 |
-| Compleanno | automatico | 🎂 | bianco | Grafite 8 |
-| Compleanno (figlio) | automatico | 🎈 | grigio chiaro | Grafite 8 |
+| Convivenza mensile | manuale | 🌿 | arancione | Mandarino 6 |
+| Convivenza lunga | manuale | 💬 | rosso | Pomodoro 11 |
+| Compleanno | automatico | 🎂 | bianco | Pavone 7 |
+| Compleanno (figlio) | automatico | 🎈 | grigio chiaro | Lavanda 1 |
 | Incontro con i catechisti | manuale | 🕊️ | rosso | Pomodoro 11 |
 | Evangelizzazione | manuale | 👥 | nero | Grafite 8 |
 | Traditio | manuale | 🤝 | nero | Grafite 8 |
@@ -640,7 +640,7 @@ Richiesta dell'utente (14/12/2026, sessione 9). **Sostituisce l'ordine della spe
 | Altro | manuale | 📅 | viola | Vinaccia 3 |
 
 - Luogo predefinito «Nelle case» (oggi «Case dei fratelli», v0.79.1, rinominato), sempre presente.
-- **Risposte dell'utente (sessione 9)**: sì alle proposte: compleanni nel portale solo se pubblicati nel calendario della comunità, nome e giorno senza anno né età (si aggiorna il vincolo in `CLAUDE.md`); due colori per modello (libero per app e portale, Google tra gli 11, modificabile); catechisti rosso; opzioni del portale: la comunità decide cosa si può mostrare, il fratello cosa vedere sul suo telefono; «Eucaristia», «Traditio». Simboli: Convivenza mensile 🏕️ (un giorno, ogni mese), Convivenza lunga 🏔️ (2-4 giorni, celebrativa); per i catechisti non il libro, associato alla Parola: 🕊️. I simboli mancanti (🏕️, 🏔️, 🧸, 🎵, 🎈, 🕊️ se assente) si aggiungono al selettore `evSimL`.
+- **Risposte dell'utente (sessione 9)**: sì alle proposte: compleanni nel portale solo se pubblicati nel calendario della comunità, nome e giorno senza anno né età (si aggiorna il vincolo in `CLAUDE.md`); due colori per modello (libero per app e portale, Google tra gli 11, modificabile); catechisti rosso; opzioni del portale: la comunità decide cosa si può mostrare, il fratello cosa vedere sul suo telefono; «Eucaristia», «Traditio». Simboli: Convivenza mensile 🏕️ (un giorno, ogni mese), Convivenza lunga 🏔️ (2-4 giorni, celebrativa); per i catechisti non il libro, associato alla Parola: 🕊️. **Seconda risposta**: 📖 per la Parola (entrambi i modelli, distinti dal colore), 💬 Convivenza lunga, 🕊️ catechisti, ramoscello d'ulivo per la mensile (non esiste come emoji: 🌿; 🫒 è l'oliva, non si vede sui telefoni meno recenti); compleanni nel portale come opzione; nel portale i colori liberi dei modelli; su Google giallo per tutte le Eucaristie, grigio per Evangelizzazione e Traditio, compleanni con colori non usati da altri modelli (Pavone 7 i fratelli, Lavanda 1 i figli). I simboli mancanti (🌿, 🧸, 🎵, 🎈, 🕊️ se assente) si aggiungono al selettore `evSimL`.
 
 ## Specifica: giorni senza incontro sul calendario e modelli di evento (v0.83, v0.83.1)
 
