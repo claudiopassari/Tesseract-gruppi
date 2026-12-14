@@ -118,6 +118,7 @@ window.__tesseract = {
   promemoriaCopia,
   apriRaccoltaDati,
   apriPrecompilato,
+  libPdf,
   modificato,
   sincronizza,
   integraRemoto,

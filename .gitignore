@@ -13,3 +13,6 @@ Thumbs.db
 
 # Sviluppo
 node_modules/
+
+# Zip congelati delle versioni (tools/zip.js)
+dist/

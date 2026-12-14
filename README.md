@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.79.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.80** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.80
+
+Autonomia del programma: funziona anche senza rete, da una copia sul disco (ex v0.79 pianificata).
+- **PDF senza rete**: le librerie del PDF (jsPDF 4.2.1 e jspdf-autotable 5.0.9, licenza MIT) sono incorporate nel programma invece di essere scaricate da internet al primo uso. I PDF si creano anche offline e con il programma aperto da un file sul disco. `index.html` passa da circa 1,35 a 1,8 MB.
+- **Zip congelato**: `node tools/zip.js` crea `dist/Tesseract_vX.Y.zip` con il programma completo (`index.html`, `modulo.html`, `portale.html`, licenze) e un `LEGGIMI.txt` che spiega come aprirlo dal disco e cosa fare se Google o GitHub non funzionano più. Da conservare nel Drive dell'autore e da dare in copia al responsabile della comunità.
+- **Informazioni**: avviso di licenza allineato al file `LICENSE` (uso gratuito per le comunità autorizzate; vietati copia, modifica, ridistribuzione, vendita e uso commerciale senza permesso scritto) e nuovo paragrafo «Componenti di terzi» con le licenze di jsPDF, jspdf-autotable, MapLibre e Leaflet.
+- Aperto dal disco, l'accesso a Google non funziona (Google accetta solo gli indirizzi autorizzati): si lavora con il file sul dispositivo. La mappa richiede sempre la rete.
 
 ## Novità della v0.79.1
 

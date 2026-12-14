@@ -7,7 +7,7 @@
 //   - i segnaposto @css e @js di src/template.html sono sostituiti dalla concatenazione
 //     dei file di src/css e src/js in ordine alfabetico (prefisso numerico);
 //   - il segnaposto @file NOME nei moduli JS è sostituito dal contenuto del file NOME (radice del
-//     repository) come stringa JavaScript: modulo.html ha una sola copia.
+//     repository) come stringa JavaScript: modulo.html e le librerie di vendor/ hanno una sola copia.
 // Tutti i moduli JS condividono la funzione esterna definita in src/template.html.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -30,7 +30,7 @@ function concat(dir, ext) {
 const jsString = s => JSON.stringify(s).replace(/<\//g, '<\\/');
 
 function build() {
-  const js = concat('js', '.js').replace(/\/\*@file ([\w.\-]+)\*\//g, (_, f) => jsString(fs.readFileSync(path.join(root, f), 'utf8')));
+  const js = concat('js', '.js').replace(/\/\*@file ([\w.\-\/]+)\*\//g, (_, f) => jsString(fs.readFileSync(path.join(root, f), 'utf8')));
   const parts = { '/*@css*/\n': concat('css', '.css'), '/*@js*/\n': js };
   let out = read(path.join(src, 'template.html'));
   for (const [mark, body] of Object.entries(parts)) {

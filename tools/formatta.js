@@ -16,9 +16,9 @@ const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'src', 'js');
 const SEGNO = '@@segnaposto-file@@';
 
-const nascondi = t => t.replace(/\/\*@file ([\w.\-]+)\*\//g, (_, f) => `'${SEGNO}${f}'`);
+const nascondi = t => t.replace(/\/\*@file ([\w.\-\/]+)\*\//g, (_, f) => `'${SEGNO}${f}'`);
 const ripristina = t =>
-  t.replace(new RegExp(`(['"])${SEGNO}([\\w.\\-]+)\\1`, 'g'), (_, q, f) => `/*@file ${f}*/`);
+  t.replace(new RegExp(`(['"])${SEGNO}([\\w.\\-\\/]+)\\1`, 'g'), (_, q, f) => `/*@file ${f}*/`);
 
 async function main() {
   const check = process.argv.includes('--check');

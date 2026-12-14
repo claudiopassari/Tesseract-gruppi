@@ -1,0 +1,30 @@
+TESSERACT - COPIA CONGELATA DELLA VERSIONE {VER} ({DATA})
+
+Questa cartella contiene il programma completo di una versione. Non serve installare nulla.
+
+COME SI APRE
+- Doppio clic su index.html: si apre nel browser (Chrome, Edge, Firefox, Safari), anche senza rete.
+- In alternativa si copiano i file su un sito statico qualsiasi (per esempio una copia di GitHub Pages)
+  e si apre l'indirizzo di index.html.
+
+COSA FUNZIONA SENZA RETE E SENZA GOOGLE
+- Elenco, schede, sorteggi, lavagna, calendario interno, PDF, CSV, Excel, ICS.
+- Il file della comunità si apre e si salva sul dispositivo: menu del file, «Apri dal dispositivo»
+  e «Salva una copia sul dispositivo». Conviene tenere una copia aggiornata del file .json.
+- La mappa e la georeferenziazione degli indirizzi richiedono la rete.
+
+SE GOOGLE O GITHUB NON FUNZIONANO PIÙ
+- Aperto dal disco (indirizzo file://), l'accesso a Google non funziona: Google accetta solo gli
+  indirizzi autorizzati nel progetto. Si lavora con il file sul dispositivo.
+- Il calendario si porta in Google Calendar a mano: Calendario, esportazione ICS, poi importazione
+  del file .ics in Google Calendar.
+- Il portale dei fratelli (portale.html) richiede Google Drive: senza, i fratelli consultano il
+  calendario della comunità.
+- Il modulo di raccolta (modulo.html) si invia come file: funziona anche senza sito.
+
+FILE
+- index.html     il programma (librerie del PDF incorporate)
+- modulo.html    il modulo di raccolta dei dati da inviare ai fratelli
+- portale.html   la pagina del portale dei fratelli
+- LICENSE        licenza di Tesseract (tutti i diritti riservati)
+- vendor/        licenze delle librerie di terzi incorporate (jsPDF, jspdf-autotable)

@@ -11,12 +11,6 @@ const RIS = {
     jsI: 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH',
     css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
     cssI: 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'
-  },
-  pdf: {
-    js: 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',
-    jsI: 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3',
-    js2: 'https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js',
-    js2I: 'sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3'
   }
 };
 const caricaRis = (url, integ, css) =>
@@ -46,19 +40,31 @@ const lib = n =>
     throw e;
   }));
 
-/* ---- v0.33: esportazioni PDF (jsPDF + autotable caricate al bisogno; in alternativa vista di stampa) ---- */
+/* ---- v0.33: esportazioni PDF (jsPDF + autotable; in alternativa vista di stampa) ----
+   v0.80: le due librerie (licenza MIT, vendor/LEGGIMI.md) sono incorporate e si eseguono al primo PDF:
+   il PDF funziona senza rete e da file aperto dal disco. */
+const PDF_LIB = [
+  /*@file vendor/jspdf.umd.min.js*/,
+  /*@file vendor/jspdf.plugin.autotable.min.js*/
+];
 let pdfP = null;
-const libPdf = () =>
-  pdfP ||
-  (pdfP = caricaRis(RIS.pdf.js, RIS.pdf.jsI, false)
-    .then(() => caricaRis(RIS.pdf.js2, RIS.pdf.js2I, false))
-    .then(() => {
-      if (!(window.jspdf && window.jspdf.jsPDF)) throw new Error('jsPDF assente');
-    })
-    .catch(e => {
+function libPdf() {
+  if (pdfP) return pdfP;
+  pdfP = new Promise((ok, ko) => {
+    if (!(window.jspdf && window.jspdf.jsPDF))
+      PDF_LIB.forEach(src => {
+        const e = document.createElement('script');
+        e.textContent = src;
+        document.head.appendChild(e);
+      });
+    if (window.jspdf && window.jspdf.jsPDF) ok();
+    else {
       pdfP = null;
-      throw e;
-    }));
+      ko(new Error('jsPDF assente'));
+    }
+  });
+  return pdfP;
+}
 const pdfT = s => {
   s = String(s == null ? '' : s).normalize('NFC');
   let o = '';
