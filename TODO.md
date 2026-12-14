@@ -616,6 +616,18 @@ Richiesta dell'utente (14/12/2026, sessione 9). Oggi (`37-serie.js`) la serie pa
 - **Elenco dei sorteggi sempre in ordine di data**, riordinato da solo.
 - **Risposte dell'utente**: fuori dai giorni d'incontro resta la finestra che chiede il tipo (quindi nessun sorteggio senza tipo). 1. Non selezionabili: giorni passati, giorni senza incontro, giorni con un evento dello stesso incontro. 2. Il tocco su un sorteggio lo seleziona per spostarlo; «Togli» nella riga. 3. Sempre due mesi affiancati (mese corrente e successivo), ‹ › per scorrere di un mese; a PC i due calendari grandi, su tutto lo spazio lasciato dal pannello dei sorteggi. 4. «Ricomincia» riporta a 0 sorteggi.
 
+## Specifica: ribilanciamento della frequenza media dei gruppi (in coda, da numerare)
+
+Richiesta dell'utente (14/12/2026, sessione 9). Nuova opzione per tutti i tipi di sorteggio (gruppo unico, distribuzione, serie): a sorteggio finito, il programma confronta la frequenza media dei gruppi (`fmGruppo` in `38-frequenza.js`, rosso se z < −`FM_Z`, verde se z > `FM_Z`) e prova a ribilanciare i gruppi rossi scambiando unità (fratello singolo o coppia) con i gruppi verdi, poi con quelli in linea.
+- **Distribuzione**: scambi tra i gruppi della stessa sera.
+- **Gruppo unico**: un solo gruppo; il «verde» è chi è ancora da preparare e non estratto: scambio di un'unità del gruppo con una di loro.
+- **Serie**: scambi tra i gruppi unici della serie non bloccati a fine ciclo e, in ogni distribuzione, tra i suoi gruppi.
+- Uno scambio si accetta solo se: restano soddisfatti tutti i vincoli (`criteri`: ruoli, referente, auto, ecc.; `integrita`), non tocca unità col lucchetto né il referente scelto, le dimensioni restano nella tolleranza, il peso degli abbinamenti (`pesoGruppo`) non peggiora oltre una soglia, e la dispersione delle medie diminuisce. Si ferma quando non ci sono più rossi o nessuno scambio migliora.
+- Messaggio finale con il numero di scambi e le medie prima e dopo; nessun gruppo cambia se nulla migliora.
+- Proposte (da confermare): opzione nei parametri di ciascun tipo, spenta per impostazione, salvata con gli altri parametri; obiettivo: prima togliere i rossi, poi ridurre lo scarto tra il gruppo più debole e il più forte.
+- Rischi: nel gruppo unico, prendere i più assidui ora lascia i più deboli per la fine del ciclo (gli ultimi gruppi tendono a essere rossi); ogni scambio riduce la casualità e può rimettere insieme fratelli che hanno preparato insieme di recente (per questo il vincolo sul peso). Verifica con la simulazione di 3 anni di `peso.js`.
+- Test: nuovo `tests/ribilancia.js` (nessun vincolo violato su molte estrazioni, nessun rosso quando è possibile, lucchetti e referente intatti, opzione spenta = sorteggio invariato).
+
 ## Specifica: menu contestuale dell'app (in coda, da numerare)
 
 Richiesta dell'utente (14/12/2026, sessione 9). Il tasto destro non apre il menu contestuale del browser, salvo nelle caselle di testo (dove servono Copia/Incolla). Il menu contestuale dell'app si adatta all'oggetto cliccato (riga dell'Elenco, cella della tabella, fratello sulla lavagna, evento o giorno del Calendario, card delle bozze…) e alla scheda in cui si è, con i comandi e i tasti funzione di quell'oggetto. Da analizzare: menu contestuali già esistenti (`31-descrizioni.js` intercetta `contextmenu`; menu della tabella e della lavagna), telefono (pressione prolungata), accessibilità (tasto Menu, Maiusc+F10).
