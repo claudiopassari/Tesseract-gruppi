@@ -44,7 +44,10 @@ const parSab = () => ({
   idon: $('#s-idon').checked,
   ciclo: $('#s-ciclo .on').dataset.v === 'ciclo',
   abb: !!($('#s-abb') && $('#s-abb').checked),
-  fonte: ($('#s-fonte') || {}).value || 'tutti'
+  fonte: ($('#s-fonte') || {}).value || 'tutti',
+  fmb:
+    +(($('#s-fmb .on') || {}).dataset || {}).v ||
+    0 /* v0.85: fascia della frequenza media in %, 0 = spenta */
 });
 const parMar = () => ({
   modo: $('#m-modo .on').dataset.v,
@@ -59,7 +62,8 @@ const parMar = () => ({
   car: !$('#m-car').checked,
   flag: $('#m-flag').checked,
   abb: !!($('#m-abb') && $('#m-abb').checked),
-  fonte: ($('#m-fonte') || {}).value || 'tutti'
+  fonte: ($('#m-fonte') || {}).value || 'tutti',
+  fmb: +(($('#m-fmb .on') || {}).dataset || {}).v || 0
 });
 const sincResp = b => {
   b.cont.slice(0, -1).forEach(c => {
@@ -313,6 +317,7 @@ function pesoGruppo(us, AFF) {
 }
 function genSab(o, st, opz) {
   opz = opz || {};
+  if (o.fmb && !opz._uno) return genFascia('sab', o, opz, q => genSab(o, st, q));
   if (o.abb && !opz._uno) {
     const AFF = opz.abb || coprepPesi(o.fonte || 'tutti'),
       q = Object.assign({}, opz, { abb: AFF, _uno: true });
@@ -476,6 +481,7 @@ function genSab(o, st, opz) {
 /* Martedì: i vincoli sono assegnati a tutti i gruppi per primi, poi si riempie sempre il gruppo più piccolo. */
 function genMar(o, opz) {
   opz = opz || {};
+  if (o.fmb && !opz._uno) return genFascia('mar', o, opz, q => genMar(o, q));
   const tutte = costruisciUnita(o.unite, o.flag),
     prev = opz.prev;
   const ok = tutte.filter(u => !motivoNo(u, o, 'mar')),

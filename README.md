@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.84.9** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.85** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.85
+
+Sorteggio: «Frequenza media dei gruppi» nei parametri di Gruppo unico e Distribuzione (vale anche nella serie).
+- Quattro livelli: Spenta (predefinita), Lieve, Media, Forte. Durante la costruzione si scartano i gruppi la cui frequenza media si allontana da quella della comunità oltre il 20% (Lieve), il 15% (Media) o il 10% (Forte); se nessuno rientra, si tiene il più vicino e lo si dice.
+- Rischi, scritti accanto al comando: il sorteggio è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo; più è forte, più l'effetto cresce. Sui dati dimostrativi, con «Forte» le coppie di fratelli assidui nello stesso gruppo calano di circa un quinto.
+- L'effetto entra nell'indice «Casualità» e nella spiegazione «Come funziona il sorteggio».
+- Con il livello attivo, «Ribilancia» si ferma quando tutti i gruppi sono nella fascia (meno scambi).
 
 ## Novità della v0.84.9
 

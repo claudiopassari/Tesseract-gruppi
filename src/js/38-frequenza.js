@@ -169,3 +169,50 @@ Object.assign(window.__tesseract, {
   testoStruttura,
   strutturaDaBoard
 });
+/* ---- v0.85: frequenza media nella costruzione dei gruppi ----
+   Scarto relativo massimo tra la media dei gruppi e quella della comunità (0,1 = 10%). */
+function fmScarto(m, b) {
+  const com = fmCom(m, b);
+  let x = 0;
+  b.cont.slice(0, -1).forEach((c, ci) => {
+    const f = fmGruppo(m, b, ci, com);
+    if (f && f.mu > 0) x = Math.max(x, Math.abs(f.g - f.mu) / f.mu);
+  });
+  return x;
+}
+/* Si costruiscono più sorteggi e si tiene il primo con tutti i gruppi nella fascia; con «Favorisci chi ha preparato meno
+   insieme», nel gruppo unico, il migliore per peso fra quelli nella fascia (`PESO_K` tentativi). Se nessuno è nella fascia,
+   il più vicino, con un messaggio. */
+var FM_TENT = 60;
+function genFascia(m, o, opz, gen) {
+  const q = Object.assign({}, opz, { _uno: true }),
+    lim = o.fmb / 100,
+    AFF = m === 'sab' && o.abb ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
+  if (AFF) q.abb = AFF;
+  let best = null,
+    bs = Infinity,
+    vic = null,
+    vs = Infinity;
+  for (let i = 0; i < FM_TENT; i++) {
+    const b = gen(q);
+    if (b.chiedi) return b;
+    const x = fmScarto(m, b);
+    if (x <= lim) {
+      if (!AFF) return b;
+      const v = pesoGruppo(b.cont[0].unita, AFF);
+      if (v < bs) {
+        bs = v;
+        best = b;
+      }
+      if (i >= PESO_K - 1) break;
+    } else if (x < vs) {
+      vs = x;
+      vic = b;
+    }
+  }
+  if (best) return best;
+  vic.msg = (vic.msg || []).concat(
+    `Frequenza media: nessun ${m === 'sab' ? 'gruppo' : 'sorteggio'} entro il ${o.fmb}% dalla media della comunità; scelto il più vicino (${Math.round(vs * 100)}%).`
+  );
+  return vic;
+}

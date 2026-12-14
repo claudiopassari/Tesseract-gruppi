@@ -879,6 +879,9 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 .sxleg i.scpa{background:repeating-linear-gradient(135deg,transparent,transparent 2px,var(--mut) 2px,var(--mut) 4px)}
 .sxr .sxx{grid-column:3;grid-row:1/span 2;align-self:center}
 .sxvuota{font-size:.84rem;line-height:1.5;padding:var(--sp2) 0}
+/* v0.85: frequenza media dei gruppi nei parametri */
+.par .fmb{margin-bottom:.4rem}
+.par .fmb-d{display:block;font-size:.76rem;line-height:1.45;margin-bottom:.4rem}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -2265,6 +2268,9 @@ button.ds-li{cursor:pointer}
       <h3>Abbinamenti</h3>
       <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare fratelli che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
       <div id="s-abb-opz" hidden><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select><small class="mut" style="font-size:.76rem">Ogni volta insieme pesa meno quanto più è lontana, misurata in giri (emivita e peso delle volte precedenti nelle Impostazioni, sezione Dashboard).</small></div></div>
+      <h3>Frequenza media dei gruppi</h3>
+      <div class="seg sm fmb" id="s-fmb" role="group" aria-label="Avvicina la frequenza media dei gruppi"><button data-v="0" class="on" type="button">Spenta</button><button data-v="20" type="button">Lieve</button><button data-v="15" type="button">Media</button><button data-v="10" type="button">Forte</button></div>
+      <small class="mut fmb-d">Scarta i gruppi la cui frequenza media si allontana da quella della comunità oltre il 20% (Lieve), il 15% (Media) o il 10% (Forte). <b>Rischi</b>: il sorteggio è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo; più è forte, più l'effetto cresce.</small>
       <h3>Ciclo di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
@@ -2294,6 +2300,9 @@ button.ds-li{cursor:pointer}
       <h3>Abbinamenti</h3>
       <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>I fratelli sono assegnate ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
       <div id="m-abb-opz" hidden><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select><small class="mut" style="font-size:.76rem">Ogni volta insieme pesa meno quanto più è lontana, misurata in giri (emivita e peso delle volte precedenti nelle Impostazioni, sezione Dashboard).</small></div></div>
+      <h3>Frequenza media dei gruppi</h3>
+      <div class="seg sm fmb" id="m-fmb" role="group" aria-label="Avvicina la frequenza media dei gruppi"><button data-v="0" class="on" type="button">Spenta</button><button data-v="20" type="button">Lieve</button><button data-v="15" type="button">Media</button><button data-v="10" type="button">Forte</button></div>
+      <small class="mut fmb-d">Scarta i gruppi la cui frequenza media si allontana da quella della comunità oltre il 20% (Lieve), il 15% (Media) o il 10% (Forte). <b>Rischi</b>: il sorteggio è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo; più è forte, più l'effetto cresce.</small>
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
@@ -4297,7 +4306,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.84.9',
+const SW_VER = '0.85',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -11201,7 +11210,10 @@ const parSab = () => ({
   idon: $('#s-idon').checked,
   ciclo: $('#s-ciclo .on').dataset.v === 'ciclo',
   abb: !!($('#s-abb') && $('#s-abb').checked),
-  fonte: ($('#s-fonte') || {}).value || 'tutti'
+  fonte: ($('#s-fonte') || {}).value || 'tutti',
+  fmb:
+    +(($('#s-fmb .on') || {}).dataset || {}).v ||
+    0 /* v0.85: fascia della frequenza media in %, 0 = spenta */
 });
 const parMar = () => ({
   modo: $('#m-modo .on').dataset.v,
@@ -11216,7 +11228,8 @@ const parMar = () => ({
   car: !$('#m-car').checked,
   flag: $('#m-flag').checked,
   abb: !!($('#m-abb') && $('#m-abb').checked),
-  fonte: ($('#m-fonte') || {}).value || 'tutti'
+  fonte: ($('#m-fonte') || {}).value || 'tutti',
+  fmb: +(($('#m-fmb .on') || {}).dataset || {}).v || 0
 });
 const sincResp = b => {
   b.cont.slice(0, -1).forEach(c => {
@@ -11470,6 +11483,7 @@ function pesoGruppo(us, AFF) {
 }
 function genSab(o, st, opz) {
   opz = opz || {};
+  if (o.fmb && !opz._uno) return genFascia('sab', o, opz, q => genSab(o, st, q));
   if (o.abb && !opz._uno) {
     const AFF = opz.abb || coprepPesi(o.fonte || 'tutti'),
       q = Object.assign({}, opz, { abb: AFF, _uno: true });
@@ -11633,6 +11647,7 @@ function genSab(o, st, opz) {
 /* Martedì: i vincoli sono assegnati a tutti i gruppi per primi, poi si riempie sempre il gruppo più piccolo. */
 function genMar(o, opz) {
   opz = opz || {};
+  if (o.fmb && !opz._uno) return genFascia('mar', o, opz, q => genMar(o, q));
   const tutte = costruisciUnita(o.unite, o.flag),
     prev = opz.prev;
   const ok = tutte.filter(u => !motivoNo(u, o, 'mar')),
@@ -12290,6 +12305,12 @@ function infoSorteggio() {
         : 'Il primo nome del gruppo (in grassetto) è un fratello scelto a caso.'
     ]);
   }
+  L.push([
+    'Frequenza media dei gruppi',
+    o.fmb
+      ? `Opzione attiva: sono scartati i ${m === 'sab' ? 'gruppi' : 'sorteggi'} con un gruppo la cui frequenza media si allontana da quella della comunità oltre il ${o.fmb}%; se nessuno rientra, si tiene il più vicino. Il sorteggio è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo.`
+      : 'Opzione spenta: la frequenza media dei gruppi è solo indicata accanto a ciascun gruppo.'
+  ]);
   L.push([
     'Chi non partecipa',
     `Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. I fratelli con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratte.`
@@ -25008,6 +25029,53 @@ Object.assign(window.__tesseract, {
   testoStruttura,
   strutturaDaBoard
 });
+/* ---- v0.85: frequenza media nella costruzione dei gruppi ----
+   Scarto relativo massimo tra la media dei gruppi e quella della comunità (0,1 = 10%). */
+function fmScarto(m, b) {
+  const com = fmCom(m, b);
+  let x = 0;
+  b.cont.slice(0, -1).forEach((c, ci) => {
+    const f = fmGruppo(m, b, ci, com);
+    if (f && f.mu > 0) x = Math.max(x, Math.abs(f.g - f.mu) / f.mu);
+  });
+  return x;
+}
+/* Si costruiscono più sorteggi e si tiene il primo con tutti i gruppi nella fascia; con «Favorisci chi ha preparato meno
+   insieme», nel gruppo unico, il migliore per peso fra quelli nella fascia (`PESO_K` tentativi). Se nessuno è nella fascia,
+   il più vicino, con un messaggio. */
+var FM_TENT = 60;
+function genFascia(m, o, opz, gen) {
+  const q = Object.assign({}, opz, { _uno: true }),
+    lim = o.fmb / 100,
+    AFF = m === 'sab' && o.abb ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
+  if (AFF) q.abb = AFF;
+  let best = null,
+    bs = Infinity,
+    vic = null,
+    vs = Infinity;
+  for (let i = 0; i < FM_TENT; i++) {
+    const b = gen(q);
+    if (b.chiedi) return b;
+    const x = fmScarto(m, b);
+    if (x <= lim) {
+      if (!AFF) return b;
+      const v = pesoGruppo(b.cont[0].unita, AFF);
+      if (v < bs) {
+        bs = v;
+        best = b;
+      }
+      if (i >= PESO_K - 1) break;
+    } else if (x < vs) {
+      vs = x;
+      vic = b;
+    }
+  }
+  if (best) return best;
+  vic.msg = (vic.msg || []).concat(
+    `Frequenza media: nessun ${m === 'sab' ? 'gruppo' : 'sorteggio'} entro il ${o.fmb}% dalla media della comunità; scelto il più vicino (${Math.round(vs * 100)}%).`
+  );
+  return vic;
+}
 /* ================= Festività (v0.67.5) =================
    Festività civili italiane e festività cristiane (calendario liturgico cattolico in uso in Italia), in italiano.
    Calcolate sul dispositivo per ogni anno, Pasqua compresa (algoritmo gregoriano): nessun servizio esterno.
@@ -30596,20 +30664,27 @@ function rbFm(x, ci) {
   return fmGruppo(x.m, x.b, ci, x.com);
 }
 /* Punteggio: deficit dei rossi R; scarto D (somma per ogni distribuzione e per l'insieme dei gruppi unici). */
+/* v0.85: con la fascia della frequenza media attiva (`fmb`), lo scarto D è solo quanto si esce dalla fascia: ci si ferma
+   quando tutti i gruppi sono nella fascia (meno scambi, meno effetto sui fratelli più assidui). */
 function rbPunti(B, F) {
   let R = 0,
-    rossi = 0;
-  const fam = {};
+    rossi = 0,
+    D = 0;
+  const fam = {},
+    fasc = { sab: parSab().fmb / 100, mar: parMar().fmb / 100 };
   B.forEach((x, bi) =>
     F[bi].forEach(f => {
       if (!f) return;
       R += Math.max(0, -FM_Z - f.z);
       if (f.cls === 'r') rossi++;
+      if (fasc[x.m] && f.mu > 0) {
+        D += Math.max(0, Math.abs(f.g - f.mu) / f.mu - fasc[x.m]);
+        return;
+      }
       const k = x.m === 'mar' ? 'm' + bi : 's';
       (fam[k] = fam[k] || []).push(f.g);
     })
   );
-  let D = 0;
   Object.values(fam).forEach(a => {
     if (a.length > 1) D += Math.max(...a) - Math.min(...a);
   });
@@ -30955,8 +31030,25 @@ function rbApplica(ser, B, r) {
     `Gruppi ribilanciati con ${r.scambi === 1 ? 'uno scambio' : r.scambi + ' scambi'}: «Annulla» li riporta com'erano${ser ? ', un sorteggio alla volta' : ''}.`
   );
 }
+/* v0.85: comando «Frequenza media dei gruppi» nei parametri (Spenta, Lieve, Media, Forte) */
+['s', 'm'].forEach(p => {
+  const g = $('#' + p + '-fmb');
+  if (!g) return;
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('button', g).forEach(x => {
+      x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', String(x === b));
+    });
+    if (p === 'm') aggMar();
+    aggIxD();
+  });
+});
 if (window.__tesseract)
   Object.assign(window.__tesseract, {
+    fmScarto,
+    genFascia,
     rbCalcola,
     ribilancia,
     rbAvvisi,

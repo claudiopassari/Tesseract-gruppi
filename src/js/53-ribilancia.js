@@ -64,20 +64,27 @@ function rbFm(x, ci) {
   return fmGruppo(x.m, x.b, ci, x.com);
 }
 /* Punteggio: deficit dei rossi R; scarto D (somma per ogni distribuzione e per l'insieme dei gruppi unici). */
+/* v0.85: con la fascia della frequenza media attiva (`fmb`), lo scarto D è solo quanto si esce dalla fascia: ci si ferma
+   quando tutti i gruppi sono nella fascia (meno scambi, meno effetto sui fratelli più assidui). */
 function rbPunti(B, F) {
   let R = 0,
-    rossi = 0;
-  const fam = {};
+    rossi = 0,
+    D = 0;
+  const fam = {},
+    fasc = { sab: parSab().fmb / 100, mar: parMar().fmb / 100 };
   B.forEach((x, bi) =>
     F[bi].forEach(f => {
       if (!f) return;
       R += Math.max(0, -FM_Z - f.z);
       if (f.cls === 'r') rossi++;
+      if (fasc[x.m] && f.mu > 0) {
+        D += Math.max(0, Math.abs(f.g - f.mu) / f.mu - fasc[x.m]);
+        return;
+      }
       const k = x.m === 'mar' ? 'm' + bi : 's';
       (fam[k] = fam[k] || []).push(f.g);
     })
   );
-  let D = 0;
   Object.values(fam).forEach(a => {
     if (a.length > 1) D += Math.max(...a) - Math.min(...a);
   });
@@ -423,8 +430,25 @@ function rbApplica(ser, B, r) {
     `Gruppi ribilanciati con ${r.scambi === 1 ? 'uno scambio' : r.scambi + ' scambi'}: «Annulla» li riporta com'erano${ser ? ', un sorteggio alla volta' : ''}.`
   );
 }
+/* v0.85: comando «Frequenza media dei gruppi» nei parametri (Spenta, Lieve, Media, Forte) */
+['s', 'm'].forEach(p => {
+  const g = $('#' + p + '-fmb');
+  if (!g) return;
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('button', g).forEach(x => {
+      x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', String(x === b));
+    });
+    if (p === 'm') aggMar();
+    aggIxD();
+  });
+});
 if (window.__tesseract)
   Object.assign(window.__tesseract, {
+    fmScarto,
+    genFascia,
     rbCalcola,
     ribilancia,
     rbAvvisi,

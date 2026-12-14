@@ -523,7 +523,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.84.9',
+const SW_VER = '0.85',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

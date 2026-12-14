@@ -430,6 +430,12 @@ function infoSorteggio() {
     ]);
   }
   L.push([
+    'Frequenza media dei gruppi',
+    o.fmb
+      ? `Opzione attiva: sono scartati i ${m === 'sab' ? 'gruppi' : 'sorteggi'} con un gruppo la cui frequenza media si allontana da quella della comunità oltre il ${o.fmb}%; se nessuno rientra, si tiene il più vicino. Il sorteggio è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo.`
+      : 'Opzione spenta: la frequenza media dei gruppi è solo indicata accanto a ciascun gruppo.'
+  ]);
+  L.push([
     'Chi non partecipa',
     `Sono esclusi dal sorteggio, con il motivo indicato accanto al nome: ${nomi.join('; ')}. Una coppia partecipa solo se entrambi sono disponibili. I fratelli con frequenza «Salito al Padre» o «Ha lasciato» non sono mai estratte.`
   ]);
