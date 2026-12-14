@@ -35,100 +35,93 @@ esegui(c, async browser => {
   const pri = () => T(() => { const b = document.querySelector('#sx-pri'); return b ? { t: b.textContent, dis: b.disabled } : null; });
   const fase = () => T(() => window.__tesseract.S.serie.fase);
 
-  // ---- Terzo tipo nella scheda Sorteggio: fase di programmazione con righe e calendario ----
+  // ---- Terzo tipo nella scheda Sorteggio: programmazione dal calendario (v0.84.4: serie vuota, tocco sui giorni) ----
   ok(await T(() => !document.querySelector('#s-nser') && !document.querySelector('#m-nser')), 'campi «Sorteggi in serie» tolti dalle due schede');
+  // Giorni liberi: niente pause, niente eventi futuri degli incontri nei dati dimostrativi.
+  await T(() => { const S = window.__tesseract.S, o = new Date().toISOString().slice(0, 10); S.pause = []; S.eventi = S.eventi.filter(e => !((e.tipo === 'sabato' || e.tipo === 'martedi') && String(e.inizio).slice(0, 10) >= o)); });
   await page.click('#srt-mode [data-m="ser"]');
   ok(await T(() => !document.querySelector('#par-ser').hidden && document.querySelector('#par-sab').hidden && document.querySelector('#par-mar').hidden && document.querySelector('#srt-mode [data-m="ser"]').classList.contains('on')), 'scheda Serie: pannello delle righe visibile');
   let s = await serie();
   ok(await T(() => window.__tesseract.datiFile().serie === null && window.__tesseract.S.serie.t === null), 'serie predefinita mai modificata: non entra nel file dati');
-  ok(s.n === 2 && s.tipi.includes('sab') && s.tipi.includes('mar') && s.date.every(d => d === null), 'due righe predefinite senza data, un gruppo unico e una distribuzione ' + JSON.stringify(s));
-  ok(await fase() === 'prog' && await T(() => document.querySelectorAll('#sx-righe .sxr').length === 2 && document.querySelector('#sx-num').value === '2'), 'fase di programmazione: righe disegnate e numero nel campo');
-  ok(await T(() => !!document.querySelector('#b-ser .sxcal0') && !document.querySelector('#b-ser .scm')), 'senza date: il calendario non compare ancora, solo l\'invito a impostare una data');
+  ok(s.n === 0 && await fase() === 'prog' && await T(() => !!document.querySelector('#sx-righe .sxvuota') && document.querySelector('#sx-avvia').disabled), 'la serie parte vuota: invito a toccare il calendario, «Avvia» spento');
+  ok(await T(() => document.querySelectorAll('#b-ser .sxcal .scm').length === 2 && document.querySelectorAll('#b-ser [data-scm]').length === 2), 'calendario subito visibile: due mesi con i pulsanti per scorrere');
+  const mesi = () => T(() => [...document.querySelectorAll('#b-ser .scm')].map(m => m.querySelector('[data-cd]').dataset.cd.slice(0, 7)));
+  const m0 = await mesi(), oggi = await T(() => { const x = new Date(); x.setHours(12); return x.toISOString().slice(0, 10); });
+  const ym = d => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() + d); return x.toISOString().slice(0, 7); };
+  ok(JSON.stringify(m0) === JSON.stringify([ym(0), ym(1)]), 'mese odierno e successivo ' + JSON.stringify(m0));
+  await page.click('#b-ser [data-scm="1"]');
+  ok(JSON.stringify(await mesi()) === JSON.stringify([ym(1), ym(2)]), '«›»: avanti di un mese');
+  await page.click('#b-ser [data-scm="-1"]');
+  ok(JSON.stringify(await mesi()) === JSON.stringify(m0), '«‹»: indietro di un mese');
   ok(await T(() => !document.querySelector('#sx-pri') && document.querySelector('#b-cal').hidden && document.querySelector('#b-sab').hidden && document.querySelector('#b-mar').hidden && document.querySelector('#sx-avvia').textContent === 'Avvia la serie'), 'programmazione: niente lavagna né pubblicazione, solo «Avvia la serie»');
-  ok(await T(() => !document.querySelector('#sx-conf') && !document.querySelector('#sx-ind')), 'tolti «Conferma l\'ultimo» e il doppio «Conferma e prosegui»');
-  ok(await T(() => { const r = document.querySelector('#sx-righe'), a = document.querySelector('.sxadd'); return !!a && r.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING; }), '«+» e «−» sotto l\'ultima riga');
-  ok(await T(() => !!document.querySelector('#sx-ord') && document.querySelector('#sx-ord').disabled && document.querySelectorAll('#sx-righe .sxr.nd').length === 2), '«Ordina per data» presente; righe senza data segnalate');
-  const setD = (k, d) => T(([k, d]) => { const i = document.querySelector(`#sx-righe [data-sxd="${k}"]`); i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); }, [k, d]);
+  ok(await T(() => !document.querySelector('#sx-conf') && !document.querySelector('#sx-ind') && !document.querySelector('.sxadd') && !document.querySelector('#sx-ord') && !document.querySelector('#sx-num')), 'tolti «+», «−», numero e «Ordina per data»');
   const prox = (t, dopo) => T(([t, d]) => window.__tesseract.serProssima(t, d), [t, dopo || null]);
-  const d0 = await prox(s.tipi[0]);
-  await setD(0, d0); s = await serie();
-  ok(s.date[0] === d0 && await T(() => document.querySelectorAll('#b-ser .sxcal .scm').length >= 2 && document.querySelectorAll('#b-ser .scd.sc-sab, #b-ser .scd.sc-mar').length === 1), 'prima data impostata: compare il calendario (almeno due mesi) con il sorteggio colorato');
-
-  // Calendario interattivo: giorno libero → data alla riga senza data del tipo del giorno; poi aggiunta; sorteggio → selezione; giorno libero → spostamento.
-  const d1 = await prox(s.tipi[1], d0);
-  await page.click(`#b-ser [data-cd="${d1}"]`); s = await serie();
-  ok(s.n === 2 && s.date[1] === d1 && await toastHa('Sorteggio 2'), 'tocco su un giorno libero: data data alla riga ancora senza data, nessuna riga nuova');
-  const dSab = await T(() => { const b = window.__tesseract.S.serie.b, p = b.find(q => q.tipo === 'sab'), x = new Date(p.data + 'T12:00:00'); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); });
+  const piu7 = (d, n) => T(([d, n]) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }, [d, n || 7]);
+  // Tocco sui giorni: tipo dal giorno dell'incontro, elenco sempre in ordine di data.
+  const dMar = await prox('mar'), dSab1 = await prox('sab'), dSab = await piu7(dSab1);
   await page.click(`#b-ser [data-cd="${dSab}"]`); s = await serie();
-  ok(s.n === 3 && s.tipi[s.date.indexOf(dSab)] === 'sab' && s.date.every((d, k) => !k || s.date[k - 1] <= d), 'tocco su un giorno libero, tutte le righe con data: sorteggio aggiunto al suo posto per data, tipo dal giorno dell\'incontro');
-  ok(await toastHa('Aggiunto il sorteggio'), 'messaggio di aggiunta');
-  const dAltro = await T(d => { const { S } = window.__tesseract, dw = S.serie.b.map(p => new Date(p.data + 'T12:00:00').getDay()), x = new Date(d + 'T12:00:00'); for (let k = 1; k < 8; k++) { x.setDate(x.getDate() + 1); if (!dw.includes(x.getDay())) return x.toISOString().slice(0, 10); } return null; }, s.date[0]);
+  ok(s.n === 1 && s.tipi[0] === 'sab' && s.date[0] === dSab && await toastHa('Aggiunto il sorteggio 1'), 'tocco sul giorno dell\'Eucaristia: gruppo unico aggiunto');
+  await page.click(`#b-ser [data-cd="${dMar}"]`); s = await serie();
+  ok(s.n === 2 && s.tipi[s.date.indexOf(dMar)] === 'mar', 'tocco sul giorno della Parola: distribuzione aggiunta');
+  await page.click(`#b-ser [data-cd="${dSab1}"]`); s = await serie();
+  ok(s.n === 3 && s.date.every((d, k) => !k || s.date[k - 1] < d) && await T(() => document.querySelectorAll('#sx-righe .sxr').length === 3 && !document.querySelector('#sx-righe .sxr.fo')), 'sorteggi sempre in ordine di data ' + JSON.stringify(s.date));
+  const dAltro = await T(d => { const x = new Date(d + 'T12:00:00'); do x.setDate(x.getDate() + 1); while (x.getDay() !== 5); return x.toISOString().slice(0, 10); }, dSab1);
   await page.click(`#b-ser [data-cd="${dAltro}"]`);
   ok(await T(() => /non è il giorno di nessuno/.test(document.querySelector('#host').textContent)), 'giorno di nessun incontro: si chiede il tipo');
   await sceltaHost('mar'); s = await serie();
-  ok(s.n === 4 && s.tipi[s.date.indexOf(dAltro)] === 'mar', 'tipo scelto: distribuzione aggiunta');
+  ok(s.n === 4 && s.tipi[s.date.indexOf(dAltro)] === 'mar' && s.date.every((d, k) => !k || s.date[k - 1] < d), 'tipo scelto: distribuzione aggiunta al suo posto');
+  // Giorni non selezionabili: passati, senza incontro, con un evento dello stesso incontro.
+  const ieri = await piu7(oggi, -1);
+  await T(k => { window.__tesseract.serieCalClick(k); }, ieri); await page.waitForTimeout(80);
+  ok((await serie()).n === 4 && await toastHa('è passato: non si può preparare'), 'giorno passato: rifiutato con avviso');
+  const dPa = await piu7(dSab, 7);
+  await T(k => { const T_ = window.__tesseract; T_.S.pause = [{ id: 'pa-prova', t: 'sab', da: k, a: k, m: 'Ritiro' }]; T_.serieRendi(); }, dPa);
+  ok(await T(k => { const c = document.querySelector(`#b-ser [data-cd="${k}"]`); return c.classList.contains('scno') && /nessun incontro/.test(c.textContent); }, dPa), 'giorno senza incontro evidenziato nel calendario');
+  await T(k => { window.__tesseract.serieCalClick(k); }, dPa); await page.waitForTimeout(80);
+  ok((await serie()).n === 4 && await toastHa('segnato senza incontro'), 'giorno senza incontro: rifiutato con avviso');
+  await T(() => { const T_ = window.__tesseract; T_.S.pause = []; T_.serieRendi(); });
+  const dEv = await piu7(dMar, 14);
+  await T(k => { const T_ = window.__tesseract; T_.S.eventi.push({ id: 'prova-mar', tipo: 'martedi', titolo: 'Parola di prova', inizio: k + 'T21:00' }); }, dEv);
+  await T(k => { window.__tesseract.serieCalClick(k); }, dEv); await page.waitForTimeout(80);
+  ok((await serie()).n === 4 && await toastHa('ha già l\'evento «Parola di prova»'), 'giorno con l\'evento dello stesso incontro: rifiutato con avviso');
+  await T(() => { const S = window.__tesseract.S; S.eventi = S.eventi.filter(e => e.id !== 'prova-mar'); window.__tesseract.serieRendi(); });
   // Eventi già nel calendario: titolo abbreviato nel giorno, per intero con l'orario nella descrizione.
   await T(d => { const T_ = window.__tesseract; T_.S.eventi.push({ id: 'prova-serie', titolo: 'Riunione dei responsabili di prova', inizio: d + 'T19:30' }); T_.serieRendi(); }, dAltro);
-  ok(await T(d => { const c = document.querySelector(`#b-ser [data-cd="${d}"]`), t = c.getAttribute('data-tip') || c.title; return /Riunione dei responsabili/.test(c.querySelector('.sce').textContent) && /19:30 Riunione dei responsabili di prova/.test(t) && /Sorteggio \d/.test(t); }, dAltro), 'evento già in programma: etichetta nel giorno e descrizione con orario');
+  ok(await T(d => { const c = document.querySelector(`#b-ser [data-cd="${d}"]`), t = c.getAttribute('data-tip') || c.title; return [...c.querySelectorAll('.sce')].some(e => /Riunione dei responsabili/.test(e.textContent)) && /19:30 Riunione dei responsabili di prova/.test(t) && /Sorteggio \d/.test(t); }, dAltro), 'evento già in programma: etichetta nel giorno, descrizione completa');
   await T(() => { const S = window.__tesseract.S; S.eventi = S.eventi.filter(e => e.id !== 'prova-serie'); window.__tesseract.serieRendi(); });
-  const iSab = s.date.indexOf(dSab);
-  await page.click(`#b-ser [data-cd="${dSab}"]`);
-  ok(await T(d => { const { S } = window.__tesseract; return S.serie.sp && S.serie.sp.data === d && document.querySelector(`#b-ser [data-cd="${d}"]`).classList.contains('sel') && !!document.querySelector('#sx-righe .sxr.sel'); }, dSab), 'tocco su un sorteggio: selezionato nel calendario e nella riga');
-  const dSpost = await T(d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); }, dSab);
+  // Tocco su un sorteggio: selezionato; tocco su un giorno libero: spostato, l'elenco si riordina.
+  await page.click(`#b-ser [data-cd="${dSab1}"]`);
+  ok(await T(d => { const { S } = window.__tesseract; return S.serie.sp && S.serie.sp.data === d && document.querySelector(`#b-ser [data-cd="${d}"]`).classList.contains('sel') && !!document.querySelector('#sx-righe .sxr.sel'); }, dSab1), 'tocco su un sorteggio: selezionato nel calendario e nella riga');
+  const dSpost = await piu7(dSab);
   await page.click(`#b-ser [data-cd="${dSpost}"]`); s = await serie();
-  ok(s.n === 4 && s.date[iSab] === dSpost && !s.date.includes(dSab) && s.tipi[iSab] === 'sab', 'sorteggio selezionato, tocco su un giorno libero: spostato, la riga resta al suo posto');
-  // Trascinamento delle righe (mouse), frecce da tastiera e «Ordina per data».
-  const date0 = s.date.slice();
-  if (!(await T(() => window.__tesseract.serInOrdine()))) { await page.click('#sx-ord'); }
-  const ordinate = (await serie()).date.slice();
-  const g0 = await (await page.$('#sx-righe [data-sxg="0"]')).boundingBox(), ul = await (await page.$('#sx-righe .sxr:last-child')).boundingBox();
-  await page.mouse.move(g0.x + g0.width / 2, g0.y + g0.height / 2); await page.mouse.down();
-  await page.mouse.move(g0.x + g0.width / 2, ul.y + ul.height - 4, { steps: 10 });
-  ok(await T(() => !!document.querySelector('#sx-righe .sxr.trs') && !!document.querySelector('#sx-righe .sxr.dpa')), 'trascinamento: riga sollevata e linea di destinazione');
-  await page.mouse.up(); s = await serie();
-  ok(s.date[3] === ordinate[0] && JSON.stringify(s.date.slice(0, 3)) === JSON.stringify(ordinate.slice(1)) && await toastHa('Il sorteggio 1 ora è il 4'), 'trascinamento: il sorteggio 1 diventa il 4, con tipo e data ' + JSON.stringify(s.date));
-  ok(await T(() => !window.__tesseract.serInOrdine() && !document.querySelector('#sx-ord').disabled && !!document.querySelector('#sx-righe .sxr.fo')), 'righe fuori ordine di data: segnalate, «Ordina per data» attivo');
-  await page.click('#sx-ord'); s = await serie();
-  ok(JSON.stringify(s.date) === JSON.stringify(ordinate) && await T(() => document.querySelector('#sx-ord').disabled) && await toastHa('ordine di data'), '«Ordina per data»: dal più vicino al più lontano');
-  await page.focus('#sx-righe [data-sxg="0"]'); await page.keyboard.press('ArrowDown'); s = await serie();
-  ok(s.date[1] === ordinate[0] && await T(() => document.activeElement && document.activeElement.dataset.sxg === '1'), 'da tastiera: freccia giù sposta la riga, la maniglia resta selezionata');
-  await page.click('#sx-ord');
-  ok(date0.length === 4, 'date di partenza ' + JSON.stringify(date0));
+  ok(s.n === 4 && s.date[3] === dSpost && !s.date.includes(dSab1) && s.tipi[3] === 'sab' && s.date.every((d, k) => !k || s.date[k - 1] < d), 'sorteggio spostato: l\'elenco si riordina per data ' + JSON.stringify(s.date));
+  ok(await toastHa('ora è il 4'), 'messaggio con il nuovo numero');
   await page.click('#sx-righe [data-sxs="0"]');
   ok(await T(() => window.__tesseract.S.serie.sp === window.__tesseract.S.serie.b[0]), 'numero della riga: seleziona il sorteggio');
+  // «Togli» nella riga.
+  const prima0 = s.date[0];
+  await page.click('#sx-righe [data-sxx="0"]'); s = await serie();
+  ok(s.n === 3 && !s.date.includes(prima0) && await toastHa('Sorteggio 1 tolto'), '«Togli»: sorteggio tolto dalla riga');
   await page.click('#sx-reset'); s = await serie();
-  ok(s.n === 2 && s.date.every(d => d === null) && !(await page.$('#host [data-r="si"]')), '«Ricomincia»: due sorteggi senza data, senza conferma se nulla è estratto');
-
-  await page.click('#sx-piu'); s = await serie();
-  ok(s.n === 3 && s.tipi[2] !== undefined && s.date[2] === null, '«+» aggiunge un sorteggio senza data');
-  await page.fill('#sx-num', '30'); await page.dispatchEvent('#sx-num', 'change'); s = await serie();
-  ok(s.n === 20, 'al massimo 20 sorteggi: ' + s.n);
-  ok(s.date.every(d => d === null), 'righe nuove senza data');
+  ok(s.n === 0 && !(await page.$('#host [data-r="si"]')) && await T(() => !!document.querySelector('#sx-righe .sxvuota')), '«Ricomincia»: serie vuota, senza conferma se nulla è estratto');
+  await page.click('#sx-avvia').catch(() => {});
+  ok(await fase() === 'prog', 'serie vuota: non si avvia');
   const alt = await T(() => { const b = window.__tesseract.serieNuova(6).b, t = b.map(p => p.tipo); return t.filter(x => x === 'sab').length === 3 && t.filter(x => x === 'mar').length === 3; });
   ok(alt, 'righe nuove: tipi alternati');
-  await page.fill('#sx-num', '4'); await page.dispatchEvent('#sx-num', 'change');
-  await page.click('#sx-meno'); await page.click('#sx-piu'); s = await serie();
-  ok(s.n === 4, '«−» e «+»: quattro sorteggi');
-  for (let k = 0; k < 4; k++) await page.selectOption(`#sx-righe [data-sxt="${k}"]`, 'sab');
-  s = await serie();
-  ok(s.tipi.every(t => t === 'sab'), 'tipo modificabile per riga');
-  // Avvio: servono tutte le date; righe fuori ordine → si propone di ordinarle.
-  await page.click('#sx-avvia');
-  ok(await fase() === 'prog' && await toastHa('Imposta la data dei sorteggi 1, 2, 3, 4'), 'avvio senza date: rifiutato, con i numeri dei sorteggi');
+  // Quattro gruppi unici aggiunti dal più lontano al più vicino: l'ordine di data resta.
   const dd = []; for (let k = 0; k < 4; k++) dd.push(await prox('sab', dd[k - 1]));
-  for (let k = 0; k < 4; k++) await setD(k, dd[3 - k]);
+  for (let k = 3; k >= 0; k--) { await T(d => window.__tesseract.serieCalClick(d), dd[k]); await page.waitForTimeout(40); }
   s = await serie();
-  ok(JSON.stringify(s.date) === JSON.stringify(dd.slice().reverse()), 'date impostate dalle righe, l\'ordine delle righe resta');
-  await page.click('#sx-avvia');
-  ok(await T(() => /non in ordine di data/.test(document.querySelector('#host').textContent)), 'avvio con righe fuori ordine: domanda');
-  await sceltaHost('no');
-  ok(await fase() === 'prog', 'annullato: si resta nella programmazione');
+  ok(JSON.stringify(s.date) === JSON.stringify(dd) && s.tipi.every(t => t === 'sab'), 'aggiunti in ordine inverso, elenco in ordine di data');
+  await page.selectOption('#sx-righe [data-sxt="1"]', 'mar'); s = await serie();
+  ok(s.tipi[1] === 'mar', 'tipo modificabile per riga');
+  await page.selectOption('#sx-righe [data-sxt="1"]', 'sab');
 
   // ---- Avvio: esecuzione nella stessa scheda, primo sorteggio estratto subito, marcatura provvisoria invisibile ----
   const aperti = await T(preparaCiclo, 6), c0 = await ciclo();
-  await page.click('#sx-avvia'); await sceltaHost('si'); await sceltaHost('si', 400);
+  await page.click('#sx-avvia'); await sceltaHost('si', 400);
   await page.waitForFunction(() => window.__tesseract.S.serie.b[0].board);
-  ok(JSON.stringify((await serie()).date) === JSON.stringify(dd), '«Ordina e avvia»: righe in ordine di data, serie avviata');
+  ok(JSON.stringify((await serie()).date) === JSON.stringify(dd), 'avvio: righe in ordine di data, serie avviata');
   ok(await fase() === 'esec' && await T(() => document.querySelector('#par-ser').hidden && !document.querySelector('#b-ser .sxcal') && !!document.querySelector('#b-ser .serie') && /Sorteggio 1 di 4/.test(document.querySelector('#b-ser .sxh').textContent)), 'avvio: esecuzione al posto della programmazione, intestazione «Sorteggio 1 di 4»');
   ok(await T(() => !document.querySelector('#b-sab').hidden && !!document.querySelector('#b-ser [data-sxa="prog"]') && document.querySelector('#b-cal').hidden), 'esecuzione: lavagna e «Torna alla programmazione»');
   ok(await T(() => { const t = window.__tesseract.S.serie, tp = t.b[t.i].tipo, vs = id => !document.querySelector(id).hidden; return (tp === 'sab' ? vs('#par-sab') && !vs('#par-mar') : vs('#par-mar') && !vs('#par-sab')) && document.querySelector('#par-ser').hidden; }), 'esecuzione: restano visibili i parametri del tipo del sorteggio corrente (v0.71.2)');
@@ -181,7 +174,7 @@ esegui(c, async browser => {
   // ---- Ritorno alla programmazione e ripresa ----
   await page.click('#b-ser [data-sxa="prog"]');
   ok(await fase() === 'prog' && await T(() => !document.querySelector('#par-ser').hidden && /due volte/.test(document.querySelector('#sx-righe [data-sx="2"]').textContent) && /Riprendi la serie \(4 di 4 estratti\)/.test(document.querySelector('#sx-avvia').textContent)), '«Torna alla programmazione»: righe con stato e conflitti, «Riprendi la serie»');
-  ok(await T(() => document.querySelector('#sx-righe [data-sxt="0"]').disabled && document.querySelector('#sx-meno').disabled === false), 'programmazione: tipo dei sorteggi bloccati non modificabile');
+  ok(await T(() => document.querySelector('#sx-righe [data-sxt="0"]').disabled && !document.querySelector('#sx-righe [data-sxx="0"]')), 'programmazione: tipo dei sorteggi bloccati non modificabile, niente «Togli»');
   await T(() => window.__tesseract.serieAvvia()); await page.waitForTimeout(100);
   ok(await fase() === 'esec' && (await serie()).i === 3, 'ripresa: si riapre l\'ultimo sorteggio, nulla da estrarre');
 
@@ -211,7 +204,7 @@ esegui(c, async browser => {
   // ---- Riordino per data: le righe restano in ordine, numerazione nel messaggio, il blocco si toglie ----
   s = await serie();
   const ultima = s.date[3], prima = s.date[0];
-  const dPrima = await T(d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - 7); return x.toISOString().slice(0, 10); }, prima);
+  const dPrima = await T(d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - 1); return x.toISOString().slice(0, 10); }, prima);
   await T(d => window.__tesseract.serieData(3, d), dPrima);
   s = await serie();
   ok(s.date[0] === dPrima && s.date.every((d, k) => !k || s.date[k - 1] <= d) && !s.date.includes(ultima), 'data cambiata: righe riordinate per data');

@@ -96,7 +96,6 @@ const TIP_MAPPA = [
   ],
   ['#s-ciclo [data-v="libero"]', 'Sorteggio senza tenere conto del ciclo di preparazione'],
   ['#s-dim', 'Numero di fratelli per gruppo'],
-  ['#sx-num', 'Numero di sorteggi della serie (da 2 a 20)'],
   ['#sx-avvia', "Passa al sorteggio: uno alla volta, nell'ordine delle date"],
   ['#sx-reset', 'Torna a 2 sorteggi con le date stimate'],
   ['#b-go', 'Esegue il sorteggio con le opzioni scelte', 'F9'],

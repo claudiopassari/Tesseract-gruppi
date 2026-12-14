@@ -6,7 +6,7 @@
    vere si scrivono solo alla pubblicazione (v0.66). La serie resta in memoria: non è nel file dati.
    Solo dichiarazioni di funzione e var: le funzioni servono anche a moduli caricati prima. */
 var SER_MAX = 20,
-  SER_MIN = 2;
+  SER_MIN = 0; /* v0.84.4: la serie parte vuota; i sorteggi si aggiungono toccando i giorni del calendario */
 function SER_TIPI() {
   return { sab: 'Gruppo unico · ' + incNome('sab'), mar: 'Distribuzione · ' + incNome('mar') };
 }
@@ -46,6 +46,16 @@ function serSalva() {
 }
 function serCarica(i) {
   const se = S.serie;
+  if (!se.b.length) {
+    se.i = 0;
+    S.board = { sab: null, mar: null };
+    S.hist = { sab: { u: [], r: [] }, mar: { u: [], r: [] } };
+    S.lock.clear();
+    S.sel = null;
+    MULTI.clear();
+    aggModoVis();
+    return;
+  }
   se.i = Math.max(0, Math.min(i, se.b.length - 1));
   const p = se.b[se.i];
   S.mode = p.tipo;
@@ -66,7 +76,7 @@ function serieEntra() {
   if (serAttiva()) return;
   S.sing = { board: S.board, hist: S.hist, lock: [...S.lock], mode: S.mode };
   S.srt = 'ser';
-  if (!S.serie || !Array.isArray(S.serie.b) || !S.serie.b.length) S.serie = serieNuova(SER_MIN);
+  if (!S.serie || !Array.isArray(S.serie.b)) S.serie = serieNuova(SER_MIN);
   if (S.serie.blocco == null) S.serie.blocco = -1;
   if (!S.serie.fase) S.serie.fase = 'prog';
   S.serie.b.forEach(p => {
@@ -445,21 +455,6 @@ function serRiordina() {
   }
   return se.b.some((p, j) => p !== prima[j]);
 }
-function serieNumero(n) {
-  serSalva();
-  const se = S.serie;
-  n = Math.max(SER_MIN, Math.max(se.blocco + 1, Math.min(SER_MAX, Math.round(+n || SER_MIN))));
-  while (se.b.length < n) {
-    const u = se.b[se.b.length - 1];
-    se.b.push(serPasso(u.tipo === 'sab' ? 'mar' : 'sab', null));
-  }
-  if (se.b.length > n) {
-    se.b.length = n;
-    if (se.i >= n) serCarica(n - 1);
-  }
-  serCarica(se.i);
-  serieRendi();
-}
 async function serieTipo(i, t) {
   serSalva();
   const se = S.serie,
@@ -508,13 +503,12 @@ function serieData(i, d) {
     serieRendi();
     return;
   }
-  p.data = d;
-  if (se.fase !== 'esec') {
-    serCarica(se.i);
+  if (!serGiornoOk(p.tipo, d)) {
     serieRendi();
     return;
-  } /* programmazione: l'ordine resta quello delle righe */
-  serRiordina();
+  }
+  p.data = d;
+  serRiordina(); /* v0.84.4: i sorteggi sono sempre in ordine di data */
   const j = se.b.indexOf(p);
   serCarica(se.i);
   serieRendi();
@@ -557,6 +551,10 @@ async function serieCalClick(k) {
     serieData(se.b.indexOf(se.sp), k);
     return;
   }
+  if (k < ymd(new Date())) {
+    serGiornoOk('sab', k); /* giorno passato: rifiutato prima di chiedere il tipo */
+    return;
+  }
   const dw = new Date(k + 'T12:00:00').getDay();
   let t = dw === incDow('sab') ? 'sab' : dw === incDow('mar') ? 'mar' : null;
   if (!t) {
@@ -573,6 +571,7 @@ async function serieCalClick(k) {
     if (r !== 'sab' && r !== 'mar') return;
     t = r;
   }
+  if (!serGiornoOk(t, k)) return;
   const sd = se.b.filter(q => !q.data),
     q = sd.find(x => x.tipo === t) || sd[0];
   if (q) {
@@ -581,6 +580,7 @@ async function serieCalClick(k) {
       cambia = q.tipo !== t;
     q.tipo = t;
     q.data = k;
+    serRiordina();
     serCarica(se.i);
     serieRendi();
     toast(`Sorteggio ${j2 + 1}: ${cambia ? T[t] + ', ' : ''}${dataIt(k)}.`);
@@ -588,13 +588,58 @@ async function serieCalClick(k) {
   }
   serieAggiungi(t, k);
 }
+/* v0.84.4: giorni in cui non si prepara: passati, segnati senza incontro (v0.82), con un evento dello stesso incontro.
+   Restituisce true se il giorno va bene; altrimenti avvisa e restituisce false. */
+function serGiornoNo(t, k) {
+  if (k < ymd(new Date())) return 'è passato';
+  const pa = pausaDi(t, k);
+  if (pa) return `è segnato senza incontro (${incNome(t)}${pa.m ? ': ' + pa.m : ''})`;
+  const tp = t === 'sab' ? 'sabato' : 'martedi',
+    e = (S.eventi || []).find(x => x.tipo === tp && String(x.inizio).slice(0, 10) === k);
+  if (e) return `ha già l'evento «${e.titolo || incNome(t)}» in calendario`;
+  return '';
+}
+function serGiornoOk(t, k) {
+  const m = serGiornoNo(t, k);
+  if (m) toast(`Il ${dataIt(k)} ${m}: non si può preparare un sorteggio.`);
+  return !m;
+}
+/* v0.84.4: toglie un sorteggio dalla serie (comando «Togli» della riga). */
+async function serieTogli(i) {
+  serSalva();
+  const se = S.serie,
+    p = se.b[i];
+  if (!p) return;
+  if (i <= se.blocco) {
+    toast('Sorteggio bloccato a fine ciclo: usa «Sblocca e modifica».');
+    return;
+  }
+  if (p.board) {
+    const r = await chiediScelta(
+      'Togliere il sorteggio?',
+      `Il sorteggio ${i + 1} è già estratto: togliendolo, i suoi gruppi si perdono.`,
+      [
+        ['no', 'Annulla'],
+        ['si', 'Togli', 'pri']
+      ]
+    );
+    if (r !== 'si') return;
+  }
+  const cur = se.b[se.i];
+  se.b.splice(i, 1);
+  if (se.sp === p) se.sp = null;
+  se.i = Math.max(0, cur === p ? Math.min(i, se.b.length - 1) : se.b.indexOf(cur));
+  serCarica(se.i);
+  serieRendi();
+  toast(`Sorteggio ${i + 1} tolto.`);
+}
 async function serieRicomincia() {
   serSalva();
   const se = S.serie;
   if (se.b.some(p => p.board)) {
     const r = await chiediScelta(
       'Ricominciare la serie?',
-      `I sorteggi già estratti (${se.b.filter(p => p.board).length}) saranno cancellati e la serie tornerà a ${SER_MIN} sorteggi con le date stimate.`,
+      `I sorteggi già estratti (${se.b.filter(p => p.board).length}) saranno cancellati e la serie tornerà vuota: i sorteggi si aggiungono toccando i giorni del calendario.`,
       [
         ['no', 'Annulla'],
         ['si', 'Ricomincia', 'pri']
@@ -610,6 +655,10 @@ async function serieRicomincia() {
 async function serieAvvia() {
   serSalva();
   const se = S.serie;
+  if (!se.b.length) {
+    toast('Aggiungi almeno un sorteggio toccando un giorno del calendario.');
+    return;
+  }
   const sd = se.b.map((p, j) => (p.data ? 0 : j + 1)).filter(Boolean);
   if (sd.length) {
     toast(
@@ -639,23 +688,6 @@ async function serieAvvia() {
   serieRendi();
   if (!se.b[k].board) await serieSorteggia();
 }
-/* Trascinamento delle righe: la riga si sposta con tipo, data e sorteggio; se ci sono sorteggi estratti, conflitti e blocco si ricalcolano. */
-function serieSposta(da, a) {
-  serSalva();
-  const se = S.serie,
-    n = se.b.length;
-  if (da === a || da < 0 || a < 0 || da >= n || a >= n) return;
-  const cur = se.b[se.i],
-    p = se.b.splice(da, 1)[0];
-  se.b.splice(a, 0, p);
-  se.i = Math.max(0, se.b.indexOf(cur));
-  if (se.blocco >= Math.min(da, a)) {
-    se.blocco = -1;
-    toast("L'ordine dei sorteggi è cambiato: il blocco di fine ciclo è stato tolto.");
-  } else toast(`Il sorteggio ${da + 1} ora è il ${a + 1}.`);
-  serCarica(se.i);
-  serieRendi();
-}
 function serieOrdina(zitto) {
   serSalva();
   const se = S.serie;
@@ -668,53 +700,6 @@ function serieOrdina(zitto) {
   serieRendi();
   if (ch && !zitto) toast('Sorteggi messi in ordine di data, dal più vicino al più lontano.');
   return ch;
-}
-/* Trascinamento con il puntatore (mouse, dito, penna) dalla maniglia della riga; la linea indica dove la riga andrà. */
-function serRigaDrag(e, g) {
-  const box = $('#sx-righe'),
-    righe = [...box.querySelectorAll('.sxr')],
-    da = +g.dataset.sxg,
-    riga = righe[da];
-  if (!riga) return;
-  const y0 = e.clientY,
-    altre = righe.filter((x, j) => j !== da),
-    sc = $('#content');
-  let a = da,
-    sy = sc ? sc.scrollTop : 0;
-  riga.classList.add('trs');
-  try {
-    g.setPointerCapture(e.pointerId);
-  } catch (x) {}
-  const segna = () => {
-    altre.forEach(x => x.classList.remove('dpb', 'dpa'));
-    if (a === da) return;
-    if (a < altre.length) altre[a].classList.add('dpb');
-    else altre[altre.length - 1].classList.add('dpa');
-  };
-  const mv = ev => {
-    if (sc) {
-      if (ev.clientY < 70) sc.scrollTop -= 10;
-      else if (ev.clientY > innerHeight - 70) sc.scrollTop += 10;
-    }
-    riga.style.transform = `translateY(${ev.clientY - y0 + (sc ? sc.scrollTop - sy : 0)}px)`;
-    a = altre.filter(x => {
-      const b = x.getBoundingClientRect();
-      return b.top + b.height / 2 < ev.clientY;
-    }).length;
-    segna();
-  };
-  const fine = ev => {
-    g.removeEventListener('pointermove', mv);
-    g.removeEventListener('pointerup', fine);
-    g.removeEventListener('pointercancel', fine);
-    riga.classList.remove('trs');
-    riga.style.transform = '';
-    altre.forEach(x => x.classList.remove('dpb', 'dpa'));
-    if (ev.type === 'pointerup' && a !== da) serieSposta(da, a);
-  };
-  g.addEventListener('pointermove', mv);
-  g.addEventListener('pointerup', fine);
-  g.addEventListener('pointercancel', fine);
 }
 function serieProg() {
   serSalva();
@@ -758,31 +743,28 @@ function serieRighe() {
     T = SER_TIPI(),
     el = $('#sx-righe');
   if (!el) return;
-  $('#sx-num').value = se.b.length;
-  $('#sx-meno').disabled = se.b.length <= Math.max(SER_MIN, se.blocco + 1);
-  $('#sx-piu').disabled = se.b.length >= SER_MAX;
-  el.innerHTML = se.b
-    .map((p, j) => {
-      const a = an[j],
-        nc = a ? a.conf.length : 0,
-        bl = j <= se.blocco;
-      const fo = !!p.data && se.b.slice(0, j).some(q => q.data && q.data > p.data);
-      return `<div class="sxr${p === se.sp ? ' sel' : ''}${bl ? ' bl' : ''}${p.data ? '' : ' nd'}${fo ? ' fo' : ''}" data-sx="${j}"><span class="sxg" data-sxg="${j}" tabindex="0" title="Trascina per cambiare l'ordine dei sorteggi (da tastiera: frecce su e giù)" role="button" aria-label="Sposta il sorteggio ${j + 1}">${ic('grip')}</span><button class="sxn sc-${p.tipo}" type="button" data-sxs="${j}" title="Seleziona il sorteggio ${j + 1} nel calendario">${j + 1}</button>
+  if (!se.b.length) {
+    el.innerHTML =
+      '<div class="mut sxvuota">Nessun sorteggio. Tocca un giorno del calendario per aggiungerne uno: nel giorno dell\'incontro il tipo è già scelto.</div>';
+  } else
+    el.innerHTML = se.b
+      .map((p, j) => {
+        const a = an[j],
+          nc = a ? a.conf.length : 0,
+          bl = j <= se.blocco;
+        const fo = !!p.data && se.b.slice(0, j).some(q => q.data && q.data > p.data);
+        return `<div class="sxr${p === se.sp ? ' sel' : ''}${bl ? ' bl' : ''}${p.data ? '' : ' nd'}${fo ? ' fo' : ''}" data-sx="${j}"><button class="sxn sc-${p.tipo}" type="button" data-sxs="${j}" title="Seleziona il sorteggio ${j + 1} nel calendario">${j + 1}</button>
       <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j + 1}"${bl ? ' disabled' : ''}>${['sab', 'mar'].map(t => `<option value="${t}"${p.tipo === t ? ' selected' : ''}>${esc(T[t])}</option>`).join('')}</select>
       <span class="sxd">${dpHtml(null, p.data, null, { single: true, attr: `data-sxd="${j}"`, label: 'Data del sorteggio ' + (j + 1) })}</span>
-      <small class="sxs">${p.data ? '' : '<b class="w">senza data</b> · '}${fo ? '<b class="w">prima del precedente</b> · ' : ''}${serStatoTxt(p, j)}${a && a.r.chiude ? ' · fine ciclo' : ''}${nc ? ` · <b class="w">${nc} due volte</b>` : ''}</small></div>`;
-    })
-    .join('');
+      <small class="sxs">${p.data ? '' : '<b class="w">senza data</b> · '}${fo ? '<b class="w">prima del precedente</b> · ' : ''}${serStatoTxt(p, j)}${a && a.r.chiude ? ' · fine ciclo' : ''}${nc ? ` · <b class="w">${nc} due volte</b>` : ''}</small>${bl ? '' : `<button class="btn gh sm sxx" type="button" data-sxx="${j}" title="Togli il sorteggio ${j + 1} dalla serie">Togli</button>`}</div>`;
+      })
+      .join('');
   iniDP(el);
   el.querySelectorAll('[data-sxd]').forEach(x => {
     const w = x.closest('.dp'),
       b = w && w.querySelector('.dpb');
     if (b && +x.dataset.sxd <= se.blocco) b.disabled = true;
   });
-  {
-    const o = $('#sx-ord');
-    if (o) o.disabled = serInOrdine();
-  }
   {
     const inf = $('#sx-info');
     if (inf)
@@ -791,6 +773,7 @@ function serieRighe() {
         : 'La serie si salva nel file dati con il resto dei dati e si riprende anche da un altro dispositivo.';
   }
   const fatti = se.b.filter(p => p.board).length;
+  $('#sx-avvia').disabled = !se.b.length;
   $('#sx-avvia').textContent = fatti
     ? `Riprendi la serie (${fatti} di ${se.b.length} estratti)`
     : 'Avvia la serie';
@@ -820,27 +803,24 @@ async function serCalCarica(mesi) {
   }
   if (serAttiva() && S.serie && S.serie.fase === 'prog') serieRendi();
 }
+/* v0.84.4: sempre due mesi, dal mese scelto con ‹ › (all'inizio il mese corrente); SER_CAL.m solo in memoria. */
+function serCalMesi() {
+  const o = new Date();
+  if (!SER_CAL.m) SER_CAL.m = ymd(new Date(o.getFullYear(), o.getMonth(), 1)).slice(0, 7);
+  const a = new Date(SER_CAL.m + '-01T12:00:00');
+  return [a, new Date(a.getFullYear(), a.getMonth() + 1, 1, 12)];
+}
+function serCalSposta(n) {
+  const a = new Date(serCalMesi()[0]);
+  a.setMonth(a.getMonth() + n);
+  SER_CAL.m = ymd(a).slice(0, 7);
+  serieRendi();
+}
 function serieCal() {
   const se = S.serie,
     T = SER_TIPI(),
     oggi = ymd(new Date()),
-    ds = se.b
-      .map(p => p.data)
-      .filter(Boolean)
-      .sort();
-  if (!ds.length)
-    return `<div class="card sxcal sxcal0"><b>Calendario della serie</b><div class="mut sxhint">Imposta la data di un sorteggio nelle righe: qui comparirà il calendario, con gli eventi già in programma. Poi potrai aggiungere e spostare i sorteggi toccando i giorni.</div></div>`;
-  const a = new Date(ds[0].slice(0, 7) + '-01T12:00:00'),
-    z = ds[ds.length - 1].slice(0, 7),
-    mesi = [];
-  for (
-    const d = new Date(a);
-    ymd(d).slice(0, 7) <= z || mesi.length < 2;
-    d.setMonth(d.getMonth() + 1)
-  ) {
-    mesi.push(new Date(d));
-    if (mesi.length > 12) break;
-  }
+    mesi = serCalMesi();
   serCalCarica(mesi);
   const evD = new Map();
   (S.eventi || []).filter(evVisibile).forEach(e => {
@@ -868,11 +848,18 @@ function serieCal() {
         j = idx.get(k),
         p = j != null ? se.b[j] : null,
         ev = evD.get(k) || null,
-        pass = k < oggi;
+        pass = k < oggi,
+        pa = ['sab', 'mar'].filter(
+          m => incDow(m) === new Date(k + 'T12:00:00').getDay() && pausaDi(m, k)
+        );
       const fs = festGiorno(k, fp),
         cv = compGiornoVis(k),
         tt = [
           p ? `Sorteggio ${j + 1}: ${T[p.tipo]}` : '',
+          ...pa.map(
+            m =>
+              `${incNome(m)}: nessun incontro${pausaDi(m, k).m ? ' (' + pausaDi(m, k).m + ')' : ''}`
+          ),
           ...(fs ? fs.righe : []),
           ...cv.map(x => tit(x) + ' · ' + x.desc),
           ...(ev || []).map(e => ora(e) + tit(e))
@@ -885,22 +872,24 @@ function serieCal() {
           ...(ev || []).map(e => `<span class="sce${evCls(e)}"${evSty(e)}>${esc(tit(e))}</span>`)
         ],
         lab =
+          (pa.length ? '<span class="sce scpa">nessun incontro</span>' : '') +
           (fs ? `<span class="sce scf">${esc(fs.nome)}</span>` : '') +
           vv.slice(0, ne).join('') +
           (vv.length > ne ? `<span class="sce sce-n">+${vv.length - ne}</span>` : '');
-      h += `<button type="button" class="scd${p ? ' sc-' + p.tipo : ''}${p && p === se.sp ? ' sel' : ''}${ev || cv.length ? ' cev' : ''}${fs && fs.civ ? ' fciv' : ''}${fs ? ' fest' : ''}${k === oggi ? ' oggi' : ''}" data-cd="${k}"${pass && !p ? ' disabled' : ''}${tt ? ` title="${esc(tt)}"` : ''} aria-label="${esc(dataIt(k) + (tt ? ' · ' + tt.replace(/\n/g, ' · ') : ''))}"><span class="scn">${g}</span>${p ? `<i>${j + 1}</i>` : ''}${lab}</button>`;
+      h += `<button type="button" class="scd${p ? ' sc-' + p.tipo : ''}${p && p === se.sp ? ' sel' : ''}${ev || cv.length ? ' cev' : ''}${fs && fs.civ ? ' fciv' : ''}${fs ? ' fest' : ''}${pa.length ? ' scno' : ''}${k === oggi ? ' oggi' : ''}" data-cd="${k}"${pass && !p ? ' disabled' : ''}${tt ? ` title="${esc(tt)}"` : ''} aria-label="${esc(dataIt(k) + (tt ? ' · ' + tt.replace(/\n/g, ' · ') : ''))}"><span class="scn">${g}</span>${p ? `<i>${j + 1}</i>` : ''}${lab}</button>`;
     }
     return h + '</div></div>';
   };
-  const nd = se.b.filter(p => !p.data).length;
+  const nd = se.b.filter(p => !p.data).length,
+    nm = d => `${MESI_IT[d.getMonth()]} ${d.getFullYear()}`;
   const hint =
     se.sp && se.b.includes(se.sp)
       ? `<b>Sorteggio ${se.b.indexOf(se.sp) + 1} selezionato</b>: tocca un giorno libero per spostarlo, oppure tocca di nuovo il sorteggio per deselezionarlo.`
       : (nd
           ? `Tocca un giorno libero per dargli la data di un sorteggio ancora senza data (${nd}); `
           : 'Tocca un giorno libero per aggiungere un sorteggio; ') +
-        "il tipo segue il giorno dell'incontro. Tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo. Fermati su un giorno per leggere gli eventi.";
-  return `<div class="card sxcal"><div class="sxcal-h"><b>Calendario della serie</b><span class="sxleg"><i class="sc-mar"></i>${esc(T.mar)}<i class="sc-sab"></i>${esc(T.sab)}<i class="cev"></i>già nel calendario${fp.civ || fp.cri ? '<i class="scf"></i>festività' : ''}</span></div><div class="mut sxhint">${hint}</div><div class="scms">${mesi.map(mese).join('')}</div></div>`;
+        "il tipo segue il giorno dell'incontro (negli altri giorni si sceglie). Tocca un sorteggio per selezionarlo, poi un giorno libero per spostarlo. I giorni passati, senza incontro o con l'incontro già in calendario non si preparano.";
+  return `<div class="card sxcal"><div class="sxcal-h"><span class="sxnav"><button type="button" class="btn sm" data-scm="-1" aria-label="Mese precedente" title="Mese precedente">‹</button><b>${esc(nm(mesi[0]))} – ${esc(nm(mesi[1]))}</b><button type="button" class="btn sm" data-scm="1" aria-label="Mese successivo" title="Mese successivo">›</button></span><span class="sxleg"><i class="sc-mar"></i>${esc(T.mar)}<i class="sc-sab"></i>${esc(T.sab)}<i class="cev"></i>già nel calendario<i class="scpa"></i>nessun incontro${fp.civ || fp.cri ? '<i class="scf"></i>festività' : ''}</span></div><div class="mut sxhint">${hint}</div><div class="scms">${mesi.map(mese).join('')}</div></div>`;
 }
 /* Esecuzione: barra dei sorteggi, intestazione del sorteggio aperto (tipo e data modificabili) e un solo gruppo di comandi. */
 function serieTesta() {
@@ -1080,8 +1069,7 @@ function pubblicaSerieX() {
     bs = document.getElementById('b-ser');
   const cambio = e => {
     const t = e.target;
-    if (t.id === 'sx-num') serieNumero(t.value);
-    else if (t.dataset.sxt != null) serieTipo(+t.dataset.sxt, t.value);
+    if (t.dataset.sxt != null) serieTipo(+t.dataset.sxt, t.value);
     else if (t.dataset.sxd != null) serieData(+t.dataset.sxd, t.value);
   };
   if (pn) {
@@ -1094,33 +1082,23 @@ function pubblicaSerieX() {
         serieRendi();
         return;
       }
-      if (e.target.closest('#sx-meno')) serieNumero(S.serie.b.length - 1);
-      else if (e.target.closest('#sx-piu')) serieNumero(S.serie.b.length + 1);
-      else if (e.target.closest('#sx-reset')) serieRicomincia();
+      const x = e.target.closest('[data-sxx]');
+      if (x) {
+        serieTogli(+x.dataset.sxx);
+        return;
+      }
+      if (e.target.closest('#sx-reset')) serieRicomincia();
       else if (e.target.closest('#sx-avvia')) serieAvvia();
-      else if (e.target.closest('#sx-ord')) serieOrdina();
-    });
-    pn.addEventListener('pointerdown', e => {
-      const g = e.target.closest('[data-sxg]');
-      if (!g || e.button > 0) return;
-      e.preventDefault();
-      serRigaDrag(e, g);
-    });
-    pn.addEventListener('keydown', e => {
-      const g = e.target.closest('[data-sxg]');
-      if (!g || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
-      e.preventDefault();
-      const j = +g.dataset.sxg,
-        a = j + (e.key === 'ArrowUp' ? -1 : 1);
-      if (a < 0 || a >= S.serie.b.length) return;
-      serieSposta(j, a);
-      const n = document.querySelector(`#sx-righe [data-sxg="${a}"]`);
-      if (n) n.focus();
     });
     pn.addEventListener('change', cambio);
   }
   if (bs) {
     bs.addEventListener('click', e => {
+      const nv = e.target.closest('[data-scm]');
+      if (nv) {
+        serCalSposta(+nv.dataset.scm);
+        return;
+      }
       const d = e.target.closest('[data-cd]');
       if (d) {
         serieCalClick(d.dataset.cd);
@@ -1366,8 +1344,9 @@ function serieApplica(d) {
 }
 Object.assign(window.__tesseract, {
   serieRendi,
-  serieSposta,
   serieOrdina,
+  serieTogli,
+  serGiornoNo,
   serInOrdine,
   serProssima,
   azzeraSessione,
@@ -1388,7 +1367,6 @@ Object.assign(window.__tesseract, {
   serieConferma,
   serieIndietro,
   serieSblocca,
-  serieNumero,
   serieTipo,
   serieData,
   serStatoPrima,
