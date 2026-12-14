@@ -53,6 +53,9 @@ esegui(c, async browser => {
   const ds = await T(() => { const t = window.__tesseract; return t.S.eventi.filter(e => ['sabato', 'martedi'].includes(e.tipo)).map(e => e.inizio.slice(0, 10)); });
   ok(!d.vuoti.some(v => ds.includes(v.d)), 'contenuto: nessun giorno senza preparazione dove c\'è un incontro');
   const dc = await T(() => { const t = window.__tesseract, P = t.portImp(); P.mo = t.portMo({ v: false, c: true, f: true }); const x = t.portaleDati(); P.mo = t.portMo({}); return x; });
+  // v0.84.2: festività, solo se scelte dalla comunità (spente per impostazione).
+  const df = await T(() => { const t = window.__tesseract, P = t.portImp(); const a = 'fe' in t.portaleDati(); P.mo = t.portMo({ e: true }); const x = t.portaleDati(); P.mo = t.portMo({}); return { a, fe: x.fe, mo: t.portMo({}).e }; });
+  ok(!df.a && df.mo === false && Array.isArray(df.fe) && df.fe.length > 3 && df.fe.every(f => /^\d{4}-\d{2}-\d{2}$/.test(f.d) && f.n && Object.keys(f).length === 2), 'contenuto: festività solo se scelte, giorno e nome');
   ok(!('vuoti' in dc) && dc.comp.length > 0 && dc.comp.some(c => c.f) && dc.comp.every(c => /^Compleanno /.test(c.n) && !/\d/.test(c.n) && c.d >= dc.dal && c.d <= dc.fino), 'contenuto: compleanni scelti, solo titolo breve e giorno, senza anno né età');
   ok(tit.join('|') === 'Gruppi nelle case|Preparazione|Convivenza|Cena', 'contenuto: solo incontri futuri entro 6 mesi, niente compleanni, in ordine ' + tit.join('|'));
   ok(d.eventi.map(e => e.t).join(',') === 'mar,sab,altro,altro', 'contenuto: tipi');
@@ -264,6 +267,10 @@ esegui(c, async browser => {
   ok(await pg.$$eval('.cmp', l => l.length) === 1, 'pagina: compleanni dei figli nascosti dal fratello');
   await pg.click('[data-o=v]');
   ok(await pg.$$eval('.vuoto', l => l.length) === 0, 'pagina: giorni senza preparazione nascosti dal fratello');
+  ok(await pg.$$eval('.fes', l => l.length) === 2 && await pg.$$eval('.fes', l => l.some(x => /Natale del Signore/.test(x.textContent))), 'pagina: festività come riga sottile');
+  await pg.click('[data-o=e]');
+  ok(await pg.$$eval('.fes', l => l.length) === 0, 'pagina: festività nascoste dal fratello');
+  await pg.click('[data-o=e]');
   await pg.click('#b-elenco');
   await pg.waitForSelector('#lista');
   const ln = await pg.$$eval('#lista .lc button', l => l.map(x => x.textContent));

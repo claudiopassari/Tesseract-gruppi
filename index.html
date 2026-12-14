@@ -4280,7 +4280,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.84.1',
+const SW_VER = '0.84.2',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -27338,10 +27338,20 @@ function portImp() {
   P.mo = portMo(P.mo);
   return P;
 }
-/* v0.83: cosa la comunità mostra nel portale: v giorni senza preparazione, c compleanni dei fratelli, f dei figli. */
+/* v0.83: cosa la comunità mostra nel portale: v giorni senza preparazione, c compleanni dei fratelli, f dei figli;
+   v0.84.2: e festività civili e cristiane. */
 function portMo(o) {
   o = o && typeof o === 'object' ? o : {};
-  return { v: o.v !== false, c: o.c === true, f: o.f === true };
+  return { v: o.v !== false, c: o.c === true, f: o.f === true, e: o.e === true };
+}
+/* v0.84.2: festività nel periodo, una voce per giorno (nome principale, come nel Calendario dell'app). */
+function portFeste(oggi, fino) {
+  const out = [];
+  for (let k = oggi; k <= fino; k = dsAdd(k, 1)) {
+    const f = festGiorno(k, { civ: true, cri: true });
+    if (f) out.push({ d: k, n: f.nome });
+  }
+  return out;
 }
 function portAttivo() {
   return !!portImp().fid;
@@ -27439,6 +27449,7 @@ function portaleDati(oggi) {
     };
   if (mo.v) r.vuoti = portVuoti(oggi, fino);
   if (mo.c || mo.f) r.comp = portComp(oggi, fino, mo);
+  if (mo.e) r.fe = portFeste(oggi, fino);
   return r;
 }
 /* v0.83.1: n nome completo (ricerca ed «Elenco» del portale), s solo il nome con il cognome puntato se serve (gruppi). */
@@ -27955,7 +27966,8 @@ function rendiPortaleImp() {
     <h3>Cosa mostra il portale</h3>
     <label class="tg"><input type="checkbox" id="po-mv"${P.mo.v ? ' checked' : ''}><span>Giorni d'incontro senza preparazione<small>Una riga sottile nei giorni di ${esc(incNome('sab'))} e ${esc(incNome('mar'))} senza evento, con il motivo se sono segnati «nessun incontro».</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mc"${P.mo.c ? ' checked' : ''}><span>Compleanni dei fratelli<small>Nome, iniziale del cognome e giorno; mai l'anno né l'età.</small></span></label>
-    <label class="tg"><input type="checkbox" id="po-mf"${P.mo.f ? ' checked' : ''}><span>Compleanni dei figli<small>Come sopra. Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-mf"${P.mo.f ? ' checked' : ''}><span>Compleanni dei figli<small>Come sopra.</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-me"${P.mo.e ? ' checked' : ''}><span>Festività civili e cristiane<small>Una riga sottile con il nome della festa. Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
     <h3>Lettura dalla pagina</h3>
     <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Si incolla una volta sola: l'app la salva in un file privato nel Drive dell'account e gli altri dispositivi la trovano da soli all'accesso. Entra nel link.</small></div>
     <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>
@@ -28018,7 +28030,7 @@ function portImpInit() {
       toast(
         'Chiave salvata.' + sal + (P.fid ? ' Copia di nuovo il link e invialo nel gruppo.' : '')
       );
-    } else if (/^po-m[vcf]$/.test(t.id)) {
+    } else if (/^po-m[vcfe]$/.test(t.id)) {
       P.mo = portMo(Object.assign({}, P.mo, { [t.id.slice(4)]: t.checked }));
       salvaImp(false);
       portCfgSalva();
@@ -28077,6 +28089,7 @@ Object.assign(window.__tesseract, {
   portVuoti,
   portComp,
   portMo,
+  portFeste,
   portImpronta,
   portCifra,
   portDecifra,

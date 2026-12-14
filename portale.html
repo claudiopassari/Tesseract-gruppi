@@ -8,7 +8,7 @@
 <title>I miei incontri</title>
 <!-- Portale dei fratelli (Tesseract, v0.71.1; calendario attività e mensile v0.83). Pagina statica senza dati: legge il file cifrato indicato nel link
      (dopo il «#»: f = file su Drive, k = chiave di cifratura, a = chiave API) e lo decifra sul telefono.
-     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1, 2 (v0.83: colori e simboli, giorni senza preparazione, compleanni). -->
+     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1, 2 (v0.83: colori e simboli, giorni senza preparazione, compleanni; v0.84.2: festività `fe`, facoltative). -->
 <style>
 :root{--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#5f5b4e;--bd:#d9d4c4;--acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--ok:#2f6a2a;--err:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#ece8dc;--mut:#b0ad9f;--bd:#3a3d44;--acc:#c04a5b;--acc2:#d05a6b;--accs:#3a2226;--ok:#7fc08f;--err:#ff8a80}}
@@ -75,6 +75,10 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .vuoto{display:block;color:var(--mut);font-size:.86rem;margin:0 0 .7rem;padding:.15rem 0 .15rem .6rem;border-left:3px solid var(--bd)}
 .vuoto b{font-weight:600;text-transform:capitalize}
 .vuoto b::after{content:" · ";font-weight:400}
+.fes{display:block;color:var(--mut);font-size:.86rem;margin:0 0 .7rem;padding:.15rem 0 .15rem .6rem;border-left:1px dotted var(--bd)}
+.fes b{font-weight:600;text-transform:capitalize}
+.fes b::after{content:" · ";font-weight:400}
+.xf{display:block;font-size:.6rem;font-style:italic;color:var(--mut);line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cmp{font-size:.95rem;margin:0 0 .7rem;padding:.45rem .7rem;border-radius:10px;background:var(--surf);border:1px solid var(--bd);border-left:7px solid var(--bd)}
 .cmp b{text-transform:capitalize;font-weight:600}
 .piede{color:var(--mut);font-size:.85rem;margin-top:1.4rem}
@@ -107,7 +111,7 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 <script>
 (function(){'use strict';
 var FORMATI=[1,2],MESI_VISTI=2,app=document.getElementById('app'),sub=document.getElementById('sub'),tit=document.getElementById('tit');
-var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:true,c:true,f:true},APERTE=false;
+var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:true,c:true,f:true,e:true},APERTE=false;
 var COL0={sab:'#0b8043',mar:'#33b679',altro:'#616161',comp:'#039be5',compf:'#7986cb'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function z2(n){return (n<10?'0':'')+n}
@@ -155,11 +159,11 @@ function mostraCodice(env,k,msg){sub.textContent='Serve il codice di accesso.';
 function pronto(){
   if(!D||!Array.isArray(D.persone)||!Array.isArray(D.eventi)){errore('Elenco non leggibile','Il file non è nel formato atteso.');return}
   if(FORMATI.indexOf(D.formato)<0&&D.formato>Math.max.apply(null,FORMATI)){/* formato più recente: si prova a leggerlo, i campi base sono gli stessi */}
-  D.vuoti=Array.isArray(D.vuoti)?D.vuoti:[];D.comp=Array.isArray(D.comp)?D.comp:[];
+  D.vuoti=Array.isArray(D.vuoti)?D.vuoti:[];D.comp=Array.isArray(D.comp)?D.comp:[];D.fe=Array.isArray(D.fe)?D.fe:[];
   if(D.comunita)tit.textContent='Incontri · '+D.comunita;
   var m=memo();ME=m.nome&&D.persone.some(function(p){return p.n===m.nome})?m.nome:null;
   VISTA=ME&&m.vista!=='tutti'?'miei':'tutti';MODO=m.modo==='mese'?'mese':'att';
-  if(m.opz)OPZ={v:m.opz.v!==false,c:m.opz.c!==false,f:m.opz.f!==false};
+  if(m.opz)OPZ={v:m.opz.v!==false,c:m.opz.c!==false,f:m.opz.f!==false,e:m.opz.e!==false};
   sub.textContent='';struttura();rendi()}
 /* ---- Barra: ricerca del nome, Personali/Tutti, Attività/Mese, Mostra ---- */
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
@@ -168,7 +172,8 @@ function haComp(f){return D.comp.some(function(c){return !!c.f===f})}
 function struttura(){
   var op=(haVuoti()?'<label><input type="checkbox" data-o="v"'+(OPZ.v?' checked':'')+'> Giorni senza preparazione</label>':'')+
     (haComp(false)?'<label><input type="checkbox" data-o="c"'+(OPZ.c?' checked':'')+'> Compleanni dei fratelli</label>':'')+
-    (haComp(true)?'<label><input type="checkbox" data-o="f"'+(OPZ.f?' checked':'')+'> Compleanni dei figli</label>':'');
+    (haComp(true)?'<label><input type="checkbox" data-o="f"'+(OPZ.f?' checked':'')+'> Compleanni dei figli</label>':'')+
+    (D.fe.length?'<label><input type="checkbox" data-o="e"'+(OPZ.e?' checked':'')+'> Festività</label>':'');
   app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><input id="cerca" type="search" autocomplete="off" placeholder="Cerca il tuo nome" aria-label="Cerca un nome"><ul class="nomi" id="nomi"></ul></div><button type="button" id="b-elenco" aria-haspopup="dialog">Elenco</button></div>'+
     '<div class="io-c" id="io-c" hidden></div>'+
     '<div class="righe"><div class="seg" id="s-vis" role="group" aria-label="Quali incontri"><button type="button" data-v="miei">Personali</button><button type="button" data-v="tutti">Tutti</button></div>'+
@@ -221,6 +226,7 @@ function voci(a,b){var io=idDi(ME),tutti=VISTA==='tutti'||!ME,l=[];
   D.eventi.forEach(function(e){if(e.d<a||e.d>b)return;var j=mioGruppo(e,io);if(tutti||!e.g||j>=0)l.push({k:'e',d:e.d,o:e.h||'99',e:e,j:j})});
   if(OPZ.v)D.vuoti.forEach(function(v){if(v.d>=a&&v.d<=b)l.push({k:'v',d:v.d,o:'98',v:v})});
   D.comp.forEach(function(c){if(c.d>=a&&c.d<=b&&(c.f?OPZ.f:OPZ.c))l.push({k:'c',d:c.d,o:'00',c:c})});
+  if(OPZ.e)D.fe.forEach(function(f){if(f.d>=a&&f.d<=b)l.push({k:'f',d:f.d,o:'0',f:f})});
   return l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.o<y.o?-1:x.o>y.o?1:0})}
 function titoloEv(e){var tn=tipoNome(e.t);return esc((e.s?e.s+' ':'')+(tn&&e.ti&&e.ti.indexOf(tn)<0?tn+' · '+e.ti:(e.ti||tn)))}
 function evHtml(x){var e=x.e,io=idDi(ME),tutti=VISTA==='tutti'||!ME,righe=[e.h?'ore '+esc(e.h):'',e.l?esc(e.l):''].filter(Boolean).join(' · ');
@@ -229,7 +235,8 @@ function evHtml(x){var e=x.e,io=idDi(ME),tutti=VISTA==='tutti'||!ME,righe=[e.h?'
   return h+'</div>'}
 function vuotoHtml(v){var tn=tipoNome(v.t);return '<div class="vuoto" data-v="'+esc(v.d)+'" style="border-left-color:'+esc(v.c||COL0[v.t]||COL0.altro)+'"><b>'+esc(dataLettere(v.d))+'</b><span>'+esc(tn)+': '+(v.m!=null?'nessun incontro'+(v.m?' ('+esc(v.m)+')':''):'nessuna preparazione')+'</span></div>'}
 function compHtml(c){return '<div class="cmp" data-c="'+esc(c.d)+'" style="border-left-color:'+esc(c.c||(c.f?COL0.compf:COL0.comp))+'">'+esc(c.s||(c.f?'🎈':'🎂'))+' <b>'+esc(dataLettere(c.d))+'</b> · '+esc(c.n)+'</div>'}
-function vocHtml(x){return x.k==='e'?evHtml(x):x.k==='v'?vuotoHtml(x.v):compHtml(x.c)}
+function festaHtml(f){return '<div class="fes" data-f="'+esc(f.d)+'"><b>'+esc(dataLettere(f.d))+'</b><i>'+esc(f.n)+'</i></div>'}
+function vocHtml(x){return x.k==='e'?evHtml(x):x.k==='v'?vuotoHtml(x.v):x.k==='f'?festaHtml(x.f):compHtml(x.c)}
 function piede(){return '<p class="piede">'+(D.agg?'Aggiornato il '+esc(new Date(D.agg).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'. ':'')+'In caso di dubbio vale il calendario della comunità.</p>'}
 function rendi(){barraAgg();var c=document.getElementById('corpo');c.innerHTML=MODO==='mese'?meseHtml():attivita();
   var o=document.getElementById('oltre');if(o)o.addEventListener('click',function(){TUTTO=true;rendi()});
@@ -260,6 +267,7 @@ function meseHtml(){var og=oggi(),m0=og.slice(0,7),m1=(D.fino||piuMesi(og,6)).sl
     h+='<button type="button" class="gg'+(d.slice(0,7)!==MESE?' fuori':'')+(d===og?' oggi':'')+(d===SEL?' sel':'')+'" data-g="'+d+'" aria-label="'+esc(dataLettere(d))+'"><span class="n">'+(+d.slice(8))+'</span>'+
       xs.map(function(x){if(x.k==='e'){var c=colEv(x.e);return '<span class="x'+(x.j>=0?' mio':'')+'" style="background:'+esc(c)+';color:'+testoSu(c)+'">'+esc((x.e.s?x.e.s+' ':'')+(x.e.ti||tipoNome(x.e.t)))+'</span>'}
         if(x.k==='v')return '<span class="xv" style="border-top-color:'+esc(x.v.c||COL0[x.v.t]||COL0.altro)+'"></span>';
+        if(x.k==='f')return '<span class="xf">'+esc(x.f.n)+'</span>';
         return '<span class="xc">'+esc(x.c.s||(x.c.f?'🎈':'🎂'))+'</span>'}).join('')+'</button>'}
   h+='</div><div class="giorno" id="giorno">'+((per[SEL]||[]).map(vocHtml).join('')||'<div class="card msg">'+esc(dataLettere(SEL))+': niente in programma.</div>')+'</div>';
   return h+piede()}
@@ -273,7 +281,8 @@ function datiProva(){var g=function(n){var d=new Date();d.setDate(d.getDate()+n)
       {d:g(20),h:'10:00',t:'altro',ti:'Convivenza',l:'Luogo B',c:'#f4511e',s:'🌿'},
       {d:g(75),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',c:'#f6bf26',s:'✝️',g:[{u:[[5],[6],[1,2]]}]}],
     vuoti:[{d:g(9),t:'mar',c:'#0b8043'},{d:g(16),t:'mar',c:'#0b8043',m:'vacanze'}],
-    comp:[{d:g(3),n:'Compleanno Anna E.'},{d:g(8),n:'Compleanno Luca E.',f:1}]}}
+    comp:[{d:g(3),n:'Compleanno Anna E.'},{d:g(8),n:'Compleanno Luca E.',f:1}],
+    fe:[{d:g(4),n:'Natale del Signore'},{d:g(11),n:'Epifania del Signore'}]}}
 window.addEventListener('hashchange',function(){location.reload()});
 avvia()})();
 </script>
