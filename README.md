@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.78** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.78.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.78.1
+
+Marito prima della moglie e portale sempre aggiornato.
+- In una coppia il **marito precede sempre la moglie** («Claudio e Daniela», non «Daniela e Claudio») nei bigliettini della lavagna, nelle sigle, nei testi scritti nel calendario («Nomi a capo» e «Nomi in linea») e nel portale dei fratelli, anche se la moglie è stata inserita per prima. Coppie con lo stesso sesso o con il sesso mancante: ordine invariato. Sorteggi, storico e file dati non cambiano.
+- Gli eventi già pubblicati mantengono il testo attuale finché non vengono aggiornati (per esempio riaprendoli e salvandoli).
+- Il **portale** si riscrive anche dopo ogni modifica ai fratelli (nomi, frequenza, annulla e ripeti) e dopo ogni modifica che Tesseract fa al calendario di Google, compresa l'eliminazione di più eventi insieme e «Applica agli eventi già pubblicati…». Scrive solo se il contenuto è cambiato.
 
 ## Novità della v0.78
 

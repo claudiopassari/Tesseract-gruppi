@@ -91,6 +91,7 @@ window.__tesseract = {
   apriDiagnostica,
   DG_MAX,
   uk,
+  unitLabel,
   hk,
   attiva,
   pesoGiri,

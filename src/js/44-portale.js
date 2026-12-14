@@ -74,7 +74,10 @@ function portaleDati(oggi) {
       .sort((a, b) => nomeC(a).localeCompare(nomeC(b), 'it')),
     mp = new Map();
   ps.forEach((p, i) => mp.set(p.id, i + 1));
-  const un = u => u.map(i => mp.get(i)).filter(Boolean),
+  const un = u =>
+      upers(u)
+        .map(p => mp.get(p.id))
+        .filter(Boolean) /* v0.78.1: marito prima della moglie */,
     gr = (us, r) => {
       const u = us.map(un).filter(x => x.length),
         o = { u };

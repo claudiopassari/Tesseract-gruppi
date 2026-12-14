@@ -156,7 +156,13 @@ const colH = k => {
 };
 const iniz = p => ((p.nome[0] || '') + (p.cognome[0] || '')).toUpperCase() || '?';
 const nomeC = p => `${p.nome} ${p.cognome}`.trim() || 'Senza nome';
-const upers = u => u.map(P).filter(Boolean);
+/* v0.78.1: in una coppia il marito precede la moglie (bigliettini, testi del calendario, lavagna, sigle, portale). Stesso sesso o
+   sesso mancante: ordine dell'unità. L'identificativo dell'unità (uk, il più basso) non cambia: sorteggi, storico e file restano uguali. */
+const upers = u => {
+  const ps = u.map(P).filter(Boolean);
+  if (ps.length === 2 && ps[0].sesso === 'F' && ps[1].sesso === 'M') ps.reverse();
+  return ps;
+};
 /* v0.69: impostazioni della Dashboard nel file dati (impost.dash). dim: fratelli per gruppo (predefinito di «Fratelli nel gruppo»
    e base dei gruppi da programmare); soglia: mesi senza preparare; anticipo: giorni per l'avviso di incontro senza programmazione;
    parola: ritmo della Distribuzione ('1' ogni settimana, '2' a settimane alterne, '0' nessuno). */
@@ -517,7 +523,7 @@ const contenuto = () =>
     z: serieFile(),
     y: bozzeFile()
   });
-const SW_VER = '0.78',
+const SW_VER = '0.78.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -739,6 +745,9 @@ function modificato(desc, chiave) {
   try {
     unOsserva();
   } catch (e) {}
+  try {
+    portaleProgramma(); /* v0.78.1: nomi e frequenza dei fratelli nel portale; scrive solo se il contenuto cambia */
+  } catch (e) {}
 }
 function applicaStato(s) {
   const o = JSON.parse(s),
@@ -772,6 +781,9 @@ function applicaStato(s) {
   rendiMapLista();
   rendiBoard('sab');
   rendiBoard('mar');
+  try {
+    portaleProgramma(); /* v0.78.1 */
+  } catch (e) {}
 }
 function annullaDati() {
   if (!DH.u.length) return;

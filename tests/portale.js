@@ -111,6 +111,14 @@ esegui(c, async browser => {
   ok(patch.length === 1, 'aggiornamento automatico dopo l\'eliminazione di un evento (' + patch.length + ')');
   const l2 = patch.length ? await T(([e, k]) => window.__tesseract.portDecifra(e, k, ''), [JSON.parse(patch[0].b), P.k]) : { eventi: [] };
   ok(l2.eventi.length === 3 && !l2.eventi.some(e => e.ti === 'Cena'), 'aggiornamento: l\'evento eliminato non c\'è più');
+  // v0.78.1: una modifica a un fratello (nome) riscrive il portale, senza pubblicare nulla.
+  const nb = req.length;
+  const cog = await T(() => { const t = window.__tesseract, p = t.S.persone.filter(t.attiva)[0]; t.G.pausa = true; p.nome = 'Rinominato'; t.modificato('Prova: nome cambiato'); return p.cognome; });
+  await page.waitForTimeout(3500);
+  const pn = req.slice(nb).filter(x => x.m === 'PATCH' && /PFILE1\?uploadType=media/.test(x.u));
+  const l3 = pn.length ? await T(([e, k]) => window.__tesseract.portDecifra(e, k, ''), [JSON.parse(pn[pn.length - 1].b), P.k]) : { persone: [] };
+  await T(() => { window.__tesseract.G.pausa = false; }); // il salvataggio automatico simulato riscriverebbe l'elenco con il file di prova
+  ok(pn.length === 1 && l3.persone.some(x => x.n === 'Rinominato ' + cog), 'aggiornamento automatico dopo la modifica di un fratello (' + pn.length + ')');
 
   // 6. Codice di accesso
   await page.fill('#po-pin', '12');

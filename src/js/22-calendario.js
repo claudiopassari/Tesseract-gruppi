@@ -328,6 +328,8 @@ async function calEliminaSel() {
   $('#c-stato').textContent = '';
   const idf = new Set(fatti.map(e => e.id));
   S.eventi = S.eventi.filter(e => !idf.has(e.id));
+  if (fatti.length)
+    portaleProgramma(); /* v0.78.1: anche l'eliminazione multipla aggiorna il portale */
   fatti.forEach(e => s.delete(e.id));
   ['sab', 'mar'].forEach(m => {
     if (S.board[m] && idf.has(S.board[m].eventoId)) S.board[m].eventoId = null;

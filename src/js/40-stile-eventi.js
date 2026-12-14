@@ -426,6 +426,8 @@ async function stileApplica() {
     `Colori e simboli applicati a ${n} eventi già pubblicati` +
       (ko ? ` (${ko} non aggiornati)` : '')
   );
+  if (n)
+    portaleProgramma(); /* v0.78.1: ogni modifica al calendario fatta da Tesseract aggiorna il portale */
   try {
     rendiCal();
   } catch (e) {}

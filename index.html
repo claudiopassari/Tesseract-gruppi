@@ -3836,7 +3836,13 @@ const colH = k => {
 };
 const iniz = p => ((p.nome[0] || '') + (p.cognome[0] || '')).toUpperCase() || '?';
 const nomeC = p => `${p.nome} ${p.cognome}`.trim() || 'Senza nome';
-const upers = u => u.map(P).filter(Boolean);
+/* v0.78.1: in una coppia il marito precede la moglie (bigliettini, testi del calendario, lavagna, sigle, portale). Stesso sesso o
+   sesso mancante: ordine dell'unità. L'identificativo dell'unità (uk, il più basso) non cambia: sorteggi, storico e file restano uguali. */
+const upers = u => {
+  const ps = u.map(P).filter(Boolean);
+  if (ps.length === 2 && ps[0].sesso === 'F' && ps[1].sesso === 'M') ps.reverse();
+  return ps;
+};
 /* v0.69: impostazioni della Dashboard nel file dati (impost.dash). dim: fratelli per gruppo (predefinito di «Fratelli nel gruppo»
    e base dei gruppi da programmare); soglia: mesi senza preparare; anticipo: giorni per l'avviso di incontro senza programmazione;
    parola: ritmo della Distribuzione ('1' ogni settimana, '2' a settimane alterne, '0' nessuno). */
@@ -4197,7 +4203,7 @@ const contenuto = () =>
     z: serieFile(),
     y: bozzeFile()
   });
-const SW_VER = '0.78',
+const SW_VER = '0.78.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4419,6 +4425,9 @@ function modificato(desc, chiave) {
   try {
     unOsserva();
   } catch (e) {}
+  try {
+    portaleProgramma(); /* v0.78.1: nomi e frequenza dei fratelli nel portale; scrive solo se il contenuto cambia */
+  } catch (e) {}
 }
 function applicaStato(s) {
   const o = JSON.parse(s),
@@ -4452,6 +4461,9 @@ function applicaStato(s) {
   rendiMapLista();
   rendiBoard('sab');
   rendiBoard('mar');
+  try {
+    portaleProgramma(); /* v0.78.1 */
+  } catch (e) {}
 }
 function annullaDati() {
   if (!DH.u.length) return;
@@ -15704,6 +15716,8 @@ async function calEliminaSel() {
   $('#c-stato').textContent = '';
   const idf = new Set(fatti.map(e => e.id));
   S.eventi = S.eventi.filter(e => !idf.has(e.id));
+  if (fatti.length)
+    portaleProgramma(); /* v0.78.1: anche l'eliminazione multipla aggiorna il portale */
   fatti.forEach(e => s.delete(e.id));
   ['sab', 'mar'].forEach(m => {
     if (S.board[m] && idf.has(S.board[m].eventoId)) S.board[m].eventoId = null;
@@ -19313,6 +19327,7 @@ window.__tesseract = {
   apriDiagnostica,
   DG_MAX,
   uk,
+  unitLabel,
   hk,
   attiva,
   pesoGiri,
@@ -25763,6 +25778,8 @@ async function stileApplica() {
     `Colori e simboli applicati a ${n} eventi già pubblicati` +
       (ko ? ` (${ko} non aggiornati)` : '')
   );
+  if (n)
+    portaleProgramma(); /* v0.78.1: ogni modifica al calendario fatta da Tesseract aggiorna il portale */
   try {
     rendiCal();
   } catch (e) {}
@@ -27565,7 +27582,10 @@ function portaleDati(oggi) {
       .sort((a, b) => nomeC(a).localeCompare(nomeC(b), 'it')),
     mp = new Map();
   ps.forEach((p, i) => mp.set(p.id, i + 1));
-  const un = u => u.map(i => mp.get(i)).filter(Boolean),
+  const un = u =>
+      upers(u)
+        .map(p => mp.get(p.id))
+        .filter(Boolean) /* v0.78.1: marito prima della moglie */,
     gr = (us, r) => {
       const u = us.map(un).filter(x => x.length),
         o = { u };

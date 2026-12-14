@@ -44,7 +44,8 @@ esegui(c, async browser => {
     const { S, sigla } = window.__tesseract, chips = [...document.querySelectorAll('#b-sab .uchip')];
     const cop = chips.find(ch => { const u = S.board.sab.cont[+ch.dataset.ci].unita[+ch.dataset.ui]; return u.length === 2; });
     const sin = chips.find(ch => { const u = S.board.sab.cont[+ch.dataset.ci].unita[+ch.dataset.ui]; return u.length === 1; });
-    const ru = ch => S.board.sab.cont[+ch.dataset.ci].unita[+ch.dataset.ui].map(id => S.persone.find(p => p.id === id));
+    // v0.78.1: nella coppia il marito precede la moglie.
+    const ru = ch => { const l = S.board.sab.cont[+ch.dataset.ci].unita[+ch.dataset.ui].map(id => S.persone.find(p => p.id === id)); return l.length === 2 && l[0].sesso === 'F' && l[1].sesso === 'M' ? l.reverse() : l; };
     const info = ch => { if (!ch) return null; const ps = ru(ch); return { righe: ch.querySelectorAll('.upr').length, nomi: [...ch.querySelectorAll('.upr .unm')].map(x => x.textContent), sig: ps.map(sigla),
       sesso: [...ch.querySelectorAll('.upr')].map(r => (r.querySelector('.sx') || {}).textContent || ''), barre: ch.querySelectorAll('.upr .fq').length,
       tip: ch.getAttribute('data-tip') || ch.title, full: ps.map(p => p.nome + ' ' + p.cognome), ruoli: [...ch.querySelectorAll('.upr')].map(r => [...r.querySelectorAll('.bd')].map(b => b.textContent).join(',')),
