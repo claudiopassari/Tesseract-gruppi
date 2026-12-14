@@ -481,6 +481,18 @@ body.compatta .ft td{padding:.05rem .4rem}
 .ind{display:inline-flex;gap:.45rem;align-items:center;border:1px solid var(--bd);background:var(--surf);border-radius:99px;padding:.38rem .85rem;font-weight:600;font-size:.82rem;color:var(--ink)}
 .ind:hover{border-color:var(--mut)}
 .ind.ko{border-color:var(--sgko)}
+/* v0.74: stato del salvataggio a colori, sempre con icona e testo (verde, giallo, blu, rosso) */
+.ind .i{width:1rem;height:1rem;flex:none}
+.ind .ind-c{font-weight:700;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ind .ind-c+.it{font-weight:500}
+.hdr .ind.st-g{border-color:var(--sgok)}
+.hdr .ind.st-g .i{color:var(--sgok)}
+.hdr .ind.st-y{border-color:#c98a12;background:rgba(201,138,18,.14)}
+.hdr .ind.st-y .i{color:#b4610e}
+.hdr .ind.st-b{border-color:#2f6fd0;background:rgba(47,111,208,.14)}
+.hdr .ind.st-b .i{color:#2f6fd0}
+.hdr .ind.st-r{border-color:var(--sgko);background:rgba(208,43,43,.14)}
+.hdr .ind.st-r .i{color:var(--sgko)}
 .split.fr{grid-template-columns:23rem minmax(0,1fr);gap:1rem;align-items:start}
 .split.fr.coll{grid-template-columns:2.9rem minmax(0,1fr)}
 #detail{position:sticky;top:0;max-height:calc(100vh - 8.5rem);overflow:auto}
@@ -1982,7 +1994,7 @@ button.ds-li{cursor:pointer}
     <div class="hdr">
       <button class="ib ntf-b" id="btn-notif" type="button" aria-label="Avvisi e notifiche" data-tip="Avvisi e notifiche (Alt+N)"><svg class="i"><use href="#i-bell"/></svg><span class="nb ntf-n" id="notif-n" hidden></span></button>
       <button class="ib" id="btn-info" type="button" title="Informazioni su Tesseract" aria-label="Informazioni"><svg class="i"><use href="#i-info"/></svg></button>
-      <button class="ind ok" id="ind" type="button"><span class="dot sg-ok"></span><span class="it">Salvato</span></button>
+      <button class="ind ok" id="ind" type="button"><svg class="i s"><use href="#i-ck"/></svg><span class="it">Salvato</span></button>
       <div class="vm spl">
         <button class="btn pri" id="btn-salva" type="button" title="Salva ora (Ctrl + S)"><svg class="i s"><use href="#i-save"/></svg><span class="bl">Salva</span></button><button class="btn" id="btn-file" type="button" aria-haspopup="true" aria-label="Altre azioni sul file" title="Altre azioni sul file"><span aria-hidden="true">&#9662;</span></button>
         <div class="menu" id="menu-file" hidden>
@@ -2413,15 +2425,7 @@ function dgStato() {
 }
 function dgIndTesto() {
   try {
-    return G.incorso
-      ? 'Salvataggio…'
-      : G.sporco
-        ? G.errSalva
-          ? 'Non salvato'
-          : G.pausa
-            ? 'Sospeso'
-            : 'Da salvare'
-        : 'Salvato';
+    return statoInd().t;
   } catch (e) {
     return '';
   }
@@ -2715,7 +2719,11 @@ aggiornaIndicatore = (f =>
       if (DG_IND || t !== 'Salvato')
         dg(
           'indicatore',
-          t === 'Non salvato' ? 'e' : t === 'Sospeso' ? 'a' : 'i',
+          t === 'Non salvato' || t === 'Non agganciato'
+            ? 'e'
+            : t === 'Sospeso' || t === 'Bozza'
+              ? 'a'
+              : 'i',
           `${DG_IND || '—'} → ${t}`
         );
       DG_IND = t;
@@ -4162,7 +4170,7 @@ const contenuto = () =>
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile()
   });
-const SW_VER = '0.72.7',
+const SW_VER = '0.74',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -13698,30 +13706,36 @@ function risolviPercorso(txt) {
   _rp = p.catch(() => {});
   return p;
 }
+/* v0.74: cartelle fisse (le cartelle personalizzate sono tolte); l'identificativo risolto vale 10 minuti,
+   poi si ricerca per percorso, così una cartella cestinata viene ricreata. */
 async function cartella(tipo) {
-  const d = S.impost.drive;
-  if (d[tipo]) return d[tipo].id;
-  if (!CC[tipo])
-    CC[tipo] = risolviPercorso(DEF_CART[tipo]).catch(e => {
-      delete CC[tipo];
+  if (!CC[tipo] || Date.now() - CC[tipo].t > 6e5) {
+    const p = risolviPercorso(DEF_CART[tipo]).catch(e => {
+      if (CC[tipo] && CC[tipo].p === p) delete CC[tipo];
       throw e;
     });
-  return CC[tipo];
+    CC[tipo] = { p, t: Date.now() };
+  }
+  return CC[tipo].p;
 }
+function cartellaAzzera() {
+  Object.keys(CC).forEach(k => delete CC[k]);
+}
+/* Porta nelle cartelle fisse i file dati e i backup rimasti altrove (anche nelle cartelle personalizzate
+   delle versioni precedenti alla v0.74). Gli altri file di Tesseract (portale, esportazioni) non si toccano. */
+const RE_ALTRI = /^TesserACT_(?:Portale|ChiavePortale)\b|_Calendario_/;
 async function migraDrive() {
-  const d = S.impost.drive;
-  if (d.dati) return 0;
   let n = 0;
   try {
     const base = await cartella('dati'),
-      bk = d.backup ? null : await cartella('backup');
+      bk = await cartella('backup');
     const l = await driveLista(
-      `trashed=false and mimeType='application/json' and name contains 'TesserACT_'`,
+      `trashed=false and mimeType='application/json' and name contains 'TesserACT'`,
       'id,name,parents,modifiedTime'
     );
     for (const f of l) {
+      if (RE_ALTRI.test(f.name || '') || !RE_NOME.test(f.name || '')) continue;
       const bak = /_Backup_/.test(f.name || '');
-      if (bak && !bk) continue;
       const dest = bak ? bk : base,
         pa = f.parents || [];
       if (pa.includes(dest)) continue;
@@ -13747,21 +13761,22 @@ const comSan = () =>
   String(S.impost.comunita || '')
     .trim()
     .replace(/[\\/:*?"<>|]+/g, '-')
-    .replace(/\s+/g, '-') || 'comunita';
+    .replace(/\s+/g, '-') || 'Comunità';
 const dataBreve = d => `${z2(d.getDate())}-${z2(d.getMonth() + 1)}-${z2(d.getFullYear() % 100)}`;
-const nomeFile = () => 'TesserACT.json';
+/* v0.74: il file dati porta il nome della comunità (si rinomina quando il nome cambia). */
+const nomeFile = () => `TesserACT_${comSan()}.json`;
 const revDa = n => {
   const m = RE_NOME.exec(n || '');
   return m && m[2] ? +m[2] : null;
 };
+/* Nella cartella dei dati ogni file JSON conta, anche con un nome diverso (es. «Copia di …»). */
 const mappaFile = l =>
   l
-    .filter(f => !/_Backup_/.test(f.name || ''))
+    .filter(f => !/_Backup_| · [a-z]+ · \d{4}-/.test(f.name || '') && !RE_ALTRI.test(f.name || ''))
     .map(f => {
       const m = RE_NOME.exec(f.name || '');
-      return m ? Object.assign({}, f, { rev: m[2] ? +m[2] : null, comu: m[1] }) : null;
-    })
-    .filter(Boolean);
+      return Object.assign({}, f, { rev: m && m[2] ? +m[2] : null, comu: m ? m[1] : null });
+    });
 const ordinaFile = l =>
   l.sort(
     (a, b) =>
@@ -13773,17 +13788,18 @@ async function fileOvunque() {
   const l = await driveLista(
     `trashed=false and mimeType='application/json' and name contains 'TesserACT_'`
   );
-  return ordinaFile(mappaFile(l));
+  return ordinaFile(mappaFile(l.filter(f => RE_NOME.test(f.name || ''))));
 }
 async function fileDati() {
   const base = await cartella('dati'),
     l = await driveLista(`'${base}' in parents and trashed=false and mimeType='application/json'`);
   return ordinaFile(mappaFile(l));
 }
-/* ---- Indicatore di salvataggio (verde = nessuna modifica, rosso = modifiche da salvare) ---- */
+/* ---- Indicatore di salvataggio (v0.74: verde salvato, giallo in corso o da salvare, blu bozza, rosso problema) ---- */
 function pianificaAuto() {
   if (!G.sporco || G.stato !== 'google' || G.fitt || G.incorso || G.pausa || G.tAuto || G.tRit)
     return;
+  if (G.bozza || (G.agg && G.agg !== 'ok')) return;
   G.tAuto = setTimeout(() => {
     G.tAuto = null;
     salva('auto');
@@ -13795,29 +13811,31 @@ function aggiornaIndicatore() {
   aggStatoFile();
   const b = $('#ind');
   if (!b) return;
-  const t = G.incorso
-    ? 'Salvataggio…'
-    : G.sporco
-      ? G.errSalva
-        ? 'Non salvato'
-        : G.pausa
-          ? 'Sospeso'
-          : 'Da salvare'
-      : 'Salvato';
-  b.className = 'ind ' + (G.sporco || G.incorso ? 'ko' : 'ok');
-  b.innerHTML = `<span class="dot ${G.sporco || G.incorso ? 'sg-ko' : 'sg-ok'}"></span><span class="it">${t}</span>`;
+  const s = statoInd(),
+    gg = G.stato === 'google' && !G.fitt,
+    com = gg && S.impost.comunita ? String(S.impost.comunita).trim() : '';
+  b.className = 'ind st-' + s.c + (s.c === 'g' ? ' ok' : ' ko');
+  b.innerHTML =
+    ic(s.i, 's') +
+    (com ? `<span class="it ind-c">${esc(com)}</span>` : '') +
+    `<span class="it">${s.t}</span>`;
   b.title =
-    (G.sporco
-      ? G.pausa && !G.errSalva
-        ? 'Salvataggio sospeso: clic per riprendere. '
-        : 'Ci sono modifiche non salvate. '
-      : "Nessuna modifica dall'ultimo salvataggio" +
-        (G.ora ? ' (alle ' + G.ora + ')' : '') +
-        '. ') +
+    (G.bozza
+      ? 'Bozza: non viene salvata nel file della comunità. '
+      : s.c === 'r'
+        ? s.t + ': le modifiche non vengono salvate su Drive. '
+        : G.sporco
+          ? G.pausa && !G.errSalva
+            ? 'Salvataggio sospeso: clic per riprendere. '
+            : 'Ci sono modifiche non salvate. '
+          : "Nessuna modifica dall'ultimo salvataggio" +
+            (G.ora ? ' (alle ' + G.ora + ')' : '') +
+            '. ') +
     (G.fileName ? 'File: ' + G.fileName + '. ' : 'Nessun file associato. ') +
     (G.stato === 'google'
       ? 'Le modifiche sono salvate automaticamente su Drive. Clic per salvare subito (Ctrl+S).'
       : 'Clic per salvare (Ctrl+S).');
+  b.setAttribute('aria-label', (com ? com + ': ' : '') + s.t);
   aggiornaAccount();
   aggNotifiche();
 }
@@ -14242,10 +14260,11 @@ function renderSicuro() {
 /* Controllo periodico (30 s e al ritorno sulla pagina): le modifiche degli altri utenti vengono integrate senza domande. */
 async function sincronizza(forzato) {
   if (G.stato !== 'google' || G.fitt || !G.fileId || G.incorso || G.pausa || G.sync) return;
+  if (G.bozza || (G.agg && G.agg !== 'ok')) return;
   if (!forzato && (document.hidden || Date.now() - (G.ultimoInput || 0) < 4000)) return;
   G.sync = true;
   try {
-    const m = await conTimeout(driveMod(G.fileId), 30000);
+    const m = await conTimeout(verificaAggancio(), 30000);
     if (!G.fileMod || m === G.fileMod || G.incorso) return;
     const sporco = G.sporco,
       camb = await integraRemoto(m);
@@ -14286,6 +14305,10 @@ async function salva(modo) {
     if (!auto) salvaLocale();
     return;
   }
+  if (G.agg && G.agg !== 'ok') {
+    if (!auto) risolviAggancio();
+    return;
+  }
   if (modo === 'sov') G.pausa = false;
   if (G.incorso) return;
   if (G.sync) {
@@ -14305,7 +14328,7 @@ async function salva(modo) {
     if (G.fileId) {
       const forza = !!G.forza || modo === 'forza';
       G.forza = false;
-      const m = await conTimeout(driveMod(G.fileId));
+      const m = await conTimeout(verificaAggancio());
       if (!forza && G.fileMod && m !== G.fileMod) integrato = await integraRemoto(m);
       const c = contenuto(),
         nb = baseStr(),
@@ -14355,6 +14378,10 @@ async function salva(modo) {
     }
   } catch (e) {
     G.incorso = false;
+    if (e && e.aggancio) {
+      aggiornaIndicatore();
+      return;
+    }
     G.errSalva = true;
     const k = G.tentativi || 0;
     G.tentativi = k + 1;
@@ -14405,11 +14432,22 @@ function renderTutto() {
 }
 async function caricaDaDrive(f) {
   const j = await driveLeggi(f.id);
-  G.fileMod = await driveMod(f.id);
-  caricaDati(j);
-  G.pausa = false;
+  const prec = { id: G.fileId, name: G.fileName, agg: G.agg };
   G.fileId = f.id;
   G.fileName = f.name;
+  G.agg = 'ok';
+  avviso('aggancio', null);
+  try {
+    G.fileMod = await verificaAggancio(true);
+  } catch (e) {
+    if (!e.aggancio) Object.assign(G, { fileId: prec.id, fileName: prec.name, agg: prec.agg });
+    throw e;
+  }
+  caricaDati(j);
+  G.pausa = false;
+  rinominaFile().catch(e => {
+    if (e instanceof ErrSess) errore(e);
+  });
   G.origine = 'drive';
   G.base = baseStr();
   azzeraSessione();
@@ -16465,7 +16503,6 @@ function quando(t) {
 }
 function statoFile() {
   const gg = G.stato === 'google' && !G.fitt,
-    d = S.impost.drive,
     u = LS.g('ultBackup', {}) || {};
   const r = (t, v, tip) =>
       `<div class="sf-r"><span class="mut">${t}</span><span${tip ? ` title="${esc(tip)}"` : ''}>${v}</span></div>`,
@@ -16479,7 +16516,7 @@ function statoFile() {
   const cart = G.fitt
     ? '—'
     : G.origine === 'drive' || gg
-      ? esc(d.dati ? d.dati.nome : DEF_CART.dati) + ' (Drive)'
+      ? esc(DEF_CART.dati) + ' (Drive)'
       : G.fileName
         ? 'sul dispositivo (il browser non indica la cartella)'
         : '—';
@@ -16490,7 +16527,18 @@ function statoFile() {
       : G.ora
         ? 'oggi alle ' + G.ora
         : '<span class="mut">non ancora in questa sessione</span>';
-  return `<div class="sf" id="i-stato">${r('File dati', file)}${r('Cartella', cart)}${r('Ultimo salvataggio', salv)}${gg || u.automatico || u.manuale ? r('Ultimo backup automatico', bk('automatico'), 'Uno al mese, al primo accesso del mese') + r('Ultimo backup manuale', bk('manuale'), 'Creato con «Crea backup ora»') : ''}${u.sicurezza ? r('Ultimo backup di sicurezza', bk('sicurezza'), 'Creato prima di sostituire i dati') : ''}${r('Ultima copia sul dispositivo', bk('dispositivo'), 'Creata con «Salva con nome sul dispositivo»')}</div>`;
+  const si = statoInd(),
+    agg = !gg
+      ? ''
+      : r(
+          'Aggancio',
+          si.c === 'r' && G.agg && G.agg !== 'ok'
+            ? `<span class="sf-ko">non agganciato</span><small class="mut sf-n">${esc(aggMotivoTesto(G.agg))}</small>`
+            : G.fileId
+              ? 'agganciato e verificato'
+              : '<span class="mut">nessun file: sarà creato alla prima modifica</span>'
+        );
+  return `<div class="sf" id="i-stato">${r('File dati', file)}${r('Cartella', cart)}${agg}${r('Ultimo salvataggio', salv)}${gg || u.automatico || u.manuale ? r('Ultimo backup automatico', bk('automatico'), 'Uno al mese, al primo accesso del mese') + r('Ultimo backup manuale', bk('manuale'), 'Creato con «Crea backup ora»') : ''}${u.sicurezza ? r('Ultimo backup di sicurezza', bk('sicurezza'), 'Creato prima di sostituire i dati') : ''}${r('Ultima copia sul dispositivo', bk('dispositivo'), 'Creata con «Salva con nome sul dispositivo»')}</div>`;
 }
 function aggStatoFile() {
   const st = $('#i-stato');
@@ -16504,18 +16552,15 @@ function rendiFileImp() {
   }
   const b = $('#i-file');
   if (!b) return;
-  const gg = G.stato === 'google',
-    d = S.impost.drive;
-  const riga = (k, t, def) =>
-    `<div class="cartella"><div><b>${t}</b><small class="mut">${d[k] ? esc(d[k].nome) : def}</small></div><div class="row"><button class="btn sm" data-pc="${k}" type="button"${gg ? '' : ' disabled'}>Modifica percorso…</button>${d[k] ? `<button class="btn sm gh" data-pd="${k}" type="button">Predefinita</button>` : ''}</div></div>`;
+  const gg = G.stato === 'google';
   b.innerHTML = `<h2>File e salvataggi</h2>
-    <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Etichetta salvata nel file dati e quindi comune a tutti i dispositivi. Non influisce sul nome né sulla ricerca del file dati, che è unico: <code>${esc(nomeFile())}</code></div></div>
+    <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Salvato nel file dati e quindi comune a tutti i dispositivi. Il file della comunità ne prende il nome e si rinomina quando cambia: <code>${esc(nomeFile())}</code></div></div>
     ${statoFile()}
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg ? '' : ' disabled'}>Crea backup ora</button><button class="btn" data-fa="diag" type="button" title="Diario tecnico per segnalare un problema: senza nomi né dati personali">Rapporto per la segnalazione…</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg ? '' : ' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg ? '' : ' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg ? ' disabled' : ''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg ? ' disabled' : ''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg ? "Non disponibili con l'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall'account per usarli." : "Elenco fittizio per provare l'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario."}</div>
-    <h3>Cartelle su Drive</h3>${riga('dati', 'File dati', DEF_CART.dati)}${riga('backup', 'Backup (mensili, manuali, di sicurezza)', DEF_CART.backup)}${riga('export', 'Esportazioni del calendario', DEF_CART.export)}${riga('portale', 'Portale dei fratelli', DEF_CART.portale)}
-    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg ? '' : ' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`;
+    <h3>Cartelle su Drive</h3><div class="mut" style="font-size:.84rem;line-height:1.6" id="i-cart">Cartelle fisse, create dal programma: file della comunità in <b>${esc(DEF_CART.dati)}</b>, backup in <b>${esc(DEF_CART.backup)}</b>, esportazioni del calendario in <b>${esc(DEF_CART.export)}</b>, Portale dei fratelli in <b>${esc(DEF_CART.portale)}</b>.</div>
+    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, il file della comunità, nella cartella fissa ${esc(DEF_CART.dati)} (backup in ${esc(DEF_CART.backup)}); ogni modifica viene salvata subito, senza creare revisioni. Prima di ogni salvataggio si verifica che il file sia ancora al suo posto (non nel cestino, non spostato). L'indicatore in alto è verde quando tutto è salvato, giallo durante il salvataggio, blu per una bozza e rosso se c'è un problema (file non agganciato, errore, sessione scaduta). Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg ? '' : ' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`;
 }
 $('#i-file').addEventListener('click', async e => {
   const b = e.target.closest('button');
@@ -16533,39 +16578,18 @@ $('#i-file').addEventListener('click', async e => {
     else salva('sov');
     return;
   }
-  const k = b.dataset.pc || b.dataset.pd;
-  if (!k) return;
-  try {
-    if (b.dataset.pd) {
-      S.impost.drive[k] = null;
-      salvaImp(false);
-      rendiFileImp();
-      return;
-    }
-    {
-      const p = await chiediTesto(
-        'Percorso su Drive',
-        'Cartelle separate da «/», a partire dal Mio Drive (ad esempio «Comunità/Tesseract»). Quelle mancanti vengono create. Tesseract vede solo ciò che ha creato: se esiste già una cartella con lo stesso nome creata a mano, ne viene creata una nuova.',
-        (S.impost.drive[k] && S.impost.drive[k].nome) || '',
-        'Imposta'
-      );
-      if (!p) return;
-      const id = await risolviPercorso(p);
-      S.impost.drive[k] = { id, nome: p };
-    }
-    salvaImp(false);
-    registra('sistema', `Cartella «${k}» impostata: ${S.impost.drive[k].nome}`);
-    rendiFileImp();
-    toast('Cartella impostata.');
-  } catch (er) {
-    errore(er);
-  }
 });
 $('#i-file').addEventListener('change', e => {
   if (e.target.id === 'i-com') {
+    const prima = S.impost.comunita;
     S.impost.comunita = e.target.value.trim();
     salvaImp();
     rendiFileImp();
+    if (prima !== S.impost.comunita) {
+      registra('sistema', `Nome della comunità: ${prima || '—'} → ${S.impost.comunita || '—'}`);
+      if (G.stato === 'google' && !G.fitt && G.fileId && !G.bozza && (!G.agg || G.agg === 'ok'))
+        rinominaFile().catch(errore);
+    }
   }
 });
 async function salvaConNome() {
@@ -19233,7 +19257,14 @@ window.__tesseract = {
   statoFile,
   GLOSSARIO,
   rendiFileImp,
-  colDa
+  colDa,
+  verificaAggancio,
+  risolviAggancio,
+  rinominaFile,
+  statoInd,
+  nomeFile,
+  cartellaAzzera,
+  datiFile
 };
 /* ---- v0.53: descrizioni al passaggio (modello: VALICO, 37-appearance.js) ----
    Un solo gestore per tutto il programma. Gli attributi title, statici o assegnati
@@ -27942,6 +27973,177 @@ Object.assign(window.__tesseract, {
   LINK_PORTALE,
   PORT_FILE
 });
+/* ---- v0.74: aggancio sicuro al file della comunità ----
+   Il file dati è unico, nella cartella fissa Tesseract/SAVE, e si chiama come la comunità.
+   Prima di ogni scrittura, all'apertura e a ogni controllo periodico si leggono nome, cestino,
+   cartella e ultima modifica del file (una sola richiesta). Se il file è nel cestino, eliminato
+   o spostato, il programma si sgancia: niente scritture, indicatore e avviso rossi, comando
+   «Risolvi…». Solo function e var: il modulo può essere chiamato prima di essere eseguito. */
+
+/* Errore di aggancio: non si ritenta in automatico, serve una scelta dell'utente. */
+function errAggancio(motivo) {
+  var e = new Error(aggMotivoTesto(motivo));
+  e.aggancio = motivo;
+  return e;
+}
+function aggMotivoTesto(m) {
+  return m === 'cestino'
+    ? 'Il file della comunità è nel cestino di Drive.'
+    : m === 'spostato'
+      ? 'Il file della comunità non è più nella cartella ' + DEF_CART.dati + '.'
+      : 'Il file della comunità non esiste più su Drive.';
+}
+
+/* Legge i metadati del file agganciato e li confronta con l'atteso. Restituisce modifiedTime. */
+async function verificaAggancio(senzaRinomina) {
+  var f;
+  try {
+    f = await api(`${DRV}/${G.fileId}?fields=modifiedTime,name,trashed,parents`);
+  } catch (e) {
+    if (e && e.status === 404) throw aggPerso('eliminato');
+    throw e;
+  }
+  f = f || {};
+  if (f.trashed) throw aggPerso('cestino');
+  if (Array.isArray(f.parents)) {
+    var base = await cartella('dati');
+    if (!f.parents.includes(base)) {
+      cartellaAzzera();
+      base = await cartella('dati');
+      if (!f.parents.includes(base)) throw aggPerso('spostato');
+    }
+  }
+  if (typeof f.name === 'string' && f.name) G.fileName = f.name;
+  if (G.agg && G.agg !== 'ok') {
+    dg('file', 'i', 'aggancio ripristinato');
+    G.agg = 'ok';
+    avviso('aggancio', null);
+  }
+  G.agg = 'ok';
+  if (typeof f.name === 'string' && f.name && f.name !== nomeFile() && !G.bozza && !senzaRinomina) {
+    /* La rinomina cambia l'ultima modifica: se il contenuto era quello noto, si adotta la nuova. */
+    var noto = G.fileMod === f.modifiedTime;
+    try {
+      var mt = await rinominaFile(noto);
+      if (noto && mt) return mt;
+    } catch (e) {
+      if (e instanceof ErrSess) throw e;
+    }
+  }
+  return f.modifiedTime;
+}
+
+/* Sgancio: si registra, si mostra l'avviso rosso e si fermano i tentativi automatici. */
+function aggPerso(motivo) {
+  var nuovo = G.agg !== motivo;
+  G.agg = motivo;
+  cartellaAzzera();
+  clearTimeout(G.tRit);
+  G.tRit = null;
+  if (nuovo) {
+    dg('file', 'e', 'aggancio perso: ' + motivo);
+    registra('file', 'File della comunità non agganciato: ' + aggMotivoTesto(motivo));
+  }
+  avviso('aggancio', {
+    liv: 'err',
+    t: 'File della comunità non agganciato: le modifiche non vengono salvate.',
+    d: aggMotivoTesto(motivo),
+    b: 'Risolvi…',
+    fn: risolviAggancio
+  });
+  aggiornaIndicatore();
+  return errAggancio(motivo);
+}
+
+/* Rinomina il file agganciato col nome della comunità (aggancio per identificativo: nulla si sgancia). */
+async function rinominaFile(aggiornaMod) {
+  if ((G.stato !== 'google' && !G.tok) || G.fitt || !G.fileId) return;
+  var n = nomeFile(),
+    vecchio = G.fileName;
+  if (vecchio === n) return;
+  var r = await api(`${DRV}/${G.fileId}?fields=name,modifiedTime`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: n })
+  });
+  G.fileName = (r && r.name) || n;
+  var mt = r && r.modifiedTime;
+  if (mt && (aggiornaMod || aggiornaMod === undefined)) G.fileMod = mt;
+  registra('file', `File della comunità rinominato: ${vecchio || '—'} → ${G.fileName}`);
+  dg('file', 'i', 'file rinominato col nome della comunità');
+  aggStatoFile();
+  aggiornaIndicatore();
+  return mt;
+}
+
+/* Scelte per riagganciare: ripristinare il file (dal cestino o nella cartella) oppure ricrearlo. */
+async function risolviAggancio() {
+  var m = G.agg;
+  if (!m || m === 'ok') return;
+  var scelte = [['annulla', 'Annulla']];
+  if (m !== 'eliminato')
+    scelte.push([
+      'ripristina',
+      m === 'cestino' ? 'Recupera dal cestino' : 'Riporta nella cartella'
+    ]);
+  scelte.push(['ricrea', 'Ricrea il file', m === 'eliminato' ? 'pri' : '']);
+  if (m !== 'eliminato') scelte[1].push('pri');
+  var r = await chiediScelta(
+    'File della comunità non agganciato',
+    aggMotivoTesto(m) +
+      ' I dati di questa pagina non sono stati persi. «' +
+      (m === 'cestino' ? 'Recupera dal cestino' : 'Riporta nella cartella') +
+      '» riaggancia lo stesso file; «Ricrea il file» salva i dati di questa pagina in un file nuovo nella cartella ' +
+      DEF_CART.dati +
+      '.',
+    scelte
+  );
+  try {
+    if (r === 'ripristina') {
+      var base = await cartella('dati'),
+        f = await api(`${DRV}/${G.fileId}?fields=parents`),
+        pa = (f && f.parents) || [],
+        q = pa.includes(base)
+          ? ''
+          : `&addParents=${enc(base)}` + (pa.length ? '&removeParents=' + enc(pa.join(',')) : '');
+      await api(`${DRV}/${G.fileId}?fields=id${q}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: false })
+      });
+      registra('file', 'File della comunità ripristinato: ' + G.fileName);
+    } else if (r === 'ricrea') {
+      G.fileId = null;
+      G.fileMod = null;
+      G.fileName = '';
+      G.base = null;
+      G.snap = '';
+      registra('file', 'File della comunità da ricreare con i dati della pagina');
+    } else return;
+    G.agg = 'ok';
+    avviso('aggancio', null);
+    G.forza = r === 'ricrea';
+    await salva('sov');
+  } catch (e) {
+    errore(e);
+  }
+}
+
+/* Stato dell'indicatore in alto: colore (g verde, y giallo, b blu, r rosso), testo e icona. */
+function statoInd() {
+  var gg = G.stato === 'google' && !G.fitt;
+  if (G.bozza) return { c: 'b', t: 'Bozza', i: 'doc' };
+  if (gg && G.agg && G.agg !== 'ok') return { c: 'r', t: 'Non agganciato', i: 'info' };
+  if (gg && AVV.has('sess')) return { c: 'r', t: 'Sessione scaduta', i: 'info' };
+  if (G.incorso) return { c: 'y', t: 'Salvataggio…', i: 'save' };
+  if (G.sporco) {
+    if (G.errSalva) return { c: 'r', t: 'Non salvato', i: 'info' };
+    return G.pausa ? { c: 'y', t: 'Sospeso', i: 'save' } : { c: 'y', t: 'Da salvare', i: 'save' };
+  }
+  if (gg && G.errSalva) return { c: 'r', t: 'Non salvato', i: 'info' };
+  if (gg && !G.fileId) return { c: 'y', t: 'Nessun file', i: 'save' };
+  return { c: 'g', t: 'Salvato', i: 'ck' };
+}
 })();
 </script>
 </body>

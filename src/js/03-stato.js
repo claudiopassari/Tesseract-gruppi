@@ -515,7 +515,7 @@ const contenuto = () =>
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile()
   });
-const SW_VER = '0.72.7',
+const SW_VER = '0.74',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

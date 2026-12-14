@@ -100,7 +100,6 @@ function quando(t) {
 }
 function statoFile() {
   const gg = G.stato === 'google' && !G.fitt,
-    d = S.impost.drive,
     u = LS.g('ultBackup', {}) || {};
   const r = (t, v, tip) =>
       `<div class="sf-r"><span class="mut">${t}</span><span${tip ? ` title="${esc(tip)}"` : ''}>${v}</span></div>`,
@@ -114,7 +113,7 @@ function statoFile() {
   const cart = G.fitt
     ? '—'
     : G.origine === 'drive' || gg
-      ? esc(d.dati ? d.dati.nome : DEF_CART.dati) + ' (Drive)'
+      ? esc(DEF_CART.dati) + ' (Drive)'
       : G.fileName
         ? 'sul dispositivo (il browser non indica la cartella)'
         : '—';
@@ -125,7 +124,18 @@ function statoFile() {
       : G.ora
         ? 'oggi alle ' + G.ora
         : '<span class="mut">non ancora in questa sessione</span>';
-  return `<div class="sf" id="i-stato">${r('File dati', file)}${r('Cartella', cart)}${r('Ultimo salvataggio', salv)}${gg || u.automatico || u.manuale ? r('Ultimo backup automatico', bk('automatico'), 'Uno al mese, al primo accesso del mese') + r('Ultimo backup manuale', bk('manuale'), 'Creato con «Crea backup ora»') : ''}${u.sicurezza ? r('Ultimo backup di sicurezza', bk('sicurezza'), 'Creato prima di sostituire i dati') : ''}${r('Ultima copia sul dispositivo', bk('dispositivo'), 'Creata con «Salva con nome sul dispositivo»')}</div>`;
+  const si = statoInd(),
+    agg = !gg
+      ? ''
+      : r(
+          'Aggancio',
+          si.c === 'r' && G.agg && G.agg !== 'ok'
+            ? `<span class="sf-ko">non agganciato</span><small class="mut sf-n">${esc(aggMotivoTesto(G.agg))}</small>`
+            : G.fileId
+              ? 'agganciato e verificato'
+              : '<span class="mut">nessun file: sarà creato alla prima modifica</span>'
+        );
+  return `<div class="sf" id="i-stato">${r('File dati', file)}${r('Cartella', cart)}${agg}${r('Ultimo salvataggio', salv)}${gg || u.automatico || u.manuale ? r('Ultimo backup automatico', bk('automatico'), 'Uno al mese, al primo accesso del mese') + r('Ultimo backup manuale', bk('manuale'), 'Creato con «Crea backup ora»') : ''}${u.sicurezza ? r('Ultimo backup di sicurezza', bk('sicurezza'), 'Creato prima di sostituire i dati') : ''}${r('Ultima copia sul dispositivo', bk('dispositivo'), 'Creata con «Salva con nome sul dispositivo»')}</div>`;
 }
 function aggStatoFile() {
   const st = $('#i-stato');
@@ -139,18 +149,15 @@ function rendiFileImp() {
   }
   const b = $('#i-file');
   if (!b) return;
-  const gg = G.stato === 'google',
-    d = S.impost.drive;
-  const riga = (k, t, def) =>
-    `<div class="cartella"><div><b>${t}</b><small class="mut">${d[k] ? esc(d[k].nome) : def}</small></div><div class="row"><button class="btn sm" data-pc="${k}" type="button"${gg ? '' : ' disabled'}>Modifica percorso…</button>${d[k] ? `<button class="btn sm gh" data-pd="${k}" type="button">Predefinita</button>` : ''}</div></div>`;
+  const gg = G.stato === 'google';
   b.innerHTML = `<h2>File e salvataggi</h2>
-    <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Etichetta salvata nel file dati e quindi comune a tutti i dispositivi. Non influisce sul nome né sulla ricerca del file dati, che è unico: <code>${esc(nomeFile())}</code></div></div>
+    <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Salvato nel file dati e quindi comune a tutti i dispositivi. Il file della comunità ne prende il nome e si rinomina quando cambia: <code>${esc(nomeFile())}</code></div></div>
     ${statoFile()}
     <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg ? '' : ' disabled'}>Crea backup ora</button><button class="btn" data-fa="diag" type="button" title="Diario tecnico per segnalare un problema: senza nomi né dati personali">Rapporto per la segnalazione…</button></div>
     <div class="row"><button class="btn" data-fa="drive" type="button"${gg ? '' : ' disabled'}>Apri da Drive…</button><button class="btn" data-fa="recupera" type="button"${gg ? '' : ' disabled'}>Recupera da backup…</button><button class="btn" data-fa="loc" type="button">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button">Salva con nome sul dispositivo…</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg ? ' disabled' : ''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg ? ' disabled' : ''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg ? "Non disponibili con l'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall'account per usarli." : "Elenco fittizio per provare l'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario."}</div>
-    <h3>Cartelle su Drive</h3>${riga('dati', 'File dati', DEF_CART.dati)}${riga('backup', 'Backup (mensili, manuali, di sicurezza)', DEF_CART.backup)}${riga('export', 'Esportazioni del calendario', DEF_CART.export)}${riga('portale', 'Portale dei fratelli', DEF_CART.portale)}
-    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, nella cartella dei dati; ogni modifica viene salvata subito, senza creare revisioni: l'indicatore in alto è verde quando tutto è salvato, rosso mentre il salvataggio è in corso o non è riuscito. Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg ? '' : ' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`;
+    <h3>Cartelle su Drive</h3><div class="mut" style="font-size:.84rem;line-height:1.6" id="i-cart">Cartelle fisse, create dal programma: file della comunità in <b>${esc(DEF_CART.dati)}</b>, backup in <b>${esc(DEF_CART.backup)}</b>, esportazioni del calendario in <b>${esc(DEF_CART.export)}</b>, Portale dei fratelli in <b>${esc(DEF_CART.portale)}</b>.</div>
+    <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem">Esiste un solo file dati per account, il file della comunità, nella cartella fissa ${esc(DEF_CART.dati)} (backup in ${esc(DEF_CART.backup)}); ogni modifica viene salvata subito, senza creare revisioni. Prima di ogni salvataggio si verifica che il file sia ancora al suo posto (non nel cestino, non spostato). L'indicatore in alto è verde quando tutto è salvato, giallo durante il salvataggio, blu per una bozza e rosso se c'è un problema (file non agganciato, errore, sessione scaduta). Più fratelli possono usare lo stesso account contemporaneamente: ad ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio). I backup sono di tre tipi, distinti dal nome del file: «automatico» (uno al mese, al primo accesso del mese), «manuale» (a richiesta con «Crea backup ora») e «automatico di sicurezza» (prima di un'importazione che sostituisce l'elenco o dell'apertura di un file dal dispositivo). I backup non sono mai sovrascritti né eliminati dal programma.${gg ? '' : ' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</div>`;
 }
 $('#i-file').addEventListener('click', async e => {
   const b = e.target.closest('button');
@@ -168,39 +175,18 @@ $('#i-file').addEventListener('click', async e => {
     else salva('sov');
     return;
   }
-  const k = b.dataset.pc || b.dataset.pd;
-  if (!k) return;
-  try {
-    if (b.dataset.pd) {
-      S.impost.drive[k] = null;
-      salvaImp(false);
-      rendiFileImp();
-      return;
-    }
-    {
-      const p = await chiediTesto(
-        'Percorso su Drive',
-        'Cartelle separate da «/», a partire dal Mio Drive (ad esempio «Comunità/Tesseract»). Quelle mancanti vengono create. Tesseract vede solo ciò che ha creato: se esiste già una cartella con lo stesso nome creata a mano, ne viene creata una nuova.',
-        (S.impost.drive[k] && S.impost.drive[k].nome) || '',
-        'Imposta'
-      );
-      if (!p) return;
-      const id = await risolviPercorso(p);
-      S.impost.drive[k] = { id, nome: p };
-    }
-    salvaImp(false);
-    registra('sistema', `Cartella «${k}» impostata: ${S.impost.drive[k].nome}`);
-    rendiFileImp();
-    toast('Cartella impostata.');
-  } catch (er) {
-    errore(er);
-  }
 });
 $('#i-file').addEventListener('change', e => {
   if (e.target.id === 'i-com') {
+    const prima = S.impost.comunita;
     S.impost.comunita = e.target.value.trim();
     salvaImp();
     rendiFileImp();
+    if (prima !== S.impost.comunita) {
+      registra('sistema', `Nome della comunità: ${prima || '—'} → ${S.impost.comunita || '—'}`);
+      if (G.stato === 'google' && !G.fitt && G.fileId && !G.bozza && (!G.agg || G.agg === 'ok'))
+        rinominaFile().catch(errore);
+    }
   }
 });
 async function salvaConNome() {

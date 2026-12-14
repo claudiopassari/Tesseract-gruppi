@@ -4,7 +4,7 @@
 set -u
 cd "$(dirname "$0")/.."
 node tools/build.js >/dev/null || exit 1
-if [ $# -gt 0 ]; then nomi=("$@"); else nomi=(); for f in tests/*.js; do b=$(basename "$f" .js); [ "$b" = lib ] || nomi+=("$b"); done; fi
+if [ $# -gt 0 ]; then nomi=("$@"); else nomi=(); for f in tests/*.js; do b=$(basename "$f" .js); [[ "$b" == lib* ]] || nomi+=("$b"); done; fi
 falliti=()
 for n in "${nomi[@]}"; do
   out=$(node "tests/$n.js" 2>&1); rc=$?

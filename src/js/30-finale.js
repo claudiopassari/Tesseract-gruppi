@@ -234,5 +234,12 @@ window.__tesseract = {
   statoFile,
   GLOSSARIO,
   rendiFileImp,
-  colDa
+  colDa,
+  verificaAggancio,
+  risolviAggancio,
+  rinominaFile,
+  statoInd,
+  nomeFile,
+  cartellaAzzera,
+  datiFile
 };

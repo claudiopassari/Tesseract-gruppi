@@ -94,15 +94,7 @@ function dgStato() {
 }
 function dgIndTesto() {
   try {
-    return G.incorso
-      ? 'Salvataggio…'
-      : G.sporco
-        ? G.errSalva
-          ? 'Non salvato'
-          : G.pausa
-            ? 'Sospeso'
-            : 'Da salvare'
-        : 'Salvato';
+    return statoInd().t;
   } catch (e) {
     return '';
   }
@@ -396,7 +388,11 @@ aggiornaIndicatore = (f =>
       if (DG_IND || t !== 'Salvato')
         dg(
           'indicatore',
-          t === 'Non salvato' ? 'e' : t === 'Sospeso' ? 'a' : 'i',
+          t === 'Non salvato' || t === 'Non agganciato'
+            ? 'e'
+            : t === 'Sospeso' || t === 'Bozza'
+              ? 'a'
+              : 'i',
           `${DG_IND || '—'} → ${t}`
         );
       DG_IND = t;

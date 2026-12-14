@@ -35,6 +35,18 @@
 .ind{display:inline-flex;gap:.45rem;align-items:center;border:1px solid var(--bd);background:var(--surf);border-radius:99px;padding:.38rem .85rem;font-weight:600;font-size:.82rem;color:var(--ink)}
 .ind:hover{border-color:var(--mut)}
 .ind.ko{border-color:var(--sgko)}
+/* v0.74: stato del salvataggio a colori, sempre con icona e testo (verde, giallo, blu, rosso) */
+.ind .i{width:1rem;height:1rem;flex:none}
+.ind .ind-c{font-weight:700;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ind .ind-c+.it{font-weight:500}
+.hdr .ind.st-g{border-color:var(--sgok)}
+.hdr .ind.st-g .i{color:var(--sgok)}
+.hdr .ind.st-y{border-color:#c98a12;background:rgba(201,138,18,.14)}
+.hdr .ind.st-y .i{color:#b4610e}
+.hdr .ind.st-b{border-color:#2f6fd0;background:rgba(47,111,208,.14)}
+.hdr .ind.st-b .i{color:#2f6fd0}
+.hdr .ind.st-r{border-color:var(--sgko);background:rgba(208,43,43,.14)}
+.hdr .ind.st-r .i{color:var(--sgko)}
 .split.fr{grid-template-columns:23rem minmax(0,1fr);gap:1rem;align-items:start}
 .split.fr.coll{grid-template-columns:2.9rem minmax(0,1fr)}
 #detail{position:sticky;top:0;max-height:calc(100vh - 8.5rem);overflow:auto}

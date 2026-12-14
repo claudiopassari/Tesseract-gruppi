@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.72.7** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.74** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.74
+
+Aggancio sicuro al file della comunità.
+- Il file dati si chiama come la comunità (`TesserACT_<Comunità>.json`) e si rinomina subito quando il nome cambia, anche su un altro dispositivo; i backup esistenti conservano il loro nome.
+- Prima di ogni salvataggio, all'apertura e a ogni controllo periodico si verifica che il file sia ancora al suo posto: se è nel cestino, eliminato o spostato, il programma si sgancia e non scrive nulla, con avviso rosso e comando «Risolvi…» («Recupera dal cestino», «Riporta nella cartella», «Ricrea il file»).
+- Indicatore in alto con il nome della comunità e lo stato, sempre con icona e testo: verde «Salvato», giallo «Salvataggio…», «Da salvare» o «Nessun file», rosso «Non agganciato», «Non salvato» o «Sessione scaduta».
+- Cartelle fisse `Tesseract/…`: la scelta delle cartelle personalizzate è tolta; file dati e backup rimasti nelle cartelle personalizzate vengono portati nelle cartelle fisse all'accesso. Gli identificativi delle cartelle si verificano ogni 10 minuti.
+- Nella cartella dei dati si riconoscono anche le copie con un nome diverso (es. «Copia di …»), che passano dalla scelta del file da tenere.
 
 ## Novità della v0.72.7
 

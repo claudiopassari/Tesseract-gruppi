@@ -262,30 +262,36 @@ function risolviPercorso(txt) {
   _rp = p.catch(() => {});
   return p;
 }
+/* v0.74: cartelle fisse (le cartelle personalizzate sono tolte); l'identificativo risolto vale 10 minuti,
+   poi si ricerca per percorso, così una cartella cestinata viene ricreata. */
 async function cartella(tipo) {
-  const d = S.impost.drive;
-  if (d[tipo]) return d[tipo].id;
-  if (!CC[tipo])
-    CC[tipo] = risolviPercorso(DEF_CART[tipo]).catch(e => {
-      delete CC[tipo];
+  if (!CC[tipo] || Date.now() - CC[tipo].t > 6e5) {
+    const p = risolviPercorso(DEF_CART[tipo]).catch(e => {
+      if (CC[tipo] && CC[tipo].p === p) delete CC[tipo];
       throw e;
     });
-  return CC[tipo];
+    CC[tipo] = { p, t: Date.now() };
+  }
+  return CC[tipo].p;
 }
+function cartellaAzzera() {
+  Object.keys(CC).forEach(k => delete CC[k]);
+}
+/* Porta nelle cartelle fisse i file dati e i backup rimasti altrove (anche nelle cartelle personalizzate
+   delle versioni precedenti alla v0.74). Gli altri file di Tesseract (portale, esportazioni) non si toccano. */
+const RE_ALTRI = /^TesserACT_(?:Portale|ChiavePortale)\b|_Calendario_/;
 async function migraDrive() {
-  const d = S.impost.drive;
-  if (d.dati) return 0;
   let n = 0;
   try {
     const base = await cartella('dati'),
-      bk = d.backup ? null : await cartella('backup');
+      bk = await cartella('backup');
     const l = await driveLista(
-      `trashed=false and mimeType='application/json' and name contains 'TesserACT_'`,
+      `trashed=false and mimeType='application/json' and name contains 'TesserACT'`,
       'id,name,parents,modifiedTime'
     );
     for (const f of l) {
+      if (RE_ALTRI.test(f.name || '') || !RE_NOME.test(f.name || '')) continue;
       const bak = /_Backup_/.test(f.name || '');
-      if (bak && !bk) continue;
       const dest = bak ? bk : base,
         pa = f.parents || [];
       if (pa.includes(dest)) continue;
@@ -311,21 +317,22 @@ const comSan = () =>
   String(S.impost.comunita || '')
     .trim()
     .replace(/[\\/:*?"<>|]+/g, '-')
-    .replace(/\s+/g, '-') || 'comunita';
+    .replace(/\s+/g, '-') || 'Comunità';
 const dataBreve = d => `${z2(d.getDate())}-${z2(d.getMonth() + 1)}-${z2(d.getFullYear() % 100)}`;
-const nomeFile = () => 'TesserACT.json';
+/* v0.74: il file dati porta il nome della comunità (si rinomina quando il nome cambia). */
+const nomeFile = () => `TesserACT_${comSan()}.json`;
 const revDa = n => {
   const m = RE_NOME.exec(n || '');
   return m && m[2] ? +m[2] : null;
 };
+/* Nella cartella dei dati ogni file JSON conta, anche con un nome diverso (es. «Copia di …»). */
 const mappaFile = l =>
   l
-    .filter(f => !/_Backup_/.test(f.name || ''))
+    .filter(f => !/_Backup_| · [a-z]+ · \d{4}-/.test(f.name || '') && !RE_ALTRI.test(f.name || ''))
     .map(f => {
       const m = RE_NOME.exec(f.name || '');
-      return m ? Object.assign({}, f, { rev: m[2] ? +m[2] : null, comu: m[1] }) : null;
-    })
-    .filter(Boolean);
+      return Object.assign({}, f, { rev: m && m[2] ? +m[2] : null, comu: m ? m[1] : null });
+    });
 const ordinaFile = l =>
   l.sort(
     (a, b) =>
@@ -337,17 +344,18 @@ async function fileOvunque() {
   const l = await driveLista(
     `trashed=false and mimeType='application/json' and name contains 'TesserACT_'`
   );
-  return ordinaFile(mappaFile(l));
+  return ordinaFile(mappaFile(l.filter(f => RE_NOME.test(f.name || ''))));
 }
 async function fileDati() {
   const base = await cartella('dati'),
     l = await driveLista(`'${base}' in parents and trashed=false and mimeType='application/json'`);
   return ordinaFile(mappaFile(l));
 }
-/* ---- Indicatore di salvataggio (verde = nessuna modifica, rosso = modifiche da salvare) ---- */
+/* ---- Indicatore di salvataggio (v0.74: verde salvato, giallo in corso o da salvare, blu bozza, rosso problema) ---- */
 function pianificaAuto() {
   if (!G.sporco || G.stato !== 'google' || G.fitt || G.incorso || G.pausa || G.tAuto || G.tRit)
     return;
+  if (G.bozza || (G.agg && G.agg !== 'ok')) return;
   G.tAuto = setTimeout(() => {
     G.tAuto = null;
     salva('auto');
@@ -359,29 +367,31 @@ function aggiornaIndicatore() {
   aggStatoFile();
   const b = $('#ind');
   if (!b) return;
-  const t = G.incorso
-    ? 'Salvataggio…'
-    : G.sporco
-      ? G.errSalva
-        ? 'Non salvato'
-        : G.pausa
-          ? 'Sospeso'
-          : 'Da salvare'
-      : 'Salvato';
-  b.className = 'ind ' + (G.sporco || G.incorso ? 'ko' : 'ok');
-  b.innerHTML = `<span class="dot ${G.sporco || G.incorso ? 'sg-ko' : 'sg-ok'}"></span><span class="it">${t}</span>`;
+  const s = statoInd(),
+    gg = G.stato === 'google' && !G.fitt,
+    com = gg && S.impost.comunita ? String(S.impost.comunita).trim() : '';
+  b.className = 'ind st-' + s.c + (s.c === 'g' ? ' ok' : ' ko');
+  b.innerHTML =
+    ic(s.i, 's') +
+    (com ? `<span class="it ind-c">${esc(com)}</span>` : '') +
+    `<span class="it">${s.t}</span>`;
   b.title =
-    (G.sporco
-      ? G.pausa && !G.errSalva
-        ? 'Salvataggio sospeso: clic per riprendere. '
-        : 'Ci sono modifiche non salvate. '
-      : "Nessuna modifica dall'ultimo salvataggio" +
-        (G.ora ? ' (alle ' + G.ora + ')' : '') +
-        '. ') +
+    (G.bozza
+      ? 'Bozza: non viene salvata nel file della comunità. '
+      : s.c === 'r'
+        ? s.t + ': le modifiche non vengono salvate su Drive. '
+        : G.sporco
+          ? G.pausa && !G.errSalva
+            ? 'Salvataggio sospeso: clic per riprendere. '
+            : 'Ci sono modifiche non salvate. '
+          : "Nessuna modifica dall'ultimo salvataggio" +
+            (G.ora ? ' (alle ' + G.ora + ')' : '') +
+            '. ') +
     (G.fileName ? 'File: ' + G.fileName + '. ' : 'Nessun file associato. ') +
     (G.stato === 'google'
       ? 'Le modifiche sono salvate automaticamente su Drive. Clic per salvare subito (Ctrl+S).'
       : 'Clic per salvare (Ctrl+S).');
+  b.setAttribute('aria-label', (com ? com + ': ' : '') + s.t);
   aggiornaAccount();
   aggNotifiche();
 }

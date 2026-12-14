@@ -375,10 +375,11 @@ function renderSicuro() {
 /* Controllo periodico (30 s e al ritorno sulla pagina): le modifiche degli altri utenti vengono integrate senza domande. */
 async function sincronizza(forzato) {
   if (G.stato !== 'google' || G.fitt || !G.fileId || G.incorso || G.pausa || G.sync) return;
+  if (G.bozza || (G.agg && G.agg !== 'ok')) return;
   if (!forzato && (document.hidden || Date.now() - (G.ultimoInput || 0) < 4000)) return;
   G.sync = true;
   try {
-    const m = await conTimeout(driveMod(G.fileId), 30000);
+    const m = await conTimeout(verificaAggancio(), 30000);
     if (!G.fileMod || m === G.fileMod || G.incorso) return;
     const sporco = G.sporco,
       camb = await integraRemoto(m);
@@ -419,6 +420,10 @@ async function salva(modo) {
     if (!auto) salvaLocale();
     return;
   }
+  if (G.agg && G.agg !== 'ok') {
+    if (!auto) risolviAggancio();
+    return;
+  }
   if (modo === 'sov') G.pausa = false;
   if (G.incorso) return;
   if (G.sync) {
@@ -438,7 +443,7 @@ async function salva(modo) {
     if (G.fileId) {
       const forza = !!G.forza || modo === 'forza';
       G.forza = false;
-      const m = await conTimeout(driveMod(G.fileId));
+      const m = await conTimeout(verificaAggancio());
       if (!forza && G.fileMod && m !== G.fileMod) integrato = await integraRemoto(m);
       const c = contenuto(),
         nb = baseStr(),
@@ -488,6 +493,10 @@ async function salva(modo) {
     }
   } catch (e) {
     G.incorso = false;
+    if (e && e.aggancio) {
+      aggiornaIndicatore();
+      return;
+    }
     G.errSalva = true;
     const k = G.tentativi || 0;
     G.tentativi = k + 1;
@@ -538,11 +547,22 @@ function renderTutto() {
 }
 async function caricaDaDrive(f) {
   const j = await driveLeggi(f.id);
-  G.fileMod = await driveMod(f.id);
-  caricaDati(j);
-  G.pausa = false;
+  const prec = { id: G.fileId, name: G.fileName, agg: G.agg };
   G.fileId = f.id;
   G.fileName = f.name;
+  G.agg = 'ok';
+  avviso('aggancio', null);
+  try {
+    G.fileMod = await verificaAggancio(true);
+  } catch (e) {
+    if (!e.aggancio) Object.assign(G, { fileId: prec.id, fileName: prec.name, agg: prec.agg });
+    throw e;
+  }
+  caricaDati(j);
+  G.pausa = false;
+  rinominaFile().catch(e => {
+    if (e instanceof ErrSess) errore(e);
+  });
   G.origine = 'drive';
   G.base = baseStr();
   azzeraSessione();
