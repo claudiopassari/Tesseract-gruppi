@@ -559,6 +559,7 @@ Le domande aperte sopra restano valide; si aggiunge: 7. Togliere la scelta delle
 - **Backup: anteprima separata dal ripristino**: «Apri un backup» lo carica come bozza in sola consultazione; il ripristino è il comando «Sostituisci» della bozza.
 - **Copia sul dispositivo**: promemoria ogni 30 giorni dall'ultima «Scarica una copia», rinviabile.
 - «File e salvataggi»: file agganciato con percorso, ultimo salvataggio, backup per tipo con data, ultima copia sul dispositivo; testi esplicativi.
+- **Nome del file sempre uguale al nome della comunità** (richiesta dell'utente, 14/12/2026): a ogni cambio del nome (anche per fusione con un'altra comunità) il file su Drive si rinomina subito (aggancio per identificativo, quindi la rinomina non sgancia nulla; gli altri dispositivi leggono il nome nuovo alla verifica dell'aggancio). Verifica all'accesso: se nome del file e nome della comunità differiscono, si rinomina. I backup già creati conservano il nome dell'epoca (sono storici); il cambio di nome si registra nel Registro modifiche e nel registro diagnostico. Domanda 12: rinominare anche i backup esistenti? Proposta: no.
 - Domande: 8. giornaliero unico sovrascritto (proposta dell'utente) o ultimi 7 (proposta)? 9. conferma digitando il nome della comunità? 10. interruttore manuale del salvataggio automatico oltre alla bozza (proposta: no, lo stato lo decide la modalità)? 11. promemoria della copia: 30 o 90 giorni?
 
 ## Specifica: registro diagnostico (v0.72.7, fatta)
