@@ -7,14 +7,28 @@ function luogoTesto(l) {
 }
 function luogoCasaDi(t) {
   t = String(t || '');
-  return (
-    (S.luoghi || []).find(l => l.casa && l.nome && (t === l.nome || t.startsWith(l.nome + ': '))) ||
-    null
-  );
+  const pre = n => n && (t === n || t.startsWith(n + ': '));
+  return (S.luoghi || []).find(l => l.casa && (pre(l.nome) || pre('Case dei fratelli'))) || null;
+}
+/* v0.84: il luogo «Nelle case» c'è sempre (identificativo fisso 9999 se manca) e non si elimina;
+   «Case dei fratelli» (v0.79.1) si rinomina. Restituisce 1 se ha aggiunto o rinominato. */
+function luoghiCasaNorm(lu) {
+  const c = lu.filter(l => l.casa);
+  if (c.length) {
+    if (c[0].nome === 'Case dei fratelli' || !c[0].nome.trim()) {
+      c[0].nome = 'Nelle case';
+      return 1;
+    }
+    return 0;
+  }
+  lu.unshift({ id: 9999, nome: 'Nelle case', ind: '', lat: null, lng: null, casa: true });
+  return 1;
 }
 function luogoCasaTesto(t) {
   const l = luogoCasaDi(t);
-  return l && t.length > l.nome.length ? t.slice(l.nome.length + 2) : '';
+  if (!l) return '';
+  const n = t === l.nome || t.startsWith(l.nome + ': ') ? l.nome : 'Case dei fratelli';
+  return t.length > n.length ? t.slice(n.length + 2) : '';
 }
 /* opzioni del menu dei luoghi: il luogo «Case» resta scelto anche con la casa scritta */
 function luoghiOpzioni(sel) {
@@ -52,19 +66,19 @@ function luogoLeggi(pre, root) {
 }
 function luogoCasaAggiungi() {
   if ((S.luoghi || []).some(l => l.casa)) {
-    toast('Il luogo «Case dei fratelli» esiste già.');
+    toast('Il luogo «Nelle case» esiste già.');
     return null;
   }
   const l = {
     id: S.luoghi.reduce((m, x) => Math.max(m, x.id), 0) + 1,
-    nome: 'Case dei fratelli',
+    nome: 'Nelle case',
     ind: '',
     lat: null,
     lng: null,
     casa: true
   };
   S.luoghi.push(l);
-  modificato("Luogo d'incontro aggiunto: Case dei fratelli");
+  modificato("Luogo d'incontro aggiunto: Nelle case");
   return l;
 }
 if (window.__tesseract)
@@ -74,5 +88,6 @@ if (window.__tesseract)
     luogoLeggi,
     luogoTesto,
     luogoCasaAggiungi,
+    luoghiCasaNorm,
     daFile
   });

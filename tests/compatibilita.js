@@ -46,7 +46,7 @@ esegui(c, async browser => {
   ok(p(9).indirizzo === 'Via di prova 2' && p(9).casa === true, 'coppia: dati comuni allineati');
   ok(s.persone.filter(x => x.ruoli && x.ruoli.resp).length === 1, 'un solo responsabile');
   ok(await page.evaluate(() => window.__tesseract.S.persone.every(p => p.ruoli.capol === false) && window.__tesseract.S.persone.find(p => p.id === 1).ruoli.lett === false), 'v0.68.3: Capo-lettore assente nei file precedenti, falso per tutti');
-  ok(s.luoghi.length === 2 && s.luoghi[0].id === 1 && s.luoghi[1].id === 2 && s.luoghi[1].lat === 45.1 && s.luoghi[1].lng === null, 'luoghi dal vecchio impost.luoghi');
+  { const lu = s.luoghi.filter(l => !l.casa); ok(s.luoghi.length === 3 && s.luoghi[0].id === 9999 && lu[0].id === 1 && lu[1].id === 2 && lu[1].lat === 45.1 && lu[1].lng === null, 'luoghi dal vecchio impost.luoghi (più «Nelle case», v0.84)'); }
   ok(s.mesi === 3, 'finestra «mese» convertita in 3 mesi');
   ok(s.comunita === 'Comunità di prova', 'nome della comunità');
   ok(s.registro.some(x => x.m === 'voce vecchia'), 'registro conservato');
@@ -94,7 +94,7 @@ esegui(c, async browser => {
     return { letto, w, idem: prima === contenuto() }; }, FILE_V3);
   ok(Array.isArray(v3.letto.storico) && v3.letto.storico.length === 0, 'storico: file versione 3, elenco vuoto');
   ok(v3.letto.persone.length === 4 && v3.letto.persone.find(x => x.id === 1).ciclo === 1 && v3.letto.persone.find(x => x.id === 2).ciclo === 0, 'storico: fratelli e marcature del ciclo del file versione 3 conservati');
-  ok(JSON.stringify(v3.letto.unite) === JSON.stringify([{ da: 9, a: 2 }]) && JSON.stringify(v3.letto.respinti) === JSON.stringify(['1-2']) && v3.letto.luoghi.length === 1, 'storico: unite, respinti e luoghi conservati');
+  ok(JSON.stringify(v3.letto.unite) === JSON.stringify([{ da: 9, a: 2 }]) && JSON.stringify(v3.letto.respinti) === JSON.stringify(['1-2']) && v3.letto.luoghi.length === 2, 'storico: unite, respinti e luoghi conservati');
   ok(v3.letto.orari.sab === '20:30' && v3.letto.mesi === 36 && v3.letto.inc.sab.nome === 'Incontro A' && v3.letto.descFmt === 'compatto', 'storico: impostazioni del file versione 3 conservate');
   ok(v3.letto.registro.some(x => x.m === 'voce del file versione 3'), 'storico: registro del file versione 3 conservato');
   ok(v3.w.versione === 4 && Array.isArray(v3.w.storico) && v3.w.storico.length === 0, 'storico: il file riscritto è in versione 4 con lo storico');
@@ -198,6 +198,13 @@ esegui(c, async browser => {
     caricaDati(g); return { senza, con: datiFile().pause }; }, FILE_V1);
   ok(kq.senza === '[]', 'pause: file precedente senza pause');
   ok(kq.con.length === 2 && kq.con[0].da === '2027-08-01' && kq.con[0].a === '2027-08-31' && kq.con[0].t === 'sab' && kq.con[1].t === 'ent' && kq.con[1].a === '2027-12-25', 'pause: lette, date invertite corrette, doppioni e voci non valide scartati ' + JSON.stringify(kq.con));
+
+  // v0.84: modelli di evento e luogo «Nelle case»; i file precedenti hanno solo i predefiniti.
+  const km = await page.evaluate(f => { const { caricaDati, datiFile, S } = window.__tesseract; const g = JSON.parse(JSON.stringify(f)); delete g.modelli;
+    g.luoghi = [{ id: 4, nome: 'Case dei fratelli', casa: true }, { id: 5, nome: 'Sala', ind: 'Via di prova 2' }];
+    caricaDati(g); const d = datiFile(); return { n: d.modelli.length, pred: d.modelli.every(m => m.pred), lu: d.luoghi.map(l => l.id + ':' + l.nome).join(',') }; }, FILE_V1);
+  ok(km.n === 14 && km.pred, 'modelli: file precedente con i 14 predefiniti');
+  ok(km.lu === '4:Nelle case,5:Sala', 'luoghi: «Case dei fratelli» diventa «Nelle case», stesso identificativo ' + km.lu);
 
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);

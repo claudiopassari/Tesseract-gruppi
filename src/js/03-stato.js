@@ -78,6 +78,7 @@ const S = {
   serie: null,
   bozze: [],
   pause: [],
+  modelli: [],
   sing: null,
   hist: { sab: { u: [], r: [] }, mar: { u: [], r: [] } },
   lock: new Set(),
@@ -519,9 +520,10 @@ const contenuto = () =>
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile(),
     y: bozzeFile(),
-    q: pauseFile()
+    q: pauseFile(),
+    j: modelliFile()
   });
-const SW_VER = '0.83.1',
+const SW_VER = '0.84',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -548,7 +550,8 @@ const datiFile = () => (
     registro: S.registro.slice(-500),
     serie: serieFile(),
     bozze: bozzeFile(),
-    pause: pauseFile()
+    pause: pauseFile(),
+    modelli: modelliFile()
   }
 );
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
@@ -594,6 +597,7 @@ function caricaDati(j) {
     lng: typeof l.lng === 'number' ? l.lng : null,
     casa: l.casa === true /* v0.79.1: luogo «Case dei fratelli», senza indirizzo */
   }));
+  const casaMig = luoghiCasaNorm(S.luoghi); /* v0.84: «Nelle case» sempre presente */
   S.unite = normUnite(j.unite);
   S.respinti = normRespinti(j.respinti);
   S.storico = normStorico(j.storico); /* v0.66, schema 4: i file precedenti non hanno lo storico */
@@ -634,6 +638,12 @@ function caricaDati(j) {
   ); /* v0.67.3: serie in corso; i file precedenti non l'hanno */
   S.bozze = normBozze(j.bozze); /* v0.78: bozze dei sorteggi; i file precedenti non le hanno */
   S.pause = normPause(j.pause); /* v0.82: giorni senza incontro; i file precedenti non li hanno */
+  S.modelli = normModelli(
+    j.modelli,
+    S.impost.calStile
+  ); /* v0.84: modelli di evento; i file precedenti hanno solo i predefiniti */
+  if (casaMig && lu.length)
+    registra('sistema', 'Luogo «Nelle case» aggiunto o rinominato (v0.84).');
   if (+j.rev) G.rev = +j.rev;
   LS.s('impost', S.impost);
   aggInc();
@@ -676,6 +686,8 @@ function init(demo) {
     S.registro = [];
     S.bozze = [];
     S.pause = [];
+    luoghiCasaNorm(S.luoghi);
+    S.modelli = normModelli([]);
     riindicizza();
     S.eventi = d.eventi;
     S.eventi.forEach(e => {
@@ -692,6 +704,8 @@ function init(demo) {
     S.registro = [];
     S.bozze = [];
     S.pause = [];
+    luoghiCasaNorm(S.luoghi);
+    S.modelli = normModelli([]);
     riindicizza();
     S.eventi = [];
   }

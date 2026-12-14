@@ -227,3 +227,14 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .fascia{margin:0 .7rem var(--sp2)}
 .fascia .fb-c .btn{min-height:var(--bh-t,44px)}
 }
+/* v0.84: modelli di evento */
+.mod-sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:var(--sp2)}
+.mod-b{display:flex;align-items:center;gap:var(--sp2);min-height:var(--bh-l);padding:var(--sp1) var(--sp3);border:1px solid var(--bd);border-radius:8px;background:var(--bg2,transparent);color:inherit;font:inherit;font-size:var(--fb);text-align:left;cursor:pointer}
+.mod-b:hover,.mod-b:focus-visible{border-color:var(--ac)}
+.mod-sw{flex:none;width:.85rem;height:.85rem;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.mod-s{flex:none;width:1.3rem;text-align:center}
+.mod-l{display:flex;flex-direction:column;gap:var(--sp1);max-height:55vh;overflow:auto}
+.mod-r{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp1) 0;border-bottom:1px solid var(--bd)}
+.mod-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.mod-t small{font-size:.75rem}
+.mod-az{display:flex;gap:var(--sp1);flex:none}

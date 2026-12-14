@@ -76,6 +76,7 @@
 /* v0.67.6: colore dell'evento (colorId di Google) e compleanni calcolati */
 .evc.ecol{background:var(--ec)}
 .evc.ecol.ecl{color:#2b2400}
+.evc.ecol.ecl{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .cal.selm .evc.ecol.ecl::before{border-color:#2b2400}
 .agenda .it.ecol{border-left-color:var(--ec)}
 .evc.cvirt{cursor:default;opacity:.92}

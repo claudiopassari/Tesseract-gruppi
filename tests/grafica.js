@@ -49,9 +49,9 @@ esegui(c, async browser => {
   ok(cb['c-nuovo'].x < cb['c-prev'].x, 'barra del Calendario: «Nuovo evento» prima di «Precedente»');
 
   // 5. Finestra dell'evento: «Annulla» a sinistra del comando principale; il comando di eliminazione, se c'è, a sinistra di tutti
-  await page.click('#c-nuovo'); await page.waitForSelector('#ev-ok');
+  await page.click('#c-nuovo'); await page.click('.mod-sc [data-mod=""]'); await page.waitForSelector('#ev-ok');
   const f = { ann: await box('.drawer>footer [data-x]'), ok: await box('#ev-ok') };
-  ok(f.ann && f.ok && f.ann.x < f.ok.x, 'finestra dell\'evento: «Annulla» a sinistra di «Pubblica nel calendario»');
+  ok(f.ann && f.ok && f.ann.x < f.ok.x, 'finestra dell\'evento: «Annulla» a sinistra di «Pubblica nel calendario» ' + JSON.stringify(f));
   await page.click('.drawer>footer [data-x]');
   ok(await T(() => !document.querySelector('#ev-ok')), 'finestra dell\'evento: «Annulla» chiude');
 

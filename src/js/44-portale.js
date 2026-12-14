@@ -106,7 +106,7 @@ function portaleDati(oggi) {
       ti: String(e.titolo || '')
     };
     const st = evStileCalc(e),
-      c = evColHex(st.c);
+      c = evHexEv(e) || evColHex(st.c); /* v0.84: colore libero del modello */
     if (c) o.c = c;
     if (st.s) o.s = st.s;
     const l = portLuogo(e.luogo);
@@ -148,7 +148,8 @@ function portVuoti(oggi, fino) {
       if (S.eventi.some(e => e.tipo === t && e.inizio.slice(0, 10) === k)) return;
       if (['pro', 'sor', 'boz'].includes(dsStato(m, k))) return;
       const o = { d: k, t: m },
-        c = evColHex(tipoStile(t).c),
+        mm = modelloPred(m),
+        c = mm ? mm.hex : evColHex(tipoStile(t).c),
         p = pausaDi(m, k);
       if (c) o.c = c;
       if (p) o.m = p.m || '';
@@ -167,11 +168,12 @@ function portComp(oggi, fino, mo) {
     if (fig ? !mo.f : !mo.c) return;
     for (let y = y0; y <= y1; y++) {
       const v = compVoce(x, y, { eta: false }),
-        st = tipoStile(v.tipo);
+        st = evStileCalc({ tipo: v.tipo }),
+        mm = modelloEv({ tipo: v.tipo });
       if (v.k < oggi || v.k > fino) continue;
       const o = { d: v.k, n: v.titolo };
       if (fig) o.f = 1;
-      const c = evColHex(st.c);
+      const c = mm ? mm.hex : evColHex(st.c);
       if (c) o.c = c;
       if (st.s) o.s = st.s;
       out.push(o);

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.83.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.84** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.84
+
+Modelli di evento.
+- «Nuovo evento» (e il clic su un giorno del Calendario) parte dalla **scelta di un modello**: Parola (in comunità), Eucaristia (ospiti), Convivenza mensile, Convivenza lunga, Incontro con i catechisti, Evangelizzazione, Traditio, Didascali, Cantori, Altro, oppure «Evento vuoto». Il modello propone titolo, simbolo, colore e, se indicati, orario, luogo e descrizione; tutto resta modificabile, e nel pannello dell'evento si può cambiare modello.
+- La **pubblicazione dal Sorteggio** e dalla serie usa il modello predefinito: «Eucaristia (di preparazione)» per il gruppo unico, «Parola (nelle case)» per la distribuzione (luogo «Nelle case»); si può scegliere un altro modello dello stesso incontro.
+- Ogni modello ha **due colori**: uno libero, per l'app e il portale, e uno degli 11 di Google Calendar. Compleanni: Pavone per i fratelli, Lavanda per i figli.
+- **Calendario → Altro → Modelli di evento…**: modifica, duplica, elimina e crea modelli; i 14 predefiniti si modificano ma non si eliminano. Dal pannello di un evento, **«Salva come modello»**.
+- Il luogo «Case dei fratelli» si chiama ora **«Nelle case»**, c'è sempre e non si elimina.
+- Nuovi simboli: ramoscello 🌿 e orsacchiotto 🧸.
+- I modelli stanno nel file della comunità (campo `modelli`): i file delle versioni precedenti si aprono con i modelli predefiniti, e i colori scelti per l'Eucaristia e la Parola passano ai modelli dei sorteggi.
 
 ## Novità della v0.83.1
 

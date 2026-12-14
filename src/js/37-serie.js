@@ -940,7 +940,11 @@ function pubblicaSerieX() {
   }
   const ha = { sab: se.b.some(p => p.tipo === 'sab'), mar: se.b.some(p => p.tipo === 'mar') },
     T = SER_TIPI(),
-    l0 = S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '';
+    MP = { sab: modelloPred('sab'), mar: modelloPred('mar') } /* v0.84: modelli predefiniti */,
+    lm = ['mar', 'sab']
+      .filter(t => ha[t] && MP[t] && MP[t].luogo && luogoInElenco(MP[t].luogo))
+      .map(t => MP[t].luogo)[0],
+    l0 = lm || (S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '');
   const fin = o => {
     const [h, mi] = String(o || '21:00')
       .split(':')
@@ -948,8 +952,18 @@ function pubblicaSerieX() {
     return `${z2((h + 2) % 24)}:${z2(mi)}`;
   };
   const blocco =
-    t => `<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(incNome(t))}"></div>
-    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${S.impost.orari[t] || '21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${fin(S.impost.orari[t])}"></div></div></div>`;
+    t => `<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-mod-${t}">Modello</label><select id="sp-mod-${t}">${modelliPer(
+      true,
+      t === 'sab' ? 'sabato' : 'martedi'
+    )
+      .map(
+        m =>
+          `<option value="${esc(m.id)}"${MP[t] && m.id === MP[t].id ? ' selected' : ''}>${esc((m.s ? m.s + ' ' : '') + m.titolo)}</option>`
+      )
+      .join(
+        ''
+      )}</select></div><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(MP[t] ? MP[t].titolo : incNome(t))}"></div>
+    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${(MP[t] && MP[t].ora) || S.impost.orari[t] || '21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${(MP[t] && MP[t].fin) || fin(S.impost.orari[t])}"></div></div></div>`;
   modale(
     `<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
     ${ha.sab ? blocco('sab') : ''}${ha.mar ? blocco('mar') : ''}
@@ -972,6 +986,20 @@ function pubblicaSerieX() {
     h => {
       h.querySelector('.modal').classList.add('sxm');
       $('#sp-luogo', h).addEventListener('change', () => luogoSceltaAgg('sp', h));
+      ['sab', 'mar'].forEach(t => {
+        const sm = $('#sp-mod-' + t, h);
+        if (!sm) return;
+        let ant = MP[t];
+        sm.addEventListener('change', () => {
+          const m = modello(sm.value),
+            ti = $('#sp-tit-' + t, h);
+          if (!m) return;
+          if (!ti.value.trim() || (ant && ti.value.trim() === ant.titolo)) ti.value = m.titolo;
+          if (m.ora) $('#sp-ini-' + t, h).value = m.ora;
+          if (m.fin) $('#sp-fin-' + t, h).value = m.fin;
+          ant = m;
+        });
+      });
       $('#sp-ok', h).addEventListener('click', async () => {
         const b = $('#sp-ok', h),
           luogo = luogoLeggi('sp', h);
@@ -987,13 +1015,18 @@ function pubblicaSerieX() {
                     .slice(0, -1)
                     .map(c => ({ unita: c.unita.map(u => u.slice()), resp: c.resp }))
                 };
+          const sm = $('#sp-mod-' + p.tipo, h),
+            mm = sm ? modello(sm.value) : null;
           const o = {
             tipo: tp,
+            mod: mm ? mm.id : '',
             titolo: $('#sp-tit-' + p.tipo, h).value.trim() || incNome(p.tipo),
             inizio: p.data + 'T' + ($('#sp-ini-' + p.tipo, h).value || '21:00'),
             fine: p.data + 'T' + ($('#sp-fin-' + p.tipo, h).value || '23:00'),
             luogo,
-            descrizione: testoStruttura(Object.assign({ tipo: tp }, st))
+            descrizione:
+              (mm && mm.desc ? mm.desc + '\n\n' : '') +
+              testoStruttura(Object.assign({ tipo: tp }, st))
           };
           if (st.unita) {
             o.unita = st.unita;

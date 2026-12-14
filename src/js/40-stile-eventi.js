@@ -54,7 +54,8 @@ function evSimL() {
         ['\u{1F4E3}', 'Megafono'],
         ['\u{1F30D}', 'Globo'],
         ['\u{1F331}', 'Germoglio'],
-        ['\u{1F463}', 'Impronte']
+        ['\u{1F463}', 'Impronte'],
+        ['\u{1F33F}', "Ramoscello d'ulivo"]
       ]
     ],
     [
@@ -66,7 +67,8 @@ function evSimL() {
         ['⭐', 'Stella'],
         ['✨', 'Scintille'],
         ['\u{1F372}', 'Pentola'],
-        ['\u{1F3B5}', 'Nota musicale']
+        ['\u{1F3B5}', 'Nota musicale'],
+        ['\u{1F9F8}', 'Orsacchiotto']
       ]
     ],
     [
@@ -147,7 +149,8 @@ function tipoStile(t) {
 }
 /* Colore e simbolo in vigore per un evento di Tesseract, tenendo conto della scelta fatta per l'evento. */
 function evStileCalc(o) {
-  const d = tipoStile(o.tipo),
+  const m = modelloEv(o) /* v0.84: modello dell'evento */,
+    d = m ? { c: m.g, s: m.s } : tipoStile(o.tipo),
     cs = o.cs && evColore(o.cs) ? String(o.cs) : '',
     ss = o.ss || '';
   return { c: cs || d.c, s: ss === 'nessuno' ? '' : ss && evSimValido(ss) ? ss : d.s };
@@ -167,11 +170,11 @@ function evStileLocale(e) {
 }
 /* Vista: classe, stile e titolo con il simbolo. */
 function evCls(e) {
-  const c = e && e.colorId;
-  return c && evColore(c) ? ' ecol' + (c === '5' ? ' ecl' : '') : '';
+  const h = evHexEv(e);
+  return h ? ' ecol' + (modChiaro(h) ? ' ecl' : '') : '';
 }
 function evSty(e) {
-  const h = e && e.colorId ? evColHex(e.colorId) : '';
+  const h = evHexEv(e);
   return h ? ` style="--ec:${h}"` : '';
 }
 function evTit(e) {
@@ -288,6 +291,17 @@ function apriStilePick(anchor, cur, o, cb) {
 }
 
 /* ---- Impostazioni: colori e simboli per tipo ---- */
+function stileTipoModId(t) {
+  return (
+    { sabato: 'm-eu-prep', martedi: 'm-par-case', compleanno: 'm-comp', compfiglio: 'm-compf' }[
+      t
+    ] || ''
+  );
+}
+function stileTipoVal(t) {
+  const m = modello(stileTipoModId(t));
+  return m ? { c: m.g, s: m.s } : tipoStile(t);
+}
 function stileAggImp() {
   const w = $('#i-stili');
   if (!w) return;
@@ -296,7 +310,7 @@ function stileAggImp() {
     .map(([t, n]) => {
       const v = cs[t] || {},
         pred = !v.c && !v.s;
-      return `<div class="strow"><span>${esc(n)}</span><button type="button" class="btn sm stb" data-st="${t}" aria-haspopup="dialog" aria-label="${esc(n)}: colore e simbolo">${stileBott(tipoStile(t), pred)}</button></div>`;
+      return `<div class="strow"><span>${esc(n)}</span><button type="button" class="btn sm stb" data-st="${t}" aria-haspopup="dialog" aria-label="${esc(n)}: colore e simbolo">${stileBott(stileTipoVal(t), pred)}</button></div>`;
     })
     .join('');
 }
@@ -306,6 +320,16 @@ function stileTipoCambia(t, c, s, rip) {
   const nc = rip || !c || c === d.c ? null : c,
     ns = rip || !s || s === d.s ? null : s;
   S.impost.calStile[t] = { c: nc, s: ns };
+  /* v0.84: per gli incontri con i gruppi e i compleanni il colore del tipo è quello del modello predefinito */
+  const mid = stileTipoModId(t),
+    m = mid ? modello(mid) : null;
+  if (m) {
+    const p0 = modelliPred().find(x => x.id === mid);
+    m.g = rip || !c ? p0.g : String(c);
+    m.s = rip ? p0.s : s === 'nessuno' ? '' : s || m.s;
+    m.hex = rip ? p0.hex : evColHex(m.g);
+    m.t = new Date().toISOString();
+  }
   salvaImp();
   stileAggImp();
   try {
@@ -322,12 +346,9 @@ function stileTipoCambia(t, c, s, rip) {
       const b = ev.target.closest('[data-st]');
       if (!b) return;
       const t = b.dataset.st,
-        v = (S.impost.calStile || {})[t] || {};
-      apriStilePick(
-        b,
-        { c: v.c || evStile0()[t].c, s: v.s || evStile0()[t].s },
-        { ripristina: true },
-        (c, s, rip) => stileTipoCambia(t, c, s, rip)
+        v = stileTipoVal(t);
+      apriStilePick(b, { c: v.c, s: v.s }, { ripristina: true }, (c, s, rip) =>
+        stileTipoCambia(t, c, s, rip)
       );
     });
 }

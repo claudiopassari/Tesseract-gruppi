@@ -29,7 +29,7 @@ esegui(c, async browser => {
   const st = await T(() => { const t = window.__tesseract; return ['sabato', 'martedi', 'compleanno', 'compfiglio', 'altro', 'xyz'].map(k => t.tipoStile(k)); });
   ok(st[0].c === '10' && st[1].c === '2' && st[2].c === '11' && st[3].c === '6' && st[4].c === '8', 'colori predefiniti per tipo');
   ok(st[0].s === '\u26EA' && st[1].s === '\u{1F3E0}' && st[2].s === '\u{1F382}' && st[3].s === '\u{1F388}' && st[4].s === '\u{1F4C5}' && st[5].c === '8', 'simboli predefiniti; tipo sconosciuto come gli eventi creati a mano');
-  ok(await T(() => { const g = window.__tesseract.evSimL(); return g.length === 5 && g.reduce((n, x) => n + x[1].length, 0) === 28; }), 'set di 28 simboli in cinque gruppi');
+  ok(await T(() => { const g = window.__tesseract.evSimL(); return g.length === 5 && g.reduce((n, x) => n + x[1].length, 0) === 30; }), 'set di 30 simboli in cinque gruppi');
   const nz = await T(() => window.__tesseract.normCalStile({ sabato: { c: '99', s: 'troppo lungo' }, martedi: { c: '3', s: 'nessuno' }, ignoto: { c: '1' }, altro: { c: null, s: '✨' } }));
   ok(JSON.stringify(nz) === JSON.stringify({ sabato: { c: null, s: null }, martedi: { c: '3', s: 'nessuno' }, altro: { c: null, s: '✨' } }), 'normCalStile: valori non validi scartati ' + JSON.stringify(nz));
   ok(await T(() => { const v = window.__tesseract.evSimValido; return v('\u{1F382}') && v('✝️') && v('AB') && !v('ABC') && !v('a b') && !v(''); }), 'simbolo libero: uno o due caratteri, senza spazi');
@@ -39,7 +39,7 @@ esegui(c, async browser => {
   ok(await T(() => document.querySelectorAll('#i-stili .strow').length === 5), 'Impostazioni: cinque tipi di evento');
   ok(await T(() => [...document.querySelectorAll('.impgrid .card h2')].map(h => h.textContent).join('|').includes('Calendario della comunità|Calendario: cosa mostrare|Esportazione e importazione')), 'Impostazioni: tre riquadri del calendario');
   await page.click('#i-stili [data-st="sabato"]');
-  ok(await T(() => { const p = document.querySelector('.pop.stp'); return !!p && p.querySelectorAll('.stc').length === 11 && p.querySelectorAll('.sts').length === 28 && !!p.querySelector('[data-s="nessuno"]') && !!p.querySelector('[data-rip]'); }), 'selettore: 11 colori, 28 simboli, nessun simbolo, ripristino');
+  ok(await T(() => { const p = document.querySelector('.pop.stp'); return !!p && p.querySelectorAll('.stc').length === 11 && p.querySelectorAll('.sts').length === 30 && !!p.querySelector('[data-s="nessuno"]') && !!p.querySelector('[data-rip]'); }), 'selettore: 11 colori, 30 simboli, nessun simbolo, ripristino');
   await page.click('.pop.stp .stc[data-c="7"]');
   await page.click('.pop.stp [data-s="\u{1F56F}️"]');
   let cs = await T(() => window.__tesseract.datiFile().impost.calStile);
@@ -70,6 +70,7 @@ esegui(c, async browser => {
   // ---- Evento creato a mano, senza Google ----
   await T(() => window.__tesseract.mostra('calendario'));
   await page.click('#c-nuovo');
+  await page.click('.mod-sc [data-mod=""]');
   ok(await T(() => /Grafite/.test(document.querySelector('#ev-stile').textContent) && /predefinito/.test(document.querySelector('#ev-stile').textContent)), 'modulo dell\'evento: colore e simbolo predefiniti del tipo');
   await page.click('#ev-stile');
   ok(await T(() => !!document.querySelector('.pop.stp .stpd[data-c=""].on') && !!document.querySelector('.pop.stp .stpd[data-s=""].on')), 'selettore dell\'evento: «Predefinito del tipo» preselezionato');

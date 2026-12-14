@@ -299,7 +299,7 @@ esegui(c, async browser => {
   ok(dic === '', 'scheda Sorteggio senza nomi fissi (esclusi i titoli degli eventi già nel calendario); righe con il nome impostato ' + dic);
   await page.click('#sx-avvia'); await page.waitForTimeout(100);
   await page.click('#sx-pri'); await page.waitForSelector('#sp-ok');
-  ok(await T(() => document.querySelector('#sp-tit-sab').value === 'Incontro A' && !/Eucaristia|celebrazione/i.test(document.querySelector('#host').textContent)), 'maschera della serie: titolo predefinito dal nome dell\'incontro');
+  ok(await T(() => document.querySelector('#sp-tit-sab').value === window.__tesseract.modelloPred('sab').titolo && document.querySelector('#sp-mod-sab').value === 'm-eu-prep'), 'maschera della serie: titolo predefinito dal modello (v0.84)');
   await page.click('#host [data-x="1"]');
 
   ok(errori.length === 0, 'nessun errore nella pagina: ' + errori.join(' | '));

@@ -451,7 +451,7 @@ $('#c-corpo').addEventListener('click', e => {
     return;
   }
   const dd = e.target.closest('[data-d]');
-  if (dd) apriEvento(null, { tipo: 'altro', titolo: '', data: dd.dataset.d });
+  if (dd) nuovoEventoScegli(dd.dataset.d);
 });
 $('#c-prev').addEventListener('click', () => {
   const d = S.cal.mese;
@@ -502,7 +502,7 @@ $('#c-vista').addEventListener('click', e => {
 /* v0.82: menu «Altro» della barra (comandi poco usati). */
 $('#c-altro').addEventListener('click', e => {
   const pp = nuovoPop(
-    `<button type="button" data-cal="pause">Giorni senza incontro…</button><button type="button" data-cal="storico">Storico delle pubblicazioni…</button>`,
+    `<button type="button" data-cal="modelli">Modelli di evento…</button><button type="button" data-cal="pause">Giorni senza incontro…</button><button type="button" data-cal="storico">Storico delle pubblicazioni…</button>`,
     e.currentTarget,
     'alt'
   );
@@ -510,7 +510,8 @@ $('#c-altro').addEventListener('click', e => {
     const b = ev.target.closest('[data-cal]');
     if (!b) return;
     chiudiPop();
-    if (b.dataset.cal === 'pause') pauseElenco();
+    if (b.dataset.cal === 'modelli') modelliElenco();
+    else if (b.dataset.cal === 'pause') pauseElenco();
     else apriStorico(null);
   });
 });
@@ -567,18 +568,18 @@ function calStatoMenu(b) {
       mostra('sorteggio');
       if (S.bzVista) bozzeVista(false);
       impostaModo(m);
-    } else if (a === 'ev')
-      apriEvento(null, {
-        tipo: dsTipo(m),
-        titolo: incNome(m),
-        data: k,
-        ora: S.impost.orari[m]
-      });
+    } else if (a === 'ev') {
+      const mm = modello(m === 'sab' ? 'm-eu-osp' : 'm-par-com');
+      apriEvento(
+        null,
+        mm && mm.tipo === dsTipo(m)
+          ? modelloDef(mm, k)
+          : { tipo: dsTipo(m), titolo: incNome(m), data: k, ora: S.impost.orari[m] }
+      );
+    }
   });
 }
-$('#c-nuovo').addEventListener('click', () =>
-  apriEvento(null, { tipo: 'altro', titolo: '', data: ymd(new Date()) })
-);
+$('#c-nuovo').addEventListener('click', () => nuovoEventoScegli(ymd(new Date())));
 const luoghiOpz = sel => luoghiOpzioni(sel);
 const pulisciU = us => (us || []).map(u => u.filter(i => P(i))).filter(u => u.length);
 function strutturaDaBoard(m) {
@@ -604,11 +605,15 @@ function pubblicaDaBoard(m) {
   const dow = incDow(m);
   d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7 || 7));
   const bz = b.bozza ? bozzaTrova(b.bozza) : null; /* v0.78: data prevista della bozza */
+  const mp = modelloPred(m); /* v0.84: modello predefinito della pubblicazione */
   apriEvento(null, {
     tipo,
-    titolo: incNome(m),
+    titolo: mp ? mp.titolo : incNome(m),
     data: bz && bz.data ? bz.data : ymd(d),
-    ora: S.impost.orari[m],
+    ora: (mp && mp.ora) || S.impost.orari[m],
+    fin: mp ? mp.fin : '',
+    luogo: mp && mp.luogo && luogoInElenco(mp.luogo) ? mp.luogo : '',
+    mod: mp ? mp.id : '',
     struttura: st,
     mode: m
   });
@@ -626,7 +631,15 @@ function apriEvento(id, def, agg) {
     (def && def.struttura) ||
     (e && (e.unita ? { unita: e.unita } : e.gruppi ? { gruppi: e.gruppi } : null)) ||
     null;
-  const tipo = e ? e.tipo : def.tipo;
+  let tipo = e ? e.tipo : def.tipo;
+  /* v0.84: modello dell'evento (con i gruppi: quelli dei sorteggi del tipo; senza: quelli di «Nuovo evento») */
+  let mod = e ? e.mod || '' : (def && def.mod) || '';
+  if (!mod) {
+    const m0 = modelloEv(Object.assign({ tipo }, st || {}));
+    if (m0) mod = m0.id;
+  }
+  const modL = modelliPer(!!st, tipo);
+  if (mod && !modL.some(m => m.id === mod) && modello(mod)) modL.push(modello(mod));
   const val = {
     titolo: e ? e.titolo : def.titolo,
     data: e ? giorniEv(e)[0] : def.data,
@@ -634,14 +647,21 @@ function apriEvento(id, def, agg) {
     ini: e ? e.inizio.slice(11, 16) : def.ora || '21:00',
     fin: e
       ? e.fine.slice(11, 16)
-      : (() => {
-          const [h, mi] = (def.ora || '21:00').split(':').map(Number);
-          return `${z2((h + 2) % 24)}:${z2(mi)}`;
-        })(),
-    luogo: e ? e.luogo : S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '',
-    desc: e ? e.descrizione : ''
+      : def.fin
+        ? def.fin
+        : (() => {
+            const [h, mi] = (def.ora || '21:00').split(':').map(Number);
+            return `${z2((h + 2) % 24)}:${z2(mi)}`;
+          })(),
+    luogo: e ? e.luogo : def.luogo ? def.luogo : S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '',
+    desc: e ? e.descrizione : def.desc || ''
   };
-  if (st && (agg || nuovo)) val.desc = testoStruttura(Object.assign({ tipo }, st));
+  const descMod = () => {
+    const m = modello(mod);
+    return m && m.desc ? m.desc + '\n\n' : '';
+  };
+  if (st && (agg || nuovo))
+    val.desc = (nuovo ? descMod() : '') + testoStruttura(Object.assign({ tipo }, st));
   const inList = luogoInElenco(val.luogo);
   const nPers = st
     ? st.unita
@@ -651,6 +671,7 @@ function apriEvento(id, def, agg) {
   const dr = `<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo ? (st ? 'Inserisci nel calendario' : 'Nuovo evento') : 'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
     ${st ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>${tipo === 'sabato' ? 'Gruppo unico' : 'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>` : ''}
     ${e && e.tuttoGiorno ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>` : ''}
+    ${modL.length ? `<div class="fld"><label for="ev-mod-sel">Modello</label><div class="row" style="gap:var(--sp2);flex-wrap:nowrap"><select id="ev-mod-sel" style="flex:1;min-width:0">${st ? '' : `<option value=""${mod ? '' : ' selected'}>Nessun modello</option>`}${modL.map(m => `<option value="${esc(m.id)}"${m.id === mod ? ' selected' : ''}>${esc((m.s ? m.s + ' ' : '') + m.titolo)}</option>`).join('')}</select><button class="btn sm" id="ev-salvamod" type="button" style="flex:none" title="Crea un nuovo modello di evento con titolo, colori, orario, luogo e descrizione di questo evento">Salva come modello</button></div></div>` : ''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="fld"><label for="ev-stile">Colore e simbolo</label><div><button type="button" class="btn sm stb" id="ev-stile" aria-haspopup="dialog" title="Colore dell'evento in Google Calendar e simbolo all'inizio del titolo"></button></div></div>
     <div class="fld"><label>${tipo === 'altro' ? 'Data o intervallo di date' : 'Data'}</label>${dpHtml('ev-data', val.data, val.data2, { single: tipo !== 'altro', idEnd: 'ev-data2', label: "Data dell'evento" })}</div>
@@ -682,15 +703,52 @@ function apriEvento(id, def, agg) {
   {
     const bs = $('#ev-stile'),
       aggS = () => {
-        bs.innerHTML = stileBott(evStileCalc({ tipo, cs, ss }), !cs && !ss);
+        bs.innerHTML = stileBott(
+          evStileCalc(Object.assign({ tipo, cs, ss, mod }, st || {})),
+          !cs && !ss
+        );
       };
     aggS();
-    bs.addEventListener('click', () =>
-      apriStilePick(bs, { c: cs, s: ss }, { evento: true, pred: tipoStile(tipo) }, (c, x) => {
-        cs = c;
-        ss = x;
+    const ms = $('#ev-mod-sel');
+    if (ms)
+      ms.addEventListener('change', () => {
+        const ant = modello(mod),
+          m = modello(ms.value),
+          ti = $('#ev-tit');
+        mod = ms.value;
+        if (m && (!ti.value.trim() || (ant && ti.value.trim() === ant.titolo))) ti.value = m.titolo;
+        cs = '';
+        ss = '';
+        if (m && !st) {
+          tipo = m.tipo;
+          if (m.ora) $('#ev-ini').value = m.ora;
+          if (m.fin) $('#ev-fin').value = m.fin;
+          const dsc = $('#ev-desc');
+          if (m.desc && (!dsc.value.trim() || (ant && dsc.value === ant.desc))) dsc.value = m.desc;
+          if (m.luogo && luogoInElenco(m.luogo)) {
+            $('#ev-luogo').value = m.luogo;
+            luogoSceltaAgg('ev');
+          }
+        }
         aggS();
-      })
+      });
+    bs.addEventListener('click', () =>
+      apriStilePick(
+        bs,
+        { c: cs, s: ss },
+        {
+          evento: true,
+          pred: (() => {
+            const m = modelloEv(Object.assign({ tipo, mod }, st || {}));
+            return m ? { c: m.g, s: m.s } : tipoStile(tipo);
+          })()
+        },
+        (c, x) => {
+          cs = c;
+          ss = x;
+          aggS();
+        }
+      )
     );
   }
   let cf = S.impost.descFmt || 'esteso';
@@ -720,9 +778,9 @@ function apriEvento(id, def, agg) {
     });
   }
   $('#ev-copia').addEventListener('click', () => copiaTesto($('#ev-desc').value));
-  const mod = $('#ev-mod');
-  if (mod)
-    mod.addEventListener('click', () => {
+  const bMod = $('#ev-mod');
+  if (bMod)
+    bMod.addEventListener('click', () => {
       caricaEvento(e);
     });
   const sp = $('#ev-sposta');
@@ -736,7 +794,7 @@ function apriEvento(id, def, agg) {
   $('#ev-ok').addEventListener('click', async () => {
     const luogo = luogoLeggi('ev');
     const data = $('#ev-data').value,
-      data2 = ($('#ev-data2') && $('#ev-data2').value) || data;
+      data2 = (tipo === 'altro' && $('#ev-data2') && $('#ev-data2').value) || data;
     if (!data) {
       toast('Indicare la data.');
       return;
@@ -755,7 +813,8 @@ function apriEvento(id, def, agg) {
       luogo,
       descrizione: $('#ev-desc').value,
       cs,
-      ss
+      ss,
+      mod
     };
     if (st) {
       if (st.unita) {
@@ -804,6 +863,25 @@ function apriEvento(id, def, agg) {
   });
   const rip = $('#ev-rip');
   if (rip) rip.addEventListener('click', () => ripetiDlg(e.id));
+  const bsm = $('#ev-salvamod');
+  if (bsm)
+    bsm.addEventListener('click', () => {
+      const lg = luogoLeggi('ev');
+      modelloDaEvento(
+        Object.assign({ tipo, cs, ss, mod, conGruppi: !!st }, st || {}, {
+          titolo: $('#ev-tit').value.trim(),
+          ora: $('#ev-ini').value,
+          fin: $('#ev-fin').value,
+          luogo:
+            luogoInElenco(lg) && !luogoCasaTesto(lg)
+              ? lg
+              : luogoCasaDi(lg)
+                ? luogoCasaDi(lg).nome
+                : '',
+          desc: $('#ev-desc').value
+        })
+      );
+    });
   const del = $('#ev-del');
   if (del)
     del.addEventListener('click', async () => {
@@ -917,6 +995,7 @@ function spostaInit(e, tipo, st, cur) {
       descrizione: testoStruttura({ tipo, gruppi: [g] }, c.cf),
       cs: c.cs,
       ss: c.ss,
+      mod: e.mod || '',
       gruppi: [g],
       membri: g.unita.flat()
     };

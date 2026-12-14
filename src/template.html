@@ -189,7 +189,7 @@
   <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi degli incontri">
     <h2>Luoghi degli incontri</h2>
     <div id="m-luoghi"></div>
-    <div class="row" style="justify-content:space-between;margin-top:.9rem"><div class="row" style="gap:var(--sp2)"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn sm" id="m-luogo-casa" type="button" title="Luogo senza indirizzo per gli incontri nelle case: la casa si scrive in ogni evento"><svg class="i s"><use href="#i-plus"/></svg>Case dei fratelli</button></div><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:.9rem"><div class="row" style="gap:var(--sp2)"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn sm" id="m-luogo-casa" type="button" hidden><svg class="i s"><use href="#i-plus"/></svg>Nelle case</button></div><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
   </div></div>
 </section>
 
@@ -299,7 +299,7 @@
     <button class="btn" id="c-filtro" type="button" aria-haspopup="true" title="Scegli cosa mostrare nel calendario: tipi di evento, compleanni, festività">Mostra</button>
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
-    <button class="btn" id="c-altro" type="button" aria-haspopup="true" title="Altri comandi: giorni senza incontro, storico delle pubblicazioni">Altro</button>
+    <button class="btn" id="c-altro" type="button" aria-haspopup="true" title="Altri comandi: modelli di evento, giorni senza incontro, storico delle pubblicazioni">Altro</button>
   </div>
   <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm" id="c-mod" type="button" title="Cambia titolo, orario, luogo, colore e simbolo degli eventi selezionati">Modifica…</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>

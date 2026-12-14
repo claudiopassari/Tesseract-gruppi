@@ -35,23 +35,29 @@ function datiBase() {
     }),
     serie: clonaJ(serieFile()),
     bozze: clonaJ(bozzeFile()),
-    pause: clonaJ(pauseFile())
+    pause: clonaJ(pauseFile()),
+    modelli: clonaJ(modelliFile())
   };
 }
 const baseStr = () => JSON.stringify(datiBase());
+function luoghiDaFile(lu) {
+  const a = lu.map((l, i) => ({
+    id: +l.id || i + 1,
+    nome: String(l.nome || ''),
+    ind: String(l.ind || ''),
+    lat: typeof l.lat === 'number' ? l.lat : null,
+    lng: typeof l.lng === 'number' ? l.lng : null,
+    casa: l.casa === true
+  }));
+  luoghiCasaNorm(a);
+  return a;
+}
 function daFile(j) {
   const im = j.impost || {};
   return {
     comunita: String(j.comunita || ''),
     persone: (j.persone || []).map(p => normP(clonaJ(p))),
-    luoghi: (j.luoghi || im.luoghi || []).map((l, i) => ({
-      id: +l.id || i + 1,
-      nome: String(l.nome || ''),
-      ind: String(l.ind || ''),
-      lat: typeof l.lat === 'number' ? l.lat : null,
-      lng: typeof l.lng === 'number' ? l.lng : null,
-      casa: l.casa === true
-    })),
+    luoghi: luoghiDaFile(j.luoghi || im.luoghi || []),
     unite: normUnite(j.unite),
     respinti: normRespinti(j.respinti),
     storico: normStorico(j.storico),
@@ -72,7 +78,8 @@ function daFile(j) {
       : [],
     serie: normSerie(j.serie),
     bozze: normBozze(j.bozze),
-    pause: normPause(j.pause)
+    pause: normPause(j.pause),
+    modelli: normModelli(j.modelli, normCalStile(im.calStile))
   };
 }
 const isOgg = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -271,6 +278,7 @@ function applicaUnione(u) {
   if (!eqJ(u.serie || null, serieFile())) serieApplica(u.serie || null);
   S.bozze = normBozze(u.bozze);
   S.pause = normPause(u.pause);
+  S.modelli = normModelli(u.modelli);
   try {
     bozzeAggUI();
   } catch (e) {}
@@ -318,6 +326,7 @@ async function integraRemoto(m) {
   rimappaBozze(loc.bozze, mp);
   u.bozze = unisciLista(base.bozze || [], loc.bozze, rem.bozze);
   u.pause = unisciLista(base.pause || [], loc.pause, rem.pause);
+  u.modelli = unisciLista(base.modelli || [], loc.modelli, rem.modelli);
   rimappaStorico(loc.storico, mp);
   u.storico = unisciLista(base.storico || [], loc.storico, rem.storico);
   u.unite = unisciChiavi(base.unite, loc.unite, rem.unite, x => x.da);
@@ -340,7 +349,8 @@ async function integraRemoto(m) {
       s: u.storico,
       z: u.serie,
       b: u.bozze,
-      q: u.pause
+      q: u.pause,
+      j: u.modelli
     },
     {
       c: loc.comunita,
@@ -352,7 +362,8 @@ async function integraRemoto(m) {
       s: loc.storico,
       z: loc.serie,
       b: loc.bozze,
-      q: loc.pause
+      q: loc.pause,
+      j: loc.modelli
     }
   );
   if (cambiato) {
@@ -369,7 +380,8 @@ async function integraRemoto(m) {
     impost: rem.impost,
     serie: rem.serie,
     bozze: rem.bozze,
-    pause: rem.pause
+    pause: rem.pause,
+    modelli: rem.modelli
   });
   G.fileMod = m;
   if (cambiato) resetDH();

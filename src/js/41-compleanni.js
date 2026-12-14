@@ -136,7 +136,7 @@ function compGiornoVis(k) {
   return l
     .filter(v => !pub.has(v.ck + '|' + y))
     .map(v => {
-      const st = tipoStile(v.tipo);
+      const st = evStileCalc({ tipo: v.tipo });
       return Object.assign({}, v, { colorId: st.c, sim: st.s });
     });
 }
@@ -217,7 +217,7 @@ function compDesiderati(y0) {
     .forEach(x => {
       [y0, y0 + 1].forEach(y => {
         const v = compVoce(x, y, opz),
-          st = tipoStile(v.tipo),
+          st = evStileCalc({ tipo: v.tipo }),
           d = new Date(v.k + 'T12:00:00');
         d.setDate(d.getDate() + 1);
         const id = compIdEv(y, x.ck),

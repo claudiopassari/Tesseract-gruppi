@@ -108,6 +108,7 @@ async function ripetiCrea(e, ks) {
       descrizione: e.descrizione || '',
       cs,
       ss,
+      mod: e.mod || '',
       membri: []
     },
     e: null

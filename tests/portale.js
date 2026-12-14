@@ -34,9 +34,9 @@ esegui(c, async browser => {
   // un compleanno, uno passato e uno oltre i 6 mesi.
   await T(() => { const t = window.__tesseract, S = t.S; t.caricaDemo(true);
     const piu = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return t.ymd(d); };
-    const sab = S.eventi.find(e => e.tipo === 'sabato'), mar = S.eventi.find(e => e.tipo === 'martedi'), l = S.luoghi[1];
+    const sab = S.eventi.find(e => e.tipo === 'sabato'), mar = S.eventi.find(e => e.tipo === 'martedi'), LU = S.luoghi.filter(x => !x.casa), l = LU[1];
     const nuovo = (id, n, o) => S.eventi.push(Object.assign({ id, inizio: piu(n) + 'T21:00', fine: piu(n) + 'T23:00', luogo: '', descrizione: 'testo con telefono 3330000000', membri: [], app: true }, o));
-    nuovo('pf-sab', 5, { tipo: 'sabato', titolo: 'Preparazione', unita: sab.unita, membri: sab.membri, luogo: S.luoghi[0].nome + ', ' + S.luoghi[0].ind });
+    nuovo('pf-sab', 5, { tipo: 'sabato', titolo: 'Preparazione', unita: sab.unita, membri: sab.membri, luogo: LU[0].nome + ', ' + LU[0].ind });
     nuovo('pf-mar', 2, { tipo: 'martedi', titolo: 'Gruppi nelle case', gruppi: mar.gruppi, membri: mar.membri });
     nuovo('pf-alt', 20, { tipo: 'altro', titolo: 'Convivenza', luogo: l.nome });
     nuovo('pf-casa', 21, { tipo: 'altro', titolo: 'Cena', luogo: 'Via Privata 9, casa di un fratello' });
@@ -48,7 +48,7 @@ esegui(c, async browser => {
   const d = await T(() => window.__tesseract.portaleDati());
   const tit = d.eventi.map(e => e.ti);
   ok(d.formato === 2 && d.dal && d.fino > d.dal, 'contenuto: formato 2, intervallo da oggi a 6 mesi');
-  ok(d.eventi.every(e => /^#[0-9a-f]{6}$/i.test(e.c) && e.s), 'contenuto: colore e simbolo di ogni evento');
+  ok(d.eventi.every(e => /^#[0-9a-f]{6}$/i.test(e.c) && e.s), 'contenuto: colore e simbolo di ogni evento ' + JSON.stringify(d.eventi.map(e => [e.c, e.s])));
   ok(Array.isArray(d.vuoti) && d.vuoti.length > 0 && d.vuoti.every(v => ['sab', 'mar'].includes(v.t)) && !('comp' in d), 'contenuto: giorni senza preparazione (predefinito), compleanni no');
   const ds = await T(() => { const t = window.__tesseract; return t.S.eventi.filter(e => ['sabato', 'martedi'].includes(e.tipo)).map(e => e.inizio.slice(0, 10)); });
   ok(!d.vuoti.some(v => ds.includes(v.d)), 'contenuto: nessun giorno senza preparazione dove c\'è un incontro');
@@ -56,7 +56,7 @@ esegui(c, async browser => {
   ok(!('vuoti' in dc) && dc.comp.length > 0 && dc.comp.some(c => c.f) && dc.comp.every(c => /^Compleanno /.test(c.n) && !/\d/.test(c.n) && c.d >= dc.dal && c.d <= dc.fino), 'contenuto: compleanni scelti, solo titolo breve e giorno, senza anno né età');
   ok(tit.join('|') === 'Gruppi nelle case|Preparazione|Convivenza|Cena', 'contenuto: solo incontri futuri entro 6 mesi, niente compleanni, in ordine ' + tit.join('|'));
   ok(d.eventi.map(e => e.t).join(',') === 'mar,sab,altro,altro', 'contenuto: tipi');
-  const luoghi = await T(() => window.__tesseract.S.luoghi.map(l => l.nome));
+  const luoghi = await T(() => window.__tesseract.S.luoghi.filter(l => !l.casa).map(l => l.nome));
   ok(d.eventi[1].l === luoghi[0] && d.eventi[2].l === luoghi[1] && !('l' in d.eventi[3]), 'contenuto: luogo solo se è tra i luoghi della comunità, senza indirizzo');
   const pri = await T(() => { const S = window.__tesseract.S; return S.persone.flatMap(p => [p.tel, p.email, p.indirizzo, p.nasc, p.figli]).concat(S.luoghi.map(l => l.ind)).filter(x => x && String(x).length > 4); });
   const testo = JSON.stringify(d);

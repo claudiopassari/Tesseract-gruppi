@@ -73,6 +73,7 @@ function daG(ev) {
     ss: pr.ss || ''
   };
   if (pr.ck) e.ck = pr.ck;
+  if (pr.tess && pr.mod) e.mod = String(pr.mod); /* v0.84: modello dell'evento */
   if (pr.tess && e.tipo !== 'altro') {
     let s = '';
     const n = +pr.n || 0;
@@ -95,7 +96,14 @@ function daG(ev) {
 }
 function perG(o, agg) {
   const sty = evStileCalc(o),
-    pr = { tess: '1', tipo: o.tipo, cs: o.cs || '', ss: o.ss || '', sim: sty.s || '' },
+    pr = {
+      tess: '1',
+      tipo: o.tipo,
+      cs: o.cs || '',
+      ss: o.ss || '',
+      sim: sty.s || '',
+      mod: o.mod || ''
+    },
     st = o.unita
       ? { u: o.unita }
       : o.gruppi
@@ -192,6 +200,7 @@ async function salvaEvento(o, e) {
   if (e) {
     if (o.cs === undefined) o.cs = e.cs || '';
     if (o.ss === undefined) o.ss = e.ss || '';
+    if (o.mod === undefined) o.mod = e.mod || '';
   }
   if (G.stato === 'google') {
     r = e ? await calAggiorna(e.id, o) : await calCrea(o);

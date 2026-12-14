@@ -999,6 +999,7 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 /* v0.67.6: colore dell'evento (colorId di Google) e compleanni calcolati */
 .evc.ecol{background:var(--ec)}
 .evc.ecol.ecl{color:#2b2400}
+.evc.ecol.ecl{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .cal.selm .evc.ecol.ecl::before{border-color:#2b2400}
 .agenda .it.ecol{border-left-color:var(--ec)}
 .evc.cvirt{cursor:default;opacity:.92}
@@ -1294,6 +1295,17 @@ body:has(#host .scrim) .toasts{top:.7rem;bottom:auto}
 .fascia{margin:0 .7rem var(--sp2)}
 .fascia .fb-c .btn{min-height:var(--bh-t,44px)}
 }
+/* v0.84: modelli di evento */
+.mod-sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:var(--sp2)}
+.mod-b{display:flex;align-items:center;gap:var(--sp2);min-height:var(--bh-l);padding:var(--sp1) var(--sp3);border:1px solid var(--bd);border-radius:8px;background:var(--bg2,transparent);color:inherit;font:inherit;font-size:var(--fb);text-align:left;cursor:pointer}
+.mod-b:hover,.mod-b:focus-visible{border-color:var(--ac)}
+.mod-sw{flex:none;width:.85rem;height:.85rem;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.mod-s{flex:none;width:1.3rem;text-align:center}
+.mod-l{display:flex;flex-direction:column;gap:var(--sp1);max-height:55vh;overflow:auto}
+.mod-r{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp1) 0;border-bottom:1px solid var(--bd)}
+.mod-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.mod-t small{font-size:.75rem}
+.mod-az{display:flex;gap:var(--sp1);flex:none}
 .rg-t{position:absolute;left:0;right:0;top:.7rem;height:.35rem;background:var(--bd);border-radius:9px}
 .rg-f{position:absolute;top:.7rem;height:.35rem;background:var(--acc);border-radius:9px}
 .rg-h{position:absolute;top:.38rem;width:1.05rem;height:1.05rem;margin-left:-.52rem;border-radius:50%;background:var(--acc);border:2px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0;cursor:ew-resize;touch-action:none}
@@ -2187,7 +2199,7 @@ button.ds-li{cursor:pointer}
   <div class="scrim mod" id="m-luomod" hidden><div class="modal" role="dialog" aria-label="Luoghi degli incontri">
     <h2>Luoghi degli incontri</h2>
     <div id="m-luoghi"></div>
-    <div class="row" style="justify-content:space-between;margin-top:.9rem"><div class="row" style="gap:var(--sp2)"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn sm" id="m-luogo-casa" type="button" title="Luogo senza indirizzo per gli incontri nelle case: la casa si scrive in ogni evento"><svg class="i s"><use href="#i-plus"/></svg>Case dei fratelli</button></div><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:.9rem"><div class="row" style="gap:var(--sp2)"><button class="btn sm" id="m-luogo-add" type="button"><svg class="i s"><use href="#i-plus"/></svg>Aggiungi luogo</button><button class="btn sm" id="m-luogo-casa" type="button" hidden><svg class="i s"><use href="#i-plus"/></svg>Nelle case</button></div><button class="btn pri" id="m-luomod-ok" type="button">Chiudi</button></div>
   </div></div>
 </section>
 
@@ -2297,7 +2309,7 @@ button.ds-li{cursor:pointer}
     <button class="btn" id="c-filtro" type="button" aria-haspopup="true" title="Scegli cosa mostrare nel calendario: tipi di evento, compleanni, festività">Mostra</button>
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
-    <button class="btn" id="c-altro" type="button" aria-haspopup="true" title="Altri comandi: giorni senza incontro, storico delle pubblicazioni">Altro</button>
+    <button class="btn" id="c-altro" type="button" aria-haspopup="true" title="Altri comandi: modelli di evento, giorni senza incontro, storico delle pubblicazioni">Altro</button>
   </div>
   <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm" id="c-mod" type="button" title="Cambia titolo, orario, luogo, colore e simbolo degli eventi selezionati">Modifica…</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>
@@ -3815,6 +3827,7 @@ const S = {
   serie: null,
   bozze: [],
   pause: [],
+  modelli: [],
   sing: null,
   hist: { sab: { u: [], r: [] }, mar: { u: [], r: [] } },
   lock: new Set(),
@@ -4256,9 +4269,10 @@ const contenuto = () =>
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile(),
     y: bozzeFile(),
-    q: pauseFile()
+    q: pauseFile(),
+    j: modelliFile()
   });
-const SW_VER = '0.83.1',
+const SW_VER = '0.84',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4285,7 +4299,8 @@ const datiFile = () => (
     registro: S.registro.slice(-500),
     serie: serieFile(),
     bozze: bozzeFile(),
-    pause: pauseFile()
+    pause: pauseFile(),
+    modelli: modelliFile()
   }
 );
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
@@ -4331,6 +4346,7 @@ function caricaDati(j) {
     lng: typeof l.lng === 'number' ? l.lng : null,
     casa: l.casa === true /* v0.79.1: luogo «Case dei fratelli», senza indirizzo */
   }));
+  const casaMig = luoghiCasaNorm(S.luoghi); /* v0.84: «Nelle case» sempre presente */
   S.unite = normUnite(j.unite);
   S.respinti = normRespinti(j.respinti);
   S.storico = normStorico(j.storico); /* v0.66, schema 4: i file precedenti non hanno lo storico */
@@ -4371,6 +4387,12 @@ function caricaDati(j) {
   ); /* v0.67.3: serie in corso; i file precedenti non l'hanno */
   S.bozze = normBozze(j.bozze); /* v0.78: bozze dei sorteggi; i file precedenti non le hanno */
   S.pause = normPause(j.pause); /* v0.82: giorni senza incontro; i file precedenti non li hanno */
+  S.modelli = normModelli(
+    j.modelli,
+    S.impost.calStile
+  ); /* v0.84: modelli di evento; i file precedenti hanno solo i predefiniti */
+  if (casaMig && lu.length)
+    registra('sistema', 'Luogo «Nelle case» aggiunto o rinominato (v0.84).');
   if (+j.rev) G.rev = +j.rev;
   LS.s('impost', S.impost);
   aggInc();
@@ -4413,6 +4435,8 @@ function init(demo) {
     S.registro = [];
     S.bozze = [];
     S.pause = [];
+    luoghiCasaNorm(S.luoghi);
+    S.modelli = normModelli([]);
     riindicizza();
     S.eventi = d.eventi;
     S.eventi.forEach(e => {
@@ -4429,6 +4453,8 @@ function init(demo) {
     S.registro = [];
     S.bozze = [];
     S.pause = [];
+    luoghiCasaNorm(S.luoghi);
+    S.modelli = normModelli([]);
     riindicizza();
     S.eventi = [];
   }
@@ -10377,7 +10403,7 @@ function rendiLuoghi() {
     S.luoghi
       .map(l =>
         l.casa
-          ? `<div class="lu" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><small class="mut">Incontri nelle case: senza indirizzo e senza posizione sulla mappa; la casa si scrive nell'evento.</small></div>`
+          ? `<div class="lu" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"></div><small class="mut">Incontri nelle case: senza indirizzo e senza posizione sulla mappa; la casa si scrive nell'evento. Il luogo c'è sempre e non si elimina.</small></div>`
           : `<div class="lu${S.mapSel === 'L' + l.id ? ' sel' : ''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat == null ? ' disabled' : ''}>${ic('map', 's')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat == null ? (l.ind ? 'senza posizione: usare «Georeferenzia indirizzi»' : 'indirizzo mancante') : 'posizionato sulla mappa'}</small></div>`
       )
       .join('') ||
@@ -10409,7 +10435,7 @@ $('#m-luoghi').addEventListener('click', e => {
   const l = S.luoghi.find(x => x.id === +r.dataset.id);
   if (!l) return;
   if (e.target.closest('[data-vai]')) selFam('L' + l.id, true);
-  else if (e.target.closest('[data-del]')) {
+  else if (e.target.closest('[data-del]') && !l.casa) {
     S.luoghi = S.luoghi.filter(x => x !== l);
     if (S.mapSel === 'L' + l.id) S.mapSel = null;
     modificato("Luogo d'incontro eliminato: " + (l.nome || 'senza nome'));
@@ -13452,23 +13478,29 @@ function datiBase() {
     }),
     serie: clonaJ(serieFile()),
     bozze: clonaJ(bozzeFile()),
-    pause: clonaJ(pauseFile())
+    pause: clonaJ(pauseFile()),
+    modelli: clonaJ(modelliFile())
   };
 }
 const baseStr = () => JSON.stringify(datiBase());
+function luoghiDaFile(lu) {
+  const a = lu.map((l, i) => ({
+    id: +l.id || i + 1,
+    nome: String(l.nome || ''),
+    ind: String(l.ind || ''),
+    lat: typeof l.lat === 'number' ? l.lat : null,
+    lng: typeof l.lng === 'number' ? l.lng : null,
+    casa: l.casa === true
+  }));
+  luoghiCasaNorm(a);
+  return a;
+}
 function daFile(j) {
   const im = j.impost || {};
   return {
     comunita: String(j.comunita || ''),
     persone: (j.persone || []).map(p => normP(clonaJ(p))),
-    luoghi: (j.luoghi || im.luoghi || []).map((l, i) => ({
-      id: +l.id || i + 1,
-      nome: String(l.nome || ''),
-      ind: String(l.ind || ''),
-      lat: typeof l.lat === 'number' ? l.lat : null,
-      lng: typeof l.lng === 'number' ? l.lng : null,
-      casa: l.casa === true
-    })),
+    luoghi: luoghiDaFile(j.luoghi || im.luoghi || []),
     unite: normUnite(j.unite),
     respinti: normRespinti(j.respinti),
     storico: normStorico(j.storico),
@@ -13489,7 +13521,8 @@ function daFile(j) {
       : [],
     serie: normSerie(j.serie),
     bozze: normBozze(j.bozze),
-    pause: normPause(j.pause)
+    pause: normPause(j.pause),
+    modelli: normModelli(j.modelli, normCalStile(im.calStile))
   };
 }
 const isOgg = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -13688,6 +13721,7 @@ function applicaUnione(u) {
   if (!eqJ(u.serie || null, serieFile())) serieApplica(u.serie || null);
   S.bozze = normBozze(u.bozze);
   S.pause = normPause(u.pause);
+  S.modelli = normModelli(u.modelli);
   try {
     bozzeAggUI();
   } catch (e) {}
@@ -13735,6 +13769,7 @@ async function integraRemoto(m) {
   rimappaBozze(loc.bozze, mp);
   u.bozze = unisciLista(base.bozze || [], loc.bozze, rem.bozze);
   u.pause = unisciLista(base.pause || [], loc.pause, rem.pause);
+  u.modelli = unisciLista(base.modelli || [], loc.modelli, rem.modelli);
   rimappaStorico(loc.storico, mp);
   u.storico = unisciLista(base.storico || [], loc.storico, rem.storico);
   u.unite = unisciChiavi(base.unite, loc.unite, rem.unite, x => x.da);
@@ -13757,7 +13792,8 @@ async function integraRemoto(m) {
       s: u.storico,
       z: u.serie,
       b: u.bozze,
-      q: u.pause
+      q: u.pause,
+      j: u.modelli
     },
     {
       c: loc.comunita,
@@ -13769,7 +13805,8 @@ async function integraRemoto(m) {
       s: loc.storico,
       z: loc.serie,
       b: loc.bozze,
-      q: loc.pause
+      q: loc.pause,
+      j: loc.modelli
     }
   );
   if (cambiato) {
@@ -13786,7 +13823,8 @@ async function integraRemoto(m) {
     impost: rem.impost,
     serie: rem.serie,
     bozze: rem.bozze,
-    pause: rem.pause
+    pause: rem.pause,
+    modelli: rem.modelli
   });
   G.fileMod = m;
   if (cambiato) resetDH();
@@ -14723,6 +14761,7 @@ function daG(ev) {
     ss: pr.ss || ''
   };
   if (pr.ck) e.ck = pr.ck;
+  if (pr.tess && pr.mod) e.mod = String(pr.mod); /* v0.84: modello dell'evento */
   if (pr.tess && e.tipo !== 'altro') {
     let s = '';
     const n = +pr.n || 0;
@@ -14745,7 +14784,14 @@ function daG(ev) {
 }
 function perG(o, agg) {
   const sty = evStileCalc(o),
-    pr = { tess: '1', tipo: o.tipo, cs: o.cs || '', ss: o.ss || '', sim: sty.s || '' },
+    pr = {
+      tess: '1',
+      tipo: o.tipo,
+      cs: o.cs || '',
+      ss: o.ss || '',
+      sim: sty.s || '',
+      mod: o.mod || ''
+    },
     st = o.unita
       ? { u: o.unita }
       : o.gruppi
@@ -14842,6 +14888,7 @@ async function salvaEvento(o, e) {
   if (e) {
     if (o.cs === undefined) o.cs = e.cs || '';
     if (o.ss === undefined) o.ss = e.ss || '';
+    if (o.mod === undefined) o.mod = e.mod || '';
   }
   if (G.stato === 'google') {
     r = e ? await calAggiorna(e.id, o) : await calCrea(o);
@@ -15330,7 +15377,7 @@ $('#c-corpo').addEventListener('click', e => {
     return;
   }
   const dd = e.target.closest('[data-d]');
-  if (dd) apriEvento(null, { tipo: 'altro', titolo: '', data: dd.dataset.d });
+  if (dd) nuovoEventoScegli(dd.dataset.d);
 });
 $('#c-prev').addEventListener('click', () => {
   const d = S.cal.mese;
@@ -15381,7 +15428,7 @@ $('#c-vista').addEventListener('click', e => {
 /* v0.82: menu «Altro» della barra (comandi poco usati). */
 $('#c-altro').addEventListener('click', e => {
   const pp = nuovoPop(
-    `<button type="button" data-cal="pause">Giorni senza incontro…</button><button type="button" data-cal="storico">Storico delle pubblicazioni…</button>`,
+    `<button type="button" data-cal="modelli">Modelli di evento…</button><button type="button" data-cal="pause">Giorni senza incontro…</button><button type="button" data-cal="storico">Storico delle pubblicazioni…</button>`,
     e.currentTarget,
     'alt'
   );
@@ -15389,7 +15436,8 @@ $('#c-altro').addEventListener('click', e => {
     const b = ev.target.closest('[data-cal]');
     if (!b) return;
     chiudiPop();
-    if (b.dataset.cal === 'pause') pauseElenco();
+    if (b.dataset.cal === 'modelli') modelliElenco();
+    else if (b.dataset.cal === 'pause') pauseElenco();
     else apriStorico(null);
   });
 });
@@ -15446,18 +15494,18 @@ function calStatoMenu(b) {
       mostra('sorteggio');
       if (S.bzVista) bozzeVista(false);
       impostaModo(m);
-    } else if (a === 'ev')
-      apriEvento(null, {
-        tipo: dsTipo(m),
-        titolo: incNome(m),
-        data: k,
-        ora: S.impost.orari[m]
-      });
+    } else if (a === 'ev') {
+      const mm = modello(m === 'sab' ? 'm-eu-osp' : 'm-par-com');
+      apriEvento(
+        null,
+        mm && mm.tipo === dsTipo(m)
+          ? modelloDef(mm, k)
+          : { tipo: dsTipo(m), titolo: incNome(m), data: k, ora: S.impost.orari[m] }
+      );
+    }
   });
 }
-$('#c-nuovo').addEventListener('click', () =>
-  apriEvento(null, { tipo: 'altro', titolo: '', data: ymd(new Date()) })
-);
+$('#c-nuovo').addEventListener('click', () => nuovoEventoScegli(ymd(new Date())));
 const luoghiOpz = sel => luoghiOpzioni(sel);
 const pulisciU = us => (us || []).map(u => u.filter(i => P(i))).filter(u => u.length);
 function strutturaDaBoard(m) {
@@ -15483,11 +15531,15 @@ function pubblicaDaBoard(m) {
   const dow = incDow(m);
   d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7 || 7));
   const bz = b.bozza ? bozzaTrova(b.bozza) : null; /* v0.78: data prevista della bozza */
+  const mp = modelloPred(m); /* v0.84: modello predefinito della pubblicazione */
   apriEvento(null, {
     tipo,
-    titolo: incNome(m),
+    titolo: mp ? mp.titolo : incNome(m),
     data: bz && bz.data ? bz.data : ymd(d),
-    ora: S.impost.orari[m],
+    ora: (mp && mp.ora) || S.impost.orari[m],
+    fin: mp ? mp.fin : '',
+    luogo: mp && mp.luogo && luogoInElenco(mp.luogo) ? mp.luogo : '',
+    mod: mp ? mp.id : '',
     struttura: st,
     mode: m
   });
@@ -15505,7 +15557,15 @@ function apriEvento(id, def, agg) {
     (def && def.struttura) ||
     (e && (e.unita ? { unita: e.unita } : e.gruppi ? { gruppi: e.gruppi } : null)) ||
     null;
-  const tipo = e ? e.tipo : def.tipo;
+  let tipo = e ? e.tipo : def.tipo;
+  /* v0.84: modello dell'evento (con i gruppi: quelli dei sorteggi del tipo; senza: quelli di «Nuovo evento») */
+  let mod = e ? e.mod || '' : (def && def.mod) || '';
+  if (!mod) {
+    const m0 = modelloEv(Object.assign({ tipo }, st || {}));
+    if (m0) mod = m0.id;
+  }
+  const modL = modelliPer(!!st, tipo);
+  if (mod && !modL.some(m => m.id === mod) && modello(mod)) modL.push(modello(mod));
   const val = {
     titolo: e ? e.titolo : def.titolo,
     data: e ? giorniEv(e)[0] : def.data,
@@ -15513,14 +15573,21 @@ function apriEvento(id, def, agg) {
     ini: e ? e.inizio.slice(11, 16) : def.ora || '21:00',
     fin: e
       ? e.fine.slice(11, 16)
-      : (() => {
-          const [h, mi] = (def.ora || '21:00').split(':').map(Number);
-          return `${z2((h + 2) % 24)}:${z2(mi)}`;
-        })(),
-    luogo: e ? e.luogo : S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '',
-    desc: e ? e.descrizione : ''
+      : def.fin
+        ? def.fin
+        : (() => {
+            const [h, mi] = (def.ora || '21:00').split(':').map(Number);
+            return `${z2((h + 2) % 24)}:${z2(mi)}`;
+          })(),
+    luogo: e ? e.luogo : def.luogo ? def.luogo : S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '',
+    desc: e ? e.descrizione : def.desc || ''
   };
-  if (st && (agg || nuovo)) val.desc = testoStruttura(Object.assign({ tipo }, st));
+  const descMod = () => {
+    const m = modello(mod);
+    return m && m.desc ? m.desc + '\n\n' : '';
+  };
+  if (st && (agg || nuovo))
+    val.desc = (nuovo ? descMod() : '') + testoStruttura(Object.assign({ tipo }, st));
   const inList = luogoInElenco(val.luogo);
   const nPers = st
     ? st.unita
@@ -15530,6 +15597,7 @@ function apriEvento(id, def, agg) {
   const dr = `<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo ? (st ? 'Inserisci nel calendario' : 'Nuovo evento') : 'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
     ${st ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>${tipo === 'sabato' ? 'Gruppo unico' : 'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>` : ''}
     ${e && e.tuttoGiorno ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>` : ''}
+    ${modL.length ? `<div class="fld"><label for="ev-mod-sel">Modello</label><div class="row" style="gap:var(--sp2);flex-wrap:nowrap"><select id="ev-mod-sel" style="flex:1;min-width:0">${st ? '' : `<option value=""${mod ? '' : ' selected'}>Nessun modello</option>`}${modL.map(m => `<option value="${esc(m.id)}"${m.id === mod ? ' selected' : ''}>${esc((m.s ? m.s + ' ' : '') + m.titolo)}</option>`).join('')}</select><button class="btn sm" id="ev-salvamod" type="button" style="flex:none" title="Crea un nuovo modello di evento con titolo, colori, orario, luogo e descrizione di questo evento">Salva come modello</button></div></div>` : ''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="fld"><label for="ev-stile">Colore e simbolo</label><div><button type="button" class="btn sm stb" id="ev-stile" aria-haspopup="dialog" title="Colore dell'evento in Google Calendar e simbolo all'inizio del titolo"></button></div></div>
     <div class="fld"><label>${tipo === 'altro' ? 'Data o intervallo di date' : 'Data'}</label>${dpHtml('ev-data', val.data, val.data2, { single: tipo !== 'altro', idEnd: 'ev-data2', label: "Data dell'evento" })}</div>
@@ -15561,15 +15629,52 @@ function apriEvento(id, def, agg) {
   {
     const bs = $('#ev-stile'),
       aggS = () => {
-        bs.innerHTML = stileBott(evStileCalc({ tipo, cs, ss }), !cs && !ss);
+        bs.innerHTML = stileBott(
+          evStileCalc(Object.assign({ tipo, cs, ss, mod }, st || {})),
+          !cs && !ss
+        );
       };
     aggS();
-    bs.addEventListener('click', () =>
-      apriStilePick(bs, { c: cs, s: ss }, { evento: true, pred: tipoStile(tipo) }, (c, x) => {
-        cs = c;
-        ss = x;
+    const ms = $('#ev-mod-sel');
+    if (ms)
+      ms.addEventListener('change', () => {
+        const ant = modello(mod),
+          m = modello(ms.value),
+          ti = $('#ev-tit');
+        mod = ms.value;
+        if (m && (!ti.value.trim() || (ant && ti.value.trim() === ant.titolo))) ti.value = m.titolo;
+        cs = '';
+        ss = '';
+        if (m && !st) {
+          tipo = m.tipo;
+          if (m.ora) $('#ev-ini').value = m.ora;
+          if (m.fin) $('#ev-fin').value = m.fin;
+          const dsc = $('#ev-desc');
+          if (m.desc && (!dsc.value.trim() || (ant && dsc.value === ant.desc))) dsc.value = m.desc;
+          if (m.luogo && luogoInElenco(m.luogo)) {
+            $('#ev-luogo').value = m.luogo;
+            luogoSceltaAgg('ev');
+          }
+        }
         aggS();
-      })
+      });
+    bs.addEventListener('click', () =>
+      apriStilePick(
+        bs,
+        { c: cs, s: ss },
+        {
+          evento: true,
+          pred: (() => {
+            const m = modelloEv(Object.assign({ tipo, mod }, st || {}));
+            return m ? { c: m.g, s: m.s } : tipoStile(tipo);
+          })()
+        },
+        (c, x) => {
+          cs = c;
+          ss = x;
+          aggS();
+        }
+      )
     );
   }
   let cf = S.impost.descFmt || 'esteso';
@@ -15599,9 +15704,9 @@ function apriEvento(id, def, agg) {
     });
   }
   $('#ev-copia').addEventListener('click', () => copiaTesto($('#ev-desc').value));
-  const mod = $('#ev-mod');
-  if (mod)
-    mod.addEventListener('click', () => {
+  const bMod = $('#ev-mod');
+  if (bMod)
+    bMod.addEventListener('click', () => {
       caricaEvento(e);
     });
   const sp = $('#ev-sposta');
@@ -15615,7 +15720,7 @@ function apriEvento(id, def, agg) {
   $('#ev-ok').addEventListener('click', async () => {
     const luogo = luogoLeggi('ev');
     const data = $('#ev-data').value,
-      data2 = ($('#ev-data2') && $('#ev-data2').value) || data;
+      data2 = (tipo === 'altro' && $('#ev-data2') && $('#ev-data2').value) || data;
     if (!data) {
       toast('Indicare la data.');
       return;
@@ -15634,7 +15739,8 @@ function apriEvento(id, def, agg) {
       luogo,
       descrizione: $('#ev-desc').value,
       cs,
-      ss
+      ss,
+      mod
     };
     if (st) {
       if (st.unita) {
@@ -15683,6 +15789,25 @@ function apriEvento(id, def, agg) {
   });
   const rip = $('#ev-rip');
   if (rip) rip.addEventListener('click', () => ripetiDlg(e.id));
+  const bsm = $('#ev-salvamod');
+  if (bsm)
+    bsm.addEventListener('click', () => {
+      const lg = luogoLeggi('ev');
+      modelloDaEvento(
+        Object.assign({ tipo, cs, ss, mod, conGruppi: !!st }, st || {}, {
+          titolo: $('#ev-tit').value.trim(),
+          ora: $('#ev-ini').value,
+          fin: $('#ev-fin').value,
+          luogo:
+            luogoInElenco(lg) && !luogoCasaTesto(lg)
+              ? lg
+              : luogoCasaDi(lg)
+                ? luogoCasaDi(lg).nome
+                : '',
+          desc: $('#ev-desc').value
+        })
+      );
+    });
   const del = $('#ev-del');
   if (del)
     del.addEventListener('click', async () => {
@@ -15796,6 +15921,7 @@ function spostaInit(e, tipo, st, cur) {
       descrizione: testoStruttura({ tipo, gruppi: [g] }, c.cf),
       cs: c.cs,
       ss: c.ss,
+      mod: e.mod || '',
       gruppi: [g],
       membri: g.unita.flat()
     };
@@ -24175,7 +24301,11 @@ function pubblicaSerieX() {
   }
   const ha = { sab: se.b.some(p => p.tipo === 'sab'), mar: se.b.some(p => p.tipo === 'mar') },
     T = SER_TIPI(),
-    l0 = S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '';
+    MP = { sab: modelloPred('sab'), mar: modelloPred('mar') } /* v0.84: modelli predefiniti */,
+    lm = ['mar', 'sab']
+      .filter(t => ha[t] && MP[t] && MP[t].luogo && luogoInElenco(MP[t].luogo))
+      .map(t => MP[t].luogo)[0],
+    l0 = lm || (S.luoghi[0] ? luogoTesto(S.luoghi[0]) : '');
   const fin = o => {
     const [h, mi] = String(o || '21:00')
       .split(':')
@@ -24183,8 +24313,18 @@ function pubblicaSerieX() {
     return `${z2((h + 2) % 24)}:${z2(mi)}`;
   };
   const blocco =
-    t => `<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(incNome(t))}"></div>
-    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${S.impost.orari[t] || '21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${fin(S.impost.orari[t])}"></div></div></div>`;
+    t => `<div class="sxp"><h3>${esc(T[t])}</h3><div class="fld"><label for="sp-mod-${t}">Modello</label><select id="sp-mod-${t}">${modelliPer(
+      true,
+      t === 'sab' ? 'sabato' : 'martedi'
+    )
+      .map(
+        m =>
+          `<option value="${esc(m.id)}"${MP[t] && m.id === MP[t].id ? ' selected' : ''}>${esc((m.s ? m.s + ' ' : '') + m.titolo)}</option>`
+      )
+      .join(
+        ''
+      )}</select></div><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(MP[t] ? MP[t].titolo : incNome(t))}"></div>
+    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${(MP[t] && MP[t].ora) || S.impost.orari[t] || '21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${(MP[t] && MP[t].fin) || fin(S.impost.orari[t])}"></div></div></div>`;
   modale(
     `<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
     ${ha.sab ? blocco('sab') : ''}${ha.mar ? blocco('mar') : ''}
@@ -24207,6 +24347,20 @@ function pubblicaSerieX() {
     h => {
       h.querySelector('.modal').classList.add('sxm');
       $('#sp-luogo', h).addEventListener('change', () => luogoSceltaAgg('sp', h));
+      ['sab', 'mar'].forEach(t => {
+        const sm = $('#sp-mod-' + t, h);
+        if (!sm) return;
+        let ant = MP[t];
+        sm.addEventListener('change', () => {
+          const m = modello(sm.value),
+            ti = $('#sp-tit-' + t, h);
+          if (!m) return;
+          if (!ti.value.trim() || (ant && ti.value.trim() === ant.titolo)) ti.value = m.titolo;
+          if (m.ora) $('#sp-ini-' + t, h).value = m.ora;
+          if (m.fin) $('#sp-fin-' + t, h).value = m.fin;
+          ant = m;
+        });
+      });
       $('#sp-ok', h).addEventListener('click', async () => {
         const b = $('#sp-ok', h),
           luogo = luogoLeggi('sp', h);
@@ -24222,13 +24376,18 @@ function pubblicaSerieX() {
                     .slice(0, -1)
                     .map(c => ({ unita: c.unita.map(u => u.slice()), resp: c.resp }))
                 };
+          const sm = $('#sp-mod-' + p.tipo, h),
+            mm = sm ? modello(sm.value) : null;
           const o = {
             tipo: tp,
+            mod: mm ? mm.id : '',
             titolo: $('#sp-tit-' + p.tipo, h).value.trim() || incNome(p.tipo),
             inizio: p.data + 'T' + ($('#sp-ini-' + p.tipo, h).value || '21:00'),
             fine: p.data + 'T' + ($('#sp-fin-' + p.tipo, h).value || '23:00'),
             luogo,
-            descrizione: testoStruttura(Object.assign({ tipo: tp }, st))
+            descrizione:
+              (mm && mm.desc ? mm.desc + '\n\n' : '') +
+              testoStruttura(Object.assign({ tipo: tp }, st))
           };
           if (st.unita) {
             o.unita = st.unita;
@@ -25012,7 +25171,8 @@ function evSimL() {
         ['\u{1F4E3}', 'Megafono'],
         ['\u{1F30D}', 'Globo'],
         ['\u{1F331}', 'Germoglio'],
-        ['\u{1F463}', 'Impronte']
+        ['\u{1F463}', 'Impronte'],
+        ['\u{1F33F}', "Ramoscello d'ulivo"]
       ]
     ],
     [
@@ -25024,7 +25184,8 @@ function evSimL() {
         ['⭐', 'Stella'],
         ['✨', 'Scintille'],
         ['\u{1F372}', 'Pentola'],
-        ['\u{1F3B5}', 'Nota musicale']
+        ['\u{1F3B5}', 'Nota musicale'],
+        ['\u{1F9F8}', 'Orsacchiotto']
       ]
     ],
     [
@@ -25105,7 +25266,8 @@ function tipoStile(t) {
 }
 /* Colore e simbolo in vigore per un evento di Tesseract, tenendo conto della scelta fatta per l'evento. */
 function evStileCalc(o) {
-  const d = tipoStile(o.tipo),
+  const m = modelloEv(o) /* v0.84: modello dell'evento */,
+    d = m ? { c: m.g, s: m.s } : tipoStile(o.tipo),
     cs = o.cs && evColore(o.cs) ? String(o.cs) : '',
     ss = o.ss || '';
   return { c: cs || d.c, s: ss === 'nessuno' ? '' : ss && evSimValido(ss) ? ss : d.s };
@@ -25125,11 +25287,11 @@ function evStileLocale(e) {
 }
 /* Vista: classe, stile e titolo con il simbolo. */
 function evCls(e) {
-  const c = e && e.colorId;
-  return c && evColore(c) ? ' ecol' + (c === '5' ? ' ecl' : '') : '';
+  const h = evHexEv(e);
+  return h ? ' ecol' + (modChiaro(h) ? ' ecl' : '') : '';
 }
 function evSty(e) {
-  const h = e && e.colorId ? evColHex(e.colorId) : '';
+  const h = evHexEv(e);
   return h ? ` style="--ec:${h}"` : '';
 }
 function evTit(e) {
@@ -25246,6 +25408,17 @@ function apriStilePick(anchor, cur, o, cb) {
 }
 
 /* ---- Impostazioni: colori e simboli per tipo ---- */
+function stileTipoModId(t) {
+  return (
+    { sabato: 'm-eu-prep', martedi: 'm-par-case', compleanno: 'm-comp', compfiglio: 'm-compf' }[
+      t
+    ] || ''
+  );
+}
+function stileTipoVal(t) {
+  const m = modello(stileTipoModId(t));
+  return m ? { c: m.g, s: m.s } : tipoStile(t);
+}
 function stileAggImp() {
   const w = $('#i-stili');
   if (!w) return;
@@ -25254,7 +25427,7 @@ function stileAggImp() {
     .map(([t, n]) => {
       const v = cs[t] || {},
         pred = !v.c && !v.s;
-      return `<div class="strow"><span>${esc(n)}</span><button type="button" class="btn sm stb" data-st="${t}" aria-haspopup="dialog" aria-label="${esc(n)}: colore e simbolo">${stileBott(tipoStile(t), pred)}</button></div>`;
+      return `<div class="strow"><span>${esc(n)}</span><button type="button" class="btn sm stb" data-st="${t}" aria-haspopup="dialog" aria-label="${esc(n)}: colore e simbolo">${stileBott(stileTipoVal(t), pred)}</button></div>`;
     })
     .join('');
 }
@@ -25264,6 +25437,16 @@ function stileTipoCambia(t, c, s, rip) {
   const nc = rip || !c || c === d.c ? null : c,
     ns = rip || !s || s === d.s ? null : s;
   S.impost.calStile[t] = { c: nc, s: ns };
+  /* v0.84: per gli incontri con i gruppi e i compleanni il colore del tipo è quello del modello predefinito */
+  const mid = stileTipoModId(t),
+    m = mid ? modello(mid) : null;
+  if (m) {
+    const p0 = modelliPred().find(x => x.id === mid);
+    m.g = rip || !c ? p0.g : String(c);
+    m.s = rip ? p0.s : s === 'nessuno' ? '' : s || m.s;
+    m.hex = rip ? p0.hex : evColHex(m.g);
+    m.t = new Date().toISOString();
+  }
   salvaImp();
   stileAggImp();
   try {
@@ -25280,12 +25463,9 @@ function stileTipoCambia(t, c, s, rip) {
       const b = ev.target.closest('[data-st]');
       if (!b) return;
       const t = b.dataset.st,
-        v = (S.impost.calStile || {})[t] || {};
-      apriStilePick(
-        b,
-        { c: v.c || evStile0()[t].c, s: v.s || evStile0()[t].s },
-        { ripristina: true },
-        (c, s, rip) => stileTipoCambia(t, c, s, rip)
+        v = stileTipoVal(t);
+      apriStilePick(b, { c: v.c, s: v.s }, { ripristina: true }, (c, s, rip) =>
+        stileTipoCambia(t, c, s, rip)
       );
     });
 }
@@ -25560,7 +25740,7 @@ function compGiornoVis(k) {
   return l
     .filter(v => !pub.has(v.ck + '|' + y))
     .map(v => {
-      const st = tipoStile(v.tipo);
+      const st = evStileCalc({ tipo: v.tipo });
       return Object.assign({}, v, { colorId: st.c, sim: st.s });
     });
 }
@@ -25641,7 +25821,7 @@ function compDesiderati(y0) {
     .forEach(x => {
       [y0, y0 + 1].forEach(y => {
         const v = compVoce(x, y, opz),
-          st = tipoStile(v.tipo),
+          st = evStileCalc({ tipo: v.tipo }),
           d = new Date(v.k + 'T12:00:00');
         d.setDate(d.getDate() + 1);
         const id = compIdEv(y, x.ck),
@@ -27226,7 +27406,7 @@ function portaleDati(oggi) {
       ti: String(e.titolo || '')
     };
     const st = evStileCalc(e),
-      c = evColHex(st.c);
+      c = evHexEv(e) || evColHex(st.c); /* v0.84: colore libero del modello */
     if (c) o.c = c;
     if (st.s) o.s = st.s;
     const l = portLuogo(e.luogo);
@@ -27268,7 +27448,8 @@ function portVuoti(oggi, fino) {
       if (S.eventi.some(e => e.tipo === t && e.inizio.slice(0, 10) === k)) return;
       if (['pro', 'sor', 'boz'].includes(dsStato(m, k))) return;
       const o = { d: k, t: m },
-        c = evColHex(tipoStile(t).c),
+        mm = modelloPred(m),
+        c = mm ? mm.hex : evColHex(tipoStile(t).c),
         p = pausaDi(m, k);
       if (c) o.c = c;
       if (p) o.m = p.m || '';
@@ -27287,11 +27468,12 @@ function portComp(oggi, fino, mo) {
     if (fig ? !mo.f : !mo.c) return;
     for (let y = y0; y <= y1; y++) {
       const v = compVoce(x, y, { eta: false }),
-        st = tipoStile(v.tipo);
+        st = evStileCalc({ tipo: v.tipo }),
+        mm = modelloEv({ tipo: v.tipo });
       if (v.k < oggi || v.k > fino) continue;
       const o = { d: v.k, n: v.titolo };
       if (fig) o.f = 1;
-      const c = evColHex(st.c);
+      const c = mm ? mm.hex : evColHex(st.c);
       if (c) o.c = c;
       if (st.s) o.s = st.s;
       out.push(o);
@@ -29127,14 +29309,28 @@ function luogoTesto(l) {
 }
 function luogoCasaDi(t) {
   t = String(t || '');
-  return (
-    (S.luoghi || []).find(l => l.casa && l.nome && (t === l.nome || t.startsWith(l.nome + ': '))) ||
-    null
-  );
+  const pre = n => n && (t === n || t.startsWith(n + ': '));
+  return (S.luoghi || []).find(l => l.casa && (pre(l.nome) || pre('Case dei fratelli'))) || null;
+}
+/* v0.84: il luogo «Nelle case» c'è sempre (identificativo fisso 9999 se manca) e non si elimina;
+   «Case dei fratelli» (v0.79.1) si rinomina. Restituisce 1 se ha aggiunto o rinominato. */
+function luoghiCasaNorm(lu) {
+  const c = lu.filter(l => l.casa);
+  if (c.length) {
+    if (c[0].nome === 'Case dei fratelli' || !c[0].nome.trim()) {
+      c[0].nome = 'Nelle case';
+      return 1;
+    }
+    return 0;
+  }
+  lu.unshift({ id: 9999, nome: 'Nelle case', ind: '', lat: null, lng: null, casa: true });
+  return 1;
 }
 function luogoCasaTesto(t) {
   const l = luogoCasaDi(t);
-  return l && t.length > l.nome.length ? t.slice(l.nome.length + 2) : '';
+  if (!l) return '';
+  const n = t === l.nome || t.startsWith(l.nome + ': ') ? l.nome : 'Case dei fratelli';
+  return t.length > n.length ? t.slice(n.length + 2) : '';
 }
 /* opzioni del menu dei luoghi: il luogo «Case» resta scelto anche con la casa scritta */
 function luoghiOpzioni(sel) {
@@ -29172,19 +29368,19 @@ function luogoLeggi(pre, root) {
 }
 function luogoCasaAggiungi() {
   if ((S.luoghi || []).some(l => l.casa)) {
-    toast('Il luogo «Case dei fratelli» esiste già.');
+    toast('Il luogo «Nelle case» esiste già.');
     return null;
   }
   const l = {
     id: S.luoghi.reduce((m, x) => Math.max(m, x.id), 0) + 1,
-    nome: 'Case dei fratelli',
+    nome: 'Nelle case',
     ind: '',
     lat: null,
     lng: null,
     casa: true
   };
   S.luoghi.push(l);
-  modificato("Luogo d'incontro aggiunto: Case dei fratelli");
+  modificato("Luogo d'incontro aggiunto: Nelle case");
   return l;
 }
 if (window.__tesseract)
@@ -29194,6 +29390,7 @@ if (window.__tesseract)
     luogoLeggi,
     luogoTesto,
     luogoCasaAggiungi,
+    luoghiCasaNorm,
     daFile
   });
 /* ---- v0.82: giorni senza incontro (pause). S.pause nel file dati (campo «pause»):
@@ -29487,6 +29684,7 @@ async function ripetiCrea(e, ks) {
       descrizione: e.descrizione || '',
       cs,
       ss,
+      mod: e.mod || '',
       membri: []
     },
     e: null
@@ -29699,6 +29897,399 @@ if (window.__tesseract)
     calModOggetto,
     calMesi,
     calDueTit
+  });
+/* ---- v0.84: modelli di evento. S.modelli nel file dati (campo «modelli»): [{id, titolo, tipo, orig, s, hex, g, ora, fin,
+   luogo, desc, pred, t}]. tipo: sabato | martedi | altro | compleanno | compfiglio; orig: sor (pubblicazione dal Sorteggio e
+   dalla serie) | man (Nuovo evento) | auto (compleanni). hex: colore libero per l'app e il portale; g: colore di Google
+   (uno degli 11). I 14 predefiniti (pred) hanno identificativi fissi: si modificano, non si eliminano, e la fusione tra
+   dispositivi non li duplica. L'evento ricorda il modello in `mod` (proprietà nascosta su Google). Senza `mod`: compleanni e
+   incontri con i gruppi prendono il modello predefinito del tipo; gli altri eventi restano con il colore del tipo.
+   Solo function e var: chiamato da caricaDati e dallo stile degli eventi prima di essere eseguito. ---- */
+function modelliPred() {
+  const m = (id, titolo, tipo, orig, s, hex, g, luogo) => ({
+    id,
+    titolo,
+    tipo,
+    orig,
+    s,
+    hex,
+    g,
+    ora: '',
+    fin: '',
+    luogo: luogo || '',
+    desc: '',
+    pred: true,
+    t: null
+  });
+  return [
+    m(
+      'm-par-case',
+      'Parola (nelle case)',
+      'martedi',
+      'sor',
+      '\u{1F4D6}',
+      '#0b8043',
+      '10',
+      'Nelle case'
+    ),
+    m('m-par-com', 'Parola (in comunità)', 'martedi', 'man', '\u{1F4D6}', '#7cb342', '2'),
+    m('m-eu-prep', 'Eucaristia (di preparazione)', 'sabato', 'sor', '✝️', '#e4a400', '5'),
+    m('m-eu-osp', 'Eucaristia (ospiti)', 'sabato', 'man', '✝️', '#f6d96b', '5'),
+    m('m-conv-m', 'Convivenza mensile', 'altro', 'man', '\u{1F33F}', '#f4511e', '6'),
+    m('m-conv-l', 'Convivenza lunga', 'altro', 'man', '\u{1F4AC}', '#c62828', '11'),
+    m('m-comp', 'Compleanno', 'compleanno', 'auto', '\u{1F382}', '#ffffff', '7'),
+    m('m-compf', 'Compleanno (figlio)', 'compfiglio', 'auto', '\u{1F388}', '#cfcfcf', '1'),
+    m('m-cat', 'Incontro con i catechisti', 'altro', 'man', '\u{1F54A}️', '#d50000', '11'),
+    m('m-evang', 'Evangelizzazione', 'altro', 'man', '\u{1F465}', '#212121', '8'),
+    m('m-trad', 'Traditio', 'altro', 'man', '\u{1F91D}', '#212121', '8'),
+    m('m-did', 'Didascali', 'altro', 'man', '\u{1F9F8}', '#f4a7c6', '4'),
+    m('m-cant', 'Cantori', 'altro', 'man', '\u{1F3B5}', '#3f51b5', '9'),
+    m('m-altro', 'Altro', 'altro', 'man', '\u{1F4C5}', '#8e24aa', '3')
+  ];
+}
+function modHex(h) {
+  return /^#[0-9a-f]{6}$/i.test(String(h || '')) ? String(h).toLowerCase() : '';
+}
+function modOra(h) {
+  return /^\d{2}:\d{2}$/.test(String(h || '')) ? String(h) : '';
+}
+/* Normalizza l'elenco; aggiunge i predefiniti mancanti. cs: colori per tipo della comunità (impost.calStile), usati una sola
+   volta per i due modelli dei sorteggi quando il file non ha ancora i modelli (le scelte già fatte non si perdono). */
+function normModelli(a, cs) {
+  const P = modelliPred(),
+    pid = new Map(P.map(x => [x.id, x])),
+    visti = new Set(),
+    out = [];
+  (Array.isArray(a) ? a : []).forEach(x => {
+    if (!x || typeof x !== 'object') return;
+    const id = String(x.id || '');
+    if (!/^[a-z0-9-]{2,40}$/i.test(id) || visti.has(id)) return;
+    visti.add(id);
+    const p = pid.get(id),
+      g = evColore(x.g) ? String(x.g) : p ? p.g : '8',
+      o = {
+        id,
+        titolo: String(x.titolo || (p ? p.titolo : '') || 'Evento').slice(0, 80),
+        tipo: p ? p.tipo : ['sabato', 'martedi'].includes(x.tipo) ? x.tipo : 'altro',
+        orig: p ? p.orig : x.orig === 'sor' ? 'sor' : 'man',
+        s: x.s === '' ? '' : evSimValido(x.s) ? String(x.s).trim() : p ? p.s : '',
+        hex: modHex(x.hex) || evColHex(g),
+        g,
+        ora: modOra(x.ora),
+        fin: modOra(x.fin),
+        luogo: String(x.luogo || '').slice(0, 200),
+        desc: String(x.desc || '').slice(0, 2000),
+        pred: !!p,
+        t: typeof x.t === 'string' ? x.t : null
+      };
+    if (o.orig === 'sor' && !['sabato', 'martedi'].includes(o.tipo)) o.orig = 'man';
+    out.push(o);
+  });
+  const nuovo = !Array.isArray(a) || !a.length;
+  P.forEach(p => {
+    if (visti.has(p.id)) return;
+    const o = Object.assign({}, p),
+      v =
+        nuovo && cs
+          ? cs[p.id === 'm-eu-prep' ? 'sabato' : p.id === 'm-par-case' ? 'martedi' : '']
+          : null;
+    if (v && v.c && evColore(v.c)) {
+      o.g = String(v.c);
+      o.hex = evColHex(o.g);
+    }
+    if (v && v.s) o.s = v.s === 'nessuno' ? '' : evSimValido(v.s) ? v.s : o.s;
+    out.push(o);
+  });
+  return out.slice(0, 200);
+}
+function modelliFile() {
+  return normModelli(S.modelli);
+}
+function modelliL() {
+  if (!Array.isArray(S.modelli) || !S.modelli.length) S.modelli = normModelli([]);
+  return S.modelli;
+}
+function modello(id) {
+  return (id && modelliL().find(m => m.id === id)) || null;
+}
+/* Modello in vigore per un evento (o per i dati di un evento da pubblicare). */
+function modelloEv(o) {
+  if (!o) return null;
+  const m = modello(o.mod);
+  if (m) return m;
+  if (o.tipo === 'compleanno') return modello('m-comp');
+  if (o.tipo === 'compfiglio') return modello('m-compf');
+  if (o.tipo === 'sabato' && o.unita) return modello('m-eu-prep');
+  if (o.tipo === 'martedi' && o.gruppi) return modello('m-par-case');
+  return null;
+}
+/* Modello predefinito della pubblicazione dal Sorteggio: 'sab' o 'mar'. */
+function modelloPred(m) {
+  return modello(m === 'sab' ? 'm-eu-prep' : 'm-par-case');
+}
+/* Modelli tra cui scegliere: con i gruppi, quelli dei sorteggi dello stesso tipo; senza, quelli manuali. */
+function modelliPer(conGruppi, tipo) {
+  return modelliL().filter(m =>
+    conGruppi ? m.orig === 'sor' && m.tipo === tipo : m.orig === 'man'
+  );
+}
+function modOraInc(tipo) {
+  const k = tipo === 'sabato' ? 'sab' : tipo === 'martedi' ? 'mar' : '';
+  return (k && S.impost.orari && S.impost.orari[k]) || '21:00';
+}
+/* Dati iniziali di un nuovo evento dal modello. */
+function modelloDef(m, data) {
+  return {
+    tipo: m.tipo,
+    titolo: m.titolo,
+    data,
+    ora: m.ora || modOraInc(m.tipo),
+    fin: m.fin || '',
+    luogo: m.luogo || '',
+    desc: m.desc || '',
+    mod: m.id
+  };
+}
+/* Colore libero dell'evento per l'app e il portale: quello del modello, salvo un colore scelto per il singolo evento. */
+function evHexEv(e) {
+  if (!e) return '';
+  if (e.app !== false && !e.cs) {
+    const m = modelloEv(e);
+    if (m) return m.hex;
+  }
+  return e.colorId ? evColHex(e.colorId) : '';
+}
+function modChiaro(h) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(h || '');
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150;
+}
+function modTipoNome(t) {
+  return t === 'sabato'
+    ? incNome('sab')
+    : t === 'martedi'
+      ? incNome('mar')
+      : t === 'compleanno'
+        ? 'Compleanni dei fratelli'
+        : t === 'compfiglio'
+          ? 'Compleanni dei figli'
+          : 'Nessun incontro';
+}
+function modOrigNome(o) {
+  return o === 'sor' ? 'Pubblicazione dal Sorteggio' : o === 'auto' ? 'Automatico' : 'Nuovo evento';
+}
+function modSwatch(m) {
+  return `<span class="mod-sw" style="background:${esc(m.hex)}"></span>`;
+}
+/* ---- Scelta del modello per un nuovo evento (Calendario) ---- */
+function nuovoEventoScegli(data) {
+  data = data || ymd(new Date());
+  const l = modelliPer(false);
+  modale(
+    `<h2>Nuovo evento</h2>
+    <p class="mut" style="font-size:.84rem;margin:var(--sp1) 0 var(--sp3)">${esc(dataIt(data))}. Si parte da un modello: tutto resta modificabile prima di pubblicare.</p>
+    <div class="mod-sc">${l.map(m => `<button type="button" class="mod-b" data-mod="${esc(m.id)}">${modSwatch(m)}<span class="mod-s">${esc(m.s)}</span><span>${esc(m.titolo)}</span></button>`).join('')}<button type="button" class="mod-b" data-mod="">${modSwatch({ hex: 'transparent' })}<span class="mod-s"></span><span>Evento vuoto</span></button></div>
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp3)"><button class="btn" type="button" data-x>Annulla</button></div>`,
+    h =>
+      $('.mod-sc', h).addEventListener('click', e => {
+        const b = e.target.closest('[data-mod]');
+        if (!b) return;
+        const m = modello(b.dataset.mod);
+        chiudiHost();
+        apriEvento(null, m ? modelloDef(m, data) : { tipo: 'altro', titolo: '', data });
+      })
+  );
+}
+/* ---- Gestione dei modelli (Calendario → Altro) ---- */
+function modelloSalva(o) {
+  const l = modelliL(),
+    i = l.findIndex(x => x.id === o.id),
+    n = normModelli([Object.assign({}, o, { t: new Date().toISOString() })]).find(
+      x => x.id === o.id
+    );
+  if (!n) return null;
+  if (i >= 0) l[i] = n;
+  else l.push(n);
+  modificato(`${i >= 0 ? 'Modificato' : 'Aggiunto'} il modello di evento «${n.titolo}»`);
+  try {
+    if (S.tab === 'calendario') rendiCal();
+  } catch (e) {}
+  return n;
+}
+function modelloNuovoId() {
+  let id;
+  do {
+    id = 'mu' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  } while (modello(id));
+  return id;
+}
+function modelloElimina(id) {
+  const m = modello(id);
+  if (!m || m.pred) return false;
+  S.modelli = modelliL().filter(x => x !== m);
+  modificato(`Eliminato il modello di evento «${m.titolo}»`);
+  return true;
+}
+function modelliElenco() {
+  const riga = m =>
+    `<div class="mod-r" data-mid="${esc(m.id)}">${modSwatch(m)}<span class="mod-s">${esc(m.s)}</span><div class="mod-t"><b>${esc(m.titolo)}</b><small class="mut">${esc(modOrigNome(m.orig))} · ${esc(modTipoNome(m.tipo))} · Google: ${esc((evColore(m.g) || [0, ''])[1])}</small></div><div class="mod-az"><button class="btn sm" type="button" data-ma="mod">Modifica</button><button class="btn sm" type="button" data-ma="dup">Duplica</button>${m.pred ? '' : `<button class="btn sm" type="button" data-ma="del">${ic('trash', 's')}Elimina</button>`}</div></div>`;
+  modale(
+    `<h2>Modelli di evento</h2>
+    <p class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">Titolo, simbolo, colori, orario, luogo e descrizione proposti quando si crea un evento («Nuovo evento») o si pubblica un sorteggio. Il colore libero vale nell'app e nel portale; su Google si usa il colore di Google scelto (ce ne sono 11). I modelli predefiniti si modificano ma non si eliminano.</p>
+    <div class="mod-l">${modelliL().map(riga).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn" type="button" id="mod-nuovo">${ic('plus', 's')}Nuovo modello</button><button class="btn pri" type="button" data-x>Chiudi</button></div>`,
+    h => {
+      $('#mod-nuovo', h).addEventListener('click', () => modelloDlg(null));
+      $('.mod-l', h).addEventListener('click', e => {
+        const b = e.target.closest('[data-ma]'),
+          r = e.target.closest('[data-mid]');
+        if (!b || !r) return;
+        const m = modello(r.dataset.mid);
+        if (!m) return;
+        if (b.dataset.ma === 'mod') modelloDlg(m.id);
+        else if (b.dataset.ma === 'dup') {
+          const c = Object.assign({}, m, {
+            id: modelloNuovoId(),
+            titolo: m.titolo + ' (copia)',
+            pred: false,
+            orig: m.orig === 'auto' ? 'man' : m.orig,
+            tipo: /^comp/.test(m.tipo) ? 'altro' : m.tipo
+          });
+          modelloSalva(c);
+          modelloDlg(c.id);
+        } else if (modelloElimina(m.id)) modelliElenco();
+      });
+    }
+  );
+}
+function modelloDlg(id, base) {
+  const m = id ? modello(id) : null,
+    v = m || base || { titolo: '', tipo: 'altro', orig: 'man', s: '', g: '8', hex: '#616161' },
+    blocc = !!(m && m.pred);
+  let g = v.g,
+    s = v.s;
+  const opz = (l, sel) =>
+    l
+      .map(([k, n]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(n)}</option>`)
+      .join('');
+  modale(
+    `<h2>${m ? 'Modifica il modello' : 'Nuovo modello'}</h2>
+    <div class="fld"><label for="md-tit">Titolo</label><input type="text" id="md-tit" maxlength="80" value="${esc(v.titolo)}"></div>
+    <div class="inl"><div class="fld"><label for="md-tipo">Incontro</label><select id="md-tipo"${blocc ? ' disabled' : ''}>${opz(
+      /^comp/.test(v.tipo)
+        ? [[v.tipo, modTipoNome(v.tipo)]]
+        : [
+            ['sabato', incNome('sab')],
+            ['martedi', incNome('mar')],
+            ['altro', 'Nessun incontro']
+          ],
+      v.tipo
+    )}</select></div>
+    <div class="fld"><label for="md-orig">Si usa in</label><select id="md-orig"${blocc ? ' disabled' : ''}>${opz(
+      v.orig === 'auto'
+        ? [['auto', 'Automatico']]
+        : [
+            ['man', 'Nuovo evento'],
+            ['sor', 'Pubblicazione dal Sorteggio']
+          ],
+      v.orig
+    )}</select></div></div>
+    <div class="inl"><div class="fld"><label>Simbolo e colore di Google</label><div><button type="button" class="btn sm stb" id="md-stile" aria-haspopup="dialog"></button></div></div>
+    <div class="fld"><label for="md-hex">Colore nell'app e nel portale</label><input type="color" id="md-hex" value="${esc(v.hex)}"></div></div>
+    ${
+      /^comp/.test(v.tipo)
+        ? ''
+        : `<div class="inl"><div class="fld"><label for="md-ora">Inizio</label><input type="time" id="md-ora" value="${esc(v.ora || '')}"></div><div class="fld"><label for="md-fin">Fine</label><input type="time" id="md-fin" value="${esc(v.fin || '')}"></div></div>
+    <div class="fld"><label for="md-luogo">Luogo proposto</label><select id="md-luogo"><option value="">Nessuno: si sceglie ogni volta</option>${luoghiOpz(v.luogo || '')}</select></div>
+    <div class="fld"><label for="md-desc">Descrizione</label><textarea id="md-desc" rows="4" placeholder="Per gli incontri con i gruppi si mette prima del testo dei gruppi">${esc(v.desc || '')}</textarea></div>`
+    }
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp3)"><button class="btn" type="button" id="md-ann">Annulla</button><button class="btn pri" type="button" id="md-ok">Salva</button></div>`,
+    h => {
+      const bs = $('#md-stile', h),
+        agg = () => {
+          bs.innerHTML = stileBott({ c: g, s }, false);
+        };
+      agg();
+      bs.addEventListener('click', () =>
+        apriStilePick(bs, { c: g, s }, { evento: true, pred: { c: g, s } }, (c, x) => {
+          if (c) g = c;
+          s = x === 'nessuno' ? '' : x || s;
+          agg();
+        })
+      );
+      $('#md-ann', h).addEventListener('click', () => modelliElenco());
+      $('#md-ok', h).addEventListener('click', () => {
+        const t = $('#md-tit', h).value.trim();
+        if (!t) {
+          toast('Indicare il titolo.');
+          return;
+        }
+        const val = s => {
+          const x = $(s, h);
+          return x ? x.value : '';
+        };
+        const n = modelloSalva(
+          Object.assign({}, v, {
+            id: m ? m.id : v.id || modelloNuovoId(),
+            titolo: t,
+            tipo: val('#md-tipo') || v.tipo,
+            orig: val('#md-orig') || v.orig,
+            s,
+            g,
+            hex: val('#md-hex') || v.hex,
+            ora: val('#md-ora'),
+            fin: val('#md-fin'),
+            luogo: val('#md-luogo'),
+            desc: val('#md-desc')
+          })
+        );
+        if (n) {
+          toast('Modello salvato.');
+          modelliElenco();
+        }
+      });
+    }
+  );
+}
+/* «Salva come modello» dal pannello dell'evento: nessuna finestra (il pannello resta aperto). */
+function modelloDaEvento(o) {
+  const st = evStileCalc(o),
+    n = modelloSalva({
+      id: modelloNuovoId(),
+      titolo: o.titolo || 'Evento',
+      tipo: o.tipo,
+      orig: o.conGruppi ? 'sor' : 'man',
+      s: st.s,
+      g: st.c,
+      hex: evHexEv(Object.assign({ app: true }, o)) || evColHex(st.c),
+      ora: o.ora,
+      fin: o.fin,
+      luogo: o.luogo,
+      desc: o.conGruppi ? '' : o.desc
+    });
+  if (n)
+    toast(`Modello «${n.titolo}» salvato: si modifica da Calendario → Altro → Modelli di evento.`);
+  return n;
+}
+if (window.__tesseract)
+  Object.assign(window.__tesseract, {
+    modelliPred,
+    normModelli,
+    modelliFile,
+    modelliL,
+    modello,
+    modelloEv,
+    modelloPred,
+    modelliPer,
+    modelloDef,
+    evHexEv,
+    nuovoEventoScegli,
+    modelliElenco,
+    modelloDlg,
+    modelloSalva,
+    modelloElimina,
+    modelloDaEvento
   });
 })();
 </script>
