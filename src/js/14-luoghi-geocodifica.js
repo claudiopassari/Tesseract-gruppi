@@ -6,7 +6,7 @@ function rendiLuoghi() {
     S.luoghi
       .map(l =>
         l.casa
-          ? `<div class="lu" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><small class="mut">Incontri nelle case: senza indirizzo e senza posizione sulla mappa; la casa si scrive nell'evento.</small></div>`
+          ? `<div class="lu" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"></div><small class="mut">Incontri nelle case: senza indirizzo e senza posizione sulla mappa; la casa si scrive nell'evento. Il luogo c'è sempre e non si elimina.</small></div>`
           : `<div class="lu${S.mapSel === 'L' + l.id ? ' sel' : ''}" data-id="${l.id}"><div class="inl" style="align-items:center"><input type="text" data-c="nome" value="${esc(l.nome)}" placeholder="Nome del luogo"><button class="btn gh sm" data-vai="1" title="Mostra sulla mappa" style="flex:none"${l.lat == null ? ' disabled' : ''}>${ic('map', 's')}</button><button class="btn gh sm" data-del="1" aria-label="Rimuovi il luogo" style="flex:none">${ic('x', 's')}</button></div><input type="text" data-c="ind" value="${esc(l.ind)}" placeholder="Indirizzo"><small class="mut">${l.lat == null ? (l.ind ? 'senza posizione: usare «Georeferenzia indirizzi»' : 'indirizzo mancante') : 'posizionato sulla mappa'}</small></div>`
       )
       .join('') ||
@@ -38,7 +38,7 @@ $('#m-luoghi').addEventListener('click', e => {
   const l = S.luoghi.find(x => x.id === +r.dataset.id);
   if (!l) return;
   if (e.target.closest('[data-vai]')) selFam('L' + l.id, true);
-  else if (e.target.closest('[data-del]')) {
+  else if (e.target.closest('[data-del]') && !l.casa) {
     S.luoghi = S.luoghi.filter(x => x !== l);
     if (S.mapSel === 'L' + l.id) S.mapSel = null;
     modificato("Luogo d'incontro eliminato: " + (l.nome || 'senza nome'));

@@ -54,7 +54,8 @@ function evSimL() {
         ['\u{1F4E3}', 'Megafono'],
         ['\u{1F30D}', 'Globo'],
         ['\u{1F331}', 'Germoglio'],
-        ['\u{1F463}', 'Impronte']
+        ['\u{1F463}', 'Impronte'],
+        ['\u{1F33F}', "Ramoscello d'ulivo"]
       ]
     ],
     [
@@ -66,7 +67,8 @@ function evSimL() {
         ['⭐', 'Stella'],
         ['✨', 'Scintille'],
         ['\u{1F372}', 'Pentola'],
-        ['\u{1F3B5}', 'Nota musicale']
+        ['\u{1F3B5}', 'Nota musicale'],
+        ['\u{1F9F8}', 'Orsacchiotto']
       ]
     ],
     [
@@ -147,7 +149,8 @@ function tipoStile(t) {
 }
 /* Colore e simbolo in vigore per un evento di Tesseract, tenendo conto della scelta fatta per l'evento. */
 function evStileCalc(o) {
-  const d = tipoStile(o.tipo),
+  const m = modelloEv(o) /* v0.84: modello dell'evento */,
+    d = m ? { c: m.g, s: m.s } : tipoStile(o.tipo),
     cs = o.cs && evColore(o.cs) ? String(o.cs) : '',
     ss = o.ss || '';
   return { c: cs || d.c, s: ss === 'nessuno' ? '' : ss && evSimValido(ss) ? ss : d.s };
@@ -167,11 +170,11 @@ function evStileLocale(e) {
 }
 /* Vista: classe, stile e titolo con il simbolo. */
 function evCls(e) {
-  const c = e && e.colorId;
-  return c && evColore(c) ? ' ecol' + (c === '5' ? ' ecl' : '') : '';
+  const h = evHexEv(e);
+  return h ? ' ecol' + (modChiaro(h) ? ' ecl' : '') : '';
 }
 function evSty(e) {
-  const h = e && e.colorId ? evColHex(e.colorId) : '';
+  const h = evHexEv(e);
   return h ? ` style="--ec:${h}"` : '';
 }
 function evTit(e) {
