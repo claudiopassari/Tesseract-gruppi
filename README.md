@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.74.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.78** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.78
+
+Bozze dei sorteggi: un sorteggio si conserva nel file della comunità, si discute e si pubblica dopo.
+- Nel Sorteggio, dopo il Gruppo unico o la Distribuzione, **«Salva in bozza»** chiede un nome e la data prevista (proposta: il prossimo incontro; si può lasciare vuota). La bozza è salvata nel file della comunità, quindi resta anche spegnendo il computer e si apre da un altro dispositivo. Nel file stanno solo gli identificativi dei fratelli, mai i nomi.
+- **«Bozze»** (con il numero) elenca le bozze: Apri (riporta i gruppi sulla lavagna), Rinomina o cambia la data, Pubblica, Elimina. Per la stessa data si possono tenere più bozze da confrontare; se ne pubblica una sola.
+- **Pubblica** apre la finestra consueta dell'evento con la data della bozza; a evento salvato la bozza e le alternative della stessa data e dello stesso incontro si eliminano (con un avviso prima). Una bozza aperta sulla lavagna si aggiorna con «Aggiorna la bozza» o si duplica con «Salva come nuova».
+- La **serie in corso** compare nell'elenco come riga a sé (Apri, Elimina): resta salvata come prima.
+- La **Dashboard** segna le date con una bozza (pallino tratteggiato «In bozza»; la data non risulta più senza programmazione) e il clic apre le bozze di quel giorno; il **Calendario** mostra la bozza nel giorno previsto, con il clic che apre l'elenco.
+- Fratelli tolti dall'elenco dopo il salvataggio escono dai gruppi all'apertura; quelli aggiunti dopo vanno nell'ultima colonna; fratelli uniti tradotti. Il registro annota salvataggio, apertura, modifica, eliminazione e pubblicazione.
+- Al telefono «Salva in bozza» e «Bozze» stanno nel menu «Altro».
 
 ## Novità della v0.74.2
 

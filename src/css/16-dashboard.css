@@ -81,3 +81,6 @@ button.ds-li{cursor:pointer}
   .ds-strip{display:none}.ds-lista{display:block}
   .ds-li{min-height:var(--bh-t)}
 }
+/* v0.78: data con una bozza del sorteggio, da pubblicare */
+.ds-boz{border:2px dashed var(--g1);background:transparent}
+.ds-st-boz{color:var(--g1)!important}

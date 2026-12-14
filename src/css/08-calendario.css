@@ -91,3 +91,6 @@
 .pop.calf .cf-r input{width:1.1rem;height:1.1rem;flex:none}
 .pop.calf .cf-t{justify-content:center;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;margin-top:var(--sp1);color:var(--acc)}
 @media (max-width:760px){.pop.calf .cf-r{min-height:var(--bh-t)}}
+/* v0.78: bozze dei sorteggi nel calendario (non sono eventi: bordo tratteggiato, senza colore pieno) */
+.evc.bzc{background:transparent;color:var(--ink);border:1px dashed var(--g1);cursor:pointer}
+.agenda .it.bzc{border-left:4px dashed var(--g1);cursor:pointer}

@@ -33,7 +33,8 @@ function datiBase() {
       comp: normComp(S.impost.comp),
       dash: normDash(S.impost.dash)
     }),
-    serie: clonaJ(serieFile())
+    serie: clonaJ(serieFile()),
+    bozze: clonaJ(bozzeFile())
   };
 }
 const baseStr = () => JSON.stringify(datiBase());
@@ -67,7 +68,8 @@ function daFile(j) {
           .filter(x => x && x.m)
           .map(x => ({ t: x.t, tipo: x.tipo || 'sistema', m: String(x.m) }))
       : [],
-    serie: normSerie(j.serie)
+    serie: normSerie(j.serie),
+    bozze: normBozze(j.bozze)
   };
 }
 const isOgg = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -264,6 +266,10 @@ function applicaUnione(u) {
     unRimappaTutti();
   } catch (e) {}
   if (!eqJ(u.serie || null, serieFile())) serieApplica(u.serie || null);
+  S.bozze = normBozze(u.bozze);
+  try {
+    bozzeAggUI();
+  } catch (e) {}
 }
 /* v0.66: un fratello aggiunto qui ha ricevuto un nuovo numero (collisione): lo storico locale lo segue. */
 function rimappaStorico(l, mp) {
@@ -305,6 +311,8 @@ async function integraRemoto(m) {
   };
   rimappaSerie(loc.serie, mp);
   u.serie = unisciSerie(base.serie, loc.serie, rem.serie);
+  rimappaBozze(loc.bozze, mp);
+  u.bozze = unisciLista(base.bozze || [], loc.bozze, rem.bozze);
   rimappaStorico(loc.storico, mp);
   u.storico = unisciLista(base.storico || [], loc.storico, rem.storico);
   u.unite = unisciChiavi(base.unite, loc.unite, rem.unite, x => x.da);
@@ -325,7 +333,8 @@ async function integraRemoto(m) {
       u: u.unite,
       r: u.respinti,
       s: u.storico,
-      z: u.serie
+      z: u.serie,
+      b: u.bozze
     },
     {
       c: loc.comunita,
@@ -335,7 +344,8 @@ async function integraRemoto(m) {
       u: loc.unite,
       r: loc.respinti,
       s: loc.storico,
-      z: loc.serie
+      z: loc.serie,
+      b: loc.bozze
     }
   );
   if (cambiato) {
@@ -350,7 +360,8 @@ async function integraRemoto(m) {
     respinti: rem.respinti,
     storico: rem.storico,
     impost: rem.impost,
-    serie: rem.serie
+    serie: rem.serie,
+    bozze: rem.bozze
   });
   G.fileMod = m;
   if (cambiato) resetDH();

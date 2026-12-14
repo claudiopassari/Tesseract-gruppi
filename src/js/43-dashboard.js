@@ -80,6 +80,7 @@ function dsStato(m, k) {
         )
       : [];
   if (ps.some(p => p.board)) return 'sor';
+  if (bozzeData(k, m).length) return 'boz'; /* v0.78 */
   if (ps.length) return 'pro';
   if (!dsAttesa(m, k) || k < dsOggi()) return '';
   return 'no';
@@ -89,6 +90,7 @@ var DS_STATO = {
   pub: 'pubblicato',
   man: 'senza gruppo (inserito a mano)',
   sor: 'sorteggiato, da pubblicare',
+  boz: 'in bozza, da pubblicare',
   pro: 'in programma, da sorteggiare',
   no: 'senza programmazione'
 };
@@ -389,7 +391,7 @@ var DS_RIQ = [
       ${riga('Settimana', 'ds-wk', w => String(dsGiorno(w.l).getDate()))}${riga(esc(incNome('sab')), '', w => `<button type="button" class="ds-dk" data-dk="${w.sab.k}" aria-label="${esc(dsGg(w.sab.k))}" title="${esc(dsGg(w.sab.k) + ': ' + (DS_STATO[w.sab.s] || 'nessun incontro'))}">${dsPunto(w.sab.s)}</button>`)}
       ${riga(esc(incNome('mar')), '', w => `<button type="button" class="ds-dk" data-dk="${w.mar.k}" aria-label="${esc(dsGg(w.mar.k))}" title="${esc(dsGg(w.mar.k) + ': ' + (DS_STATO[w.mar.s] || 'nessun incontro'))}">${dsPunto(w.mar.s)}</button>`)}
       ${riga('Altri eventi', 'ds-x', w => (w.ev ? `<i class="ds-dot ds-ev" title="${w.ev} ${dsPl(w.ev, 'evento', 'eventi')}"></i>` : ''))}${riga('Festività', 'ds-x', w => (w.fe ? '<i class="ds-dot ds-fe"></i>' : ''))}${riga('Compleanni', 'ds-x', w => (w.cm ? `<i class="ds-cm">${w.cm}</i>` : ''))}${riga('Altro', 'ds-a', w => `<span class="ds-mix">${altro(w)}</span>`)}</div>
-      <div class="ds-leg"><span><i class="ds-dot ds-pub"></i>Pubblicato</span><span><i class="ds-dot ds-sor"></i>Sorteggiato, da pubblicare</span><span><i class="ds-dot ds-pro"></i>In programma</span><span><i class="ds-dot ds-no"></i>Senza programmazione</span><span><i class="ds-dot ds-man"></i>Senza gruppo (inserito a mano)</span><span><i class="ds-dot ds-ev"></i>Altri eventi</span><span><i class="ds-dot ds-fe"></i>Festività</span><span><i class="ds-cm">n</i>Compleanni</span></div>`;
+      <div class="ds-leg"><span><i class="ds-dot ds-pub"></i>Pubblicato</span><span><i class="ds-dot ds-sor"></i>Sorteggiato, da pubblicare</span><span><i class="ds-dot ds-boz"></i>In bozza</span><span><i class="ds-dot ds-pro"></i>In programma</span><span><i class="ds-dot ds-no"></i>Senza programmazione</span><span><i class="ds-dot ds-man"></i>Senza gruppo (inserito a mano)</span><span><i class="ds-dot ds-ev"></i>Altri eventi</span><span><i class="ds-dot ds-fe"></i>Festività</span><span><i class="ds-cm">n</i>Compleanni</span></div>`;
       const lista = W.flatMap(w => [
         ['sab', w.sab],
         ['mar', w.mar]
@@ -588,7 +590,10 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-dk]');
   if (d) {
     e.stopPropagation();
-    dsCal(d.dataset.dk);
+    const k = d.dataset.dk;
+    /* v0.78: una data con una bozza da pubblicare apre l'elenco delle bozze di quel giorno («Pubblica») */
+    if (['sab', 'mar'].some(m => dsStato(m, k) === 'boz')) bozzeElenco({ data: k });
+    else dsCal(k);
     return;
   }
   const c = e.target.closest('[data-ds]');

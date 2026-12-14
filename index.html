@@ -840,6 +840,13 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 /* v0.68.6: «Ciclo NN% · mancano N» accanto al selettore del tipo */
 #srt-manca{margin-left:auto;font-weight:500}
 #srt-manca b{font-weight:700}
+/* v0.78: bozze dei sorteggi: numero sul pulsante «Bozze» e righe dell'elenco */
+.bzn{font-size:.72rem;font-weight:700;color:var(--acc);margin-left:var(--sp1)}
+.bzn:empty{display:none}
+.bz-r>div:first-child{flex:1 1 16rem;min-width:0}
+.bz-r small{display:block;font-size:.76rem;margin-top:2px}
+.bz-az{display:flex;flex-wrap:wrap;gap:var(--sp1)}
+.bz-alt{font-size:.74rem;color:var(--acc);margin-left:var(--sp1)}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -977,6 +984,9 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .pop.calf .cf-r input{width:1.1rem;height:1.1rem;flex:none}
 .pop.calf .cf-t{justify-content:center;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;margin-top:var(--sp1);color:var(--acc)}
 @media (max-width:760px){.pop.calf .cf-r{min-height:var(--bh-t)}}
+/* v0.78: bozze dei sorteggi nel calendario (non sono eventi: bordo tratteggiato, senza colore pieno) */
+.evc.bzc{background:transparent;color:var(--ink);border:1px dashed var(--g1);cursor:pointer}
+.agenda .it.bzc{border-left:4px dashed var(--g1);cursor:pointer}
 .dp{position:relative}
 .dpb:hover{border-color:var(--acc)}
 .dpb:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
@@ -1829,7 +1839,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #p-sorteggio>.bar2[role=toolbar]{order:3;margin-top:auto;position:sticky;bottom:0;z-index:5;margin-inline:calc(-1*var(--sp2));margin-bottom:0;padding:var(--sp2);background:var(--surf);border-top:1px solid var(--bd);box-shadow:0 .6rem 0 var(--surf)}
 #p-sorteggio>.bar2[role=toolbar] .btn{min-width:var(--bh-t);justify-content:center}
 #b-go{flex:1}
-#b-sost,#b-copia,#b-info,.gsep{display:none}
+#b-sost,#b-copia,#b-bozza,#b-bozze,#b-info,.gsep{display:none}
 #b-go{flex:1 1 0}
 #b-cal{flex:1 1 0}
 #b-cal .tn{display:none}
@@ -1935,6 +1945,9 @@ button.ds-li{cursor:pointer}
   .ds-strip{display:none}.ds-lista{display:block}
   .ds-li{min-height:var(--bh-t)}
 }
+/* v0.78: data con una bozza del sorteggio, da pubblicare */
+.ds-boz{border:2px dashed var(--g1);background:transparent}
+.ds-st-boz{color:var(--g1)!important}
 </style>
 </head>
 <body>
@@ -2137,6 +2150,8 @@ button.ds-li{cursor:pointer}
     <button class="btn" id="b-sost" type="button" title="Sostituisci un fratello (F7)" aria-label="Sostituisci"><svg class="i s"><use href="#i-swap"/></svg><span class="bl">Sostituisci</span> <kbd class="k">F7</kbd></button>
     <span class="sp"></span>
     <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
+    <button class="btn" id="b-bozza" type="button" title="Salva il sorteggio in bozza, per riprenderlo, discuterne e pubblicarlo dopo" aria-label="Salva in bozza"><svg class="i s"><use href="#i-save"/></svg><span class="bl">Salva in bozza</span></button>
+    <button class="btn" id="b-bozze" type="button" title="Bozze dei sorteggi" aria-label="Bozze dei sorteggi"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Bozze</span><b class="bzn" id="b-bozze-n"></b></button>
     <button class="btn dk" id="b-cal" type="button" title="Pubblica i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Pubblica<span class="tn"> il sorteggio unico</span></span></button>
     <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
     <button class="btn" id="b-altro" type="button" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi"><svg class="i s"><use href="#i-more"/></svg></button>
@@ -3747,6 +3762,7 @@ const S = {
   board: { sab: null, mar: null },
   srt: 'sab',
   serie: null,
+  bozze: [],
   sing: null,
   hist: { sab: { u: [], r: [] }, mar: { u: [], r: [] } },
   lock: new Set(),
@@ -4178,9 +4194,10 @@ const contenuto = () =>
     b: normComp(S.impost.comp),
     d: normDash(S.impost.dash),
     r: S.registro.filter(x => x.tipo !== 'file'),
-    z: serieFile()
+    z: serieFile(),
+    y: bozzeFile()
   });
-const SW_VER = '0.74.2',
+const SW_VER = '0.78',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4205,7 +4222,8 @@ const datiFile = () => (
       dash: normDash(S.impost.dash)
     },
     registro: S.registro.slice(-500),
-    serie: serieFile()
+    serie: serieFile(),
+    bozze: bozzeFile()
   }
 );
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
@@ -4288,6 +4306,7 @@ function caricaDati(j) {
     normSerie(j.serie),
     true
   ); /* v0.67.3: serie in corso; i file precedenti non l'hanno */
+  S.bozze = normBozze(j.bozze); /* v0.78: bozze dei sorteggi; i file precedenti non le hanno */
   if (+j.rev) G.rev = +j.rev;
   LS.s('impost', S.impost);
   aggInc();
@@ -4328,6 +4347,7 @@ function init(demo) {
     S.respinti = [];
     S.storico = [];
     S.registro = [];
+    S.bozze = [];
     riindicizza();
     S.eventi = d.eventi;
     S.eventi.forEach(e => {
@@ -4342,6 +4362,7 @@ function init(demo) {
     S.respinti = [];
     S.storico = [];
     S.registro = [];
+    S.bozze = [];
     riindicizza();
     S.eventi = [];
   }
@@ -12880,6 +12901,11 @@ function stato() {
   $('#b-redo').disabled = ro || !h.r.length;
   $('#b-sost').disabled = ro || !b;
   $('#b-copia').disabled = !b;
+  $('#b-bozza').disabled = !b || ser;
+  $('#b-bozza').hidden = ser;
+  try {
+    bozzeContaUI();
+  } catch (e) {}
   $('#b-go').disabled = ro;
   $('#b-cal').hidden = ser;
   $('#b-go').hidden = ser;
@@ -12911,6 +12937,7 @@ function annulla(m) {
   S.board[m] = JSON.parse(h.u.pop());
   S.board[m].reg = old.reg;
   S.board[m].eventoId = old.eventoId;
+  S.board[m].bozza = old.bozza;
   rendiBoard(m);
 }
 function ripeti(m) {
@@ -12921,6 +12948,7 @@ function ripeti(m) {
   S.board[m] = JSON.parse(h.r.pop());
   S.board[m].reg = old.reg;
   S.board[m].eventoId = old.eventoId;
+  S.board[m].bozza = old.bozza;
   rendiBoard(m);
 }
 function trova(m, key) {
@@ -13420,6 +13448,8 @@ $('#b-altro').addEventListener('click', e => {
   const v = [
     ['b-sost', 'Sostituisci un fratello'],
     ['b-copia', 'Copia testo'],
+    ['b-bozza', 'Salva in bozza'],
+    ['b-bozze', 'Bozze dei sorteggi'],
     ['b-info', 'Come funziona il sorteggio']
   ].filter(([id]) => !$('#' + id).hidden);
   const mc = S.srt === 'sab' || S.srt === 'ser'; /* v0.68.2 */
@@ -13925,7 +13955,8 @@ function datiBase() {
       comp: normComp(S.impost.comp),
       dash: normDash(S.impost.dash)
     }),
-    serie: clonaJ(serieFile())
+    serie: clonaJ(serieFile()),
+    bozze: clonaJ(bozzeFile())
   };
 }
 const baseStr = () => JSON.stringify(datiBase());
@@ -13959,7 +13990,8 @@ function daFile(j) {
           .filter(x => x && x.m)
           .map(x => ({ t: x.t, tipo: x.tipo || 'sistema', m: String(x.m) }))
       : [],
-    serie: normSerie(j.serie)
+    serie: normSerie(j.serie),
+    bozze: normBozze(j.bozze)
   };
 }
 const isOgg = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -14156,6 +14188,10 @@ function applicaUnione(u) {
     unRimappaTutti();
   } catch (e) {}
   if (!eqJ(u.serie || null, serieFile())) serieApplica(u.serie || null);
+  S.bozze = normBozze(u.bozze);
+  try {
+    bozzeAggUI();
+  } catch (e) {}
 }
 /* v0.66: un fratello aggiunto qui ha ricevuto un nuovo numero (collisione): lo storico locale lo segue. */
 function rimappaStorico(l, mp) {
@@ -14197,6 +14233,8 @@ async function integraRemoto(m) {
   };
   rimappaSerie(loc.serie, mp);
   u.serie = unisciSerie(base.serie, loc.serie, rem.serie);
+  rimappaBozze(loc.bozze, mp);
+  u.bozze = unisciLista(base.bozze || [], loc.bozze, rem.bozze);
   rimappaStorico(loc.storico, mp);
   u.storico = unisciLista(base.storico || [], loc.storico, rem.storico);
   u.unite = unisciChiavi(base.unite, loc.unite, rem.unite, x => x.da);
@@ -14217,7 +14255,8 @@ async function integraRemoto(m) {
       u: u.unite,
       r: u.respinti,
       s: u.storico,
-      z: u.serie
+      z: u.serie,
+      b: u.bozze
     },
     {
       c: loc.comunita,
@@ -14227,7 +14266,8 @@ async function integraRemoto(m) {
       u: loc.unite,
       r: loc.respinti,
       s: loc.storico,
-      z: loc.serie
+      z: loc.serie,
+      b: loc.bozze
     }
   );
   if (cambiato) {
@@ -14242,7 +14282,8 @@ async function integraRemoto(m) {
     respinti: rem.respinti,
     storico: rem.storico,
     impost: rem.impost,
-    serie: rem.serie
+    serie: rem.serie,
+    bozze: rem.bozze
   });
   G.fileMod = m;
   if (cambiato) resetDH();
@@ -15408,6 +15449,10 @@ function rendiCal() {
           ...cv.map(
             x =>
               `<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`
+          ),
+          ...bozzeData(k).map(
+            z =>
+              `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
           )
         ];
       h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
@@ -15434,7 +15479,8 @@ function rendiCal() {
       const fp = festPref();
       for (const x = new Date(a); x <= b; x.setDate(x.getDate() + 1)) {
         const k = ymd(x);
-        if ((festGiorno(k, fp) || compGiornoVis(k).length) && !g.has(k)) g.set(k, []);
+        if ((festGiorno(k, fp) || compGiornoVis(k).length || bozzeData(k).length) && !g.has(k))
+          g.set(k, []);
       }
     }
     const gs = [...g].sort((x, y) => x[0].localeCompare(y[0]));
@@ -15448,6 +15494,11 @@ function rendiCal() {
               .map(
                 x =>
                   `<div class="it cvirt ${x.tipo}${evCls(x)}"${evSty(x)}><span class="h">compleanno</span><div><b>${esc(evTit(x))}</b><small>${esc(x.desc)}</small></div></div>`
+              )
+              .join('')}${bozzeData(k)
+              .map(
+                z =>
+                  `<div class="it bzc" data-bz="${esc(k)}"><span class="h">bozza</span><div><b>${esc(z.titolo)}</b><small>${esc((z.tipo === 'mar' ? 'Distribuzione' : 'Gruppo unico') + ' da pubblicare')}</small></div></div>`
               )
               .join('')}${l
               .map(
@@ -15727,6 +15778,12 @@ $('#c-corpo').addEventListener('click', e => {
     if (dd) calTogli(S.eventi.filter(x => x.inizio.slice(0, 10) === dd.dataset.d).map(x => x.id));
     return;
   }
+  const bz = e.target.closest('[data-bz]');
+  if (bz) {
+    e.stopPropagation();
+    bozzeElenco({ data: bz.dataset.bz });
+    return;
+  }
   const ev = e.target.closest('[data-e]');
   if (ev) {
     e.stopPropagation();
@@ -15813,10 +15870,11 @@ function pubblicaDaBoard(m) {
   d.setHours(12, 0, 0, 0);
   const dow = incDow(m);
   d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7 || 7));
+  const bz = b.bozza ? bozzaTrova(b.bozza) : null; /* v0.78: data prevista della bozza */
   apriEvento(null, {
     tipo,
     titolo: incNome(m),
-    data: ymd(d),
+    data: bz && bz.data ? bz.data : ymd(d),
     ora: S.impost.orari[m],
     struttura: st,
     mode: m
@@ -16003,14 +16061,16 @@ function apriEvento(id, def, agg) {
     }
     const r = x.fatti[0].r,
       m = (agg && agg.mode) || (def && def.mode);
+    const nbz = m && S.board[m] ? bozzaPubblicata(m, r) : 0;
     if (m && S.board[m]) S.board[m].eventoId = r.id;
     chiudiHost();
     rendiCal();
     rinfresca();
     toast(
-      nuovo
+      (nuovo
         ? testoEsito(x, 1)
-        : 'Evento aggiornato.' + (x.res && x.res.nf ? ` ${x.res.nf} fratelli marcati.` : '')
+        : 'Evento aggiornato.' + (x.res && x.res.nf ? ` ${x.res.nf} fratelli marcati.` : '')) +
+        (nbz ? " Bozza tolta dall'elenco." : '')
     );
   });
   const del = $('#ev-del');
@@ -26821,6 +26881,7 @@ function dsStato(m, k) {
         )
       : [];
   if (ps.some(p => p.board)) return 'sor';
+  if (bozzeData(k, m).length) return 'boz'; /* v0.78 */
   if (ps.length) return 'pro';
   if (!dsAttesa(m, k) || k < dsOggi()) return '';
   return 'no';
@@ -26830,6 +26891,7 @@ var DS_STATO = {
   pub: 'pubblicato',
   man: 'senza gruppo (inserito a mano)',
   sor: 'sorteggiato, da pubblicare',
+  boz: 'in bozza, da pubblicare',
   pro: 'in programma, da sorteggiare',
   no: 'senza programmazione'
 };
@@ -27130,7 +27192,7 @@ var DS_RIQ = [
       ${riga('Settimana', 'ds-wk', w => String(dsGiorno(w.l).getDate()))}${riga(esc(incNome('sab')), '', w => `<button type="button" class="ds-dk" data-dk="${w.sab.k}" aria-label="${esc(dsGg(w.sab.k))}" title="${esc(dsGg(w.sab.k) + ': ' + (DS_STATO[w.sab.s] || 'nessun incontro'))}">${dsPunto(w.sab.s)}</button>`)}
       ${riga(esc(incNome('mar')), '', w => `<button type="button" class="ds-dk" data-dk="${w.mar.k}" aria-label="${esc(dsGg(w.mar.k))}" title="${esc(dsGg(w.mar.k) + ': ' + (DS_STATO[w.mar.s] || 'nessun incontro'))}">${dsPunto(w.mar.s)}</button>`)}
       ${riga('Altri eventi', 'ds-x', w => (w.ev ? `<i class="ds-dot ds-ev" title="${w.ev} ${dsPl(w.ev, 'evento', 'eventi')}"></i>` : ''))}${riga('Festività', 'ds-x', w => (w.fe ? '<i class="ds-dot ds-fe"></i>' : ''))}${riga('Compleanni', 'ds-x', w => (w.cm ? `<i class="ds-cm">${w.cm}</i>` : ''))}${riga('Altro', 'ds-a', w => `<span class="ds-mix">${altro(w)}</span>`)}</div>
-      <div class="ds-leg"><span><i class="ds-dot ds-pub"></i>Pubblicato</span><span><i class="ds-dot ds-sor"></i>Sorteggiato, da pubblicare</span><span><i class="ds-dot ds-pro"></i>In programma</span><span><i class="ds-dot ds-no"></i>Senza programmazione</span><span><i class="ds-dot ds-man"></i>Senza gruppo (inserito a mano)</span><span><i class="ds-dot ds-ev"></i>Altri eventi</span><span><i class="ds-dot ds-fe"></i>Festività</span><span><i class="ds-cm">n</i>Compleanni</span></div>`;
+      <div class="ds-leg"><span><i class="ds-dot ds-pub"></i>Pubblicato</span><span><i class="ds-dot ds-sor"></i>Sorteggiato, da pubblicare</span><span><i class="ds-dot ds-boz"></i>In bozza</span><span><i class="ds-dot ds-pro"></i>In programma</span><span><i class="ds-dot ds-no"></i>Senza programmazione</span><span><i class="ds-dot ds-man"></i>Senza gruppo (inserito a mano)</span><span><i class="ds-dot ds-ev"></i>Altri eventi</span><span><i class="ds-dot ds-fe"></i>Festività</span><span><i class="ds-cm">n</i>Compleanni</span></div>`;
       const lista = W.flatMap(w => [
         ['sab', w.sab],
         ['mar', w.mar]
@@ -27329,7 +27391,10 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-dk]');
   if (d) {
     e.stopPropagation();
-    dsCal(d.dataset.dk);
+    const k = d.dataset.dk;
+    /* v0.78: una data con una bozza da pubblicare apre l'elenco delle bozze di quel giorno («Pubblica») */
+    if (['sab', 'mar'].some(m => dsStato(m, k) === 'boz')) bozzeElenco({ data: k });
+    else dsCal(k);
     return;
   }
   const c = e.target.closest('[data-ds]');
@@ -28543,6 +28608,466 @@ async function bozzaOffri() {
     registra('file', 'Bozza del dispositivo scartata');
   }
 }
+/* ---- v0.78: bozze dei sorteggi. S.bozze nel file dati (campo «bozze»):
+   [{id, tipo:'sab'|'mar', titolo, data:'aaaa-mm-gg'|null, cont:[{unita:[[id]], resp}], par, cre, t}].
+   Solo identificativi dei fratelli e parametri numerici, mai nomi. Il sorteggio unico e la distribuzione si salvano con
+   «Salva in bozza», si riaprono sulla lavagna (S.board[m].bozza = id, solo in memoria) e si pubblicano con il flusso esistente
+   (pubblicaDaBoard → apriEvento → pubblicaLista). Più bozze per la stessa data; pubblicandone una, la bozza e le alternative
+   per la stessa data e lo stesso incontro si tolgono. La serie resta nel suo campo (S.serie) e compare nell'elenco come riga
+   a sé (apri, elimina). Fusione per identificativo con unisciLista (19-sincronizzazione); numeri cambiati per collisione con
+   rimappaBozze; fratelli uniti tradotti con unAlias all'apertura. Può essere chiamato prima di essere eseguito (caricaDati):
+   solo function e var. ---- */
+var BZ_MAX = 200;
+function bzNum(x) {
+  return typeof x === 'number' && Number.isFinite(x);
+}
+function normBozzaPar(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  const o = {};
+  Object.keys(p)
+    .sort()
+    .forEach(k => {
+      const v = p[k];
+      if (bzNum(v) || typeof v === 'boolean') o[k] = v;
+    });
+  return Object.keys(o).length ? o : null;
+}
+function normBozzaCont(a) {
+  if (!Array.isArray(a) || a.length < 2) return null;
+  const ok = a.every(
+    c =>
+      c &&
+      Array.isArray(c.unita) &&
+      c.unita.every(u => Array.isArray(u) && u.length && u.every(bzNum))
+  );
+  if (!ok) return null;
+  return a.map(c => ({
+    unita: c.unita.map(u => u.slice()),
+    resp: bzNum(c.resp) ? c.resp : null
+  }));
+}
+function normBozze(a) {
+  const visti = new Set(),
+    out = [];
+  (Array.isArray(a) ? a : []).forEach(z => {
+    if (!z || typeof z !== 'object') return;
+    const id = String(z.id || '');
+    if (!/^[a-z0-9]{4,40}$/i.test(id) || visti.has(id)) return;
+    const cont = normBozzaCont(z.cont);
+    if (!cont) return;
+    visti.add(id);
+    out.push({
+      id,
+      tipo: z.tipo === 'mar' ? 'mar' : 'sab',
+      titolo: String(z.titolo || '').slice(0, 80),
+      data: /^\d{4}-\d{2}-\d{2}$/.test(String(z.data)) ? String(z.data) : null,
+      cont,
+      par: normBozzaPar(z.par),
+      cre: typeof z.cre === 'string' ? z.cre : null,
+      t: typeof z.t === 'string' ? z.t : null
+    });
+  });
+  return out.slice(0, BZ_MAX);
+}
+function bozzeFile() {
+  return normBozze(S.bozze);
+}
+/* Fratello aggiunto qui con un numero usato anche altrove (fusione): le bozze locali seguono il nuovo numero. */
+function rimappaBozze(l, mp) {
+  if (!l || !mp || !mp.size) return;
+  const f = id => (mp.has(id) ? mp.get(id) : id);
+  l.forEach(z => {
+    z.cont.forEach(c => {
+      c.unita = c.unita.map(u => u.map(f));
+      if (c.resp != null) c.resp = f(c.resp);
+    });
+  });
+}
+function bozzaTrova(id) {
+  return (S.bozze || []).find(z => z.id === id) || null;
+}
+function bozzeData(k, m) {
+  return (S.bozze || []).filter(z => z.data === k && (!m || z.tipo === m));
+}
+function bozzaNomeTipo(m) {
+  return m === 'mar' ? 'Distribuzione' : 'Gruppo unico';
+}
+function bozzaTitolo0(m, k) {
+  return incNome(m) + (k ? ' del ' + dataIt(k) : '');
+}
+function bozzaProssima(m) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + ((incDow(m) - d.getDay() + 7) % 7 || 7));
+  return ymd(d);
+}
+function bozzaNFratelli(z) {
+  return z.cont.slice(0, -1).reduce((a, c) => a + c.unita.flat().length, 0);
+}
+function bozzaDaBoard(m) {
+  const b = S.board[m];
+  if (!b) return null;
+  return {
+    cont: b.cont.map(c => ({
+      unita: c.unita.map(u => u.slice()),
+      resp: c.resp == null ? null : c.resp
+    })),
+    par: normBozzaPar(b.par)
+  };
+}
+/* Fratelli uniti tradotti, fratelli non più nell'elenco tolti, fratelli attivi aggiunti dopo messi nell'ultima colonna. */
+function bozzaVerifica(z) {
+  const al = unAlias(),
+    f = id => (al.has(id) ? al.get(id) : id),
+    visti = new Set(),
+    n = z.cont.length;
+  let tolti = 0;
+  const cont = z.cont.map((c, ci) => {
+    const unita = c.unita
+      .map(u =>
+        u.map(f).filter(id => {
+          const ok = S.byId.has(id) && !visti.has(id);
+          if (ok) visti.add(id);
+          else if (ci < n - 1) tolti++;
+          return ok;
+        })
+      )
+      .filter(u => u.length);
+    let resp = c.resp == null ? null : f(c.resp);
+    const ur = resp == null ? null : unita.find(u => u.includes(resp));
+    if (ur) resp = uk(ur);
+    else resp = ci < n - 1 && resp != null && unita.length ? uk(unita[0]) : null;
+    return { unita, resp };
+  });
+  let nuovi = 0;
+  costruisciUnita(true, false).forEach(u => {
+    if (u.some(id => visti.has(id))) return;
+    cont[n - 1].unita.push(u.slice());
+    nuovi += u.length;
+  });
+  return { cont, tolti, nuovi };
+}
+function bozzaBoard(z) {
+  const v = bozzaVerifica(z),
+    b = {
+      cont: v.cont,
+      eventoId: null,
+      par: z.par ? JSON.parse(JSON.stringify(z.par)) : null,
+      univ: v.cont.flatMap(c => c.unita.map(uk)),
+      msg: [],
+      bozza: z.id
+    };
+  return { b, tolti: v.tolti, nuovi: v.nuovi };
+}
+function bozzeCambiate(desc) {
+  if (desc) registra('sorteggio', desc);
+  try {
+    aggiornaIndicatore();
+  } catch (e) {}
+  try {
+    bozzeAggUI();
+  } catch (e) {}
+}
+function bozzaNuovoId() {
+  let id;
+  do {
+    id = 'bz' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  } while (bozzaTrova(id));
+  return id;
+}
+/* Salva il sorteggio della lavagna m: nuova bozza, oppure aggiorna quella da cui la lavagna è stata aperta (o.id). */
+function bozzaSalva(m, o) {
+  const d = bozzaDaBoard(m);
+  if (!d) return null;
+  o = o || {};
+  if (!Array.isArray(S.bozze)) S.bozze = [];
+  const ora = new Date().toISOString(),
+    data = /^\d{4}-\d{2}-\d{2}$/.test(String(o.data)) ? String(o.data) : null,
+    titolo =
+      String(o.titolo || '')
+        .trim()
+        .slice(0, 80) || bozzaTitolo0(m, data);
+  let z = o.id ? bozzaTrova(o.id) : null;
+  if (z) Object.assign(z, { tipo: m, titolo, data, cont: d.cont, par: d.par, t: ora });
+  else {
+    z = { id: bozzaNuovoId(), tipo: m, titolo, data, cont: d.cont, par: d.par, cre: ora, t: ora };
+    S.bozze.push(z);
+  }
+  S.board[m].bozza = z.id;
+  const qd = data ? ' per il ' + dataIt(data) : ' senza data';
+  bozzeCambiate(
+    `${o.id ? 'Aggiornata' : 'Salvata'} la bozza «${titolo}» (${bozzaNomeTipo(m)}${qd})`
+  );
+  return z;
+}
+function bozzaElimina(id, desc) {
+  const z = bozzaTrova(id);
+  if (!z) return false;
+  S.bozze = S.bozze.filter(x => x !== z);
+  ['sab', 'mar'].forEach(m => {
+    if (S.board[m] && S.board[m].bozza === id) S.board[m].bozza = null;
+  });
+  bozzeCambiate(desc === false ? '' : desc || `Eliminata la bozza «${z.titolo}»`);
+  return true;
+}
+function bozzaModifica(id, titolo, data) {
+  const z = bozzaTrova(id);
+  if (!z) return false;
+  z.titolo =
+    String(titolo || '')
+      .trim()
+      .slice(0, 80) || z.titolo;
+  z.data = /^\d{4}-\d{2}-\d{2}$/.test(String(data)) ? String(data) : null;
+  z.t = new Date().toISOString();
+  bozzeCambiate(`Modificata la bozza «${z.titolo}» (${z.data ? dataIt(z.data) : 'senza data'})`);
+  return true;
+}
+/* Riapre la bozza sulla lavagna del suo tipo (esce dalla serie se è aperta). */
+function bozzaCarica(id) {
+  const z = bozzaTrova(id);
+  if (!z) return false;
+  const r = bozzaBoard(z);
+  try {
+    mostra('sorteggio');
+  } catch (e) {}
+  impostaModo(z.tipo);
+  S.board[z.tipo] = r.b;
+  S.hist[z.tipo] = { u: [], r: [] };
+  S.lock.clear();
+  S.sel = null;
+  rendiBoard(z.tipo);
+  registra('sorteggio', `Aperta la bozza «${z.titolo}»`);
+  const nt = [];
+  if (r.tolti) nt.push(`${r.tolti} fratelli non più nell'elenco tolti dai gruppi`);
+  if (r.nuovi) nt.push(`${r.nuovi} fratelli aggiunti dopo messi nell'ultima colonna`);
+  toast(`Aperta la bozza «${z.titolo}».` + (nt.length ? ' ' + nt.join('; ') + '.' : ''));
+  return true;
+}
+async function bozzaApriUI(id) {
+  const z = bozzaTrova(id);
+  if (!z) return;
+  const b = S.board[z.tipo];
+  if (b && b.bozza !== z.id) {
+    const ok = await conferma(
+      'Aprire la bozza?',
+      `Il sorteggio che è sulla lavagna di «${esc(bozzaNomeTipo(z.tipo))}» sarà sostituito dalla bozza «${esc(z.titolo)}». Per conservarlo, prima salvalo in bozza.`,
+      'Apri la bozza'
+    );
+    if (!ok) return;
+  }
+  chiudiHost();
+  bozzaCarica(id);
+}
+/* Pubblicazione: la bozza si apre sulla lavagna e passa dal flusso consueto, con la data prevista. */
+async function bozzaPubblicaUI(id) {
+  const z = bozzaTrova(id);
+  if (!z) return;
+  const alt = z.data ? bozzeData(z.data, z.tipo).filter(x => x !== z) : [];
+  if (alt.length) {
+    const ok = await conferma(
+      'Pubblicare la bozza?',
+      `Per il ${esc(dataIt(z.data))} ci sono altre ${alt.length === 1 ? 'una bozza' : alt.length + ' bozze'} di «${esc(incNome(z.tipo))}» (${alt.map(x => '«' + esc(x.titolo) + '»').join(', ')}): dopo la pubblicazione ${alt.length === 1 ? 'sarà eliminata' : 'saranno eliminate'}.`,
+      'Continua'
+    );
+    if (!ok) return;
+  }
+  chiudiHost();
+  if (!bozzaCarica(id)) return;
+  pubblicaDaBoard(z.tipo);
+}
+/* Dopo la pubblicazione dell'evento dalla lavagna aperta da una bozza: si tolgono la bozza e le alternative della stessa data. */
+function bozzaPubblicata(m, ev) {
+  const b = S.board[m],
+    z = b && b.bozza ? bozzaTrova(b.bozza) : null;
+  if (!z) return 0;
+  const k = ev && ev.inizio ? String(ev.inizio).slice(0, 10) : z.data,
+    via = new Set([z.id]);
+  if (z.data) bozzeData(z.data, z.tipo).forEach(x => via.add(x.id));
+  S.bozze = S.bozze.filter(x => !via.has(x.id));
+  ['sab', 'mar'].forEach(q => {
+    if (S.board[q] && via.has(S.board[q].bozza)) S.board[q].bozza = null;
+  });
+  const al = via.size - 1;
+  bozzeCambiate(
+    `Pubblicata la bozza «${z.titolo}»${k ? ' il ' + dataIt(k) : ''}` +
+      (al
+        ? `; ${al === 1 ? 'eliminata 1 bozza alternativa' : 'eliminate ' + al + ' bozze alternative'}`
+        : '')
+  );
+  return via.size;
+}
+function bozzaDlgSalva(m) {
+  if (!S.board[m]) return;
+  const b = S.board[m],
+    z = b.bozza ? bozzaTrova(b.bozza) : null,
+    data = z ? z.data || '' : bozzaProssima(m),
+    tit = z ? z.titolo : bozzaTitolo0(m, data);
+  const bott = z
+    ? `<button class="btn" type="button" data-x>Annulla</button><button class="btn" type="button" id="bz-nuova">Salva come nuova</button><button class="btn pri" type="button" id="bz-ok">Aggiorna la bozza</button>`
+    : `<button class="btn" type="button" data-x>Annulla</button><button class="btn pri" type="button" id="bz-ok">Salva in bozza</button>`;
+  modale(
+    `<h2>${z ? 'Aggiorna la bozza' : 'Salva in bozza'}</h2>
+    <p class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">${esc(bozzaNomeTipo(m))}: i gruppi restano nel file della comunità e si possono riaprire, discutere e pubblicare dopo, anche da un altro dispositivo. Nel file si salvano solo gli identificativi dei fratelli.</p>
+    <div class="fld"><label for="bz-tit">Nome</label><input type="text" id="bz-tit" maxlength="80" value="${esc(tit)}" autofocus></div>
+    <div class="fld"><label for="bz-data">Data prevista</label><input type="date" id="bz-data" value="${esc(data)}"></div>
+    <div class="mut" style="font-size:.78rem;margin-bottom:var(--sp3)">La data si può lasciare vuota. Per la stessa data si possono tenere più bozze da confrontare: se ne pubblica una sola.</div>
+    <div class="row" style="justify-content:flex-end">${bott}</div>`,
+    h => {
+      const fai = nuova => {
+        const r = bozzaSalva(m, {
+          id: nuova || !z ? null : z.id,
+          titolo: $('#bz-tit', h).value,
+          data: $('#bz-data', h).value
+        });
+        chiudiHost();
+        if (r) toast(`Bozza «${r.titolo}» salvata.`);
+      };
+      $('#bz-ok', h).addEventListener('click', () => fai(false));
+      const nv = $('#bz-nuova', h);
+      if (nv) nv.addEventListener('click', () => fai(true));
+      $('#bz-tit', h).addEventListener('keydown', e => {
+        if (e.key === 'Enter') fai(false);
+      });
+    }
+  );
+}
+function bozzaDlgModifica(id) {
+  const z = bozzaTrova(id);
+  if (!z) return;
+  modale(
+    `<h2>Rinomina o cambia la data</h2>
+    <div class="fld"><label for="bz-tit">Nome</label><input type="text" id="bz-tit" maxlength="80" value="${esc(z.titolo)}" autofocus></div>
+    <div class="fld"><label for="bz-data">Data prevista</label><input type="date" id="bz-data" value="${esc(z.data || '')}"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="bz-x">Annulla</button><button class="btn pri" type="button" id="bz-ok">Salva</button></div>`,
+    h => {
+      $('#bz-x', h).addEventListener('click', () => bozzeElenco());
+      $('#bz-ok', h).addEventListener('click', () => {
+        bozzaModifica(id, $('#bz-tit', h).value, $('#bz-data', h).value);
+        bozzeElenco();
+      });
+    }
+  );
+}
+function bozzaSerieRiga() {
+  const se = S.serie;
+  if (!se || !se.t || !Array.isArray(se.b)) return '';
+  const est = se.b.filter(p => p.board).length,
+    pub = se.b.filter(
+      p => p.board && p.board.eventoId && S.eventi.some(e => e.id === p.board.eventoId)
+    ).length,
+    dd = se.b
+      .map(p => p.data)
+      .filter(Boolean)
+      .sort(),
+    per = dd.length ? ` · dal ${dataIt(dd[0])} al ${dataIt(dd[dd.length - 1])}` : '';
+  return `<div class="cdr bz-r bz-ser"><div><b>Serie in corso</b> <span class="mut">(${se.b.length} sorteggi, ${est} estratti, ${pub} pubblicati${per})</span><small class="mut">Salvata nel file da sola; si pubblica riga per riga dalla serie.</small></div><div class="bz-az"><button class="btn sm" type="button" data-bzs="apri">Apri</button><button class="btn sm gh" type="button" data-bzs="del" title="Elimina la serie" aria-label="Elimina la serie">${ic('trash', 's')}</button></div></div>`;
+}
+function bozzaRiga(z) {
+  const alt = z.data ? bozzeData(z.data, z.tipo).length - 1 : 0,
+    v = bozzaVerifica(z),
+    nf = bozzaNFratelli(z),
+    q = z.data ? dataIt(z.data) : 'senza data',
+    gr = z.tipo === 'mar' ? ` · ${z.cont.length - 1} gruppi` : '';
+  return `<div class="cdr bz-r" data-bz="${esc(z.id)}"><div><b>${esc(z.titolo)}</b> <span class="mut">${esc(bozzaNomeTipo(z.tipo))} · ${esc(q)} · ${nf} fratelli${gr}</span>${alt ? ` <span class="bz-alt" title="Altre bozze per la stessa data: se ne pubblica una sola">${alt === 1 ? '1 alternativa' : alt + ' alternative'}</span>` : ''}${v.tolti ? ` <span class="bz-alt">${v.tolti} non più nell'elenco</span>` : ''}<small class="mut">Salvata il ${esc(dataIt(z.t || z.cre || ''))}</small></div><div class="bz-az"><button class="btn sm" type="button" data-bza="apri">Apri</button><button class="btn sm" type="button" data-bza="mod">Rinomina…</button><button class="btn sm dk" type="button" data-bza="pub">Pubblica</button><button class="btn sm gh" type="button" data-bza="del" title="Elimina la bozza" aria-label="Elimina la bozza">${ic('trash', 's')}</button></div></div>`;
+}
+/* Elenco delle bozze; o.data limita a una data (Dashboard, Calendario). */
+function bozzeElenco(o) {
+  o = o || {};
+  const tutte = (S.bozze || [])
+    .filter(z => !o.data || z.data === o.data)
+    .sort(
+      (a, b) =>
+        (a.data || '9999').localeCompare(b.data || '9999') ||
+        String(a.cre || '').localeCompare(String(b.cre || ''))
+    );
+  const ser = o.data ? '' : bozzaSerieRiga(),
+    vuoto = !tutte.length && !ser;
+  modale(
+    `<h2>Bozze dei sorteggi${o.data ? ' · ' + esc(dataIt(o.data)) : ''}</h2>
+    <div class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">Sorteggi salvati per discuterne e pubblicarli dopo. Pubblicando una bozza, le altre per la stessa data e lo stesso incontro si eliminano.</div>
+    <div class="cands bz-l">${vuoto ? '<div class="mut" style="padding:var(--sp2) 0">Nessuna bozza. Dopo un sorteggio, «Salva in bozza» la conserva nel file della comunità.</div>' : ser + tutte.map(bozzaRiga).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)">${o.data ? '<button class="btn" type="button" id="bz-tutte">Tutte le bozze</button>' : ''}<button class="btn pri" type="button" data-x>Chiudi</button></div>`,
+    h => {
+      const tt = $('#bz-tutte', h);
+      if (tt) tt.addEventListener('click', () => bozzeElenco());
+      $('.bz-l', h).addEventListener('click', async e => {
+        const s = e.target.closest('[data-bzs]');
+        if (s) {
+          if (s.dataset.bzs === 'apri') {
+            chiudiHost();
+            mostra('sorteggio');
+            impostaModo('ser');
+          } else bozzaSerieElimina();
+          return;
+        }
+        const a = e.target.closest('[data-bza]'),
+          r = e.target.closest('[data-bz]');
+        if (!a || !r) return;
+        const id = r.dataset.bz,
+          z = bozzaTrova(id);
+        if (!z) return;
+        const k = a.dataset.bza;
+        if (k === 'apri') bozzaApriUI(id);
+        else if (k === 'mod') bozzaDlgModifica(id);
+        else if (k === 'pub') bozzaPubblicaUI(id);
+        else if (k === 'del') {
+          const ok = await conferma(
+            'Eliminare la bozza?',
+            `La bozza «${esc(z.titolo)}» sarà eliminata dal file della comunità.`,
+            'Elimina'
+          );
+          if (ok) bozzaElimina(id);
+          bozzeElenco(o);
+        }
+      });
+    }
+  );
+}
+async function bozzaSerieElimina() {
+  const ok = await conferma(
+    'Eliminare la serie?',
+    'La serie in corso, con i sorteggi già estratti e non pubblicati, sarà eliminata dal file della comunità. Gli eventi già pubblicati restano nel calendario.',
+    'Elimina la serie'
+  );
+  if (ok) {
+    if (serAttiva()) impostaModo('sab');
+    S.serie = null;
+    bozzeCambiate('Eliminata la serie in corso');
+  }
+  bozzeElenco();
+}
+/* Pulsanti della lavagna e numero delle bozze. */
+function bozzeContaUI() {
+  const n = (S.bozze || []).length + (S.serie && S.serie.t ? 1 : 0),
+    c = document.getElementById('b-bozze-n');
+  if (c) c.textContent = n ? String(n) : '';
+}
+function bozzeAggUI() {
+  bozzeContaUI();
+  try {
+    if (S.tab === 'calendario') rendiCal();
+  } catch (e) {}
+  try {
+    if (S.tab === 'dashboard') dsRendi();
+  } catch (e) {}
+}
+$('#b-bozza').addEventListener('click', () => bozzaDlgSalva(S.mode));
+$('#b-bozze').addEventListener('click', () => bozzeElenco());
+Object.assign(window.__tesseract, {
+  normBozze,
+  bozzeFile,
+  bozzaSalva,
+  bozzaCarica,
+  bozzaElimina,
+  bozzaModifica,
+  bozzaPubblicata,
+  bozzaVerifica,
+  bozzeData,
+  bozzeElenco,
+  bozzaDlgSalva,
+  bozzaPubblicaUI,
+  rimappaBozze
+});
 })();
 </script>
 </body>

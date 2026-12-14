@@ -73,6 +73,10 @@ function rendiCal() {
           ...cv.map(
             x =>
               `<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`
+          ),
+          ...bozzeData(k).map(
+            z =>
+              `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
           )
         ];
       h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
@@ -99,7 +103,8 @@ function rendiCal() {
       const fp = festPref();
       for (const x = new Date(a); x <= b; x.setDate(x.getDate() + 1)) {
         const k = ymd(x);
-        if ((festGiorno(k, fp) || compGiornoVis(k).length) && !g.has(k)) g.set(k, []);
+        if ((festGiorno(k, fp) || compGiornoVis(k).length || bozzeData(k).length) && !g.has(k))
+          g.set(k, []);
       }
     }
     const gs = [...g].sort((x, y) => x[0].localeCompare(y[0]));
@@ -113,6 +118,11 @@ function rendiCal() {
               .map(
                 x =>
                   `<div class="it cvirt ${x.tipo}${evCls(x)}"${evSty(x)}><span class="h">compleanno</span><div><b>${esc(evTit(x))}</b><small>${esc(x.desc)}</small></div></div>`
+              )
+              .join('')}${bozzeData(k)
+              .map(
+                z =>
+                  `<div class="it bzc" data-bz="${esc(k)}"><span class="h">bozza</span><div><b>${esc(z.titolo)}</b><small>${esc((z.tipo === 'mar' ? 'Distribuzione' : 'Gruppo unico') + ' da pubblicare')}</small></div></div>`
               )
               .join('')}${l
               .map(
@@ -392,6 +402,12 @@ $('#c-corpo').addEventListener('click', e => {
     if (dd) calTogli(S.eventi.filter(x => x.inizio.slice(0, 10) === dd.dataset.d).map(x => x.id));
     return;
   }
+  const bz = e.target.closest('[data-bz]');
+  if (bz) {
+    e.stopPropagation();
+    bozzeElenco({ data: bz.dataset.bz });
+    return;
+  }
   const ev = e.target.closest('[data-e]');
   if (ev) {
     e.stopPropagation();
@@ -478,10 +494,11 @@ function pubblicaDaBoard(m) {
   d.setHours(12, 0, 0, 0);
   const dow = incDow(m);
   d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7 || 7));
+  const bz = b.bozza ? bozzaTrova(b.bozza) : null; /* v0.78: data prevista della bozza */
   apriEvento(null, {
     tipo,
     titolo: incNome(m),
-    data: ymd(d),
+    data: bz && bz.data ? bz.data : ymd(d),
     ora: S.impost.orari[m],
     struttura: st,
     mode: m
@@ -668,14 +685,16 @@ function apriEvento(id, def, agg) {
     }
     const r = x.fatti[0].r,
       m = (agg && agg.mode) || (def && def.mode);
+    const nbz = m && S.board[m] ? bozzaPubblicata(m, r) : 0;
     if (m && S.board[m]) S.board[m].eventoId = r.id;
     chiudiHost();
     rendiCal();
     rinfresca();
     toast(
-      nuovo
+      (nuovo
         ? testoEsito(x, 1)
-        : 'Evento aggiornato.' + (x.res && x.res.nf ? ` ${x.res.nf} fratelli marcati.` : '')
+        : 'Evento aggiornato.' + (x.res && x.res.nf ? ` ${x.res.nf} fratelli marcati.` : '')) +
+        (nbz ? " Bozza tolta dall'elenco." : '')
     );
   });
   const del = $('#ev-del');

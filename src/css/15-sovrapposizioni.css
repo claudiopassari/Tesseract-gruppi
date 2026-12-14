@@ -395,7 +395,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #p-sorteggio>.bar2[role=toolbar]{order:3;margin-top:auto;position:sticky;bottom:0;z-index:5;margin-inline:calc(-1*var(--sp2));margin-bottom:0;padding:var(--sp2);background:var(--surf);border-top:1px solid var(--bd);box-shadow:0 .6rem 0 var(--surf)}
 #p-sorteggio>.bar2[role=toolbar] .btn{min-width:var(--bh-t);justify-content:center}
 #b-go{flex:1}
-#b-sost,#b-copia,#b-info,.gsep{display:none}
+#b-sost,#b-copia,#b-bozza,#b-bozze,#b-info,.gsep{display:none}
 #b-go{flex:1 1 0}
 #b-cal{flex:1 1 0}
 #b-cal .tn{display:none}

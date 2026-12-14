@@ -250,3 +250,10 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 /* v0.68.6: «Ciclo NN% · mancano N» accanto al selettore del tipo */
 #srt-manca{margin-left:auto;font-weight:500}
 #srt-manca b{font-weight:700}
+/* v0.78: bozze dei sorteggi: numero sul pulsante «Bozze» e righe dell'elenco */
+.bzn{font-size:.72rem;font-weight:700;color:var(--acc);margin-left:var(--sp1)}
+.bzn:empty{display:none}
+.bz-r>div:first-child{flex:1 1 16rem;min-width:0}
+.bz-r small{display:block;font-size:.76rem;margin-top:2px}
+.bz-az{display:flex;flex-wrap:wrap;gap:var(--sp1)}
+.bz-alt{font-size:.74rem;color:var(--acc);margin-left:var(--sp1)}

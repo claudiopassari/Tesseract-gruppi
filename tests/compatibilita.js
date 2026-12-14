@@ -142,6 +142,29 @@ esegui(c, async browser => {
   ok(sr.dopo.b[4].board !== null && sr.dopo.b[4].board.cont[0].unita.length === 0 && JSON.stringify(sr.dopo.b[1].board.cont[0].unita) === '[[1],[3,4]]', 'serie: fratello non più nell\'elenco tolto dal sorteggio, che resta; gli altri invariati');
   ok(sr.idem && sr.rip === true, 'serie: riapertura senza cambiamenti, ripresa segnalata');
 
+  // v0.78: bozze dei sorteggi nel file dati. I file precedenti non le hanno; voci non valide scartate; solo identificativi e campi noti.
+  const bz = await page.evaluate(f => { const T = window.__tesseract, { S, caricaDati, datiFile } = T;
+    caricaDati(JSON.parse(JSON.stringify(f))); const senza = { mem: JSON.stringify(S.bozze), file: JSON.stringify(datiFile().bozze), y: JSON.stringify(JSON.parse(T.contenuto()).y) };
+    const g = JSON.parse(JSON.stringify(f)), c = [{ unita: [[1], [3, 4]], resp: 1 }, { unita: [[2]], resp: 'x' }];
+    g.bozze = [
+      { id: 'bzok0001', tipo: 'mar', titolo: 'Buona', data: '2027-01-12', cont: c, par: { G: 3, modo: 'gruppi', ok: true }, cre: '2026-12-14T08:00:00.000Z', t: '2026-12-14T09:00:00.000Z', nomi: ['Mario Rossi'], campoFuturo: 1 },
+      { id: 'bzok0002', tipo: 'altro', titolo: 'x'.repeat(120), data: '12/01/2027', cont: c },
+      { id: 'bzok0001', tipo: 'sab', titolo: 'Doppione', cont: c },
+      { id: 'no', tipo: 'sab', cont: c },
+      { id: 'bzmale01', tipo: 'sab', cont: [{ unita: [['Mario']], resp: null }, { unita: [], resp: null }] },
+      { id: 'bzmale02', tipo: 'sab', cont: [{ unita: [[1]] }] },
+      null, 'testo'
+    ];
+    caricaDati(g); const letto = JSON.parse(JSON.stringify(datiFile().bozze));
+    caricaDati(JSON.parse(JSON.stringify(Object.assign({}, g, { bozze: letto })))); const idem = JSON.stringify(datiFile().bozze) === JSON.stringify(letto);
+    return { senza, letto, idem }; }, FILE_V3);
+  ok(bz.senza.mem === '[]' && bz.senza.file === '[]' && bz.senza.y === '[]', 'bozze: file senza bozze, elenco vuoto');
+  ok(bz.letto.length === 2 && bz.letto.map(z => z.id).join(',') === 'bzok0001,bzok0002', 'bozze: scartati doppioni, identificativi e gruppi non validi');
+  ok(Object.keys(bz.letto[0]).sort().join(',') === 'cont,cre,data,id,par,t,tipo,titolo' && !JSON.stringify(bz.letto).includes('Mario'), 'bozze: solo i campi noti, nessun nome');
+  ok(JSON.stringify(bz.letto[0].par) === '{"G":3,"ok":true}' && bz.letto[0].cont[1].resp === null && bz.letto[0].tipo === 'mar' && bz.letto[0].data === '2027-01-12', 'bozze: parametri solo numerici o sì/no, responsabile non valido tolto');
+  ok(bz.letto[1].tipo === 'sab' && bz.letto[1].data === null && bz.letto[1].titolo.length === 80 && bz.letto[1].cre === null, 'bozze: tipo, data e nome non validi corretti');
+  ok(bz.idem, 'bozze: riapertura senza cambiamenti');
+
   // v0.67.6: colori e simboli per tipo nel file dati (impost.calStile); i file precedenti usano i predefiniti.
   const ks = await page.evaluate(f => { const T = window.__tesseract, { S, caricaDati, datiFile } = T;
     caricaDati(JSON.parse(JSON.stringify(f))); const senza = { mem: JSON.stringify(S.impost.calStile), file: JSON.stringify(datiFile().impost.calStile), c: T.tipoStile('sabato').c };

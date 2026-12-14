@@ -175,6 +175,11 @@ function stato() {
   $('#b-redo').disabled = ro || !h.r.length;
   $('#b-sost').disabled = ro || !b;
   $('#b-copia').disabled = !b;
+  $('#b-bozza').disabled = !b || ser;
+  $('#b-bozza').hidden = ser;
+  try {
+    bozzeContaUI();
+  } catch (e) {}
   $('#b-go').disabled = ro;
   $('#b-cal').hidden = ser;
   $('#b-go').hidden = ser;
@@ -206,6 +211,7 @@ function annulla(m) {
   S.board[m] = JSON.parse(h.u.pop());
   S.board[m].reg = old.reg;
   S.board[m].eventoId = old.eventoId;
+  S.board[m].bozza = old.bozza;
   rendiBoard(m);
 }
 function ripeti(m) {
@@ -216,6 +222,7 @@ function ripeti(m) {
   S.board[m] = JSON.parse(h.r.pop());
   S.board[m].reg = old.reg;
   S.board[m].eventoId = old.eventoId;
+  S.board[m].bozza = old.bozza;
   rendiBoard(m);
 }
 function trova(m, key) {
@@ -715,6 +722,8 @@ $('#b-altro').addEventListener('click', e => {
   const v = [
     ['b-sost', 'Sostituisci un fratello'],
     ['b-copia', 'Copia testo'],
+    ['b-bozza', 'Salva in bozza'],
+    ['b-bozze', 'Bozze dei sorteggi'],
     ['b-info', 'Come funziona il sorteggio']
   ].filter(([id]) => !$('#' + id).hidden);
   const mc = S.srt === 'sab' || S.srt === 'ser'; /* v0.68.2 */
