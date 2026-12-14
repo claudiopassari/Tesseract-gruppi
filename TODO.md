@@ -560,7 +560,16 @@ Le domande aperte sopra restano valide; si aggiunge: 7. Togliere la scelta delle
 - **Copia sul dispositivo**: promemoria ogni 30 giorni dall'ultima «Scarica una copia», rinviabile.
 - «File e salvataggi»: file agganciato con percorso, ultimo salvataggio, backup per tipo con data, ultima copia sul dispositivo; testi esplicativi.
 - **Nome del file sempre uguale al nome della comunità** (richiesta dell'utente, 14/12/2026): a ogni cambio del nome (anche per fusione con un'altra comunità) il file su Drive si rinomina subito (aggancio per identificativo, quindi la rinomina non sgancia nulla; gli altri dispositivi leggono il nome nuovo alla verifica dell'aggancio). Verifica all'accesso: se nome del file e nome della comunità differiscono, si rinomina. I backup già creati conservano il nome dell'epoca (sono storici); il cambio di nome si registra nel Registro modifiche e nel registro diagnostico. Domanda 12: rinominare anche i backup esistenti? Proposta: no.
+- **Risposte dell'utente (14/12/2026)**: accettate tutte le proposte (domande 1–12): file `TesserACT_<Comunità>.json` rinominato col nome; niente interruttore manuale (decide la modalità); bozza per CSV, «Apri dal dispositivo» e backup; annullamento = «Torna al file della comunità»; duplicati spostati in Backup con conferma; file locale senza Google invariato; cartelle personalizzate tolte; giornalieri 7; conferma col nome della comunità; promemoria della copia ogni 30 giorni; backup esistenti non rinominati.
+- **Colori dell'indicatore (decisione dell'utente)**: verde = tutto salvato; giallo = salvataggio in corso o modifiche in attesa; **blu/azzurro = bozza** (non si lavora sul file della comunità: non è un errore); **rosso = problema** (connessione, errore di Drive, sessione scaduta, file non agganciato). Mai il solo colore: sempre testo e icona.
 - Domande: 8. giornaliero unico sovrascritto (proposta dell'utente) o ultimi 7 (proposta)? 9. conferma digitando il nome della comunità? 10. interruttore manuale del salvataggio automatico oltre alla bozza (proposta: no, lo stato lo decide la modalità)? 11. promemoria della copia: 30 o 90 giorni?
+
+## Specifica: riordino dei comandi (v0.75, dopo la v0.74)
+
+Richiesta dell'utente (14/12/2026): poca coerenza tra salvataggio dei dati (Drive), importazione ed esportazione dell'elenco (CSV, Excel, PDF) e del calendario; comandi sparsi tra Impostazioni, Elenco e menu file.
+- Principio: **ogni comando sta dove sta il suo oggetto**. Menu file = solo il file della comunità (stato, salva, backup, bozza, copia sul dispositivo, registri). Elenco = importa ed esporta l'elenco (CSV, Excel, PDF). Calendario = importa ed esporta il calendario (ICS, Google Calendar, recupero dello storico). **Impostazioni = solo preferenze, nessuna azione** (al più un collegamento al posto giusto).
+- Parole fisse: «Salva/Backup» solo per il file della comunità; «Importa/Esporta» solo per elenco e calendario; «Pubblica» solo verso Google Calendar e il portale.
+- Primo passo: inventario di tutti i comandi (dove sono, cosa fanno, doppioni) da approvare; poi bozze; si valuta l'accorpamento con la revisione grafica (v0.70).
 
 ## Specifica: registro diagnostico (v0.72.7, fatta)
 
