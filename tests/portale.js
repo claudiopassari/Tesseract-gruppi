@@ -102,8 +102,9 @@ esegui(c, async browser => {
   ok(await T(() => !!document.getElementById('po-copia') && document.getElementById('po-link').value.includes('#f=PFILE1')), 'Impostazioni: «Copia il link» e link visibile');
 
   // 5. Aggiornamento: niente se nulla cambia; dopo l'eliminazione di un evento sì.
-  const n0 = req.length;
-  ok(await T(() => window.__tesseract.portaleAggiorna(false)) === 'uguale' && req.length === n0, 'aggiornamento: nessuna scrittura se il contenuto non cambia');
+  await page.waitForTimeout(600);   // lascia finire le scritture in sottofondo (file privato della configurazione, v0.72.4)
+  const scr = () => req.filter(r => r.m !== 'GET' && /PFILE/.test(r.u)).length, n0 = scr();
+  ok(await T(() => window.__tesseract.portaleAggiorna(false)) === 'uguale' && scr() === n0, 'aggiornamento: nessuna scrittura se il contenuto non cambia');
   await T(() => { const t = window.__tesseract; t.portSt().pronto = true; return t.eliminaEvento('pf-casa'); });
   await page.waitForTimeout(3500);
   const patch = req.slice(n0).filter(x => x.m === 'PATCH' && /PFILE1\?uploadType=media/.test(x.u));

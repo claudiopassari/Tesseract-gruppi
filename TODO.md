@@ -14,6 +14,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
+| **v0.73** | Contatori d'uso del programma: come, quando e quanto viene usato (specifica e domande sotto). | medio-alto |
 | **v0.72.5** | Marito prima della moglie nei nomi delle famiglie (bigliettini, testi del calendario, lavagna, portale); portale aggiornato anche quando cambia l'elenco dei fratelli (specifica sotto). | basso |
 | **v0.72.6** | «Nessun incontro» in una data di Eucaristia o di Parola: la data non risulta più scoperta, senza avvisi né allerta (specifica sotto). | medio |
 | **v0.72 (fatta)** | Recupero dello storico dal calendario collegato (specifica sotto). | medio |
@@ -471,6 +472,18 @@ Richiesta dell'utente (dicembre 2026): un modo per dire al programma che in una 
   4. Le date passate possono essere segnate (per far quadrare la copertura)?
   5. Il ritmo della Parola (martedì alterni) e le serie devono saltare quelle date quando si programma?
 - **Test**: data segnata → nessuna voce «Da fare» né allerta, Dashboard con stato neutro; data tolta → torna scoperta; evento già pubblicato in una data segnata; serie; compatibilità del file dati.
+
+## Specifica: contatori d'uso (v0.73)
+
+Richiesta dell'utente (dicembre 2026): contatori per vedere come, quando e quanto viene usato il programma. Solo in coda: da fare dopo il **«procedi»** e dopo le risposte alle domande, perché tocca la regola «nessun dato fuori dal dispositivo» e la privacy.
+
+- **Vincoli da rispettare**: `index.html` non contiene dati né chiama servizi propri; nomi e dati dei fratelli non escono mai dal dispositivo (GDPR art. 9); le sole richieste esterne ammesse sono quelle già elencate in `CLAUDE.md`. Con più comunità (anche 90 responsabili, ognuno con il proprio Drive) un conteggio centrale richiederebbe un servizio esterno: oggi non esiste.
+- **Opzioni** (da scegliere):
+  1. **Contatori sul dispositivo, visibili all'utente**: numero di accessi, giorni di uso, funzioni usate (sorteggi, pubblicazioni, serie, portale), ora del giorno, dispositivo (telefono o computer). Nessun invio; scheda «Uso» in Impostazioni con esportazione volontaria. Nessuna modifica alla regola sui dati. **Preferita come base.**
+  2. **Statistiche gratuite di GitHub** (Insights → Traffic: visite e cloni del repository, 14 giorni): nessun codice, ma conta solo le aperture della pagina, non l'uso dentro l'app.
+  3. **Invio anonimo e volontario di conteggi** (opt-in) a un servizio: richiede un indirizzo esterno, un'eccezione scritta a `CLAUDE.md` e un'informativa. Solo se serve davvero una visione d'insieme tra comunità.
+- **Cosa si conterebbe** (senza alcun dato personale): sessioni e durata, funzioni usate, errori e avvisi mostrati, versione, tipo di dispositivo; mai nomi, indirizzi, date degli incontri, contenuto degli eventi.
+- **Domande aperte**: a chi servono i dati (a ogni responsabile per la propria comunità, o all'autore per tutte)? Opt-in o sempre attivo? Conservazione (ultimi 90 giorni)? Formato nel file dati o solo sul dispositivo (se nel file dati: modifica del formato)?
 
 ## Rimandato
 

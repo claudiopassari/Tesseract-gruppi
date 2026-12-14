@@ -2,7 +2,9 @@ name: Test
 
 on:
   push:
+    paths-ignore: ['**.md']
   pull_request:
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 jobs:
@@ -18,6 +20,9 @@ jobs:
 
       - name: Dipendenze di sviluppo
         run: npm ci --no-audit --no-fund
+
+      - name: Carattere Inter (usato dai test di impaginazione, come in locale)
+        run: sudo apt-get install -y --no-install-recommends fonts-inter && fc-cache -f
 
       - name: Chromium
         run: npx playwright install --with-deps chromium
