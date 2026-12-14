@@ -196,7 +196,7 @@
 <!-- SORTEGGIO -->
 <section class="pane" id="p-sorteggio" hidden>
   <div class="bar2">
-    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button></div>
+    <div class="seg" id="srt-mode"><button data-m="sab" class="on" type="button">Gruppo unico<small data-inc="sub-sab">un solo gruppo</small></button><button data-m="mar" type="button">Distribuzione<small data-inc="sub-mar">gruppi delle case</small></button><button data-m="ser" type="button">Serie<small>più sorteggi in sequenza</small></button><button data-m="bz" type="button" class="bzt">Bozze<b class="bzn" id="b-bozze-n"></b><small>sorteggi salvati da riprendere e pubblicare</small></button></div>
     <span class="sdesc mut" id="srt-desc"></span>
     <button class="btn sm mnc-top" id="srt-manca" type="button" hidden title="Chi manca alla chiusura del ciclo: bigliettini, fratelli e date dell'ultima preparazione"></button>
   </div>
@@ -209,11 +209,11 @@
     <span class="sp"></span>
     <button class="btn" id="b-copia" type="button" title="Copia i gruppi come testo" aria-label="Copia testo"><svg class="i s"><use href="#i-copy"/></svg><span class="bl">Copia testo</span></button>
     <button class="btn" id="b-bozza" type="button" title="Salva il sorteggio in bozza, per riprenderlo, discuterne e pubblicarlo dopo" aria-label="Salva in bozza"><svg class="i s"><use href="#i-save"/></svg><span class="bl">Salva in bozza</span></button>
-    <button class="btn" id="b-bozze" type="button" title="Bozze dei sorteggi" aria-label="Bozze dei sorteggi"><svg class="i s"><use href="#i-doc"/></svg><span class="bl">Bozze</span><b class="bzn" id="b-bozze-n"></b></button>
-    <button class="btn dk" id="b-cal" type="button" title="Pubblica i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Pubblica<span class="tn"> il sorteggio unico</span></span></button>
+        <button class="btn dk" id="b-cal" type="button" title="Pubblica i gruppi nel calendario"><svg class="i s"><use href="#i-send"/></svg><span class="t">Pubblica<span class="tn"> il sorteggio unico</span></span></button>
     <button class="btn" id="b-info" type="button" title="Come funziona il sorteggio" aria-label="Come funziona il sorteggio"><svg class="i s"><use href="#i-info"/></svg></button>
     <button class="btn" id="b-altro" type="button" aria-haspopup="menu" aria-label="Altri comandi" title="Altri comandi"><svg class="i s"><use href="#i-more"/></svg></button>
   </div>
+  <div class="note bz-fas" id="bz-fas" hidden></div>
   <div class="srt">
     <aside class="card par" id="par-sab">
       <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
@@ -281,6 +281,7 @@
       <div id="b-mar" hidden></div>
     </div>
   </div>
+  <div id="bz-pag" hidden></div>
 </section>
 
 <!-- CALENDARIO -->

@@ -665,6 +665,11 @@ $('#m-modo').addEventListener('click', e => {
 $('#srt-mode').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.m === 'bz') {
+    bozzeVista(true);
+    return;
+  }
+  if (S.bzVista) bozzeVista(false);
   impostaModo(b.dataset.m);
 });
 function impostaModo(m) {
@@ -698,7 +703,9 @@ function aggModoVis() {
   const ser = serAttiva(),
     m = S.mode,
     prog = ser && S.serie && S.serie.fase === 'prog';
-  $$('#srt-mode button').forEach(x => x.classList.toggle('on', x.dataset.m === (ser ? 'ser' : m)));
+  $$('#srt-mode button').forEach(x =>
+    x.classList.toggle('on', x.dataset.m === (S.bzVista ? 'bz' : ser ? 'ser' : m))
+  );
   $('#par-sab').hidden = prog || m !== 'sab';
   $('#par-mar').hidden =
     prog ||
@@ -723,7 +730,6 @@ $('#b-altro').addEventListener('click', e => {
     ['b-sost', 'Sostituisci un fratello'],
     ['b-copia', 'Copia testo'],
     ['b-bozza', 'Salva in bozza'],
-    ['b-bozze', 'Bozze dei sorteggi'],
     ['b-info', 'Come funziona il sorteggio']
   ].filter(([id]) => !$('#' + id).hidden);
   const mc = S.srt === 'sab' || S.srt === 'ser'; /* v0.68.2 */

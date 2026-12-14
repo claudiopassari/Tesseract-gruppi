@@ -518,7 +518,7 @@ const contenuto = () =>
     z: serieFile(),
     y: bozzeFile()
   });
-const SW_VER = '0.80',
+const SW_VER = '0.81',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

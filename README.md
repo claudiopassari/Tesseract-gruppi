@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.80** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.81** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,17 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.81
+
+Scheda «Bozze» nel Sorteggio: le bozze si vedono, si confrontano e si gestiscono in un posto solo.
+- Accanto a Gruppo unico, Distribuzione e Serie c'è **«Bozze»** con il numero. La scheda nasconde parametri, lavagna e comandi, ma non cambia il tipo di sorteggio in corso; F9 e F7 non agiscono.
+- Le bozze sono **card raggruppate per data** (prima le prossime, poi quelle senza data; le passate con «Mostra le passate»). Le bozze per la stessa data e lo stesso incontro sono **alternative A, B, C**, affiancate. Filtri per tipo; la serie in corso ha la sua card.
+- Ogni card mostra tipo, data, fratelli, gruppi, ultima modifica, gli avvisi sui fratelli non più nell'elenco o non più attivi e un **riepilogo per gruppo** (fratelli e referente). «Mostra i fratelli» apre l'elenco completo (chiuso all'inizio).
+- Comandi: **Apri sulla lavagna**, **Pubblica…** e il menu con Rinomina o cambia la data, **Duplica**, **Copia il testo dei gruppi** (lo stesso testo dell'evento), **PDF della bozza** (anche senza rete), Elimina.
+- **Confronta** (con due o più alternative): le alternative in colonne, evidenziati i fratelli che non sono in tutte, quelli che cambiano compagni di gruppo e i referenti diversi.
+- Sulla lavagna aperta da una bozza, una fascia ricorda quale bozza è aperta, con «Aggiorna la bozza» e «Torna alle bozze».
+- La finestra «Bozze» e il pulsante della barra si tolgono: Dashboard e Calendario aprono la scheda limitata alla data. Il formato dei dati non cambia.
 
 ## Novità della v0.80
 

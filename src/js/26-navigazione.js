@@ -71,6 +71,7 @@ function mostra(t) {
   if (t === 'sorteggio') {
     rendiBoard(S.mode);
     aggIxD();
+    if (S.bzVista) bozzePagRendi();
   }
   if (t === 'fratelli') {
     filt.keep.clear();
@@ -185,12 +186,12 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'F9') {
     e.preventDefault();
-    if (S.tab === 'sorteggio') sorteggia();
+    if (S.tab === 'sorteggio' && !S.bzVista) sorteggia();
     return;
   }
   if (e.key === 'F7') {
     e.preventDefault();
-    if (S.tab === 'sorteggio') apriSostituisci();
+    if (S.tab === 'sorteggio' && !S.bzVista) apriSostituisci();
     return;
   }
   if (e.key === 'Escape') {

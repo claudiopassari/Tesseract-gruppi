@@ -75,10 +75,10 @@ esegui(c, async browser => {
   await T(() => { const t = window.__tesseract; t.S.cal.mese = new Date(2027, 2, 1); t.S.cal.vista = 'mese'; t.mostra('calendario'); });
   ok(await T(k => document.querySelectorAll(`#c-corpo [data-d="${k}"] .evc.bzc`).length, SAB) === 2, 'Calendario: due bozze segnate sulla data');
   await page.click(`#c-corpo [data-d="${SAB}"] .evc.bzc`);
-  await page.waitForSelector('#host .bz-l');
-  const l = await T(() => ({ h: document.querySelector('#host h2').textContent, n: document.querySelectorAll('#host .bz-r').length, alt: document.querySelectorAll('#host .bz-alt').length }));
-  ok(l.h.includes('06/03/2027') && l.n === 2 && l.alt === 2, 'elenco del giorno con le alternative segnate ' + JSON.stringify(l));
-  await page.click('#host [data-x]');
+  await page.waitForSelector('#bz-pag .bz-l');
+  const l = await T(() => ({ h: document.querySelector('#bz-tutte').textContent, n: document.querySelectorAll('#bz-pag .bz-r').length, alt: [...document.querySelectorAll('#bz-pag .bz-alt')].map(x => x.textContent).join(','), tab: window.__tesseract.S.tab, on: document.querySelector('#srt-mode .on').dataset.m }));
+  ok(l.h.includes('06/03/2027') && l.n === 2 && l.alt === 'Alternativa A,Alternativa B', 'scheda Bozze limitata al giorno, alternative A e B ' + JSON.stringify(l));
+  ok(l.tab === 'sorteggio' && l.on === 'bz', 'il Calendario apre la scheda «Bozze» del Sorteggio');
 
   // 5. Distribuzione: due alternative, pubblicazione dall'elenco con la data della bozza.
   await T(() => window.__tesseract.mostra('sorteggio'));
@@ -88,10 +88,10 @@ esegui(c, async browser => {
   await salva('Parola 2', MAR);
   const g1 = await T(() => JSON.stringify(window.__tesseract.S.bozze.find(z => z.titolo === 'Parola 1').cont[0].unita));
   await T(() => window.__tesseract.bozzeElenco());
-  await page.waitForSelector('#host .bz-l');
-  ok(await T(() => document.querySelectorAll('#host .bz-r').length) === 4, 'elenco completo: quattro bozze');
+  await page.waitForSelector('#bz-pag .bz-l');
+  ok(await T(() => document.querySelectorAll('#bz-pag .bz-r').length) === 4, 'elenco completo: quattro bozze');
   const id1 = await T(() => window.__tesseract.S.bozze.find(z => z.titolo === 'Parola 1').id);
-  await page.click(`#host [data-bz="${id1}"] [data-bza="pub"]`);
+  await page.click(`#bz-pag [data-bz="${id1}"] [data-bza="pub"]`);
   await page.waitForSelector('#cf-y');
   ok(await T(() => /«Parola 2»/.test(document.querySelector('#host .modal').textContent)), 'pubblicazione: avviso delle alternative che saranno eliminate');
   await page.click('#cf-y');
@@ -109,15 +109,16 @@ esegui(c, async browser => {
 
   // 6. Serie nell'elenco; eliminazione di una bozza con conferma.
   await T(() => { const t = window.__tesseract, se = t.serieNuova(2); se.t = '2026-12-14T09:00:00.000Z'; t.S.serie = se; t.bozzeElenco(); });
-  await page.waitForSelector('#host .bz-l');
-  ok(await T(() => !!document.querySelector('#host .bz-ser') && /Serie in corso/.test(document.querySelector('#host .bz-ser').textContent)), 'la serie compare nell\'elenco come riga a sé');
+  await page.waitForSelector('#bz-pag .bz-l');
+  ok(await T(() => !!document.querySelector('#bz-pag .bz-ser') && /Serie in corso/.test(document.querySelector('#bz-pag .bz-ser').textContent)), 'la serie compare nella scheda come card a sé');
   const idB = await T(() => window.__tesseract.S.bozze.find(z => z.titolo === 'Prova B').id);
-  await page.click(`#host [data-bz="${idB}"] [data-bza="del"]`);
+  await page.click(`#bz-pag [data-bz="${idB}"] [data-bza="altro"]`);
+  await page.click('#pop [data-bzm="del"]');
   await page.waitForSelector('#cf-y');
   await page.click('#cf-y');
-  await page.waitForSelector('#host .bz-l');
-  ok(await T(() => window.__tesseract.S.bozze.map(z => z.titolo).join(',')) === 'Prova A1', 'bozza eliminata dopo la conferma');
-  await page.click('#host [data-x]');
+  await page.waitForFunction(() => window.__tesseract.S.bozze.length === 1);
+  ok(await T(() => window.__tesseract.S.bozze.map(z => z.titolo).join(',')) === 'Prova A1', 'bozza eliminata dopo la conferma (menu «Altro»)');
+  ok(await T(() => document.querySelectorAll('#bz-pag .bz-r:not(.bz-ser)').length) === 1, 'scheda aggiornata dopo l\'eliminazione');
 
   // 7. Fratello tolto dall'elenco e fratello aggiunto dopo: la bozza si apre senza il primo e con il secondo nell'ultima colonna.
   const v = await T(() => { const t = window.__tesseract, S = t.S, z = S.bozze[0], u = z.cont[0].unita[0];
