@@ -629,6 +629,15 @@ Richiesta dell'utente (14/12/2026, sessione 9). Nuova opzione per tutti i tipi d
 - Test: nuovo `tests/ribilancia.js` (nessun vincolo violato su molte estrazioni, nessun rosso quando è possibile, lucchetti e referente intatti, opzione spenta = sorteggio invariato).
 - **Risposte dell'utente (14/12/2026)**: 1. niente opzione: solo un comando separato, attivato a mano quando serve. 2. entrambi gli obiettivi, nell'ordine proposto. 3. gruppo unico solo se rosso. 4. sì. In più: anteprima con gli stessi bigliettini dei gruppi cambiati e gli spostamenti evidenziati; conferma, annulla o «Riprova».
 
+## Specifica: frequenza media nella costruzione dei gruppi (in coda, da numerare)
+
+Richiesta dell'utente (14/12/2026, sessione 9), dopo la v0.84.9. Opzione nei parametri di Gruppo unico e Distribuzione (vale anche nella serie): durante la costruzione, i gruppi la cui frequenza media si scosta dalla media della comunità oltre una soglia scelta vengono scartati. Effetto sulla casualità misurato dall'indice «Casualità» (la verifica simula le stesse funzioni con gli stessi parametri).
+- Soglie: proposta 10, 15 e 20% della media della comunità (scala 1–4, media circa 2,9: ±0,29, ±0,44, ±0,58). Stima su una comunità come quella dimostrativa, gruppo di 10 su 60: un gruppo casuale esce dalla fascia circa 1 volta su 5 con il 10%, 1 su 16 con il 15%, 1 su 100 con il 20%. L'utente aveva indicato 10/20/30%: il 30% non scarterebbe quasi nulla.
+- Gruppo unico: tra i gruppi costruiti (`PESO_K`, aumentato se serve) si tengono quelli nella fascia, poi si sceglie col peso degli abbinamenti; se nessuno è nella fascia, il più vicino, con un messaggio.
+- Distribuzione: più distribuzioni costruite, si tengono quelle con tutti i gruppi nella fascia, poi peso; se nessuna, quella con lo scarto minore, con un messaggio.
+- Rischio comune a ogni bilanciamento (anche «Ribilancia»): i più assidui preparano meno spesso tra loro. Mitigazione: fascia invece di ottimo (dentro la fascia resta il caso), peso degli abbinamenti nel tempo; verifica con la simulazione di 3 anni (`tests/peso.js`) misurando quante coppie di assidui non preparano mai insieme, con e senza opzione.
+- Domande aperte: soglie; comportamento se nessun gruppo è nella fascia; «Ribilancia» con l'opzione attiva si ferma alla fascia (meno scambi) invece di ridurre lo scarto al minimo.
+
 ## Specifica: menu contestuale dell'app (in coda, da numerare)
 
 Richiesta dell'utente (14/12/2026, sessione 9). Il tasto destro non apre il menu contestuale del browser, salvo nelle caselle di testo (dove servono Copia/Incolla). Il menu contestuale dell'app si adatta all'oggetto cliccato (riga dell'Elenco, cella della tabella, fratello sulla lavagna, evento o giorno del Calendario, card delle bozze…) e alla scheda in cui si è, con i comandi e i tasti funzione di quell'oggetto. Da analizzare: menu contestuali già esistenti (`31-descrizioni.js` intercetta `contextmenu`; menu della tabella e della lavagna), telefono (pressione prolungata), accessibilità (tasto Menu, Maiusc+F10).
