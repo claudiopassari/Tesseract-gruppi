@@ -1015,8 +1015,16 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 .pop.calf .cf-t{justify-content:center;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;margin-top:var(--sp1);color:var(--acc)}
 @media (max-width:760px){.pop.calf .cf-r{min-height:var(--bh-t)}}
 /* v0.78: bozze dei sorteggi nel calendario (non sono eventi: bordo tratteggiato, senza colore pieno) */
+.evc.dst{background:transparent;color:var(--ink);border:1px dashed var(--g3);cursor:pointer;font-weight:500}
+.evc.dst-no{border:1px solid var(--acc);background:var(--accs);color:var(--acc)}
+.evc.dst-ni{border-style:dotted;color:var(--mut);font-style:italic}
 .evc.bzc{background:transparent;color:var(--ink);border:1px dashed var(--g1);cursor:pointer}
 .agenda .it.bzc{border-left:4px dashed var(--g1);cursor:pointer}
+
+/* v0.82: giorni senza incontro */
+.pa-r{display:flex;justify-content:space-between;align-items:center;gap:var(--sp2);padding:var(--sp2) 0;border-bottom:1px solid var(--g2)}
+.pa-r small{display:block}
+.pa-r.pa-pas{opacity:.6}
 .dp{position:relative}
 .dpb:hover{border-color:var(--acc)}
 .dpb:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
@@ -1878,7 +1886,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #srt-mode button{flex:1;text-align:center;padding:.2rem .3rem;font-size:.93rem;white-space:nowrap}
 .sdesc{flex:1 1 100%}
 .pop.alt button{min-height:var(--bh-t)}
-#p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg,#p-calendario .calhead #c-filtro{flex:1 1 0;margin-left:0}
+#p-calendario .calhead #c-sel,#p-calendario .calhead #c-altro,#p-calendario .calhead #c-agg,#p-calendario .calhead #c-filtro{flex:1 1 0;margin-left:0}
 }
 /* v0.68.5: Elenco al telefono, selettori della vista (Famiglie/Fratelli/Figli, «Con i figli», Base/Compatta/Estesa, Dettaglio/Modifica)
    più bassi (32 px invece di 44) e stretti: si usano di rado e occupavano molto spazio. Stanno su una riga; vanno a capo solo se non
@@ -1936,7 +1944,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .ds-dk{all:unset;cursor:pointer;display:grid;place-items:center;width:22px;height:22px;border-radius:6px}
 .ds-dk:hover,.ds-dk:focus-visible{background:var(--surf2);outline:1px solid var(--bd)}
 .ds-dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;box-sizing:border-box}
-.ds-pub{background:var(--g0)}.ds-sor{background:var(--g1)}.ds-pro{border:2px dashed var(--g4)}.ds-no{border:2px solid var(--acc);background:var(--accs)}
+.ds-pub{background:var(--g0)}.ds-sor{background:var(--g1)}.ds-pro{border:2px dashed var(--g4)}.ds-ni{border:2px dotted var(--g3)}.ds-no{border:2px solid var(--acc);background:var(--accs)}
 .ds-man{background:var(--g4);border-radius:4px}.ds-ev{background:var(--g6);border-radius:4px}.ds-fe{background:var(--oro);border-radius:2px;transform:rotate(45deg);width:11px;height:11px}
 .ds-cm{font-style:normal;background:var(--g3);color:#1b1a14;border-radius:99px;font-size:.66rem;font-weight:700;padding:1px 7px}
 .ds-mix{display:inline-flex;gap:2px;align-items:center}
@@ -2271,7 +2279,7 @@ button.ds-li{cursor:pointer}
     <button class="btn" id="c-filtro" type="button" aria-haspopup="true" title="Scegli cosa mostrare nel calendario: tipi di evento, compleanni, festività">Mostra</button>
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
-    <button class="btn" id="c-storico" type="button" title="Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura">Storico</button>
+    <button class="btn" id="c-altro" type="button" aria-haspopup="true" title="Altri comandi: giorni senza incontro, storico delle pubblicazioni">Altro</button>
   </div>
   <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>
@@ -3788,6 +3796,7 @@ const S = {
   srt: 'sab',
   serie: null,
   bozze: [],
+  pause: [],
   sing: null,
   hist: { sab: { u: [], r: [] }, mar: { u: [], r: [] } },
   lock: new Set(),
@@ -4227,9 +4236,10 @@ const contenuto = () =>
     d: normDash(S.impost.dash),
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile(),
-    y: bozzeFile()
+    y: bozzeFile(),
+    q: pauseFile()
   });
-const SW_VER = '0.81',
+const SW_VER = '0.82',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4255,7 +4265,8 @@ const datiFile = () => (
     },
     registro: S.registro.slice(-500),
     serie: serieFile(),
-    bozze: bozzeFile()
+    bozze: bozzeFile(),
+    pause: pauseFile()
   }
 );
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
@@ -4340,6 +4351,7 @@ function caricaDati(j) {
     true
   ); /* v0.67.3: serie in corso; i file precedenti non l'hanno */
   S.bozze = normBozze(j.bozze); /* v0.78: bozze dei sorteggi; i file precedenti non le hanno */
+  S.pause = normPause(j.pause); /* v0.82: giorni senza incontro; i file precedenti non li hanno */
   if (+j.rev) G.rev = +j.rev;
   LS.s('impost', S.impost);
   aggInc();
@@ -4381,6 +4393,7 @@ function init(demo) {
     S.storico = [];
     S.registro = [];
     S.bozze = [];
+    S.pause = [];
     riindicizza();
     S.eventi = d.eventi;
     S.eventi.forEach(e => {
@@ -4396,6 +4409,7 @@ function init(demo) {
     S.storico = [];
     S.registro = [];
     S.bozze = [];
+    S.pause = [];
     riindicizza();
     S.eventi = [];
   }
@@ -13418,7 +13432,8 @@ function datiBase() {
       dash: normDash(S.impost.dash)
     }),
     serie: clonaJ(serieFile()),
-    bozze: clonaJ(bozzeFile())
+    bozze: clonaJ(bozzeFile()),
+    pause: clonaJ(pauseFile())
   };
 }
 const baseStr = () => JSON.stringify(datiBase());
@@ -13454,7 +13469,8 @@ function daFile(j) {
           .map(x => ({ t: x.t, tipo: x.tipo || 'sistema', m: String(x.m) }))
       : [],
     serie: normSerie(j.serie),
-    bozze: normBozze(j.bozze)
+    bozze: normBozze(j.bozze),
+    pause: normPause(j.pause)
   };
 }
 const isOgg = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -13652,6 +13668,7 @@ function applicaUnione(u) {
   } catch (e) {}
   if (!eqJ(u.serie || null, serieFile())) serieApplica(u.serie || null);
   S.bozze = normBozze(u.bozze);
+  S.pause = normPause(u.pause);
   try {
     bozzeAggUI();
   } catch (e) {}
@@ -13698,6 +13715,7 @@ async function integraRemoto(m) {
   u.serie = unisciSerie(base.serie, loc.serie, rem.serie);
   rimappaBozze(loc.bozze, mp);
   u.bozze = unisciLista(base.bozze || [], loc.bozze, rem.bozze);
+  u.pause = unisciLista(base.pause || [], loc.pause, rem.pause);
   rimappaStorico(loc.storico, mp);
   u.storico = unisciLista(base.storico || [], loc.storico, rem.storico);
   u.unite = unisciChiavi(base.unite, loc.unite, rem.unite, x => x.da);
@@ -13719,7 +13737,8 @@ async function integraRemoto(m) {
       r: u.respinti,
       s: u.storico,
       z: u.serie,
-      b: u.bozze
+      b: u.bozze,
+      q: u.pause
     },
     {
       c: loc.comunita,
@@ -13730,7 +13749,8 @@ async function integraRemoto(m) {
       r: loc.respinti,
       s: loc.storico,
       z: loc.serie,
-      b: loc.bozze
+      b: loc.bozze,
+      q: loc.pause
     }
   );
   if (cambiato) {
@@ -13746,7 +13766,8 @@ async function integraRemoto(m) {
     storico: rem.storico,
     impost: rem.impost,
     serie: rem.serie,
-    bozze: rem.bozze
+    bozze: rem.bozze,
+    pause: rem.pause
   });
   G.fileMod = m;
   if (cambiato) resetDH();
@@ -14905,6 +14926,7 @@ function rendiCal() {
       const fs = festGiorno(k),
         cv = compGiornoVis(k),
         it = [
+          ...calStatiGiorno(c, k),
           ...ev.map(
             e =>
               `<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel && S.cal.sel.has(e.id) ? ' sel' : ''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno ? '' : giorniEv(e)[0] === k ? e.inizio.slice(11, 16) + ' ' : '↳ '}${esc(evTit(e))}</button>`
@@ -15249,6 +15271,12 @@ $('#c-corpo').addEventListener('click', e => {
     bozzeElenco({ data: bz.dataset.bz });
     return;
   }
+  const ds = e.target.closest('[data-dst]');
+  if (ds) {
+    e.stopPropagation();
+    calStatoMenu(ds);
+    return;
+  }
   const ev = e.target.closest('[data-e]');
   if (ev) {
     e.stopPropagation();
@@ -15304,6 +15332,83 @@ $('#c-vista').addEventListener('click', e => {
     rendiCal();
   }
 });
+/* v0.82: menu «Altro» della barra (comandi poco usati). */
+$('#c-altro').addEventListener('click', e => {
+  const pp = nuovoPop(
+    `<button type="button" data-cal="pause">Giorni senza incontro…</button><button type="button" data-cal="storico">Storico delle pubblicazioni…</button>`,
+    e.currentTarget,
+    'alt'
+  );
+  pp.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-cal]');
+    if (!b) return;
+    chiudiPop();
+    if (b.dataset.cal === 'pause') pauseElenco();
+    else apriStorico(null);
+  });
+});
+/* ---- v0.82: stato dei giorni d'incontro nelle celle del mese (come la Dashboard): da programmare, in programma,
+   da pubblicare, nessun incontro. Gli eventi e le bozze hanno già il loro segno. ---- */
+const CAL_ST = {
+  no: m => incNome(m) + ': da programmare',
+  pro: m => incNome(m) + ': da sorteggiare',
+  sor: m => incNome(m) + ': da pubblicare',
+  ni: m => 'Nessun incontro · ' + incNome(m)
+};
+function calStatiGiorno(c, k) {
+  return ['sab', 'mar']
+    .filter(m => c.getDay() === incDow(m))
+    .map(m => {
+      const s = dsStato(m, k);
+      if (!CAL_ST[s]) return '';
+      const p = s === 'ni' ? pausaDi(m, k) : null,
+        tt = CAL_ST[s](m) + (p && p.m ? ' (' + p.m + ')' : '');
+      const et = s === 'ni' ? 'Nessun incontro' : tt;
+      return `<button type="button" class="evc dst dst-${s}" data-dst="${m}|${k}" title="${esc(tt)}">${esc(et)}</button>`;
+    })
+    .filter(Boolean);
+}
+function calStatoMenu(b) {
+  const [m, k] = b.dataset.dst.split('|'),
+    s = dsStato(m, k),
+    p = s === 'ni' ? pausaDi(m, k) : null,
+    v = p
+      ? [
+          ['pmod', 'Modifica «nessun incontro»…'],
+          ['pdel', 'Togli «nessun incontro»']
+        ]
+      : [
+          ['srt', 'Vai al Sorteggio (' + incNome(m) + ')'],
+          ['ev', 'Nuovo evento ' + incNome(m) + ' in questa data'],
+          ['pnew', 'Nessun incontro in questa data…']
+        ];
+  const pp = nuovoPop(
+    `<div class="t">${esc(dataIt(k))} · ${esc(incNome(m))}</div>` +
+      v.map(([a, t]) => `<button type="button" data-csa="${a}">${esc(t)}</button>`).join(''),
+    b,
+    'alt'
+  );
+  pp.addEventListener('click', e => {
+    const x = e.target.closest('[data-csa]');
+    if (!x) return;
+    chiudiPop();
+    const a = x.dataset.csa;
+    if (a === 'pmod') pausaDlg({ id: p.id });
+    else if (a === 'pdel') pausaElimina(p.id);
+    else if (a === 'pnew') pausaDlg({ k, m });
+    else if (a === 'srt') {
+      mostra('sorteggio');
+      if (S.bzVista) bozzeVista(false);
+      impostaModo(m);
+    } else if (a === 'ev')
+      apriEvento(null, {
+        tipo: dsTipo(m),
+        titolo: incNome(m),
+        data: k,
+        ora: S.impost.orari[m]
+      });
+  });
+}
 $('#c-nuovo').addEventListener('click', () =>
   apriEvento(null, { tipo: 'altro', titolo: '', data: ymd(new Date()) })
 );
@@ -19089,7 +19194,6 @@ const TIP_MAPPA = [
   ['[data-cmd="densita"]', "Alterna righe dell'elenco comode e compatte"],
   ['[data-cmd="dettaglio"]', 'Alterna la scheda laterale espansa e compressa'],
   ['[data-cmd="barra"]', 'Alterna la barra di navigazione estesa e ridotta'],
-  ['#c-storico', 'Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura'],
   ['#i-ns', "Nome dell'incontro con sorteggio unico"],
   ['#i-nmar', "Nome dell'incontro con distribuzione"],
   ['#i-ds', "Giorno della settimana dell'incontro singolo"],
@@ -22984,10 +23088,6 @@ document.addEventListener('click', e => {
     apriStorico(+b.dataset.stPid);
   }
 });
-{
-  const b = document.getElementById('c-storico');
-  if (b) b.addEventListener('click', () => apriStorico(null));
-}
 Object.assign(window.__tesseract, {
   seleziona,
   pubblicaLista,
@@ -26340,6 +26440,11 @@ function dsStato(m, k) {
   if (ps.some(p => p.board)) return 'sor';
   if (bozzeData(k, m).length) return 'boz'; /* v0.78 */
   if (ps.length) return 'pro';
+  const pa = pausaDi(
+    m,
+    k
+  ); /* v0.82: nessun incontro (sui martedì alterni, solo nelle settimane attese o se segnato per quel giorno) */
+  if (pa && (dsAttesa(m, k) || pa.da === pa.a)) return 'ni';
   if (!dsAttesa(m, k) || k < dsOggi()) return '';
   return 'no';
 }
@@ -26350,6 +26455,7 @@ var DS_STATO = {
   sor: 'sorteggiato, da pubblicare',
   boz: 'in bozza, da pubblicare',
   pro: 'in programma, da sorteggiare',
+  ni: 'nessun incontro',
   no: 'senza programmazione'
 };
 /* Prossime date scoperte entro l'anticipo, per la voce «Da fare». */
@@ -28935,6 +29041,187 @@ if (window.__tesseract)
     luogoTesto,
     luogoCasaAggiungi,
     daFile
+  });
+/* ---- v0.82: giorni senza incontro (pause). S.pause nel file dati (campo «pause»):
+   [{id, t:'sab'|'mar'|'ent', da:'aaaa-mm-gg', a:'aaaa-mm-gg', m:'motivo', cre}].
+   Ogni giorno d'incontro si presume da programmare; una pausa è l'eccezione: la data non è scoperta (dsStato 'ni'),
+   niente «Da fare» né allerta. Un evento in calendario prevale sulla pausa. Le pause non si pubblicano su Google.
+   Fusione per identificativo con unisciLista. Solo function e var: chiamato da caricaDati prima di essere eseguito. ---- */
+var PAUSE_MAX = 300;
+function normPause(a) {
+  const ok = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s)),
+    visti = new Set(),
+    out = [];
+  (Array.isArray(a) ? a : []).forEach(p => {
+    if (!p || typeof p !== 'object') return;
+    const id = String(p.id || '');
+    if (!/^[a-z0-9]{4,40}$/i.test(id) || visti.has(id) || !ok(p.da)) return;
+    let da = String(p.da),
+      fi = ok(p.a) ? String(p.a) : da;
+    if (fi < da) [da, fi] = [fi, da];
+    visti.add(id);
+    out.push({
+      id,
+      t: ['sab', 'mar', 'ent'].includes(p.t) ? p.t : 'ent',
+      da,
+      a: fi,
+      m: String(p.m || '').slice(0, 120),
+      cre: typeof p.cre === 'string' ? p.cre : null
+    });
+  });
+  return out.slice(0, PAUSE_MAX);
+}
+function pauseFile() {
+  return normPause(S.pause);
+}
+function pausaDi(m, k) {
+  return (S.pause || []).find(p => (p.t === m || p.t === 'ent') && p.da <= k && k <= p.a) || null;
+}
+function pausaTipoNome(t) {
+  return t === 'ent' ? incNome('sab') + ' e ' + incNome('mar') : incNome(t);
+}
+function pausaPeriodo(p) {
+  return p.da === p.a ? dataIt(p.da) : 'dal ' + dataIt(p.da) + ' al ' + dataIt(p.a);
+}
+function pausaNuovoId() {
+  let id;
+  do {
+    id = 'pa' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  } while ((S.pause || []).some(p => p.id === id));
+  return id;
+}
+function pausaAggiorna(desc) {
+  modificato(desc);
+  try {
+    if (S.tab === 'calendario') rendiCal();
+  } catch (e) {}
+  try {
+    if (S.tab === 'dashboard') dsRendi();
+  } catch (e) {}
+  try {
+    aggiornaIndicatore();
+  } catch (e) {}
+}
+function pausaSalva(o) {
+  if (!Array.isArray(S.pause)) S.pause = [];
+  const n = normPause([Object.assign({}, o, { id: o.id || pausaNuovoId() })])[0];
+  if (!n) return null;
+  const i = S.pause.findIndex(p => p.id === n.id);
+  if (i >= 0) {
+    n.cre = S.pause[i].cre;
+    S.pause[i] = n;
+  } else {
+    n.cre = new Date().toISOString();
+    S.pause.push(n);
+  }
+  pausaAggiorna(
+    `${i >= 0 ? 'Modificato' : 'Segnato'} «nessun incontro» (${pausaTipoNome(n.t)}, ${pausaPeriodo(n)})${n.m ? ': ' + n.m : ''}`
+  );
+  return n;
+}
+function pausaElimina(id) {
+  const p = (S.pause || []).find(x => x.id === id);
+  if (!p) return false;
+  S.pause = S.pause.filter(x => x !== p);
+  pausaAggiorna(`Tolto «nessun incontro» (${pausaTipoNome(p.t)}, ${pausaPeriodo(p)})`);
+  return true;
+}
+/* Finestra: nuova pausa (o.k data, o.m tipo) o modifica (o.id). */
+function pausaDlg(o) {
+  o = o || {};
+  const p = o.id ? (S.pause || []).find(x => x.id === o.id) : null,
+    t = p ? p.t : o.m || 'ent',
+    da = p ? p.da : o.k || ymd(new Date()),
+    fi = p ? p.a : o.k || da;
+  const opz = [
+    ['sab', incNome('sab')],
+    ['mar', incNome('mar')],
+    ['ent', 'Entrambi']
+  ]
+    .map(
+      ([v, n]) =>
+        `<button type="button" data-pt="${v}" class="${v === t ? 'on' : ''}">${esc(n)}</button>`
+    )
+    .join('');
+  modale(
+    `<h2>${p ? 'Modifica «nessun incontro»' : 'Nessun incontro'}</h2>
+    <p class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">Ogni giorno d'incontro si considera da programmare. Qui si segnano le eccezioni: una data o un periodo (per esempio le vacanze) in cui l'incontro non c'è. Niente avvisi né «Da fare» per quelle date; non si pubblica nulla su Google.</p>
+    <div class="fld"><label>Incontro</label><div class="seg sm" id="pa-t" role="group" aria-label="Incontro">${opz}</div></div>
+    <div class="inl"><div class="fld"><label for="pa-da">Dal</label><input type="date" id="pa-da" value="${esc(da)}"></div><div class="fld"><label for="pa-a">Al (compreso)</label><input type="date" id="pa-a" value="${esc(fi)}"></div></div>
+    <div class="fld"><label for="pa-m">Motivo (facoltativo)</label><input type="text" id="pa-m" maxlength="120" placeholder="es. vacanze estive, ritiro della comunità" value="${esc(p ? p.m : '')}"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp3)">${p ? '<button class="btn dg" type="button" id="pa-del">Togli</button><span style="flex:1"></span>' : ''}<button class="btn" type="button" data-x>Annulla</button><button class="btn pri" type="button" id="pa-ok">Salva</button></div>`,
+    h => {
+      let tt = t;
+      $('#pa-t', h).addEventListener('click', e => {
+        const b = e.target.closest('[data-pt]');
+        if (!b) return;
+        tt = b.dataset.pt;
+        $$('#pa-t button', h).forEach(x => x.classList.toggle('on', x === b));
+      });
+      $('#pa-da', h).addEventListener('change', e => {
+        const a = $('#pa-a', h);
+        if (!a.value || a.value < e.target.value) a.value = e.target.value;
+      });
+      const d = $('#pa-del', h);
+      if (d)
+        d.addEventListener('click', () => {
+          pausaElimina(p.id);
+          chiudiHost();
+        });
+      $('#pa-ok', h).addEventListener('click', () => {
+        const v = $('#pa-da', h).value;
+        if (!v) {
+          toast('Indicare la data.');
+          return;
+        }
+        pausaSalva({
+          id: p && p.id,
+          t: tt,
+          da: v,
+          a: $('#pa-a', h).value || v,
+          m: $('#pa-m', h).value.trim()
+        });
+        chiudiHost();
+      });
+    }
+  );
+}
+/* Elenco di tutte le pause (comando del Calendario). */
+function pauseElenco() {
+  const oggi = ymd(new Date()),
+    l = (S.pause || []).slice().sort((a, b) => a.da.localeCompare(b.da)),
+    riga = p =>
+      `<div class="cdr pa-r${p.a < oggi ? ' pa-pas' : ''}" data-pa="${esc(p.id)}"><div><b>${esc(pausaPeriodo(p))}</b> <span class="mut">${esc(pausaTipoNome(p.t))}</span>${p.m ? `<small class="mut">${esc(p.m)}</small>` : ''}</div><div class="bz-az"><button class="btn sm" type="button" data-pam="mod">Modifica</button><button class="btn sm" type="button" data-pam="del">${ic('trash', 's')}Togli</button></div></div>`;
+  modale(
+    `<h2>Giorni senza incontro</h2>
+    <p class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">Date e periodi in cui l'incontro non c'è: non risultano da programmare. Un evento inserito in una di queste date prevale.</p>
+    <div class="cands pa-l">${l.map(riga).join('') || '<div class="mut" style="padding:var(--sp2) 0">Nessuna data segnata.</div>'}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn" type="button" id="pa-nuova">${ic('plus', 's')}Aggiungi</button><button class="btn pri" type="button" data-x>Chiudi</button></div>`,
+    h => {
+      $('#pa-nuova', h).addEventListener('click', () => pausaDlg());
+      $('.pa-l', h).addEventListener('click', e => {
+        const b = e.target.closest('[data-pam]'),
+          r = e.target.closest('[data-pa]');
+        if (!b || !r) return;
+        if (b.dataset.pam === 'mod') pausaDlg({ id: r.dataset.pa });
+        else {
+          pausaElimina(r.dataset.pa);
+          pauseElenco();
+        }
+      });
+    }
+  );
+}
+if (window.__tesseract)
+  Object.assign(window.__tesseract, {
+    normPause,
+    pauseFile,
+    pausaDi,
+    pausaSalva,
+    pausaElimina,
+    pausaDlg,
+    pauseElenco,
+    rendiCal
   });
 })();
 </script>

@@ -92,5 +92,13 @@
 .pop.calf .cf-t{justify-content:center;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;margin-top:var(--sp1);color:var(--acc)}
 @media (max-width:760px){.pop.calf .cf-r{min-height:var(--bh-t)}}
 /* v0.78: bozze dei sorteggi nel calendario (non sono eventi: bordo tratteggiato, senza colore pieno) */
+.evc.dst{background:transparent;color:var(--ink);border:1px dashed var(--g3);cursor:pointer;font-weight:500}
+.evc.dst-no{border:1px solid var(--acc);background:var(--accs);color:var(--acc)}
+.evc.dst-ni{border-style:dotted;color:var(--mut);font-style:italic}
 .evc.bzc{background:transparent;color:var(--ink);border:1px dashed var(--g1);cursor:pointer}
 .agenda .it.bzc{border-left:4px dashed var(--g1);cursor:pointer}
+
+/* v0.82: giorni senza incontro */
+.pa-r{display:flex;justify-content:space-between;align-items:center;gap:var(--sp2);padding:var(--sp2) 0;border-bottom:1px solid var(--g2)}
+.pa-r small{display:block}
+.pa-r.pa-pas{opacity:.6}

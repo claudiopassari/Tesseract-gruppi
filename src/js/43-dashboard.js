@@ -82,6 +82,11 @@ function dsStato(m, k) {
   if (ps.some(p => p.board)) return 'sor';
   if (bozzeData(k, m).length) return 'boz'; /* v0.78 */
   if (ps.length) return 'pro';
+  const pa = pausaDi(
+    m,
+    k
+  ); /* v0.82: nessun incontro (sui martedì alterni, solo nelle settimane attese o se segnato per quel giorno) */
+  if (pa && (dsAttesa(m, k) || pa.da === pa.a)) return 'ni';
   if (!dsAttesa(m, k) || k < dsOggi()) return '';
   return 'no';
 }
@@ -92,6 +97,7 @@ var DS_STATO = {
   sor: 'sorteggiato, da pubblicare',
   boz: 'in bozza, da pubblicare',
   pro: 'in programma, da sorteggiare',
+  ni: 'nessun incontro',
   no: 'senza programmazione'
 };
 /* Prossime date scoperte entro l'anticipo, per la voce «Da fare». */

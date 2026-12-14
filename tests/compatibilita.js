@@ -192,6 +192,13 @@ esegui(c, async browser => {
     g.impost = Object.assign({}, g.impost, { dash: { dim: 7, th: 15, r: 30 } }); caricaDati(g); return datiFile().impost.dash; }, FILE_V1);
   ok(kp.th === 15 && kp.r === 30, 'peso nel tempo: emivita 15 giri e r 30% letti dal file ' + JSON.stringify(kp));
 
+  // v0.82: giorni senza incontro (pause); i file precedenti non li hanno.
+  const kq = await page.evaluate(f => { const { caricaDati, datiFile } = window.__tesseract; caricaDati(JSON.parse(JSON.stringify(f))); const senza = JSON.stringify(datiFile().pause);
+    const g = JSON.parse(JSON.stringify(f)); g.pause = [{ id: 'pa0001', t: 'sab', da: '2027-08-31', a: '2027-08-01', m: 'Vacanze' }, { id: 'pa0001', t: 'mar', da: '2027-09-01' }, { id: 'x', da: '2027-01-01' }, { id: 'pa0002', t: '?', da: '2027-12-25' }, { id: 'pa0003', da: 'domani' }];
+    caricaDati(g); return { senza, con: datiFile().pause }; }, FILE_V1);
+  ok(kq.senza === '[]', 'pause: file precedente senza pause');
+  ok(kq.con.length === 2 && kq.con[0].da === '2027-08-01' && kq.con[0].a === '2027-08-31' && kq.con[0].t === 'sab' && kq.con[1].t === 'ent' && kq.con[1].a === '2027-12-25', 'pause: lette, date invertite corrette, doppioni e voci non valide scartati ' + JSON.stringify(kq.con));
+
   // Il motore dei sorteggi funziona sui dati convertiti.
   await page.evaluate(f => window.__tesseract.caricaDati(JSON.parse(JSON.stringify(f))), FILE_V1);
   const v = await page.evaluate(() => { const r = window.__tesseract.verifica('mar', 10); return r.omessi + r.dup; });

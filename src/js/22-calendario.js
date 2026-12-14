@@ -66,6 +66,7 @@ function rendiCal() {
       const fs = festGiorno(k),
         cv = compGiornoVis(k),
         it = [
+          ...calStatiGiorno(c, k),
           ...ev.map(
             e =>
               `<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel && S.cal.sel.has(e.id) ? ' sel' : ''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno ? '' : giorniEv(e)[0] === k ? e.inizio.slice(11, 16) + ' ' : '↳ '}${esc(evTit(e))}</button>`
@@ -410,6 +411,12 @@ $('#c-corpo').addEventListener('click', e => {
     bozzeElenco({ data: bz.dataset.bz });
     return;
   }
+  const ds = e.target.closest('[data-dst]');
+  if (ds) {
+    e.stopPropagation();
+    calStatoMenu(ds);
+    return;
+  }
   const ev = e.target.closest('[data-e]');
   if (ev) {
     e.stopPropagation();
@@ -465,6 +472,83 @@ $('#c-vista').addEventListener('click', e => {
     rendiCal();
   }
 });
+/* v0.82: menu «Altro» della barra (comandi poco usati). */
+$('#c-altro').addEventListener('click', e => {
+  const pp = nuovoPop(
+    `<button type="button" data-cal="pause">Giorni senza incontro…</button><button type="button" data-cal="storico">Storico delle pubblicazioni…</button>`,
+    e.currentTarget,
+    'alt'
+  );
+  pp.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-cal]');
+    if (!b) return;
+    chiudiPop();
+    if (b.dataset.cal === 'pause') pauseElenco();
+    else apriStorico(null);
+  });
+});
+/* ---- v0.82: stato dei giorni d'incontro nelle celle del mese (come la Dashboard): da programmare, in programma,
+   da pubblicare, nessun incontro. Gli eventi e le bozze hanno già il loro segno. ---- */
+const CAL_ST = {
+  no: m => incNome(m) + ': da programmare',
+  pro: m => incNome(m) + ': da sorteggiare',
+  sor: m => incNome(m) + ': da pubblicare',
+  ni: m => 'Nessun incontro · ' + incNome(m)
+};
+function calStatiGiorno(c, k) {
+  return ['sab', 'mar']
+    .filter(m => c.getDay() === incDow(m))
+    .map(m => {
+      const s = dsStato(m, k);
+      if (!CAL_ST[s]) return '';
+      const p = s === 'ni' ? pausaDi(m, k) : null,
+        tt = CAL_ST[s](m) + (p && p.m ? ' (' + p.m + ')' : '');
+      const et = s === 'ni' ? 'Nessun incontro' : tt;
+      return `<button type="button" class="evc dst dst-${s}" data-dst="${m}|${k}" title="${esc(tt)}">${esc(et)}</button>`;
+    })
+    .filter(Boolean);
+}
+function calStatoMenu(b) {
+  const [m, k] = b.dataset.dst.split('|'),
+    s = dsStato(m, k),
+    p = s === 'ni' ? pausaDi(m, k) : null,
+    v = p
+      ? [
+          ['pmod', 'Modifica «nessun incontro»…'],
+          ['pdel', 'Togli «nessun incontro»']
+        ]
+      : [
+          ['srt', 'Vai al Sorteggio (' + incNome(m) + ')'],
+          ['ev', 'Nuovo evento ' + incNome(m) + ' in questa data'],
+          ['pnew', 'Nessun incontro in questa data…']
+        ];
+  const pp = nuovoPop(
+    `<div class="t">${esc(dataIt(k))} · ${esc(incNome(m))}</div>` +
+      v.map(([a, t]) => `<button type="button" data-csa="${a}">${esc(t)}</button>`).join(''),
+    b,
+    'alt'
+  );
+  pp.addEventListener('click', e => {
+    const x = e.target.closest('[data-csa]');
+    if (!x) return;
+    chiudiPop();
+    const a = x.dataset.csa;
+    if (a === 'pmod') pausaDlg({ id: p.id });
+    else if (a === 'pdel') pausaElimina(p.id);
+    else if (a === 'pnew') pausaDlg({ k, m });
+    else if (a === 'srt') {
+      mostra('sorteggio');
+      if (S.bzVista) bozzeVista(false);
+      impostaModo(m);
+    } else if (a === 'ev')
+      apriEvento(null, {
+        tipo: dsTipo(m),
+        titolo: incNome(m),
+        data: k,
+        ora: S.impost.orari[m]
+      });
+  });
+}
 $('#c-nuovo').addEventListener('click', () =>
   apriEvento(null, { tipo: 'altro', titolo: '', data: ymd(new Date()) })
 );

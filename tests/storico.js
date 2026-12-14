@@ -154,7 +154,8 @@ esegui(c, async browser => {
 
   // Finestre: storico generale dal calendario e per fratello dalla scheda.
   await T(() => window.__tesseract.mostra('calendario'));
-  await page.click('#c-storico');
+  await page.click('#c-altro');
+  await page.click('[data-cal="storico"]');
   const w = await T(() => ({ t: document.querySelector('#host h2').textContent, n: document.querySelectorAll('#st-tab tr[data-ev]').length, s: window.__tesseract.S.storico.length,
     el: [...document.querySelectorAll('#st-tab td')].some(td => td.textContent === 'Eliminato') }));
   ok(w.t === 'Storico delle pubblicazioni' && w.n === w.s && w.el, 'storico generale: una riga per voce, eliminati compresi ' + JSON.stringify(w));

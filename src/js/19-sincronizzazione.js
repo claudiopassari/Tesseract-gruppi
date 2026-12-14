@@ -34,7 +34,8 @@ function datiBase() {
       dash: normDash(S.impost.dash)
     }),
     serie: clonaJ(serieFile()),
-    bozze: clonaJ(bozzeFile())
+    bozze: clonaJ(bozzeFile()),
+    pause: clonaJ(pauseFile())
   };
 }
 const baseStr = () => JSON.stringify(datiBase());
@@ -70,7 +71,8 @@ function daFile(j) {
           .map(x => ({ t: x.t, tipo: x.tipo || 'sistema', m: String(x.m) }))
       : [],
     serie: normSerie(j.serie),
-    bozze: normBozze(j.bozze)
+    bozze: normBozze(j.bozze),
+    pause: normPause(j.pause)
   };
 }
 const isOgg = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -268,6 +270,7 @@ function applicaUnione(u) {
   } catch (e) {}
   if (!eqJ(u.serie || null, serieFile())) serieApplica(u.serie || null);
   S.bozze = normBozze(u.bozze);
+  S.pause = normPause(u.pause);
   try {
     bozzeAggUI();
   } catch (e) {}
@@ -314,6 +317,7 @@ async function integraRemoto(m) {
   u.serie = unisciSerie(base.serie, loc.serie, rem.serie);
   rimappaBozze(loc.bozze, mp);
   u.bozze = unisciLista(base.bozze || [], loc.bozze, rem.bozze);
+  u.pause = unisciLista(base.pause || [], loc.pause, rem.pause);
   rimappaStorico(loc.storico, mp);
   u.storico = unisciLista(base.storico || [], loc.storico, rem.storico);
   u.unite = unisciChiavi(base.unite, loc.unite, rem.unite, x => x.da);
@@ -335,7 +339,8 @@ async function integraRemoto(m) {
       r: u.respinti,
       s: u.storico,
       z: u.serie,
-      b: u.bozze
+      b: u.bozze,
+      q: u.pause
     },
     {
       c: loc.comunita,
@@ -346,7 +351,8 @@ async function integraRemoto(m) {
       r: loc.respinti,
       s: loc.storico,
       z: loc.serie,
-      b: loc.bozze
+      b: loc.bozze,
+      q: loc.pause
     }
   );
   if (cambiato) {
@@ -362,7 +368,8 @@ async function integraRemoto(m) {
     storico: rem.storico,
     impost: rem.impost,
     serie: rem.serie,
-    bozze: rem.bozze
+    bozze: rem.bozze,
+    pause: rem.pause
   });
   G.fileMod = m;
   if (cambiato) resetDH();

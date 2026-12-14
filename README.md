@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.81** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.82** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.82
+
+Giorni senza incontro e stato delle date nel Calendario.
+- Ogni giorno d'incontro si considera **da programmare**: nelle celle del mese il Calendario mostra lo stato delle date di Eucaristia e Parola (**da programmare**, da sorteggiare, da pubblicare), come la Dashboard. Un clic sul segno apre il menu: Vai al Sorteggio, Nuovo evento in quella data, Nessun incontro in questa data.
+- **Nessun incontro**: si segnano le eccezioni, una data o un periodo (per esempio le vacanze), per un incontro o per entrambi, con un motivo facoltativo. Quelle date non risultano scoperte: niente «Da fare» né avvisi; nel Calendario e nella Dashboard compaiono come «nessun incontro». Un evento inserito in una di quelle date prevale. Non si pubblica nulla su Google.
+- Nuovo menu **«Altro»** nella barra del Calendario, con **«Giorni senza incontro…»** (elenco delle date e dei periodi segnati: Aggiungi, Modifica, Togli) e «Storico delle pubblicazioni…», che prima era un pulsante: la barra torna su una riga.
+- File dati: nuovo campo `pause` (vuoto nei file precedenti), fuso tra dispositivi come le bozze.
 
 ## Novità della v0.81
 

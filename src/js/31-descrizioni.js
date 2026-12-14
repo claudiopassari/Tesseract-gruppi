@@ -152,7 +152,6 @@ const TIP_MAPPA = [
   ['[data-cmd="densita"]', "Alterna righe dell'elenco comode e compatte"],
   ['[data-cmd="dettaglio"]', 'Alterna la scheda laterale espansa e compressa'],
   ['[data-cmd="barra"]', 'Alterna la barra di navigazione estesa e ridotta'],
-  ['#c-storico', 'Storico delle pubblicazioni: eventi pubblicati, composizione e marcatura'],
   ['#i-ns', "Nome dell'incontro con sorteggio unico"],
   ['#i-nmar', "Nome dell'incontro con distribuzione"],
   ['#i-ds', "Giorno della settimana dell'incontro singolo"],

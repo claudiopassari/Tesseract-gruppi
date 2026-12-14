@@ -557,10 +557,6 @@ document.addEventListener('click', e => {
     apriStorico(+b.dataset.stPid);
   }
 });
-{
-  const b = document.getElementById('c-storico');
-  if (b) b.addEventListener('click', () => apriStorico(null));
-}
 Object.assign(window.__tesseract, {
   seleziona,
   pubblicaLista,

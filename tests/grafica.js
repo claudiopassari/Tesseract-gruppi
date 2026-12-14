@@ -43,7 +43,7 @@ esegui(c, async browser => {
   // 4. Calendario: una riga, «Nuovo evento» a sinistra
   await T(() => window.__tesseract.mostra('calendario'));
   const cb = {};
-  for (const id of ['c-nuovo', 'c-prev', 'c-oggi', 'c-next', 'c-sel', 'c-storico']) cb[id] = await box('#' + id);
+  for (const id of ['c-nuovo', 'c-prev', 'c-oggi', 'c-next', 'c-sel', 'c-altro']) cb[id] = await box('#' + id);
   const ys = Object.values(cb);
   ok(ys.every(b => b && vicino(b.y, ys[0].y, 1) && vicino(b.h, 32, 2)), 'barra del Calendario: una riga, pulsanti da 32 px');
   ok(cb['c-nuovo'].x < cb['c-prev'].x, 'barra del Calendario: «Nuovo evento» prima di «Precedente»');

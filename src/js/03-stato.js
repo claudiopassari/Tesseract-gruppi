@@ -77,6 +77,7 @@ const S = {
   srt: 'sab',
   serie: null,
   bozze: [],
+  pause: [],
   sing: null,
   hist: { sab: { u: [], r: [] }, mar: { u: [], r: [] } },
   lock: new Set(),
@@ -516,9 +517,10 @@ const contenuto = () =>
     d: normDash(S.impost.dash),
     r: S.registro.filter(x => x.tipo !== 'file'),
     z: serieFile(),
-    y: bozzeFile()
+    y: bozzeFile(),
+    q: pauseFile()
   });
-const SW_VER = '0.81',
+const SW_VER = '0.82',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -544,7 +546,8 @@ const datiFile = () => (
     },
     registro: S.registro.slice(-500),
     serie: serieFile(),
-    bozze: bozzeFile()
+    bozze: bozzeFile(),
+    pause: pauseFile()
   }
 );
 /* v0.63: fratelli uniti (id eliminato → id conservato) e coppie dichiarate diverse. Campi facoltativi: i file precedenti si aprono con elenchi vuoti. */
@@ -629,6 +632,7 @@ function caricaDati(j) {
     true
   ); /* v0.67.3: serie in corso; i file precedenti non l'hanno */
   S.bozze = normBozze(j.bozze); /* v0.78: bozze dei sorteggi; i file precedenti non le hanno */
+  S.pause = normPause(j.pause); /* v0.82: giorni senza incontro; i file precedenti non li hanno */
   if (+j.rev) G.rev = +j.rev;
   LS.s('impost', S.impost);
   aggInc();
@@ -670,6 +674,7 @@ function init(demo) {
     S.storico = [];
     S.registro = [];
     S.bozze = [];
+    S.pause = [];
     riindicizza();
     S.eventi = d.eventi;
     S.eventi.forEach(e => {
@@ -685,6 +690,7 @@ function init(demo) {
     S.storico = [];
     S.registro = [];
     S.bozze = [];
+    S.pause = [];
     riindicizza();
     S.eventi = [];
   }

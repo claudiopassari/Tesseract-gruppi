@@ -404,7 +404,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #srt-mode button{flex:1;text-align:center;padding:.2rem .3rem;font-size:.93rem;white-space:nowrap}
 .sdesc{flex:1 1 100%}
 .pop.alt button{min-height:var(--bh-t)}
-#p-calendario .calhead #c-sel,#p-calendario .calhead #c-storico,#p-calendario .calhead #c-agg,#p-calendario .calhead #c-filtro{flex:1 1 0;margin-left:0}
+#p-calendario .calhead #c-sel,#p-calendario .calhead #c-altro,#p-calendario .calhead #c-agg,#p-calendario .calhead #c-filtro{flex:1 1 0;margin-left:0}
 }
 /* v0.68.5: Elenco al telefono, selettori della vista (Famiglie/Fratelli/Figli, «Con i figli», Base/Compatta/Estesa, Dettaglio/Modifica)
    più bassi (32 px invece di 44) e stretti: si usano di rado e occupavano molto spazio. Stanno su una riga; vanno a capo solo se non

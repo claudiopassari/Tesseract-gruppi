@@ -44,7 +44,7 @@ esegui(c, async browser => {
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
     return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp), dash: window.__tesseract.normDash(S.impost.dash) }, registro: S.registro, serie: window.__tesseract.serieFile(), bozze: window.__tesseract.bozzeFile() })); });
+      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp), dash: window.__tesseract.normDash(S.impost.dash) }, registro: S.registro, serie: window.__tesseract.serieFile(), bozze: window.__tesseract.bozzeFile(), pause: window.__tesseract.pauseFile() })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m0')) === false, 'prima integrazione: nessun cambiamento');
@@ -250,6 +250,17 @@ esegui(c, async browser => {
   await page.evaluate(([n, b]) => { const { S, normP, riindicizza } = window.__tesseract; S.persone.push(normP({ id: n, nome: 'LocaleB', cognome: 'Bozza', sesso: 'M', livello: 3 })); riindicizza(); S.bozze.push(b); }, [nb, bz('bzcoll01', 'Collisione', [[nb]])]);
   await page.evaluate(() => window.__tesseract.integraRemoto('z6'));
   ok(await page.evaluate(() => { const { S } = window.__tesseract, z = S.bozze.find(x => x.id === 'bzcoll01'), p = z && S.byId.get(z.cont[0].unita[0][0]); return !!p && p.nome === 'LocaleB'; }), 'bozze: fratello rinumerato per collisione, la bozza segue il nuovo numero');
+  // v0.82: giorni senza incontro (pause), fusione per identificativo e per campo.
+  remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('q0'));
+  const pa = (id, da, m) => ({ id, t: 'ent', da, a: da, m, cre: '2027-01-01T00:00:00Z' });
+  await page.evaluate(p => { window.__tesseract.S.pause.push(p); }, pa('paqui01', '2027-08-07', 'Qui'));
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.pause = [pa('paaltro01', '2027-08-14', 'Altrove')];
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('q1')) === true, 'pause: segnate qui e altrove, integrazione con cambiamenti');
+  ok(await page.evaluate(() => window.__tesseract.S.pause.map(z => z.m).sort().join(',')) === 'Altrove,Qui', 'pause: quella segnata qui resta, quella segnata altrove arriva');
+  remoto = await file();
+  ok((remoto.pause || []).length === 2 && await page.evaluate(() => window.__tesseract.integraRemoto('q2')) === false, 'pause: scritte nel file, stato stabile');
+  remoto = JSON.parse(JSON.stringify(remoto)); remoto.pause = remoto.pause.filter(z => z.id !== 'paqui01'); remoto.pause[0].a = '2027-08-21';
+  ok(await page.evaluate(() => window.__tesseract.integraRemoto('q3')) === true && await page.evaluate(() => { const S = window.__tesseract.S; return S.pause.length === 1 && S.pause[0].a === '2027-08-21'; }), 'pause: tolta e allungata altrove, accolte qui');
   // v0.67.6: colori e simboli per tipo (impost.calStile), fusione per voce.
   remoto = await file(); await page.evaluate(() => window.__tesseract.integraRemoto('k0'));
   remoto = JSON.parse(JSON.stringify(remoto)); remoto.impost.calStile = Object.assign({}, remoto.impost.calStile, { sabato: { c: '3', s: null } });
