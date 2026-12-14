@@ -14,6 +14,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
+| **v0.74** | Revisione del sistema di salvataggio: un solo file per account col nome della comunità, verifica dell'aggancio, salvataggio automatico con interruttore, sospensione e avviso rosso dopo l'importazione di un CSV, comando «Usa questi dati e sovrascrivi»; Impostazioni di file e salvataggi più semplici (specifica e domande sotto). | alto |
 | **v0.73** | Contatori d'uso del programma: come, quando e quanto viene usato (specifica e domande sotto). | medio-alto |
 | **v0.72.5** | Marito prima della moglie nei nomi delle famiglie (bigliettini, testi del calendario, lavagna, portale); portale aggiornato anche quando cambia l'elenco dei fratelli (specifica sotto). | basso |
 | **v0.72.6** | «Nessun incontro» in una data di Eucaristia o di Parola: la data non risulta più scoperta, senza avvisi né allerta (specifica sotto). | medio |
@@ -484,6 +485,37 @@ Richiesta dell'utente (dicembre 2026): contatori per vedere come, quando e quant
   3. **Invio anonimo e volontario di conteggi** (opt-in) a un servizio: richiede un indirizzo esterno, un'eccezione scritta a `CLAUDE.md` e un'informativa. Solo se serve davvero una visione d'insieme tra comunità.
 - **Cosa si conterebbe** (senza alcun dato personale): sessioni e durata, funzioni usate, errori e avvisi mostrati, versione, tipo di dispositivo; mai nomi, indirizzi, date degli incontri, contenuto degli eventi.
 - **Domande aperte**: a chi servono i dati (a ogni responsabile per la propria comunità, o all'autore per tutte)? Opt-in o sempre attivo? Conservazione (ultimi 90 giorni)? Formato nel file dati o solo sul dispositivo (se nel file dati: modifica del formato)?
+
+## Specifica: revisione del salvataggio (v0.74)
+
+Richiesta dell'utente (dicembre 2026): con l'accesso a Google, caricando un CSV dell'elenco dei fratelli **non risulta salvato su Drive**; il sistema di salvataggio va rivisto seriamente e le Impostazioni di file e salvataggi rese più semplici e sicure. Solo in coda: **«procedi»** dopo le risposte alle domande, e **bozze da approvare** per la schermata (come per la v0.70).
+
+**Requisiti dell'utente**
+1. **Un solo file per account**: l'account punta sempre e soltanto a un unico file dati, rinominato col nome della comunità (si rinomina quando cambia il nome).
+2. **Verifica dell'aggancio**: un indicatore (puntatore) dice se il programma è agganciato correttamente a quel file o no.
+3. **Salvataggio automatico a ogni modifica** quando il file è agganciato; tasti di salvataggio e di sovrascrittura ben distinti.
+4. **Interruttore del salvataggio automatico** (attiva/disattiva).
+5. **Dopo l'importazione di un CSV esterno** il salvataggio automatico si **sospende**: l'utente sta controllando il CSV. Per usare quel CSV al posto del salvataggio serve un **tasto dedicato di sovrascrittura**.
+6. **Avviso rosso in alto** («barra degli avvisi») finché il salvataggio automatico è sospeso o disattivato.
+
+**Stato attuale (letto nel codice)**
+- Salvataggio automatico già presente: `pianificaAuto` (300 ms dopo ogni modifica) → `salva('auto')`; stati dell'indicatore `#ind`: Salvato, Da salvare, Salvataggio…, Sospeso (`G.pausa`), Non salvato (`G.errSalva`, con nuovi tentativi). Non esiste un interruttore.
+- File: `nomeFile()` genera il nome, `fileDati()` elenca i file JSON della cartella `Tesseract/SAVE`; se ce ne sono più di uno `riconciliaFile` chiede quale usare; `adottaFileComparso` sospende il salvataggio se compare un file nuovo. Nessuna verifica periodica dell'aggancio né rinomina quando cambia il nome della comunità.
+- Prova in locale con Drive simulato: l'importazione CSV con «Sostituisci» a file agganciato **viene salvata** (PATCH sul file). Il caso dell'utente è quindi un altro (da chiarire: stato dell'indicatore dopo l'importazione, sequenza esatta, contenuto della cartella su Drive).
+- Attenzione: l'importazione «Sostituisci» azzera la serie in corso e la lavagna (`serieAzzera`); non tocca luoghi, storico e impostazioni.
+
+**Piano proposto** (tre versioni contigue, un lotto)
+- **v0.74**: file unico col nome della comunità (migrazione: rinomina del file esistente, i duplicati si propongono come backup), indicatore dell'aggancio con verifica all'accesso, prima di ogni salvataggio e ogni pochi minuti (file presente, nome, account, ultima modifica), avviso rosso se non agganciato.
+- **v0.74.1**: interruttore del salvataggio automatico (sul dispositivo), sospensione automatica dopo un'importazione CSV, avviso rosso persistente con i comandi «Usa questi dati e sovrascrivi» (con backup di sicurezza e conferma a due passaggi), «Annulla l'importazione» (ricarica da Drive) e «Riprendi il salvataggio automatico».
+- **v0.74.2**: Impostazioni di file e salvataggi semplificate (bozze a confronto): stato, file agganciato, interruttore, comandi principali; il resto (backup, recupero, cartelle, esportazioni) in «Avanzate».
+
+**Domande aperte**
+1. Nome del file: `TesserACT_<Comunità>.json`? Se la comunità non ha un nome, `TesserACT_Comunità.json`?
+2. L'interruttore vale per il dispositivo o per l'account (nel file dati: modifica del formato)? Proposta: dispositivo.
+3. La sospensione dopo l'importazione vale per «Sostituisci» e «Aggiungi», o solo per «Sostituisci»? Proposta: per entrambe.
+4. Per «Annulla l'importazione»: ricaricare i dati da Drive, o usare l'annullamento (`annullaDati`)? Proposta: ricaricare da Drive.
+5. Gli altri file nella cartella (duplicati, copie) si spostano in `Backup` con conferma?
+6. Il file locale (senza Google) resta com'è (si scarica con «Salva con nome»)?
 
 ## Rimandato
 
