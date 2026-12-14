@@ -99,6 +99,24 @@
 .agenda .it.bzc{border-left:4px dashed var(--g1);cursor:pointer}
 
 /* v0.82: giorni senza incontro */
-.pa-r{display:flex;justify-content:space-between;align-items:center;gap:var(--sp2);padding:var(--sp2) 0;border-bottom:1px solid var(--g2)}
+.pa-r{display:flex;justify-content:space-between;align-items:center;gap:var(--sp2);padding:var(--sp2) 0;border-bottom:1px solid var(--bd)}
 .pa-r small{display:block}
 .pa-r.pa-pas{opacity:.6}
+/* v0.82.1: vista «Due mesi», Ripeti, modifica multipla */
+.cal2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp3)}
+.cal2m h3{font-size:.9rem;font-weight:600;margin:0 0 var(--sp1);text-transform:capitalize}
+.cal2 .cal .dd{min-height:5rem;padding:.2rem .25rem}
+.cal2 .cal .dw{padding:.35rem .3rem}
+@media (max-width:1100px){.cal2{grid-template-columns:minmax(0,1fr)}}
+.rp-l{max-height:16rem;overflow:auto;margin-top:var(--sp3)}
+.rp-r{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp1) 0}
+.mm-r{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:var(--sp2);align-items:start;padding:var(--sp2) 0;border-bottom:1px solid var(--bd)}
+.mm-c{display:flex;align-items:center;gap:var(--sp2);font-weight:500;min-height:var(--bh-m)}
+.mm-v .inl{display:flex;gap:var(--sp2)}
+.mm-v .fld{margin:var(--sp1) 0 0}
+@media (max-width:760px){.mm-r{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px){
+#p-calendario .calhead #c-stato:empty{display:none}
+#p-calendario .calhead #c-tit{flex:1 1 9rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-calendario .calhead #c-vista button{padding:.2rem .65rem}
+}

@@ -5,12 +5,12 @@ async function caricaVista() {
   if (G.stato !== 'google' || S.tab !== 'calendario') return;
   const v = S.cal.vista,
     d = S.cal.mese;
-  const key = v === 'mese' ? 'm' + d.getFullYear() + '-' + d.getMonth() : 'agenda';
+  const key = v === 'mese' || v === 'due' ? v[0] + d.getFullYear() + '-' + d.getMonth() : 'agenda';
   if (S.cal.caricati.has(key)) return;
   let a, b;
-  if (v === 'mese') {
+  if (v === 'mese' || v === 'due') {
     a = new Date(d.getFullYear(), d.getMonth(), -7);
-    b = new Date(d.getFullYear(), d.getMonth() + 1, 9);
+    b = new Date(d.getFullYear(), d.getMonth() + (v === 'due' ? 2 : 1), 9);
   } else {
     a = new Date();
     a.setDate(a.getDate() - 30);
@@ -31,6 +31,55 @@ async function caricaVista() {
     errore(e);
   }
 }
+/* Griglia di un mese (6 settimane); v0.82.1: usata anche dalla vista «Due mesi». */
+function calMeseHtml(d) {
+  const p1 = new Date(d.getFullYear(), d.getMonth(), 1),
+    off = (p1.getDay() + 6) % 7,
+    st = new Date(p1);
+  st.setDate(1 - off);
+  const oggi = ymd(new Date());
+  let h = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']
+    .map(x => `<div class="dw">${x}</div>`)
+    .join('');
+  for (let i = 0; i < 42; i++) {
+    const c = new Date(st);
+    c.setDate(st.getDate() + i);
+    const k = ymd(c);
+    const ev = S.eventi
+      .filter(e => {
+        if (!evVisibile(e) || !calFiltroVis(e)) return false;
+        const g = giorniEv(e);
+        return g[0] <= k && k <= g[1];
+      })
+      .sort((a, b) => a.inizio.localeCompare(b.inizio));
+    const fs = festGiorno(k),
+      cv = compGiornoVis(k),
+      it = [
+        ...calStatiGiorno(c, k),
+        ...ev.map(
+          e =>
+            `<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel && S.cal.sel.has(e.id) ? ' sel' : ''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno ? '' : giorniEv(e)[0] === k ? e.inizio.slice(11, 16) + ' ' : '↳ '}${esc(evTit(e))}</button>`
+        ),
+        ...cv.map(
+          x =>
+            `<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`
+        ),
+        ...bozzeData(k).map(
+          z =>
+            `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
+        )
+      ];
+    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
+  }
+  return `<div class="cal${S.cal.sel ? ' selm' : ''}">${h}</div>`;
+}
+/* Mesi mostrati: il mese corrente della vista e, in «Due mesi», il successivo. */
+function calMesi() {
+  const d = S.cal.mese,
+    l = [new Date(d.getFullYear(), d.getMonth(), 1)];
+  if (S.cal.vista === 'due') l.push(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+  return l;
+}
 function rendiCal() {
   const v = S.cal.vista,
     d = S.cal.mese,
@@ -40,49 +89,19 @@ function rendiCal() {
   $('#c-nota').innerHTML = gg
     ? `${ic('info', 's')}<span>Calendario predefinito di <b>${esc(G.email)}</b>. Gli eventi creati dall'app contengono i gruppi e alimentano i contatori; quelli creati altrove sono mostrati ma non contati.</span>`
     : `${ic('info', 's')}<span>Senza accesso Google gli eventi restano in memoria e non vengono inviati a Google Calendar.</span>`;
-  $('#c-tit').textContent =
-    v === 'mese' ? d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) : 'Agenda';
+  const nm = x => x.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  $('#c-tit').textContent = v === 'mese' ? nm(d) : v === 'due' ? calDueTit() : 'Agenda';
   const corpo = $('#c-corpo');
-  if (v === 'mese') {
-    const p1 = new Date(d.getFullYear(), d.getMonth(), 1),
-      off = (p1.getDay() + 6) % 7,
-      st = new Date(p1);
-    st.setDate(1 - off);
-    const oggi = ymd(new Date());
-    let h = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']
-      .map(x => `<div class="dw">${x}</div>`)
-      .join('');
-    for (let i = 0; i < 42; i++) {
-      const c = new Date(st);
-      c.setDate(st.getDate() + i);
-      const k = ymd(c);
-      const ev = S.eventi
-        .filter(e => {
-          if (!evVisibile(e) || !calFiltroVis(e)) return false;
-          const g = giorniEv(e);
-          return g[0] <= k && k <= g[1];
-        })
-        .sort((a, b) => a.inizio.localeCompare(b.inizio));
-      const fs = festGiorno(k),
-        cv = compGiornoVis(k),
-        it = [
-          ...calStatiGiorno(c, k),
-          ...ev.map(
-            e =>
-              `<button class="evc ${e.tipo}${evCls(e)}${S.cal.sel && S.cal.sel.has(e.id) ? ' sel' : ''}"${evSty(e)} data-e="${esc(e.id)}" title="${esc(evTit(e))}">${e.tuttoGiorno ? '' : giorniEv(e)[0] === k ? e.inizio.slice(11, 16) + ' ' : '↳ '}${esc(evTit(e))}</button>`
-          ),
-          ...cv.map(
-            x =>
-              `<span class="evc cvirt ${x.tipo}${evCls(x)}"${evSty(x)} title="${esc(x.desc)}">${esc(evTit(x))}</span>`
-          ),
-          ...bozzeData(k).map(
-            z =>
-              `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
-          )
-        ];
-      h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
-    }
-    corpo.innerHTML = `<div class="cal${S.cal.sel ? ' selm' : ''}">${h}</div>`;
+  if (v === 'mese' || v === 'due') {
+    corpo.innerHTML =
+      v === 'due'
+        ? `<div class="cal2">${calMesi()
+            .map(
+              x =>
+                `<div class="cal2m"><h3>${esc(x.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }))}</h3>${calMeseHtml(x)}</div>`
+            )
+            .join('')}</div>`
+        : calMeseHtml(d);
   } else {
     const a = new Date();
     a.setDate(a.getDate() - 30);
@@ -221,9 +240,11 @@ function calFiltroApri(a) {
 }
 function calVisibili() {
   const d = S.cal.mese;
-  if (S.cal.vista === 'mese') {
-    const m = d.getFullYear() + '-' + z2(d.getMonth() + 1);
-    return S.eventi.filter(e => evVisibile(e) && calFiltroVis(e) && e.inizio.slice(0, 7) === m);
+  if (S.cal.vista === 'mese' || S.cal.vista === 'due') {
+    const ms = calMesi().map(x => x.getFullYear() + '-' + z2(x.getMonth() + 1));
+    return S.eventi.filter(
+      e => evVisibile(e) && calFiltroVis(e) && ms.includes(e.inizio.slice(0, 7))
+    );
   }
   const a = new Date();
   a.setDate(a.getDate() - 30);
@@ -251,9 +272,14 @@ function calSelBar() {
         ? '1 evento selezionato'
         : `${n} eventi selezionati`;
   $('#c-selall').textContent =
-    S.cal.vista === 'mese' ? 'Seleziona tutti del mese' : 'Seleziona tutti';
+    S.cal.vista === 'mese'
+      ? 'Seleziona tutti del mese'
+      : S.cal.vista === 'due'
+        ? 'Seleziona tutti dei due mesi'
+        : 'Seleziona tutti';
   $('#c-selnone').disabled = !n;
   $('#c-del').disabled = !n;
+  $('#c-mod').disabled = !n;
 }
 function calTogli(ids) {
   const s = S.cal.sel;
@@ -393,6 +419,7 @@ $('#c-selnone').addEventListener('click', () => {
   calSelBar();
 });
 $('#c-del').addEventListener('click', calEliminaSel);
+$('#c-mod').addEventListener('click', () => calModSel());
 $('#c-corpo').addEventListener('click', e => {
   if (S.cal.sel) {
     const ev = e.target.closest('[data-e]');
@@ -644,7 +671,7 @@ function apriEvento(id, def, agg) {
     }
     ${!nuovo && st ? `<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle', 's')}Modifica i gruppi nel sorteggio</button>${tipo === 'sabato' || tipo === 'martedi' ? `<button class="btn sm" id="ev-sposta" type="button" aria-expanded="false" title="Sposta l'incontro, oppure un solo gruppo, a un'altra data; gli altri eventi non si spostano">${ic('cal', 's')}Sposta a un'altra data…</button>` : ''}</div>${spostaHtml(tipo, st, val.data)}` : ''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato === 'google' ? "L'evento sarà scritto nel calendario predefinito dell'account Google." : "Senza accesso Google l'evento resta in memoria e non viene pubblicato nel calendario."}</div>
-  </div><footer>${nuovo ? '' : '<button class="btn dg" id="ev-del" type="button">' + ic('trash', 's') + 'Elimina</button>'}<span style="flex:1"></span><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="ev-ok" type="button">${nuovo ? 'Pubblica nel calendario' : 'Salva le modifiche'}</button></footer></aside></div>`;
+  </div><footer>${nuovo ? '' : '<button class="btn dg" id="ev-del" type="button">' + ic('trash', 's') + 'Elimina</button>'}${!nuovo && !st && !e.tuttoGiorno ? '<button class="btn" id="ev-rip" type="button" title="Copia l\'evento in altre date: ogni data è un evento a sé">Ripeti…</button>' : ''}<span style="flex:1"></span><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="ev-ok" type="button">${nuovo ? 'Pubblica nel calendario' : 'Salva le modifiche'}</button></footer></aside></div>`;
   const host = $('#host');
   host.innerHTML = dr;
   host.addEventListener('click', hostClick);
@@ -775,6 +802,8 @@ function apriEvento(id, def, agg) {
         (nbz ? " Bozza tolta dall'elenco." : '')
     );
   });
+  const rip = $('#ev-rip');
+  if (rip) rip.addEventListener('click', () => ripetiDlg(e.id));
   const del = $('#ev-del');
   if (del)
     del.addEventListener('click', async () => {

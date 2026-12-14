@@ -520,7 +520,7 @@ const contenuto = () =>
     y: bozzeFile(),
     q: pauseFile()
   });
-const SW_VER = '0.82',
+const SW_VER = '0.82.1',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

@@ -294,14 +294,14 @@
     <button class="btn" id="c-next" type="button" aria-label="Successivo"><svg class="i s"><use href="#i-cr"/></svg></button>
     <h2 id="c-tit"></h2>
     <span style="flex:1"></span>
-    <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="agenda" type="button">Agenda</button></div>
+    <div class="seg" id="c-vista"><button data-v="mese" class="on" type="button">Mese</button><button data-v="due" type="button" title="Il mese e il successivo, accostati">Due mesi</button><button data-v="agenda" type="button">Agenda</button></div>
     <span class="mut" id="c-stato" style="font-size:.8rem"></span>
     <button class="btn" id="c-filtro" type="button" aria-haspopup="true" title="Scegli cosa mostrare nel calendario: tipi di evento, compleanni, festività">Mostra</button>
     <button class="btn" id="c-sel" type="button" aria-pressed="false">Seleziona</button>
     <button class="btn" id="c-agg" type="button" hidden>Aggiorna</button>
     <button class="btn" id="c-altro" type="button" aria-haspopup="true" title="Altri comandi: giorni senza incontro, storico delle pubblicazioni">Altro</button>
   </div>
-  <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
+  <div class="selbar" id="c-selbar" hidden><b id="c-seln"></b><span style="flex:1"></span><button class="btn sm" id="c-selall" type="button">Seleziona tutti</button><button class="btn sm" id="c-selnone" type="button">Deseleziona</button><button class="btn sm" id="c-mod" type="button" title="Cambia titolo, orario, luogo, colore e simbolo degli eventi selezionati">Modifica…</button><button class="btn sm dg" id="c-del" type="button">Elimina</button></div>
   <div id="c-corpo"></div>
   <div class="note cn" id="c-nota" style="margin-top:.8rem"></div>
 </section>
