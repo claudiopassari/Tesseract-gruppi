@@ -571,6 +571,38 @@ Richiesta dell'utente (14/12/2026): poca coerenza tra salvataggio dei dati (Driv
 - Parole fisse: «Salva/Backup» solo per il file della comunità; «Importa/Esporta» solo per elenco e calendario; «Pubblica» solo verso Google Calendar e il portale.
 - Primo passo: inventario di tutti i comandi (dove sono, cosa fanno, doppioni) da approvare; poi bozze; si valuta l'accorpamento con la revisione grafica (v0.70).
 
+## Specifica: raccolta dati ridotta (v0.76)
+
+Richiesta dell'utente (14/12/2026): oggi la raccolta dei dati dai fratelli ha troppe opzioni, in parte inutilizzate. Si tiene **una sola via**: il **modulo HTML** (`modulo.html`).
+- Si **scarica il modulo** da mandare al fratello; il fratello lo compila e rimanda il testo (file `.txt` o testo incollato).
+- Due modi di caricare la risposta: **«Carica il file di testo»** e **«Incolla il testo»**; entrambi passano da «Analizza» e controllo prima di «Salva nell'elenco» (flusso già esistente di `07-condividi-modulo.js`).
+- **Da togliere**: ricevitore Google (`Ricevitore_Tesseract.gs`, impostazioni del ricevitore, controllo delle risposte, raccolta online con link, codice e scadenza), «Copia testo» come via di invio (da confermare), le voci di menu e Impostazioni collegate, i relativi test. L'importazione da Tally resta come strumento a parte (`tools/tally-csv.js`).
+- Rischi: i file dati salvati con le impostazioni del ricevitore devono continuare ad aprirsi (si ignorano i campi, nessuna perdita); `MODULO_HTML` deve restare uguale a `modulo.html`; il vincolo «nessun indirizzo del ricevitore nel codice» decade con il ricevitore.
+- Domande: 1. «Copia testo» (testo del modulo incollato in un messaggio) si toglie anch'esso? Proposta: sì. 2. `Ricevitore_Tesseract.gs` si elimina dal repository o si sposta in una cartella `archivio/` fuori dalla build? Proposta: archivio, per poterlo riprendere con la raccolta futura. 3. Il fratello rimanda il testo anche per email dal modulo (apertura del programma di posta)? Proposta: solo copia e file.
+
+## Specifica: luoghi nelle case e colori predefiniti (v0.76.1)
+
+- **Luogo «Case dei fratelli»**: un luogo speciale della comunità, **senza indirizzo**, che indica che l'incontro si tiene nelle case; la casa del singolo incontro si scrive di volta in volta (non si gestiscono case in elenco). Si sceglie come qualsiasi luogo nel sorteggio e nell'evento; nel testo dell'evento compare «Case dei fratelli» (e il testo libero della casa, se scritto). Niente geocodifica, niente pin sulla mappa. Nuovo campo nel luogo: va in `normP`/`caricaDati` con valore predefinito e in `compatibilita.js`.
+- **Colori e simboli predefiniti** (`evStile0`, `40-colori-simboli.js`; oggi: sabato rosso con persone, martedì blu con pacco, compleanno giallo con torta, figli arancione con palloncino): Eucaristia (sorteggio unico) **verde scuro** (basilico) con **chiesa**; Parola **verde chiaro** (salvia) con **casa**; compleanni **rosso** (pomodoro) con **torta**; compleanni dei figli **arancione** con **palloncino**. Vale per i nuovi eventi e per quelli senza scelta della comunità; le scelte già fatte in `S.impost.calStile` non cambiano; gli eventi già pubblicati si aggiornano solo con «Applica agli eventi già pubblicati…». Nota: il rosso è anche il colore dei problemi dell'indicatore di salvataggio, ma sono schermate diverse (Google Calendar e app).
+- Domanda: il simbolo della chiesa e della casa per **Eucaristia e Parola** si lega al tipo di incontro, o al luogo scelto (casa → simbolo casa)? Proposta: al tipo.
+
+## Specifica: Calendario come strumento di gestione (v0.77)
+
+Richiesta dell'utente (14/12/2026): la Dashboard avvisa delle date da programmare, ma il Calendario (vista del mese e del successivo) non offre gli strumenti per gestirle. Il Calendario deve gestire Google Calendar meglio di Google.
+1. **Date da programmare nel Calendario**: stessi giorni d'incontro della Dashboard (`dsStato`), mostrati nelle celle del mese con lo stato (coperta, sorteggio non pubblicato, da fare) e promemoria a inizio settimana se manca la programmazione.
+2. **Più eventi in una volta**: creato un evento, «Ripeti» su più date dello stesso tipo (per esempio i prossimi 4 giovedì: numero di ripetizioni, intervallo, giorno della settimana, oppure scelta delle date nel calendario). Ogni data è un evento a sé (non una ricorrenza di Google): si modifica ed elimina singolarmente.
+3. **Selezione multipla** di eventi per modificarli (luogo, ora, colore, titolo) o eliminarli insieme, con conferma.
+4. **Giorni senza incontro** (assorbe la v0.72.6): singole date o **periodi di sospensione** (ferie estive) per tipo di incontro; la Dashboard e le voci «Da fare» li rispettano; mostrati nel Calendario con un segno; non vengono pubblicati su Google. Nuovo campo in `impost` del file dati (valore predefinito, fusione a tre vie, `compatibilita.js` e `sincronizzazione.js`).
+- Domande: 4. Le ripetizioni creano eventi separati (proposta, coerente con l'app) o ricorrenze Google? 5. Le sospensioni valgono per tutti i tipi o per tipo? Proposta: per tipo. 6. Il promemoria a inizio settimana è una voce «Da fare» o anche una notifica? Proposta: solo «Da fare» e pallino.
+
+## Specifica: bozze dei sorteggi (v0.78)
+
+Richiesta dell'utente (14/12/2026): salvare in bozza ogni sorteggio (unico, distribuzione, serie) con nome e data prevista, per discuterne con i corresponsabili e pubblicare dopo.
+- **Verifica dello stato attuale (lettura del codice, confidenza 85%)**: solo la **serie** è salvata nel file dati (`S.serie`, v0.67.3). La lavagna del sorteggio **unico** e della **distribuzione** (`S.board`, `S.hist`) vive solo in memoria: `datiFile()` non la scrive e `azzeraSessione()` la azzera a ogni caricamento. **Spegnendo il computer il sorteggio unico e quello per distribuzione si perdono**; il salvataggio dopo 300 ms riguarda i dati dell'elenco e la serie, non la lavagna. L'avviso della Dashboard («sorteggio non pubblicato») riguarda solo ciò che è già stato pubblicato o programmato.
+- **Bozze**: elenco `S.bozze` nel file dati; una bozza = tipo di sorteggio, titolo, data prevista (anche vuota), gruppi con i fratelli, date e ora della creazione, stato (bozza, pubblicata). Comandi: «Salva in bozza» al termine di ogni sorteggio; «Bozze» (elenco: apri, rinomina, cambia data, elimina, pubblica); apertura di una bozza = ricarica la lavagna. La Dashboard e il Calendario segnano la data con una bozza (pallino) e propongono «Pubblica la bozza». La pubblicazione passa dal flusso esistente (`pubblicaLista`, storico, conferme).
+- Compatibilità e fusione: nuovo campo `bozze` con valore predefinito, fusione per identificativo con ultima modifica (`mergeVal`), test in `sincronizzazione.js` e `compatibilita.js`. Le bozze non devono contenere altri dati oltre agli identificativi dei fratelli. Il registro delle modifiche annota creazione, apertura e pubblicazione.
+- Domande: 7. Una bozza per data (la nuova sostituisce la precedente, con conferma) o più bozze per la stessa data (confronto di alternative)? Proposta: più bozze, una sola pubblicabile. 8. La bozza cade dopo la pubblicazione o resta come storico? Proposta: cade, resta lo storico delle pubblicazioni. 9. La serie, già salvata, diventa anch'essa una bozza dell'elenco? Proposta: no, resta com'è, ma compare nell'elenco delle bozze.
+
 ## Specifica: registro diagnostico (v0.72.7, fatta)
 
 Richiesta dell'utente (dicembre 2026): un sistema efficiente e duraturo di log e registrazione degli eventi, così che a ogni bug l'utente **copia e incolla il testo** nella conversazione. Da fare **per primo**, perché serve a diagnosticare i problemi di salvataggio (v0.74). Solo in coda: dopo il **«procedi»**.
