@@ -607,6 +607,19 @@ Richiesta dell'utente (14/12/2026, sessione 9): nel Sorteggio, accanto a Gruppo 
 - Domande: 1. Anteprima aperta o chiusa all'apertura della scheda? Proposta: chiusa, con una riga di riepilogo per gruppo; aperta se le bozze sono al massimo 3. 2. «Confronta» in questa versione o dopo? Proposta: in questa, in forma semplice. 3. Testo e PDF della bozza per i corresponsabili? Proposta: sì (si riusano il testo dell'evento e il PDF esistente). 4. La finestra «Bozze» della v0.78 si toglie? Proposta: sì, tutto nella scheda. 5. Posto nel piano: nuovo lotto 24 subito (il Calendario di gestione passa a lotto 25, v0.82) oppure insieme al lotto «Comandi e grafica»? Proposta: lotto 24 subito, perché il codice delle bozze è recente.
 - **Risposte dell'utente (14/12/2026, sessione 9)**: 1. anteprima chiusa (riga di riepilogo per gruppo). 2. «Confronta» subito, in forma semplice. 3. sì, testo dell'evento e PDF esistenti. 4. sì, la finestra si toglie. 5. lotto 24 subito.
 
+## Specifica: programmazione della serie dal calendario (v0.84.4, briefing)
+
+Richiesta dell'utente (14/12/2026, sessione 9). Oggi (`37-serie.js`) la serie parte con `SER_MIN` righe senza data (`serieNuova`), il calendario (`serieCal`) compare solo quando c'è almeno una data e copre i mesi delle date; il clic su un giorno dà la data alla prima riga senza data o aggiunge un sorteggio; fuori dai giorni d'incontro chiede il tipo; l'ordine si cambia trascinando o con «Ordina per data».
+- **Calendario subito visibile**, dal mese corrente e il successivo; pulsanti ‹ › per i mesi precedenti e successivi. **A PC** i mesi occupano tutto lo spazio libero (quanti ne stanno, almeno 2).
+- **Si parte con 0 sorteggi.** Ogni tocco su un giorno aggiunge un sorteggio in quella data: sorteggio unico nel giorno dell'Eucaristia, distribuzione nel giorno della Parola; in un altro giorno il tipo resta **vuoto** (da scegliere nella riga).
+- **Giorni senza incontro** (`pause`, v0.82) evidenziati nel calendario. I giorni in cui non si può preparare non si selezionano e compare un avviso con il motivo.
+- **Elenco dei sorteggi sempre in ordine di data**, riordinato da solo.
+- Domande: vedi la risposta all'utente (sessione 9).
+
+## Specifica: menu contestuale dell'app (in coda, da numerare)
+
+Richiesta dell'utente (14/12/2026, sessione 9). Il tasto destro non apre il menu contestuale del browser, salvo nelle caselle di testo (dove servono Copia/Incolla). Il menu contestuale dell'app si adatta all'oggetto cliccato (riga dell'Elenco, cella della tabella, fratello sulla lavagna, evento o giorno del Calendario, card delle bozze…) e alla scheda in cui si è, con i comandi e i tasti funzione di quell'oggetto. Da analizzare: menu contestuali già esistenti (`31-descrizioni.js` intercetta `contextmenu`; menu della tabella e della lavagna), telefono (pressione prolungata), accessibilità (tasto Menu, Maiusc+F10).
+
 ## Specifica: vista estesa dell'Elenco con tutte le colonne (v0.84.3, fatta)
 
 Richiesta dell'utente (14/12/2026, sessione 9, con immagine dell'intestazione). La vista «Estesa» dell'Elenco, predefinita, mostra **tutte le colonne** in quest'ordine: #, Tipo, Cognome, Nome, **Altri nomi** (nuova), Nascita, Età, Frequenza, Ruoli, Telefono, **Email** (nuova), Indirizzo, Casa, Auto, Incluso, Escluso, Idoneo, Euca., Paro., N. figli, Ciclo, Figli, Sesso, Nota carisma. Oggi `PR_EST` in `04-elenco.js` non comprende tutte le colonne e l'ordine è diverso; la scelta delle colonne è salvata sul dispositivo (`colonne5`).
