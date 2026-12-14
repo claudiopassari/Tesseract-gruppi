@@ -43,7 +43,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | 16 (fatto) | v0.69.3 (difetti grafici dell'Elenco), v0.69.4 (peso in giri) e v0.69.5 (sposta un gruppo) | prova a mano dei sorteggi con il peso; Elenco su 14", 21" e telefono |
 | 17 (fatto) | v0.71 (portale, lato Tesseract) e v0.71.1 (pagina `portale.html`) | prova a mano con l'account vero, link tenuto per sé finché non funziona |
 | 18 (fatto) | v0.71.3 (etichette «Pubblica», filtro del Calendario) e v0.72 (recupero dello storico dal calendario) | prova a mano con l'account di prova |
-| 19 (prossimo) | v0.72.7 (registro diagnostico) e **verifica approfondita del salvataggio**: rapporto scritto su affidabilità, funzioni, pulsanti (quali hanno senso e quali no) e punti deboli, **senza modificare il codice del salvataggio**; poi si decide cosa correggere | l'utente legge il rapporto e decide |
+| 19 (fatto) | v0.72.7 (registro diagnostico) e **verifica approfondita del salvataggio** (rapporto nella specifica della v0.74): rapporto scritto su affidabilità, funzioni, pulsanti (quali hanno senso e quali no) e punti deboli, **senza modificare il codice del salvataggio**; poi si decide cosa correggere | l'utente legge il rapporto e decide |
 | 20 (dopo il lotto 19) | v0.74 (revisione del salvataggio: file unico, aggancio, interruttore, sospensione dopo il CSV, avviso rosso, sovrascrittura, Impostazioni semplificate), sulla base del rapporto | bozze da approvare, prova a mano |
 | in attesa (nessuna fretta) | v0.72.5 (marito prima della moglie, aggiornamento del portale), v0.72.6 (date senza incontro), v0.73 (contatori d'uso), v0.70 (revisione grafica), chiave API nel portale, avvisi sospesi, prove a mano | si riprendono dopo i lotti 19 e 20 |
 | da soli | v0.69 cruscotto, v0.70 revisione grafica completa (prima si sceglie tra bozze), v0.71 portale (prima si decide dove ospitarlo) | decisione dell'utente prima di iniziare |
@@ -519,6 +519,37 @@ Richiesta dell'utente (dicembre 2026): con l'accesso a Google, caricando un CSV 
 4. Per «Annulla l'importazione»: ricaricare i dati da Drive, o usare l'annullamento (`annullaDati`)? Proposta: ricaricare da Drive.
 5. Gli altri file nella cartella (duplicati, copie) si spostano in `Backup` con conferma?
 6. Il file locale (senza Google) resta com'è (si scarica con «Salva con nome»)?
+
+**Verifica del salvataggio (lotto 19, 14/12/2026, solo lettura del codice; nessuna modifica)**
+
+Causa più probabile del caso dell'utente (confidenza circa 75%): i file sono stati eliminati su Drive **mentre la pagina era aperta**. Il programma resta agganciato all'identificativo del file (`G.fileId`) e non controlla mai se il file è nel cestino: `driveMod` e `driveScrivi` funzionano anche su un file cestinato (Drive lo consente), quindi l'importazione del CSV viene scritta **nel file nel cestino** e l'indicatore mostra «Salvato». Lo stesso vale per le cartelle: gli identificativi risolti restano in memoria (`CC` in `18-google-drive.js`) per tutta la sessione, e quelli scelti a mano (`S.impost.drive`) per sempre, senza verifica; backup e file nuovi possono finire in cartelle cestinate. Con la pagina ricaricata dopo l'eliminazione il salvataggio funziona (riprodotto con Drive simulato: cartelle e file ricreati). Il registro diagnostico della v0.72.7 lo conferma o lo smentisce alla prossima prova: la richiesta `PATCH drive-upload files/…xxxx` con esito ok dopo l'eliminazione.
+
+Punti deboli trovati
+1. **Aggancio mai verificato**: nessun controllo di `trashed`, del nome, della cartella o dell'account del file agganciato; nessuna verifica periodica. Rimedio: leggere `trashed,name,parents,modifiedTime` al posto del solo `modifiedTime` prima di ogni scrittura (stessa richiesta, nessun costo in più) e all'accesso; se il file è cestinato o spostato → sgancio, avviso rosso, scelta «Ricrea il file» / «Recupera dal cestino».
+2. **Cartelle in cache senza verifica** (`CC`, `S.impost.drive`): stessa verifica alla prima scrittura di ogni sessione e dopo un errore 404.
+3. **«Salvato» senza file**: dopo un accesso senza file dati (elenco vuoto) l'indicatore dice «Salvato» anche se su Drive non esiste nulla; il file nasce alla prima modifica. L'indicatore deve distinguere «nessun file».
+4. **Importazione CSV e «Apri dal dispositivo» scrivono subito su Drive** (con backup di sicurezza): è il contrario del requisito 5; «Apri dal dispositivo» salta anche la fusione (`G.forza`).
+5. **Sessione scaduta**: dopo un'ora il token si rinnova in silenzio; se il rinnovo non riesce (telefono, finestre bloccate) i salvataggi si fermano con un banner «Riconnetti» e i tentativi continuano a vuoto ogni 60 s. Con l'app «In prova» Google chiede di nuovo il consenso ogni 7 giorni.
+6. **File ignorati per nome**: `RE_NOME` considera solo `TesserACT*.json`; una copia fatta da Drive («Copia di TesserACT.json») o rinominata nella cartella dati è invisibile, quindi niente avviso di duplicato.
+7. **Errore senza modifiche**: con `G.errSalva` e nessuna modifica pendente l'indicatore torna «Salvato» (caso raro, ma l'errore sparisce dalla vista).
+8. **Due ingressi per gli stessi comandi**: menu file e Impostazioni ripetono 6 comandi con etichette diverse; «Carica dati dimostrativi» è in Impostazioni anche con Google (poi rifiutato).
+
+Pulsanti: valutazione
+- **Salva ora** (Ctrl+S): utile come «forza adesso» e per riprendere dopo una sospensione; tenere, solo nel menu file e nell'indicatore.
+- **Crea backup ora**: tenere.
+- **Apri da Drive…**: con il file unico non ha più senso come «apri»; diventa **«Ricarica da Drive»** (annulla le modifiche locali, serve anche per «Annulla l'importazione»); la scelta tra più file resta solo nella riconciliazione automatica.
+- **Recupera da backup…**: tenere.
+- **Apri dal dispositivo…**: tenere, ma deve passare dalla sospensione e dalla sovrascrittura esplicita (come il CSV).
+- **Salva con nome sul dispositivo…**: tenere, rinominato **«Scarica una copia»** (non cambia l'aggancio).
+- **Registro modifiche**, **Rapporto per la segnalazione**: tenere.
+- **Cartelle personalizzate** (Impostazioni): fonte di identificativi non verificati e di confusione; proposta: togliere la scelta, cartelle fisse `Tesseract/…` cercate per percorso; in alternativa verificarle a ogni sessione.
+- **Dati dimostrativi** (due pulsanti): nascondere con Google collegato; uno solo con il numero di fratelli.
+
+Strada consigliata (lotto 20, ordine di valore)
+1. **v0.74 — aggancio sicuro**: verifica del file prima di ogni scrittura e all'accesso (cestino, nome, cartella), verifica delle cartelle, indicatore a quattro stati (agganciato e salvato, modifiche da salvare, salvataggio sospeso, **non agganciato** in rosso) e avviso rosso con il comando che risolve. Risolve il caso dell'utente. Rischio basso, nessuna modifica al formato.
+2. **v0.74.1 — sospensione dopo importazione**: CSV e «Apri dal dispositivo» sospendono il salvataggio automatico; avviso rosso con «Usa questi dati e sovrascrivi», «Ricarica da Drive», «Riprendi». Interruttore del salvataggio automatico sul dispositivo.
+3. **v0.74.2 — file col nome della comunità e Impostazioni semplificate**: `TesserACT_<Comunità>.json` con rinomina, comandi ridotti e senza doppioni, cartelle fisse, bozze da approvare prima.
+Le domande aperte sopra restano valide; si aggiunge: 7. Togliere la scelta delle cartelle personalizzate? (proposta: sì).
 
 ## Specifica: registro diagnostico (v0.72.7, fatta)
 
