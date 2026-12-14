@@ -58,14 +58,14 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .opz label{display:flex;align-items:center;gap:.6rem;font-weight:500;margin:.2rem 0;min-height:40px}
 .opz input{width:1.3rem;height:1.3rem}
 .ev{border-left:7px solid var(--bd)}
-.ev.mio{box-shadow:0 0 0 2px var(--acc) inset}
+.ev.mio{box-shadow:0 0 0 2px var(--ec,var(--acc)) inset}
 .ev .dt{font-size:1.1rem;font-weight:700;text-transform:capitalize;margin:0}
 .ev .rg{color:var(--mut);margin:.1rem 0 .4rem}
 .ev .ti{font-weight:600;margin:0 0 .2rem}
 .gr{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:10px;background:var(--surf2);border:1px solid var(--bd)}
-.gr.mio{background:var(--accs);border-color:var(--acc)}
+.gr.mio{background:var(--accs);background:color-mix(in srgb,var(--ec,var(--acc)) 16%,var(--surf));border:2px solid var(--ec,var(--acc))}
 .gr .gt{font-size:.85rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0 0 .2rem}
-.gr.mio .gt{color:var(--acc)}
+.gr.mio .gt{color:var(--ink)}
 .gr ul{margin:0;padding-left:1.1rem}
 .io{font-weight:700}
 .ref{font-size:.85rem;color:var(--mut)}
@@ -95,7 +95,7 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .mg .gg.sel{background:var(--accs)}
 .mg .n{font-weight:700;width:1.5rem;height:1.5rem;display:inline-grid;place-items:center;font-size:.78rem}
 .mg .x{display:block;border-radius:4px;padding:0 3px;font-size:.66rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-.mg .x.mio{outline:2px solid var(--ink);outline-offset:-2px}
+.mg .x.mio{outline:2px solid var(--ink);outline-offset:-2px;font-weight:700}
 .mg .xv{display:block;border-top:2px dotted var(--bd);margin:.35rem .1rem 0}
 .mg .xc{font-size:.7rem;line-height:1}
 .giorno{margin:.8rem 0 0}
@@ -223,14 +223,14 @@ function gruppoHtml(e,g,j,io,mio){var lab=e.g.length>1?'Gruppo '+(j+1):'Gruppo';
   return '<div class="gr'+(mio?' mio':'')+'"><p class="gt">'+lab+(mio?' · il tuo':'')+'</p><ul>'+g.u.map(function(u,x){return '<li>'+unita(u,io)+(g.r===x?' <span class="ref">(referente)</span>':'')+'</li>'}).join('')+'</ul></div>'}
 /* Voci da mostrare (eventi, giorni senza preparazione, compleanni) dal giorno a al giorno b, ordinate. */
 function voci(a,b){var io=idDi(ME),tutti=VISTA==='tutti'||!ME,l=[];
-  D.eventi.forEach(function(e){if(e.d<a||e.d>b)return;var j=mioGruppo(e,io);if(tutti||!e.g||j>=0)l.push({k:'e',d:e.d,o:e.h||'99',e:e,j:j})});
+  D.eventi.forEach(function(e){if(e.d<a||e.d>b)return;var j=mioGruppo(e,io);l.push({k:'e',d:e.d,o:e.h||'99',e:e,j:j})});
   if(OPZ.v)D.vuoti.forEach(function(v){if(v.d>=a&&v.d<=b)l.push({k:'v',d:v.d,o:'98',v:v})});
   D.comp.forEach(function(c){if(c.d>=a&&c.d<=b&&(c.f?OPZ.f:OPZ.c))l.push({k:'c',d:c.d,o:'00',c:c})});
   if(OPZ.e)D.fe.forEach(function(f){if(f.d>=a&&f.d<=b)l.push({k:'f',d:f.d,o:'0',f:f})});
   return l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.o<y.o?-1:x.o>y.o?1:0})}
 function titoloEv(e){var tn=tipoNome(e.t);return esc((e.s?e.s+' ':'')+(tn&&e.ti&&e.ti.indexOf(tn)<0?tn+' · '+e.ti:(e.ti||tn)))}
 function evHtml(x){var e=x.e,io=idDi(ME),tutti=VISTA==='tutti'||!ME,righe=[e.h?'ore '+esc(e.h):'',e.l?esc(e.l):''].filter(Boolean).join(' · ');
-  var h='<div class="card ev'+(x.j>=0?' mio':'')+'" data-d="'+esc(e.d)+'" style="border-left-color:'+esc(colEv(e))+'"><p class="dt">'+esc(dataLettere(e.d))+'</p>'+(righe?'<p class="rg">'+righe+'</p>':'')+'<p class="ti">'+titoloEv(e)+'</p>';
+  var h='<div class="card ev'+(x.j>=0?' mio':'')+'" data-d="'+esc(e.d)+'" style="border-left-color:'+esc(colEv(e))+';--ec:'+esc(colEv(e))+'"><p class="dt">'+esc(dataLettere(e.d))+'</p>'+(righe?'<p class="rg">'+righe+'</p>':'')+'<p class="ti">'+titoloEv(e)+'</p>';
   if(e.g){if(tutti)e.g.forEach(function(g,j){h+=gruppoHtml(e,g,j,io,j===x.j)});else if(x.j>=0)h+=gruppoHtml(e,e.g[x.j],x.j,io,true)}
   return h+'</div>'}
 function vuotoHtml(v){var tn=tipoNome(v.t);return '<div class="vuoto" data-v="'+esc(v.d)+'" style="border-left-color:'+esc(v.c||COL0[v.t]||COL0.altro)+'"><b>'+esc(dataLettere(v.d))+'</b><span>'+esc(tn)+': '+(v.m!=null?'nessun incontro'+(v.m?' ('+esc(v.m)+')':''):'nessuna preparazione')+'</span></div>'}
@@ -246,7 +246,7 @@ function rendi(){barraAgg();var c=document.getElementById('corpo');c.innerHTML=M
 /* ---- Vista Attività: separatori di mese e di settimana ---- */
 function attivita(){var og=oggi(),lim=piuMesi(og,MESI_VISTI),tutte=voci(og,'9999'),lista=TUTTO?tutte:tutte.filter(function(x){return x.d<=lim}),oltre=tutte.length-lista.length,h='';
   if(VISTA==='miei'&&!ME)h+='<div class="card msg">Scrivi il tuo nome nella ricerca qui sopra per vedere i tuoi incontri.</div>';
-  else if(VISTA==='miei'&&!lista.some(function(x){return x.j>=0}))h+='<div class="card msg">Nessun incontro con il tuo nome '+(TUTTO?'nel periodo pubblicato':'nei prossimi '+MESI_VISTI+' mesi')+'. Tocca «Tutti» per vedere tutto, oppure guarda il calendario della comunità.</div>';
+  else if(VISTA==='miei'&&!lista.some(function(x){return x.j>=0}))h+='<div class="card msg">Nessun gruppo di preparazione con il tuo nome '+(TUTTO?'nel periodo pubblicato':'nei prossimi '+MESI_VISTI+' mesi')+'. Gli incontri restano visibili; tocca «Tutti» per vedere anche i gruppi.</div>';
   var mese='',sett='';
   lista.forEach(function(x){var m=x.d.slice(0,7),w=lunedi(x.d);
     if(m!==mese){mese=m;sett=w;h+='<p class="mese">'+esc(meseLettere(x.d))+'</p>'}
