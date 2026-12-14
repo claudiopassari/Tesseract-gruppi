@@ -19,6 +19,7 @@ Applicazione web per i gruppi e il calendario di una comunità: un **unico file 
 - CSS per componente: `01-base` … `10-finestre`, `11-varie` (regole senza un componente chiaro), `12-temi` (selettori `html[data-tema|data-pv]`), `13-texture` (~190 KB di SVG incorporati: non leggerlo per intero), `14-stampa`, `15-sovrapposizioni.css` e, dopo, `16-dashboard.css` (solo selettori propri della Dashboard). `15-sovrapposizioni.css` contiene regole che a parità di specificità sovrascrivono proprietà di regole di altri file e quindi devono restare dopo di esse (ordine storico). Una regola nuova va nel file del suo componente; se deve prevalere su una regola di un altro file con la stessa specificità, va in coda a `15-sovrapposizioni.css` oppure si aumenta la specificità. Prima di cambiare l'aspetto, cercare con `grep` tutte le regole sul selettore: può esserci una sovrascrittura in `15`.
 - Regole grafiche comuni (v0.68, `:root` in `01-base.css`): pulsanti S/M/L `--bh-s`/`--bh-m`/`--bh-l` (28/32/36 px) con classi `.btn.sm`, `.btn`, `.btn.lg`; bersaglio al telefono `--bh-t` (44 px, in `15-sovrapposizioni.css`, `@media (max-width:760px)`); spaziature `--sp1`…`--sp5` (4, 8, 12, 16, 24 px); testo dei pulsanti `--fb` (13 px). Misure in rem, quindi seguono lo zoom. Nelle finestre «Annulla» sta a sinistra del comando principale (a destra); nelle barre di pagina il comando principale sta a sinistra, su una riga, con i comandi raramente usati in un menu «Altro». Una regola nuova non introduce altezze o spaziature fuori da queste scale.
 - `tools/build.js`: concatenazione senza trasformazioni → `index.html`. `--check` verifica che coincida con i sorgenti.
+- `tools/formatta.js`: formatta `src/js/*.js` con Prettier (righe di circa 100 caratteri); `--check` elenca i moduli non formattati. Protegge i segnaposto `/*@file …*/`.
 - `tools/confronta-stili.js`: confronta gli stili calcolati di due versioni (`node tools/confronta-stili.js --ref main`) su 5 larghezze, 6 temi, texture, 6 schede e 4 finestre (circa 30 minuti; `--rapido` circa 10). Obbligatorio per ogni intervento sul CSS che non deve cambiare l'aspetto (riordini, accorpamenti, pulizie): il risultato atteso è `0 differenze`.
 - `tests/` (Playwright, Chromium, rete bloccata; `lib.js` ha gli strumenti comuni): un file per argomento, elenco e contenuto in `docs/STRUTTURA.md`. Gli agganci per i test sono in `window.__tesseract` (`src/js/30-finale.js`) e `window.__abb` (`src/js/29-abbinamenti.js`): una funzione da testare va aggiunta lì.
 
@@ -26,13 +27,13 @@ Moduli JS: `src/js/NN-nome.js`, uno per argomento (elenco, scheda, sorteggi, Goo
 
 ## Flusso di lavoro
 
-0. Codice nuovo: **righe corte**, una istruzione per riga, massimo circa 100 caratteri (regola della v0.79 del lotto 20; il codice più vecchio può avere righe lunghe finché non è formattato).
+0. Codice: **righe corte**, una istruzione per riga, circa 100 caratteri (lotto 20). Dopo ogni modifica a `src/js/` eseguire `node tools/formatta.js` (Prettier, `.prettierrc.json`; solo sviluppo, non entra nella build): la CI lo verifica con `--check`. Restano lunghe solo le stringhe e i modelli HTML, che non si spezzano a mano (cambierebbero il testo prodotto).
 
 1. Modifica solo `src/`, `modulo.html` e `Ricevitore_Tesseract.gs`. Mai `index.html` a mano.
 2. `node tools/build.js` dopo ogni modifica; `index.html` va nello stesso commit dei sorgenti (la CI fallisce se non coincidono).
 3. Test: `bash tests/runall.sh` (ricostruisce e li esegue tutti) oppure `bash tests/runall.sh sincronizzazione` (solo quelli indicati). Ogni test stampa `pass N fail M`. Dipendenze: `npm ci`, `npx playwright install chromium`.
 4. Ogni nuova funzione rilevante ha un controllo in un test esistente o in un nuovo `tests/nome.js` costruito con `tests/lib.js` (`runall.sh` e la GitHub Action lo eseguono da soli). Ogni modifica al formato dei dati aggiorna `compatibilita.js`; ogni modifica alla fusione aggiorna `sincronizzazione.js`.
-5. Le righe dei moduli sono spesso lunghissime: cercare con `grep -n "function nome" src/js/*.js` e leggere solo l'intervallo necessario (`sed -n 'a,bp'` con `cut -c1-300`).
+5. Cercare con `grep -n "function nome" src/js/*.js` e leggere solo l'intervallo necessario (`sed -n 'a,bp'`; `cut -c1-300` per i modelli HTML lunghi).
 
 ## Versioni
 

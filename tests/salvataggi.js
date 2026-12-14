@@ -65,7 +65,8 @@ esegui(c, async browser => {
   const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'src', 'js');
   const resid = [];
   for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.js'))) fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((l, i) => {
-    const s = l.replace(/ogni persona nel foglio «Persone»|per le nuove persone resta vuoto|sheet name="Persone"|Persone!\$/g, '');
+    const s = l.replace(/ogni persona nel foglio «Persone»|per le nuove persone resta vuoto|sheet name="Persone"|Persone!\$/g, '')
+      .replace(/(^\s*|[{,]\s*)(persona|persone|membro|membri)(:|\.(?=\w))/gi, '$1'); // chiavi e variabili a inizio riga (identificatori)
     if (/^\s*(\/\*|\*|\/\/)/.test(s)) return;
     const m = s.match(/(^|[ >"'(«`])(persona|persone|membro|membri)([ ,.;:!?)»<"'`]|$)/gi);
     if (m && !/function completezza\(/.test(s) && !/\/\*.*\*\/\s*$/.test(s.slice(s.indexOf('/*')))) resid.push(f + ':' + (i + 1) + ' ' + m.join('|'));

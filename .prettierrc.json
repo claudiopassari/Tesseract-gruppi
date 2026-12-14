@@ -1,0 +1,8 @@
+{
+  "printWidth": 100,
+  "singleQuote": true,
+  "arrowParens": "avoid",
+  "trailingComma": "none",
+  "embeddedLanguageFormatting": "off",
+  "overrides": [{ "files": "src/js/*.js", "options": { "parser": "babel" } }]
+}

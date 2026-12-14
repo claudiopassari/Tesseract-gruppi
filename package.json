@@ -5,9 +5,12 @@
   "scripts": {
     "build": "node tools/build.js",
     "check": "node tools/build.js --check",
-    "test": "bash tests/runall.sh"
+    "test": "bash tests/runall.sh",
+    "formatta": "node tools/formatta.js",
+    "formatta:check": "node tools/formatta.js --check"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "prettier": "3.10.3"
   }
 }
