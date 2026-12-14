@@ -603,6 +603,13 @@ Richiesta dell'utente (14/12/2026): salvare in bozza ogni sorteggio (unico, dist
 - Compatibilità e fusione: nuovo campo `bozze` con valore predefinito, fusione per identificativo con ultima modifica (`mergeVal`), test in `sincronizzazione.js` e `compatibilita.js`. Le bozze non devono contenere altri dati oltre agli identificativi dei fratelli. Il registro delle modifiche annota creazione, apertura e pubblicazione.
 - Domande: 7. Una bozza per data (la nuova sostituisce la precedente, con conferma) o più bozze per la stessa data (confronto di alternative)? Proposta: più bozze, una sola pubblicabile. 8. La bozza cade dopo la pubblicazione o resta come storico? Proposta: cade, resta lo storico delle pubblicazioni. 9. La serie, già salvata, diventa anch'essa una bozza dell'elenco? Proposta: no, resta com'è, ma compare nell'elenco delle bozze.
 
+## Coda delle idee (14/12/2026, da non eseguire senza «procedi»; token limitati: priorità ai dati)
+
+Ordine suggerito: v0.74 (salvataggio sicuro, bozza, backup) → v0.78 (bozze dei sorteggi) → v0.76 (raccolta ridotta) → v0.76.1 (case, colori) → v0.77 (Calendario) → v0.75 (comandi e Impostazioni) → resto.
+- **Viste del Calendario (v0.77)**: mensile come predefinita; nessuna vista settimanale; vista **«Due mesi»** con il mese in corso e il successivo accostati (si programma a due mesi per volta; a fine mese i giorni utili sono pochi). Telefono: i due mesi in colonna.
+- **Impostazioni (v0.75)**: la revisione comprende l'eliminazione delle azioni dalle Impostazioni (salva, apri, backup, dati dimostrativi, ecc.) e il loro spostamento dove serve; Impostazioni = solo preferenze.
+- **Verifiche emerse dalla revisione generale** (da valutare, nessuna fatta): (a) verifica di Google per l'app (oggi «In prova»: 100 utenti, accesso da riconfermare ogni 7 giorni): bloccante prima di 90 responsabili; (b) controllo della CI a fine di ogni lotto (`gh run list`), dopo i 30 push rossi non notati; (c) aiuto in linea e prima apertura guidata per i nuovi responsabili; (d) passaggio di consegne a un altro responsabile (condivisione del file e della cartella su Drive, cambio di account); (e) contatori d'uso (v0.73) con consenso e senza dati personali; (f) annulla/ripeti per le operazioni distruttive dell'Elenco; (g) uso senza rete (nessun lavoro perso se cade la connessione); (h) verifica di accessibilità (tastiera, contrasti, lettore di schermo).
+
 ## Specifica: registro diagnostico (v0.72.7, fatta)
 
 Richiesta dell'utente (dicembre 2026): un sistema efficiente e duraturo di log e registrazione degli eventi, così che a ogni bug l'utente **copia e incolla il testo** nella conversazione. Da fare **per primo**, perché serve a diagnosticare i problemi di salvataggio (v0.74). Solo in coda: dopo il **«procedi»**.
