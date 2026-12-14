@@ -2,7 +2,10 @@
    Un file cifrato su Drive (`TesserACT_Portale.json`, cartella `DEF_CART.portale`) letto dalla pagina `portale.html`
    con il link unico: identificativo del file, chiave di cifratura e chiave API dopo il `#` (mai inviati a un server da Tesseract).
    Contenuto: incontri da oggi a 6 mesi, gruppi con i soli nomi, referente, luogo solo se è tra i luoghi della comunità.
-   Mai telefoni, email, indirizzi, figli o compleanni. Impostazioni sul dispositivo (`S.impost.portale`), non nel file dati.
+   v0.83 (formato 2): colore e simbolo di ogni evento; se la comunità lo sceglie (`P.mo`), giorni d'incontro senza
+   preparazione e compleanni (titolo breve e giorno, mai anno né età) dei fratelli e dei figli.
+   Mai telefoni, email, indirizzi, date di nascita. Impostazioni sul dispositivo (`S.impost.portale`) e nel file privato
+   su Drive (`portCfgScrivi`), non nel file dati.
    Il modulo può essere chiamato prima di essere eseguito (da `salvaEvento`, `caricaStorico`, `daFare`): solo `function` e `var`. */
 var PORT_FILE = 'TesserACT_Portale.json',
   PORT_MESI = 6,
@@ -20,7 +23,13 @@ function portImp() {
   ['fid', 'k', 'pin', 'url', 'imp', 'ora'].forEach(x => {
     if (typeof P[x] !== 'string') P[x] = '';
   });
+  P.mo = portMo(P.mo);
   return P;
+}
+/* v0.83: cosa la comunità mostra nel portale: v giorni senza preparazione, c compleanni dei fratelli, f dei figli. */
+function portMo(o) {
+  o = o && typeof o === 'object' ? o : {};
+  return { v: o.v !== false, c: o.c === true, f: o.f === true };
 }
 function portAttivo() {
   return !!portImp().fid;
@@ -96,21 +105,72 @@ function portaleDati(oggi) {
       t: T[e.tipo],
       ti: String(e.titolo || '')
     };
+    const st = evStileCalc(e),
+      c = evColHex(st.c);
+    if (c) o.c = c;
+    if (st.s) o.s = st.s;
     const l = portLuogo(e.luogo);
     if (l) o.l = l;
     if (e.tipo === 'sabato' && e.unita) o.g = [gr(e.unita, null)];
     else if (e.tipo === 'martedi' && e.gruppi) o.g = e.gruppi.map(g => gr(g.unita, g.resp));
     return o;
   });
-  return {
-    formato: 1,
-    comunita: S.impost.comunita || '',
-    inc: { sab: incNome('sab'), mar: incNome('mar') },
-    dal: oggi,
-    fino,
-    persone: ps.map((p, i) => ({ i: i + 1, n: nomeC(p) })),
-    eventi: ev
-  };
+  const mo = portImp().mo,
+    r = {
+      formato: 2,
+      comunita: S.impost.comunita || '',
+      inc: { sab: incNome('sab'), mar: incNome('mar') },
+      dal: oggi,
+      fino,
+      persone: ps.map((p, i) => ({ i: i + 1, n: nomeC(p) })),
+      eventi: ev
+    };
+  if (mo.v) r.vuoti = portVuoti(oggi, fino);
+  if (mo.c || mo.f) r.comp = portComp(oggi, fino, mo);
+  return r;
+}
+/* v0.83: giorni d'incontro senza alcun evento dell'incontro e senza programmazione (serie, bozza); m = motivo se segnati
+   «nessun incontro». */
+function portVuoti(oggi, fino) {
+  const out = [];
+  for (let k = oggi; k <= fino; k = dsAdd(k, 1)) {
+    const dw = new Date(k + 'T12:00:00').getDay();
+    ['sab', 'mar'].forEach(m => {
+      if (dw !== incDow(m)) return;
+      const t = dsTipo(m);
+      if (S.eventi.some(e => e.tipo === t && e.inizio.slice(0, 10) === k)) return;
+      if (['pro', 'sor', 'boz'].includes(dsStato(m, k))) return;
+      const o = { d: k, t: m },
+        c = evColHex(tipoStile(t).c),
+        p = pausaDi(m, k);
+      if (c) o.c = c;
+      if (p) o.m = p.m || '';
+      out.push(o);
+    });
+  }
+  return out;
+}
+/* v0.83: compleanni nel periodo, solo titolo breve («Compleanno Paola R.») e giorno: niente anno né età. */
+function portComp(oggi, fino, mo) {
+  const out = [],
+    y0 = +oggi.slice(0, 4),
+    y1 = +fino.slice(0, 4);
+  compPersone().forEach(x => {
+    const fig = x.t !== 'f';
+    if (fig ? !mo.f : !mo.c) return;
+    for (let y = y0; y <= y1; y++) {
+      const v = compVoce(x, y, { eta: false }),
+        st = tipoStile(v.tipo);
+      if (v.k < oggi || v.k > fino) continue;
+      const o = { d: v.k, n: v.titolo };
+      if (fig) o.f = 1;
+      const c = evColHex(st.c);
+      if (c) o.c = c;
+      if (st.s) o.s = st.s;
+      out.push(o);
+    }
+  });
+  return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.n.localeCompare(b.n, 'it')));
 }
 /* Impronta del contenuto (senza la data di aggiornamento): FNV-1a su JSON. */
 function portImpronta(d) {
@@ -226,7 +286,7 @@ async function portChiaveTrova() {
 }
 function portCfgLoc() {
   const P = portImp();
-  return P.fid && P.k ? { fid: P.fid, k: P.k, pin: P.pin, url: P.url } : null;
+  return P.fid && P.k ? { fid: P.fid, k: P.k, pin: P.pin, url: P.url, mo: P.mo } : null;
 }
 function portCfgOk(c) {
   return !!(
@@ -244,7 +304,8 @@ const portCfgUguali = (a, b) =>
   a.fid === b.fid &&
   a.k === b.k &&
   (a.pin || '') === (b.pin || '') &&
-  (a.url || '') === (b.url || '');
+  (a.url || '') === (b.url || '') &&
+  JSON.stringify(portMo(a.mo)) === JSON.stringify(portMo(b.mo));
 /* Scrive sul Drive lo stato del dispositivo (chiave API e configurazione del portale). */
 async function portCfgScrivi() {
   const l = await portChiaveTrova(),
@@ -286,6 +347,7 @@ async function portChiaveCarica() {
       P.k = cf.k;
       P.pin = String(cf.pin || '');
       P.url = String(cf.url || '');
+      P.mo = portMo(cf.mo);
       P.imp = '';
       P.ora = '';
       portSt().nuovo = false;
@@ -561,7 +623,7 @@ function rendiPortaleImp() {
   const nota = t =>
     `<div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.5rem">${t}</div>`;
   b.innerHTML = `<h2>Portale dei fratelli</h2>
-    <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account. Contiene date, orari, gruppi con i soli nomi e il luogo se è tra i luoghi della comunità; mai telefoni, email, indirizzi, figli o compleanni. Il file su Drive è cifrato con una chiave contenuta nel link: chi ha il link legge tutto.</div>
+    <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">Un link unico da inviare nel gruppo: ogni fratello sceglie il proprio nome e vede i suoi prossimi incontri, senza account. Contiene date, orari, colori e simboli degli eventi, gruppi con i soli nomi e il luogo se è tra i luoghi della comunità; a scelta, i giorni senza preparazione e i compleanni (senza anno né età); mai telefoni, email, indirizzi o date di nascita. Il file su Drive è cifrato con una chiave contenuta nel link: chi ha il link legge tutto.</div>
     ${
       P.fid
         ? `<div class="sf" id="po-stato"><div class="sf-r"><span class="mut">Stato</span><span>${st.err ? '<span class="sf-ko">aggiornamento non riuscito</span>' : st.inCorso ? 'aggiornamento in corso…' : 'attivo'}</span></div><div class="sf-r"><span class="mut">Ultimo aggiornamento</span><span>${P.ora ? quando(P.ora) : '—'}</span></div><div class="sf-r"><span class="mut">Cartella</span><span>${esc(S.impost.drive.portale ? S.impost.drive.portale.nome : DEF_CART.portale)} (Drive)</span></div></div>
@@ -569,6 +631,10 @@ function rendiPortaleImp() {
       <input type="text" id="po-link" readonly value="${esc(link)}" aria-label="Link del portale" style="width:100%;font-size:.78rem">`
         : `<div class="row"><button class="btn pri" id="po-crea" type="button"${gg ? '' : ' disabled'}>Crea il portale</button></div>${gg ? '' : nota("Disponibile con l'account Google collegato (non con i dati dimostrativi).")}`
     }
+    <h3>Cosa mostra il portale</h3>
+    <label class="tg"><input type="checkbox" id="po-mv"${P.mo.v ? ' checked' : ''}><span>Giorni d'incontro senza preparazione<small>Una riga sottile nei giorni di ${esc(incNome('sab'))} e ${esc(incNome('mar'))} senza evento, con il motivo se sono segnati «nessun incontro».</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-mc"${P.mo.c ? ' checked' : ''}><span>Compleanni dei fratelli<small>Nome, iniziale del cognome e giorno; mai l'anno né l'età.</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-mf"${P.mo.f ? ' checked' : ''}><span>Compleanni dei figli<small>Come sopra. Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
     <h3>Lettura dalla pagina</h3>
     <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Si incolla una volta sola: l'app la salva in un file privato nel Drive dell'account e gli altri dispositivi la trovano da soli all'accesso. Entra nel link.</small></div>
     <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>
@@ -631,6 +697,18 @@ function portImpInit() {
       toast(
         'Chiave salvata.' + sal + (P.fid ? ' Copia di nuovo il link e invialo nel gruppo.' : '')
       );
+    } else if (/^po-m[vcf]$/.test(t.id)) {
+      P.mo = portMo(Object.assign({}, P.mo, { [t.id.slice(4)]: t.checked }));
+      salvaImp(false);
+      portCfgSalva();
+      if (P.fid) {
+        const r = await portaleAggiorna(true);
+        toast(
+          r === 'scritto'
+            ? 'Portale aggiornato.'
+            : 'Scelta salvata, ma il portale non è stato aggiornato: riprova con «Aggiorna ora».'
+        );
+      }
     } else if (t.id === 'po-url') {
       const v = t.value.trim();
       if (v && !/^https:\/\/\S+$/.test(v)) {
@@ -675,6 +753,9 @@ Object.assign(window.__tesseract, {
   datiFile,
   eliminaEvento,
   portaleDati,
+  portVuoti,
+  portComp,
+  portMo,
   portImpronta,
   portCifra,
   portDecifra,

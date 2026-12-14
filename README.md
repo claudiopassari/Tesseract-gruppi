@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.82.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.83** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.83
+
+Portale dei fratelli rinnovato.
+- Dopo il codice di accesso (se impostato) si vede subito il **calendario attività** su **Tutti**, senza dover scegliere il nome. Due viste: **Attività** (elenco per giorno, con separatori di mese e di settimana) e **Mese** (griglia; toccando un giorno se ne vedono gli eventi).
+- **Ricerca per nome** sempre in alto: scelto il proprio nome, la vista passa da sola a **Personali** (il pulsante si chiama «Personali / Tutti»). Nome, vista e scelte restano sul telefono.
+- Accanto alla ricerca, **Elenco**: tutti i fratelli in ordine alfabetico, divisi per iniziale, a tutto schermo, con «Chiudi» sempre visibile in fondo; toccando un nome si torna alla schermata con i propri incontri.
+- Ogni evento ha il **colore e il simbolo del calendario**.
+- Nelle Impostazioni del portale la comunità sceglie se mostrare i **giorni d'incontro senza preparazione** (una riga sottile, con il motivo se segnati «nessun incontro») e i **compleanni** dei fratelli e dei figli (nome, iniziale del cognome e giorno; mai anno né età). Ogni fratello, con «Mostra», decide cosa vedere sul suo telefono.
+- Il file del portale passa al formato 2; la pagina legge anche quello delle versioni precedenti.
 
 ## Novità della v0.82.1
 

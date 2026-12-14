@@ -6,18 +6,19 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
 <title>I miei incontri</title>
-<!-- Portale dei fratelli (Tesseract, v0.71.1). Pagina statica senza dati: legge il file cifrato indicato nel link
+<!-- Portale dei fratelli (Tesseract, v0.71.1; calendario attività e mensile v0.83). Pagina statica senza dati: legge il file cifrato indicato nel link
      (dopo il «#»: f = file su Drive, k = chiave di cifratura, a = chiave API) e lo decifra sul telefono.
-     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1. -->
+     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1, 2 (v0.83: colori e simboli, giorni senza preparazione, compleanni). -->
 <style>
 :root{--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#5f5b4e;--bd:#d9d4c4;--acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--ok:#2f6a2a;--err:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#ece8dc;--mut:#b0ad9f;--bd:#3a3d44;--acc:#c04a5b;--acc2:#d05a6b;--accs:#3a2226;--ok:#7fc08f;--err:#ff8a80}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:640px;margin:0 auto;padding:1rem .9rem 4rem}
+.wrap{max-width:680px;margin:0 auto;padding:1rem .9rem 4rem}
 h1{font-size:1.35rem;margin:.2rem 0 .2rem}
 .sub{color:var(--mut);font-size:.9rem;margin:0 0 1rem}
+.sub:empty{display:none}
 .card{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:.9rem 1rem;margin:0 0 .85rem}
 .msg{font-size:1.02rem}
 .msg.err{border-color:var(--err)}
@@ -28,16 +29,37 @@ input:focus{outline:none;border-color:var(--acc)}
 button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--bd);background:var(--surf);color:var(--ink);padding:.6rem 1rem;min-height:48px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button.lk{border:none;background:none;color:var(--acc);text-decoration:underline;padding:.3rem 0;min-height:44px}
-.nomi{list-style:none;margin:.6rem 0 0;padding:0}
-.nomi li button{width:100%;text-align:left;margin:0 0 .45rem;font-size:1.1rem;min-height:52px}
-.testa{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:0 0 .6rem}
-.testa b{font-size:1.2rem}
-.seg{display:flex;gap:0;margin:0 0 1rem;border:2px solid var(--acc);border-radius:12px;overflow:hidden}
-.seg button{flex:1;border:none;border-radius:0;background:var(--surf);font-weight:600}
+.barra{padding:.2rem 0 .3rem;margin:0 0 .4rem}
+.cw{position:relative;margin:0 0 .5rem;display:flex;gap:.5rem}
+.cw .ci{position:relative;flex:1;min-width:0}
+#b-elenco{flex:none;min-height:auto;padding:.4rem .8rem;font-weight:600}
+.lista{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.lista .lt{padding:1rem .9rem .5rem;max-width:680px;width:100%;margin:0 auto}
+.lista .lt h2{font-size:1.2rem;margin:0}
+.lista .lc{flex:1;overflow:auto;padding:0 .9rem 1rem;max-width:680px;width:100%;margin:0 auto}
+.lista .li{font-size:.85rem;font-weight:700;color:var(--acc);margin:.8rem 0 .3rem;border-bottom:1px solid var(--bd)}
+.lista .lc button{display:block;width:100%;text-align:left;margin:0 0 .35rem;font-size:1.05rem;min-height:48px}
+.lista .lc button.io{border-color:var(--acc);background:var(--accs)}
+.lista .lb{border-top:1px solid var(--bd);background:var(--surf);padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom))}
+.lista .lb button{display:block;width:100%;max-width:680px;margin:0 auto}
+.cw input{padding-right:2.6rem}
+.nomi{list-style:none;margin:0;padding:.3rem;position:absolute;left:0;right:0;top:100%;z-index:6;background:var(--surf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-height:50vh;overflow:auto}
+.nomi:empty{display:none}
+.nomi li button{width:100%;text-align:left;margin:0 0 .3rem;font-size:1.05rem;min-height:48px;border-color:transparent}
+.nomi li.ref{padding:.5rem}
+.io-c{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .5rem;font-size:1rem}
+.io-c b{font-size:1.1rem}
+.righe{display:flex;gap:.5rem;flex-wrap:wrap}
+.seg{display:flex;gap:0;border:2px solid var(--acc);border-radius:12px;overflow:hidden;flex:1 1 12rem}
+.seg button{flex:1;border:none;border-radius:0;background:var(--surf);font-weight:600;min-height:44px;padding:.4rem .6rem}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.ev{border-left:6px solid var(--bd)}
-.ev.mio{border-left-color:var(--acc)}
-.ev .dt{font-size:1.15rem;font-weight:700;text-transform:capitalize;margin:0}
+#b-opz{min-height:44px;padding:.4rem .8rem}
+.opz{margin:.5rem 0 0;padding:.6rem .8rem}
+.opz label{display:flex;align-items:center;gap:.6rem;font-weight:500;margin:.2rem 0;min-height:40px}
+.opz input{width:1.3rem;height:1.3rem}
+.ev{border-left:7px solid var(--bd)}
+.ev.mio{box-shadow:0 0 0 2px var(--acc) inset}
+.ev .dt{font-size:1.1rem;font-weight:700;text-transform:capitalize;margin:0}
 .ev .rg{color:var(--mut);margin:.1rem 0 .4rem}
 .ev .ti{font-weight:600;margin:0 0 .2rem}
 .gr{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:10px;background:var(--surf2);border:1px solid var(--bd)}
@@ -47,30 +69,58 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .gr ul{margin:0;padding-left:1.1rem}
 .io{font-weight:700}
 .ref{font-size:.85rem;color:var(--mut)}
-.mese{font-size:.9rem;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;margin:1.2rem 0 .5rem}
+.mese{font-size:.95rem;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;margin:1.4rem 0 .5rem;padding:0 0 .25rem;border-bottom:2px solid var(--acc)}
+.sett{display:flex;align-items:center;gap:.5rem;color:var(--mut);font-size:.78rem;margin:.9rem 0 .6rem}
+.sett::before,.sett::after{content:"";flex:1;border-top:1px dashed var(--bd)}
+.vuoto{display:block;color:var(--mut);font-size:.86rem;margin:0 0 .7rem;padding:.15rem 0 .15rem .6rem;border-left:3px solid var(--bd)}
+.vuoto b{font-weight:600;text-transform:capitalize}
+.vuoto b::after{content:" · ";font-weight:400}
+.cmp{font-size:.95rem;margin:0 0 .7rem;padding:.45rem .7rem;border-radius:10px;background:var(--surf);border:1px solid var(--bd);border-left:7px solid var(--bd)}
+.cmp b{text-transform:capitalize;font-weight:600}
 .piede{color:var(--mut);font-size:.85rem;margin-top:1.4rem}
 .altro{width:100%;margin:.4rem 0 0}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.2rem 0 .5rem}
+.mnav b{font-size:1.1rem;text-transform:capitalize}
+.mnav button{min-width:48px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--surf)}
+.mg .dw{font-size:.68rem;text-transform:uppercase;color:var(--mut);text-align:center;padding:.3rem 0;background:var(--surf2);border-bottom:1px solid var(--bd)}
+.mg .gg{min-height:4.6rem;border:0;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);border-radius:0;padding:.15rem .15rem .2rem;background:none;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:.8rem}
+.mg .gg:nth-child(7n){border-right:0}
+.mg .gg.fuori{opacity:.35}
+.mg .gg.oggi .n{background:var(--acc);color:#fff;border-radius:50%}
+.mg .gg.sel{background:var(--accs)}
+.mg .n{font-weight:700;width:1.5rem;height:1.5rem;display:inline-grid;place-items:center;font-size:.78rem}
+.mg .x{display:block;border-radius:4px;padding:0 3px;font-size:.66rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.mg .x.mio{outline:2px solid var(--ink);outline-offset:-2px}
+.mg .xv{display:block;border-top:2px dotted var(--bd);margin:.35rem .1rem 0}
+.mg .xc{font-size:.7rem;line-height:1}
+.giorno{margin:.8rem 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="tit">I miei incontri</h1>
+  <h1 id="tit">Incontri</h1>
   <p class="sub" id="sub">Caricamento…</p>
   <div id="app"></div>
 </div>
 <script>
 (function(){'use strict';
-var FORMATI=[1],MESI_VISTI=2,app=document.getElementById('app'),sub=document.getElementById('sub'),tit=document.getElementById('tit');
-var D=null,FID='',ME=null,VISTA='miei',TUTTO=false;
+var FORMATI=[1,2],MESI_VISTI=2,app=document.getElementById('app'),sub=document.getElementById('sub'),tit=document.getElementById('tit');
+var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:true,c:true,f:true},APERTE=false;
+var COL0={sab:'#0b8043',mar:'#33b679',altro:'#616161',comp:'#039be5',compf:'#7986cb'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function z2(n){return (n<10?'0':'')+n}
 function ymd(d){return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate())}
 function oggi(){return ymd(new Date())}
 function piuMesi(s,n){var d=new Date(s+'T12:00:00');d.setMonth(d.getMonth()+n);return ymd(d)}
+function piuGiorni(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function lunedi(s){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
 function memo(){try{return JSON.parse(localStorage.getItem('tesseract-portale.'+FID)||'{}')||{}}catch(e){return {}}}
 function memoSalva(o){try{localStorage.setItem('tesseract-portale.'+FID,JSON.stringify(Object.assign(memo(),o)))}catch(e){}}
 function errore(t,d){sub.textContent='';app.innerHTML='<div class="card msg err"><b>'+esc(t)+'</b><p>'+esc(d||'')+'</p><p>Gli incontri restano sempre nel calendario della comunità.</p></div>'}
+/* Testo chiaro o scuro sul colore dell'evento. */
+function testoSu(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';var n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#1b1a14':'#fff'}
 /* ---- Cifratura: stessa del programma (AES-GCM; con il codice, PBKDF2 con la chiave come sale) ---- */
 function daB64(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function chiave(k,pin,it){var raw=daB64(k);if(!pin)return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
@@ -101,64 +151,129 @@ function mostraCodice(env,k,msg){sub.textContent='Serve il codice di accesso.';
   var i=document.getElementById('pin');i.focus();
   document.getElementById('f-pin').addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!v)return;
     decifra(env,k,v).then(function(d){memoSalva({pin:v});D=d;pronto()},function(){mostraCodice(env,k,'Codice errato. Riprova.')})})}
+/* Si apre sul calendario attività, su «Tutti»; con il nome già scelto su questo telefono, sui propri incontri. */
 function pronto(){
   if(!D||!Array.isArray(D.persone)||!Array.isArray(D.eventi)){errore('Elenco non leggibile','Il file non è nel formato atteso.');return}
   if(FORMATI.indexOf(D.formato)<0&&D.formato>Math.max.apply(null,FORMATI)){/* formato più recente: si prova a leggerlo, i campi base sono gli stessi */}
-  if(D.comunita)tit.textContent='I miei incontri · '+D.comunita;
+  D.vuoti=Array.isArray(D.vuoti)?D.vuoti:[];D.comp=Array.isArray(D.comp)?D.comp:[];
+  if(D.comunita)tit.textContent='Incontri · '+D.comunita;
   var m=memo();ME=m.nome&&D.persone.some(function(p){return p.n===m.nome})?m.nome:null;
-  if(m.vista==='tutti')VISTA='tutti';
-  if(ME)elenco();else sceltaNome()}
-/* ---- Scelta del nome ---- */
+  VISTA=ME&&m.vista!=='tutti'?'miei':'tutti';MODO=m.modo==='mese'?'mese':'att';
+  if(m.opz)OPZ={v:m.opz.v!==false,c:m.opz.c!==false,f:m.opz.f!==false};
+  sub.textContent='';struttura();rendi()}
+/* ---- Barra: ricerca del nome, Personali/Tutti, Attività/Mese, Mostra ---- */
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
-function sceltaNome(){sub.textContent='Scrivi le prime lettere del tuo nome o del cognome e tocca il tuo nome.';
-  app.innerHTML='<div class="card"><label for="cerca">Il tuo nome</label><input id="cerca" type="search" autocomplete="off" placeholder="Es. Mar"><ul class="nomi" id="nomi"></ul></div>';
+function haVuoti(){return D.vuoti.length>0}
+function haComp(f){return D.comp.some(function(c){return !!c.f===f})}
+function struttura(){
+  var op=(haVuoti()?'<label><input type="checkbox" data-o="v"'+(OPZ.v?' checked':'')+'> Giorni senza preparazione</label>':'')+
+    (haComp(false)?'<label><input type="checkbox" data-o="c"'+(OPZ.c?' checked':'')+'> Compleanni dei fratelli</label>':'')+
+    (haComp(true)?'<label><input type="checkbox" data-o="f"'+(OPZ.f?' checked':'')+'> Compleanni dei figli</label>':'');
+  app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><input id="cerca" type="search" autocomplete="off" placeholder="Cerca il tuo nome" aria-label="Cerca un nome"><ul class="nomi" id="nomi"></ul></div><button type="button" id="b-elenco" aria-haspopup="dialog">Elenco</button></div>'+
+    '<div class="io-c" id="io-c" hidden></div>'+
+    '<div class="righe"><div class="seg" id="s-vis" role="group" aria-label="Quali incontri"><button type="button" data-v="miei">Personali</button><button type="button" data-v="tutti">Tutti</button></div>'+
+    '<div class="seg" id="s-modo" role="group" aria-label="Vista"><button type="button" data-m="att">Attività</button><button type="button" data-m="mese">Mese</button></div>'+
+    (op?'<button type="button" id="b-opz" aria-expanded="false">Mostra</button>':'')+'</div>'+(op?'<div class="card opz" id="opz" hidden>'+op+'</div>':'')+'</div><div id="corpo"></div>';
   var i=document.getElementById('cerca'),ul=document.getElementById('nomi');
   function filtra(){var q=norm(i.value.trim()),l=!q?[]:D.persone.filter(function(p){return norm(p.n).split(/\s+/).some(function(w){return w.indexOf(q)===0})||norm(p.n).indexOf(q)===0});
     ul.innerHTML=l.slice(0,30).map(function(p){return '<li><button type="button" data-n="'+esc(p.n)+'">'+esc(p.n)+'</button></li>'}).join('')+(q&&!l.length?'<li class="ref">Nessun nome trovato.</li>':'')}
   i.addEventListener('input',filtra);
-  ul.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ME=b.getAttribute('data-n');memoSalva({nome:ME});TUTTO=false;elenco();scrollTo(0,0)});
-  i.focus()}
-/* ---- Elenco degli incontri ---- */
+  document.getElementById('b-elenco').addEventListener('click',elencoNomi);
+  i.addEventListener('keydown',function(e){if(e.key==='Escape'){i.value='';filtra()}});
+  ul.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;scegli(b.getAttribute('data-n'));i.value='';filtra();i.blur()});
+  document.getElementById('s-vis').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    VISTA=b.getAttribute('data-v');if(VISTA==='miei'&&!ME){i.focus()}memoSalva({vista:VISTA});rendi()});
+  document.getElementById('s-modo').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;MODO=b.getAttribute('data-m');memoSalva({modo:MODO});rendi()});
+  var bo=document.getElementById('b-opz');
+  if(bo){bo.addEventListener('click',function(){var o=document.getElementById('opz');o.hidden=!o.hidden;bo.setAttribute('aria-expanded',String(!o.hidden))});
+    document.getElementById('opz').addEventListener('change',function(e){var k=e.target.getAttribute('data-o');if(!k)return;OPZ[k]=e.target.checked;memoSalva({opz:OPZ});rendi()})}
+  document.getElementById('io-c').addEventListener('click',function(e){if(e.target.closest('#cambia')){ME=null;VISTA='tutti';memoSalva({nome:'',vista:'tutti'});rendi();i.focus()}})}
+/* Elenco di tutti i fratelli in ordine alfabetico, a tutto schermo; «Chiudi» sempre visibile in fondo. */
+function elencoNomi(){var w=document.createElement('div'),ini='',h='';
+  D.persone.slice().sort(function(a,b){return a.n.localeCompare(b.n,'it')}).forEach(function(p){var l=norm(p.n).charAt(0).toUpperCase();
+    if(l!==ini){ini=l;h+='<p class="li">'+esc(l)+'</p>'}h+='<button type="button" data-n="'+esc(p.n)+'"'+(p.n===ME?' class="io"':'')+'>'+esc(p.n)+'</button>'});
+  w.className='lista';w.id='lista';w.setAttribute('role','dialog');w.setAttribute('aria-label','Elenco dei fratelli');
+  w.innerHTML='<div class="lt"><h2>Elenco dei fratelli</h2><p class="ref">Tocca il tuo nome per vedere i tuoi incontri.</p></div><div class="lc">'+h+'</div><div class="lb"><button type="button" class="pri" id="l-chiudi">Chiudi</button></div>';
+  document.body.appendChild(w);document.body.style.overflow='hidden';
+  function chiudi(){w.remove();document.body.style.overflow='';document.removeEventListener('keydown',kd)}
+  function kd(e){if(e.key==='Escape')chiudi()}
+  document.addEventListener('keydown',kd);
+  w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='l-chiudi'){chiudi();return}var n=b.getAttribute('data-n');if(n){chiudi();scegli(n)}});
+  document.getElementById('l-chiudi').focus()}
+function scegli(n){ME=n;VISTA='miei';TUTTO=false;memoSalva({nome:ME,vista:VISTA});rendi();scrollTo(0,0)}
+function barraAgg(){var c=document.getElementById('io-c');c.hidden=!ME;
+  c.innerHTML=ME?'<span>Ciao, <b>'+esc(ME)+'</b></span><button class="lk" type="button" id="cambia">Non sei tu? Cambia nome</button>':'';
+  [].forEach.call(document.querySelectorAll('#s-vis button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===VISTA))});
+  [].forEach.call(document.querySelectorAll('#s-modo button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===MODO))})}
+/* ---- Dati ---- */
 function idDi(n){var p=D.persone.find(function(x){return x.n===n});return p?p.i:null}
 function nomeDi(i){var p=D.persone.find(function(x){return x.i===i});return p?p.n:''}
 function tipoNome(t){var inc=D.inc||{};return t==='sab'?(inc.sab||'Eucaristia'):t==='mar'?(inc.mar||'Parola'):''}
 function dataLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
 function meseLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}
+function colEv(e){return e.c||COL0[e.t]||COL0.altro}
 function unita(u,io){return u.map(function(i){var n=esc(nomeDi(i));return i===io?'<span class="io">'+n+'</span>':n}).join(' e ')}
-function mioGruppo(e,io){if(!e.g)return -1;for(var j=0;j<e.g.length;j++){if(e.g[j].u.some(function(u){return u.indexOf(io)>=0}))return j}return -1}
+function mioGruppo(e,io){if(!e.g||io==null)return -1;for(var j=0;j<e.g.length;j++){if(e.g[j].u.some(function(u){return u.indexOf(io)>=0}))return j}return -1}
 function gruppoHtml(e,g,j,io,mio){var lab=e.g.length>1?'Gruppo '+(j+1):'Gruppo';
   return '<div class="gr'+(mio?' mio':'')+'"><p class="gt">'+lab+(mio?' · il tuo':'')+'</p><ul>'+g.u.map(function(u,x){return '<li>'+unita(u,io)+(g.r===x?' <span class="ref">(referente)</span>':'')+'</li>'}).join('')+'</ul></div>'}
-function elenco(){var io=idDi(ME),og=oggi(),lim=piuMesi(og,MESI_VISTI),tutti=VISTA==='tutti';
-  var evs=D.eventi.filter(function(e){return e.d>=og}).map(function(e){return {e:e,j:mioGruppo(e,io)}});
-  var vis=evs.filter(function(x){return tutti||!x.e.g||x.j>=0}),entro=vis.filter(function(x){return x.e.d<=lim}),oltre=vis.length-entro.length,lista=TUTTO?vis:entro;
-  sub.textContent='';
-  var h='<div class="testa"><span>Ciao, <b>'+esc(ME)+'</b></span><button class="lk" type="button" id="cambia">Non sei tu? Cambia nome</button></div>'+
-    '<div class="seg" role="group" aria-label="Quali incontri"><button type="button" data-v="miei" aria-pressed="'+!tutti+'">Solo i miei</button><button type="button" data-v="tutti" aria-pressed="'+tutti+'">Tutti i gruppi</button></div>';
-  var nMiei=evs.filter(function(x){return x.j>=0&&(TUTTO||x.e.d<=lim)}).length;
-  if(!tutti&&!nMiei)h+='<div class="card msg">Nessun incontro con il tuo nome '+(TUTTO?'nel periodo pubblicato':'nei prossimi '+MESI_VISTI+' mesi')+'. Tocca «Tutti i gruppi» per vedere tutto, oppure guarda il calendario della comunità.</div>';
-  var mese='';
-  lista.forEach(function(x){var e=x.e,m=e.d.slice(0,7);if(m!==mese){mese=m;h+='<p class="mese">'+esc(meseLettere(e.d))+'</p>'}
-    var tn=tipoNome(e.t),righe=[e.h?'ore '+esc(e.h):'',e.l?esc(e.l):''].filter(Boolean).join(' · ');
-    h+='<div class="card ev'+(x.j>=0?' mio':'')+'" data-d="'+esc(e.d)+'"><p class="dt">'+esc(dataLettere(e.d))+'</p>'+(righe?'<p class="rg">'+righe+'</p>':'')+
-      '<p class="ti">'+esc(tn&&e.ti&&e.ti.indexOf(tn)<0?tn+' · '+e.ti:(e.ti||tn))+'</p>';
-    if(e.g){if(tutti)e.g.forEach(function(g,j){h+=gruppoHtml(e,g,j,io,j===x.j)});else if(x.j>=0)h+=gruppoHtml(e,e.g[x.j],x.j,io,true)}
-    h+='</div>'});
-  if(!lista.length&&(tutti||nMiei))h+='<div class="card msg">Nessun incontro in programma.</div>';
+/* Voci da mostrare (eventi, giorni senza preparazione, compleanni) dal giorno a al giorno b, ordinate. */
+function voci(a,b){var io=idDi(ME),tutti=VISTA==='tutti'||!ME,l=[];
+  D.eventi.forEach(function(e){if(e.d<a||e.d>b)return;var j=mioGruppo(e,io);if(tutti||!e.g||j>=0)l.push({k:'e',d:e.d,o:e.h||'99',e:e,j:j})});
+  if(OPZ.v)D.vuoti.forEach(function(v){if(v.d>=a&&v.d<=b)l.push({k:'v',d:v.d,o:'98',v:v})});
+  D.comp.forEach(function(c){if(c.d>=a&&c.d<=b&&(c.f?OPZ.f:OPZ.c))l.push({k:'c',d:c.d,o:'00',c:c})});
+  return l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.o<y.o?-1:x.o>y.o?1:0})}
+function titoloEv(e){var tn=tipoNome(e.t);return esc((e.s?e.s+' ':'')+(tn&&e.ti&&e.ti.indexOf(tn)<0?tn+' · '+e.ti:(e.ti||tn)))}
+function evHtml(x){var e=x.e,io=idDi(ME),tutti=VISTA==='tutti'||!ME,righe=[e.h?'ore '+esc(e.h):'',e.l?esc(e.l):''].filter(Boolean).join(' · ');
+  var h='<div class="card ev'+(x.j>=0?' mio':'')+'" data-d="'+esc(e.d)+'" style="border-left-color:'+esc(colEv(e))+'"><p class="dt">'+esc(dataLettere(e.d))+'</p>'+(righe?'<p class="rg">'+righe+'</p>':'')+'<p class="ti">'+titoloEv(e)+'</p>';
+  if(e.g){if(tutti)e.g.forEach(function(g,j){h+=gruppoHtml(e,g,j,io,j===x.j)});else if(x.j>=0)h+=gruppoHtml(e,e.g[x.j],x.j,io,true)}
+  return h+'</div>'}
+function vuotoHtml(v){var tn=tipoNome(v.t);return '<div class="vuoto" data-v="'+esc(v.d)+'" style="border-left-color:'+esc(v.c||COL0[v.t]||COL0.altro)+'"><b>'+esc(dataLettere(v.d))+'</b><span>'+esc(tn)+': '+(v.m!=null?'nessun incontro'+(v.m?' ('+esc(v.m)+')':''):'nessuna preparazione')+'</span></div>'}
+function compHtml(c){return '<div class="cmp" data-c="'+esc(c.d)+'" style="border-left-color:'+esc(c.c||(c.f?COL0.compf:COL0.comp))+'">'+esc(c.s||(c.f?'🎈':'🎂'))+' <b>'+esc(dataLettere(c.d))+'</b> · '+esc(c.n)+'</div>'}
+function vocHtml(x){return x.k==='e'?evHtml(x):x.k==='v'?vuotoHtml(x.v):compHtml(x.c)}
+function piede(){return '<p class="piede">'+(D.agg?'Aggiornato il '+esc(new Date(D.agg).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'. ':'')+'In caso di dubbio vale il calendario della comunità.</p>'}
+function rendi(){barraAgg();var c=document.getElementById('corpo');c.innerHTML=MODO==='mese'?meseHtml():attivita();
+  var o=document.getElementById('oltre');if(o)o.addEventListener('click',function(){TUTTO=true;rendi()});
+  var g=document.getElementById('mg');if(g){g.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;SEL=b.getAttribute('data-g');rendi()});
+    document.getElementById('m-prev').addEventListener('click',function(){MESE=piuMesi(MESE+'-15',-1).slice(0,7);SEL='';rendi()});
+    document.getElementById('m-next').addEventListener('click',function(){MESE=piuMesi(MESE+'-15',1).slice(0,7);SEL='';rendi()})}}
+/* ---- Vista Attività: separatori di mese e di settimana ---- */
+function attivita(){var og=oggi(),lim=piuMesi(og,MESI_VISTI),tutte=voci(og,'9999'),lista=TUTTO?tutte:tutte.filter(function(x){return x.d<=lim}),oltre=tutte.length-lista.length,h='';
+  if(VISTA==='miei'&&!ME)h+='<div class="card msg">Scrivi il tuo nome nella ricerca qui sopra per vedere i tuoi incontri.</div>';
+  else if(VISTA==='miei'&&!lista.some(function(x){return x.j>=0}))h+='<div class="card msg">Nessun incontro con il tuo nome '+(TUTTO?'nel periodo pubblicato':'nei prossimi '+MESI_VISTI+' mesi')+'. Tocca «Tutti» per vedere tutto, oppure guarda il calendario della comunità.</div>';
+  var mese='',sett='';
+  lista.forEach(function(x){var m=x.d.slice(0,7),w=lunedi(x.d);
+    if(m!==mese){mese=m;sett=w;h+='<p class="mese">'+esc(meseLettere(x.d))+'</p>'}
+    else if(w!==sett){sett=w;h+='<div class="sett">settimana dal '+esc(new Date(w+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long'}))+'</div>'}
+    h+=vocHtml(x)});
+  if(!lista.length&&!(VISTA==='miei'&&!ME))h+='<div class="card msg">Nessun incontro in programma.</div>';
   if(!TUTTO&&oltre>0)h+='<button type="button" class="altro" id="oltre">Mostra anche i mesi successivi ('+oltre+')</button>';
-  h+='<p class="piede">'+(D.agg?'Aggiornato il '+esc(new Date(D.agg).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'. ':'')+'In caso di dubbio vale il calendario della comunità.</p>';
-  app.innerHTML=h;
-  document.getElementById('cambia').addEventListener('click',function(){ME=null;memoSalva({nome:''});sceltaNome()});
-  app.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;VISTA=b.getAttribute('data-v');memoSalva({vista:VISTA});elenco()});
-  var o=document.getElementById('oltre');if(o)o.addEventListener('click',function(){TUTTO=true;elenco()})}
+  return h+piede()}
+/* ---- Vista Mese: griglia, giorno scelto sotto ---- */
+function meseHtml(){var og=oggi(),m0=og.slice(0,7),m1=(D.fino||piuMesi(og,6)).slice(0,7);
+  if(!MESE||MESE<m0)MESE=m0;if(MESE>m1)MESE=m1;
+  var p1=MESE+'-01',st=lunedi(p1),fine=piuGiorni(piuMesi(p1,1),-1),l=voci(st,piuGiorni(st,41)),per={};
+  l.forEach(function(x){(per[x.d]=per[x.d]||[]).push(x)});
+  if(!SEL||SEL.slice(0,7)!==MESE)SEL=og.slice(0,7)===MESE?og:(Object.keys(per).filter(function(d){return d.slice(0,7)===MESE}).sort()[0]||p1);
+  var h='<div class="mnav"><button type="button" id="m-prev" aria-label="Mese precedente"'+(MESE<=m0?' disabled':'')+'>‹</button><b>'+esc(meseLettere(p1))+'</b><button type="button" id="m-next" aria-label="Mese successivo"'+(MESE>=m1?' disabled':'')+'>›</button></div><div class="mg" id="mg">'+
+    ['lun','mar','mer','gio','ven','sab','dom'].map(function(x){return '<div class="dw">'+x+'</div>'}).join('');
+  for(var i=0;i<42;i++){var d=piuGiorni(st,i),xs=per[d]||[];
+    h+='<button type="button" class="gg'+(d.slice(0,7)!==MESE?' fuori':'')+(d===og?' oggi':'')+(d===SEL?' sel':'')+'" data-g="'+d+'" aria-label="'+esc(dataLettere(d))+'"><span class="n">'+(+d.slice(8))+'</span>'+
+      xs.map(function(x){if(x.k==='e'){var c=colEv(x.e);return '<span class="x'+(x.j>=0?' mio':'')+'" style="background:'+esc(c)+';color:'+testoSu(c)+'">'+esc((x.e.s?x.e.s+' ':'')+(x.e.ti||tipoNome(x.e.t)))+'</span>'}
+        if(x.k==='v')return '<span class="xv" style="border-top-color:'+esc(x.v.c||COL0[x.v.t]||COL0.altro)+'"></span>';
+        return '<span class="xc">'+esc(x.c.s||(x.c.f?'🎈':'🎂'))+'</span>'}).join('')+'</button>'}
+  h+='</div><div class="giorno" id="giorno">'+((per[SEL]||[]).map(vocHtml).join('')||'<div class="card msg">'+esc(dataLettere(SEL))+': niente in programma.</div>')+'</div>';
+  return h+piede()}
 /* ---- Modalità di prova (#prova): dati inventati, date a partire da oggi ---- */
 function datiProva(){var g=function(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
   var P=['Anna Esempio','Bruno Esempio','Carla Prova','Dario Prova','Elena Fittizia','Fabio Fittizio','Gina Campione','Ugo Modello','Lia Modello'];
-  return {formato:1,comunita:'Comunità di prova',inc:{sab:'Eucaristia',mar:'Parola'},agg:new Date().toISOString(),persone:P.map(function(n,i){return {i:i+1,n:n}}),
-    eventi:[{d:g(2),h:'21:00',t:'mar',ti:'Gruppi nelle case',g:[{u:[[1,2],[5]],r:0},{u:[[3,4],[8,9]],r:1},{u:[[6],[7]],r:0}]},
-      {d:g(5),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',g:[{u:[[3,4],[6],[7]]}]},
-      {d:g(12),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',g:[{u:[[1,2],[8,9]]}]},
-      {d:g(20),h:'10:00',t:'altro',ti:'Convivenza',l:'Luogo B'},
-      {d:g(75),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',g:[{u:[[5],[6],[1,2]]}]}]}}
+  return {formato:2,comunita:'Comunità di prova',inc:{sab:'Eucaristia',mar:'Parola'},agg:new Date().toISOString(),persone:P.map(function(n,i){return {i:i+1,n:n}}),
+    eventi:[{d:g(2),h:'21:00',t:'mar',ti:'Gruppi nelle case',c:'#0b8043',s:'📖',g:[{u:[[1,2],[5]],r:0},{u:[[3,4],[8,9]],r:1},{u:[[6],[7]],r:0}]},
+      {d:g(5),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',c:'#f6bf26',s:'✝️',g:[{u:[[3,4],[6],[7]]}]},
+      {d:g(12),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',c:'#f6bf26',s:'✝️',g:[{u:[[1,2],[8,9]]}]},
+      {d:g(20),h:'10:00',t:'altro',ti:'Convivenza',l:'Luogo B',c:'#f4511e',s:'🌿'},
+      {d:g(75),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',c:'#f6bf26',s:'✝️',g:[{u:[[5],[6],[1,2]]}]}],
+    vuoti:[{d:g(9),t:'mar',c:'#0b8043'},{d:g(16),t:'mar',c:'#0b8043',m:'vacanze'}],
+    comp:[{d:g(3),n:'Compleanno Anna E.'},{d:g(8),n:'Compleanno Luca E.',f:1}]}}
 window.addEventListener('hashchange',function(){location.reload()});
 avvia()})();
 </script>

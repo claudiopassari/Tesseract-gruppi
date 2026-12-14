@@ -47,7 +47,13 @@ esegui(c, async browser => {
   // 1. Contenuto
   const d = await T(() => window.__tesseract.portaleDati());
   const tit = d.eventi.map(e => e.ti);
-  ok(d.formato === 1 && d.dal && d.fino > d.dal, 'contenuto: formato 1, intervallo da oggi a 6 mesi');
+  ok(d.formato === 2 && d.dal && d.fino > d.dal, 'contenuto: formato 2, intervallo da oggi a 6 mesi');
+  ok(d.eventi.every(e => /^#[0-9a-f]{6}$/i.test(e.c) && e.s), 'contenuto: colore e simbolo di ogni evento');
+  ok(Array.isArray(d.vuoti) && d.vuoti.length > 0 && d.vuoti.every(v => ['sab', 'mar'].includes(v.t)) && !('comp' in d), 'contenuto: giorni senza preparazione (predefinito), compleanni no');
+  const ds = await T(() => { const t = window.__tesseract; return t.S.eventi.filter(e => ['sabato', 'martedi'].includes(e.tipo)).map(e => e.inizio.slice(0, 10)); });
+  ok(!d.vuoti.some(v => ds.includes(v.d)), 'contenuto: nessun giorno senza preparazione dove c\'è un incontro');
+  const dc = await T(() => { const t = window.__tesseract, P = t.portImp(); P.mo = t.portMo({ v: false, c: true, f: true }); const x = t.portaleDati(); P.mo = t.portMo({}); return x; });
+  ok(!('vuoti' in dc) && dc.comp.length > 0 && dc.comp.some(c => c.f) && dc.comp.every(c => /^Compleanno /.test(c.n) && !/\d/.test(c.n) && c.d >= dc.dal && c.d <= dc.fino), 'contenuto: compleanni scelti, solo titolo breve e giorno, senza anno né età');
   ok(tit.join('|') === 'Gruppi nelle case|Preparazione|Convivenza|Cena', 'contenuto: solo incontri futuri entro 6 mesi, niente compleanni, in ordine ' + tit.join('|'));
   ok(d.eventi.map(e => e.t).join(',') === 'mar,sab,altro,altro', 'contenuto: tipi');
   const luoghi = await T(() => window.__tesseract.S.luoghi.map(l => l.nome));
@@ -98,7 +104,7 @@ esegui(c, async browser => {
   ok(P.link.startsWith('https://claudiopassari.github.io/Tesseract-gruppi/portale.html#f=PFILE1&k=' + P.k + '&a=CHIAVE-PROVA'), 'link: pagina, file, chiave e chiave API dopo il # ' + P.link.slice(0, 70));
   const env = JSON.parse(up.b.split('\r\n\r\n')[2].split('\r\n--')[0]);
   const letto = await T(([e, k]) => window.__tesseract.portDecifra(e, k, ''), [env, P.k]);
-  ok(letto.formato === 1 && letto.agg && letto.eventi.length === 4 && !up.b.includes(nomi[0]), 'creazione: il file su Drive è cifrato e si legge con la chiave del link');
+  ok(letto.formato === 2 && letto.agg && letto.eventi.length === 4 && !up.b.includes(nomi[0]), 'creazione: il file su Drive è cifrato e si legge con la chiave del link');
   ok(await T(() => !!document.getElementById('po-copia') && document.getElementById('po-link').value.includes('#f=PFILE1')), 'Impostazioni: «Copia il link» e link visibile');
 
   // 5. Aggiornamento: niente se nulla cambia; dopo l'eliminazione di un evento sì.
@@ -167,48 +173,68 @@ esegui(c, async browser => {
     return !j.includes('"portale"') && !!l.portale && 'pin' in l.portale; }), 'impostazioni del portale sul dispositivo, non nel file dati');
   ok(!errori.length, 'nessun errore nella pagina ' + errori.join(' | '));
 
-  // ---- 10. Pagina portale.html (v0.71.1): file prodotto da Tesseract, letto con il link ----
+  // ---- 10. Pagina portale.html (v0.71.1, v0.83): file prodotto da Tesseract, letto con il link ----
   const K = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';
   const dp = await T(() => { const t = window.__tesseract, x = t.portaleDati(), d = new Date(); d.setDate(d.getDate() + 100);
-    x.eventi.push({ d: t.ymd(d), h: '18:00', t: 'altro', ti: 'Lontano' }); return x; });
-  const envs = await T(async ([dd, k]) => ({ a: await window.__tesseract.portCifra(Object.assign({ agg: new Date().toISOString() }, dd), k, ''), b: await window.__tesseract.portCifra(dd, k, '2468') }), [dp, K]);
+    x.eventi.push({ d: t.ymd(d), h: '18:00', t: 'altro', ti: 'Lontano', c: '#8e24aa' }); return x; });
+  const d1 = JSON.parse(JSON.stringify(dp)); d1.formato = 1; delete d1.vuoti; d1.eventi.forEach(e => { delete e.c; delete e.s; });
+  const envs = await T(async ([dd, k, v1]) => ({ a: await window.__tesseract.portCifra(Object.assign({ agg: new Date().toISOString() }, dd), k, ''), b: await window.__tesseract.portCifra(dd, k, '2468'), c: await window.__tesseract.portCifra(v1, k, '') }), [dp, K, d1]);
   const g0p = dp.eventi.find(e => e.t === 'mar'), io = dp.persone.find(p => p.i === g0p.g[0].u[0][0]).n;
   const inGr = e => e.g && e.g.some(g => g.u.some(u => u.includes(dp.persone.find(p => p.n === io).i)));
   const preq = [], perr = [];
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/^https?:/, r => { const u = r.request().url(); preq.push(u);
-    const m = /drive\/v3\/files\/([^?]+)\?alt=media/.exec(u);
-    if (m && m[1] === 'PA') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envs.a) });
-    if (m && m[1] === 'PB') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envs.b) });
+    const m = /drive\/v3\/files\/([^?]+)\?alt=media/.exec(u), env = m && { PA: envs.a, PB: envs.b, PC: envs.c }[m[1]];
+    if (env) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(env) });
     if (m) return r.fulfill({ status: 404, contentType: 'application/json', body: '{"error":{"code":404}}' });
     return r.abort(); });
   const path = require('path'), url = 'file://' + path.join(__dirname, '..', 'portale.html');
   const pag = async h => { const pg = await ctx.newPage(); pg.on('pageerror', e => perr.push(String(e))); await pg.goto(url + h); return pg; };
+  const lim = (() => { const d = new Date(); d.setMonth(d.getMonth() + 2); return d.toISOString().slice(0, 10); })();
+  const prem = (pg, s) => pg.$eval(s, b => b.getAttribute('aria-pressed'));
   let pg = await pag('#f=PA&k=' + K + '&a=CHIAVE-API');
-  await pg.waitForSelector('#cerca');
+  await pg.waitForSelector('.ev');
+  ok(await prem(pg, '[data-v=tutti]') === 'true' && await prem(pg, '[data-m=att]') === 'true', 'pagina: si apre sul calendario attività, su «Tutti», senza scelta del nome');
+  ok(await pg.$$eval('.ev', l => l.length) === dp.eventi.filter(e => e.d <= lim).length, 'pagina, «Tutti»: tutti gli incontri dei prossimi 2 mesi');
+  ok(await pg.$eval('.ev', (x, c) => getComputedStyle(x).borderLeftColor, null).then(c => c !== 'rgb(217, 212, 196)') && await pg.$$eval('.ev .ti', l => l.every(x => /^\S+ /.test(x.textContent))), 'pagina: colore dell\'evento e simbolo nel titolo');
+  ok(await pg.$$eval('.mese', l => l.length) >= 1 && await pg.$$eval('.vuoto', l => l.length) > 0, 'pagina: separatore del mese e giorni senza preparazione');
   await pg.fill('#cerca', io.split(' ')[0].slice(0, 3).toLowerCase());
   ok(await pg.$$eval('#nomi button', b => b.map(x => x.dataset.n)).then(l => l.includes(io)), 'pagina: ricerca del nome con le prime lettere');
   await pg.click(`#nomi button[data-n="${io}"]`);
-  await pg.waitForSelector('.ev');
-  const lim = (() => { const d = new Date(); d.setMonth(d.getMonth() + 2); return d.toISOString().slice(0, 10); })();
+  await pg.waitForSelector('.io-c b');
+  ok(await prem(pg, '[data-v=miei]') === 'true' && await pg.$$eval('#nomi li', l => l.length) === 0, 'pagina: scelto il nome, la vista passa a «Personali»');
   const attesi = dp.eventi.filter(e => e.d <= lim && (!e.g || inGr(e))).length;
-  ok(await pg.$$eval('.ev', l => l.length) === attesi, 'pagina, «Solo i miei»: i propri incontri dei prossimi 2 mesi e quelli senza gruppo (' + attesi + ')');
+  ok(await pg.$$eval('.ev', l => l.length) === attesi, 'pagina, «Personali»: i propri incontri dei prossimi 2 mesi e quelli senza gruppo (' + attesi + ')');
   ok(await pg.$eval('.ev.mio .gr.mio .io', x => x.textContent) === io && await pg.$$eval('.ev.mio', l => l.every(c => c.querySelectorAll('.gr').length === 1)), 'pagina: solo il proprio gruppo, con il proprio nome evidenziato');
   ok(await pg.$$eval('.ev .ti', l => l.map(x => x.textContent).join('|')).then(t => t.includes('Convivenza') && !t.includes('Lontano')), 'pagina: evento senza gruppo visibile, oltre i 2 mesi nascosto');
   await pg.click('#oltre');
-  ok(await pg.$$eval('.ev .ti', l => l.some(x => x.textContent === 'Lontano')), 'pagina: «Mostra anche i mesi successivi»');
+  ok(await pg.$$eval('.ev .ti', l => l.some(x => x.textContent.includes('Lontano'))), 'pagina: «Mostra anche i mesi successivi»');
   await pg.click('[data-v=tutti]');
   const nTutti = dp.eventi.length, nGr = g0p.g.length;
-  ok(await pg.$$eval('.ev', l => l.length) === nTutti && await pg.$$eval('.ev', l => l.map(c => c.querySelectorAll('.gr').length)).then(x => x.includes(nGr)), 'pagina, «Tutti i gruppi»: tutti gli incontri e tutti i gruppi');
+  ok(await pg.$$eval('.ev', l => l.length) === nTutti && await pg.$$eval('.ev', l => l.map(c => c.querySelectorAll('.gr').length)).then(x => x.includes(nGr)), 'pagina, «Tutti»: tutti gli incontri e tutti i gruppi');
   ok(await pg.$$eval('.ref', l => l.some(x => x.textContent.includes('referente'))) && await pg.textContent('.piede').then(t => /Aggiornato il/.test(t)), 'pagina: referente e data di aggiornamento');
+  // Vista Mese
+  await pg.click('[data-m=mese]');
+  await pg.waitForSelector('#mg');
+  ok(await pg.$$eval('#mg .gg', l => l.length) === 42 && await pg.$$eval('#mg .x', l => l.length) > 0, 'pagina, «Mese»: griglia con gli eventi colorati');
+  const gEv = dp.eventi[0].d;
+  await pg.click(`#mg [data-g="${gEv}"]`);
+  ok(await pg.$$eval('#giorno .ev', l => l.length) >= 1, 'pagina, «Mese»: il giorno scelto mostra i suoi eventi');
   await pg.close();
   pg = await pag('#f=PA&k=' + K + '&a=CHIAVE-API');
-  await pg.waitForSelector('.ev');
-  ok(await pg.textContent('.testa b') === io && await pg.$eval('[data-v=tutti]', b => b.getAttribute('aria-pressed')) === 'true', 'pagina: nome e vista ricordati sul dispositivo');
-  await pg.click('#cambia'); await pg.waitForSelector('#cerca');
-  ok(true, 'pagina: «Cambia nome»');
+  await pg.waitForSelector('#mg');
+  ok(await pg.textContent('.io-c b') === io && await prem(pg, '[data-v=tutti]') === 'true', 'pagina: nome, vista e «Mese» ricordati sul dispositivo');
+  await pg.click('#cambia');
+  ok(await pg.isHidden('.io-c') && await prem(pg, '[data-v=tutti]') === 'true', 'pagina: «Cambia nome» torna a «Tutti»');
+  await pg.click('[data-v=miei]');
+  ok(await pg.$$eval('.card.msg', l => l.some(x => /Scrivi il tuo nome/.test(x.textContent))) || await pg.$('#mg'), 'pagina: «Personali» senza nome chiede il nome');
   await pg.close();
   ok(preq.every(u => /googleapis\.com\/drive\/v3\/files\/P[A-Z]\?alt=media&key=CHIAVE-API$/.test(u)) && !preq.some(u => u.includes(K)), 'pagina: una sola richiesta a Drive, la chiave di cifratura non esce dal telefono');
+  // Formato 1 (file scritto dalle versioni precedenti)
+  pg = await pag('#f=PC&k=' + K + '&a=CHIAVE-API');
+  await pg.waitForSelector('.ev');
+  ok(await pg.$$eval('.ev', l => l.length) > 0 && !(await pg.$('#b-opz')), 'pagina: legge il formato 1, senza opzioni');
+  await pg.close();
   // Codice di accesso
   pg = await pag('#f=PB&k=' + K + '&a=CHIAVE-API');
   await pg.waitForSelector('#pin');
@@ -216,7 +242,7 @@ esegui(c, async browser => {
   await pg.waitForSelector('text=Codice errato');
   await pg.fill('#pin', '2468'); await pg.click('#f-pin button');
   await pg.waitForSelector('#cerca');
-  ok(true, 'pagina: codice di accesso chiesto, errato rifiutato, giusto accettato');
+  ok(await pg.$$eval('.ev', l => l.length) > 0, 'pagina: codice di accesso chiesto, errato rifiutato, giusto accettato, poi subito il calendario');
   await pg.close();
   pg = await pag('#f=PB&k=' + K + '&a=CHIAVE-API');
   await pg.waitForSelector('#cerca');
@@ -227,10 +253,29 @@ esegui(c, async browser => {
   ok(/Elenco non trovato/.test(await msg('#f=PZ&k=' + K + '&a=X')), 'pagina: file inesistente, messaggio chiaro');
   ok(/non leggibile/.test(await msg('#f=PA&k=BAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&a=X')), 'pagina: chiave sbagliata, messaggio chiaro');
   ok(/Link incompleto/.test(await msg('#f=PA')) && /calendario/.test(await msg('#f=PA')), 'pagina: link incompleto, rimando al calendario');
-  // Modalità di prova
+  // Modalità di prova: separatori di settimana, compleanni e opzioni del fratello
   pg = await pag('#prova');
-  await pg.waitForSelector('#cerca'); await pg.fill('#cerca', 'ugo'); await pg.click('#nomi button');
-  ok(await pg.$$eval('.ev', l => l.length) > 0, 'pagina #prova: dati inventati, senza rete');
+  await pg.waitForSelector('.ev');
+  ok(await pg.$$eval('.sett', l => l.length) >= 1 && await pg.$$eval('.cmp', l => l.length) === 2 && await pg.$$eval('.vuoto', l => l.length) === 2, 'pagina #prova: separatori di settimana, compleanni, giorni senza preparazione');
+  ok(await pg.$$eval('.vuoto', l => l.some(x => /nessun incontro \(vacanze\)/.test(x.textContent))), 'pagina: giorno «nessun incontro» con il motivo');
+  await pg.click('#b-opz');
+  await pg.click('[data-o=f]');
+  ok(await pg.$$eval('.cmp', l => l.length) === 1, 'pagina: compleanni dei figli nascosti dal fratello');
+  await pg.click('[data-o=v]');
+  ok(await pg.$$eval('.vuoto', l => l.length) === 0, 'pagina: giorni senza preparazione nascosti dal fratello');
+  await pg.click('#b-elenco');
+  await pg.waitForSelector('#lista');
+  const ln = await pg.$$eval('#lista .lc button', l => l.map(x => x.textContent));
+  ok(ln.length === 9 && ln.join('|') === ln.slice().sort((a, b) => a.localeCompare(b, 'it')).join('|') && await pg.$$eval('#lista .li', l => l.length) > 1, 'pagina: «Elenco» con tutti i fratelli in ordine alfabetico, per iniziale');
+  const lb = await pg.$eval('#l-chiudi', b => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top > innerHeight - 120; });
+  ok(lb, 'pagina: «Chiudi» sempre visibile in fondo');
+  await pg.click('#l-chiudi');
+  ok(!(await pg.$('#lista')) && await prem(pg, '[data-v=miei]') === 'false', 'pagina: «Chiudi» torna alla schermata di prima');
+  await pg.click('#b-elenco');
+  await pg.click('#lista .lc button[data-n="Gina Campione"]');
+  ok(!(await pg.$('#lista')) && await pg.textContent('.io-c b') === 'Gina Campione' && await prem(pg, '[data-v=miei]') === 'true', 'pagina: nome scelto dall\'elenco, vista «Personali»');
+  await pg.fill('#cerca', 'ugo'); await pg.click('#nomi button');
+  ok(await pg.$$eval('.ev', l => l.length) > 0 && await prem(pg, '[data-v=miei]') === 'true', 'pagina #prova: dati inventati, senza rete');
   await pg.close(); await ctx.close();
   ok(!perr.length, 'pagina: nessun errore ' + perr.join(' | '));
 });
