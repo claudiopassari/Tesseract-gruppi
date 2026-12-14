@@ -121,3 +121,10 @@
 #p-calendario .calhead #c-tit{flex:1 1 9rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p-calendario .calhead #c-vista button{padding:.2rem .65rem}
 }
+/* v0.84.1: selezione dei giorni senza incontro */
+.cal.psm .dd{cursor:default}
+.cal.psm .dd.psno{opacity:.45}
+.cal.psm .dd.psok{cursor:pointer}
+.cal.psm .dd.pson{box-shadow:inset 0 0 0 2px var(--acc);background:var(--surf2)}
+.cal.psm .dd .evc,.cal.psm .dd .cst{pointer-events:none}
+#c-psbar input{width:14rem;max-width:100%;height:var(--bh-s)}

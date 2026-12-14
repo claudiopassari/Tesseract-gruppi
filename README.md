@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.84** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.84.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -52,7 +52,13 @@ Note:
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
 
-## Novità della v0.84
+## Novità della v0.84.1
+
+Giorni senza incontro scelti sul Calendario.
+- **Calendario → Altro → Giorni senza incontro…** non apre più una finestra per volta: il Calendario passa in **selezione**. Si cliccano i giorni d'incontro (gli altri sono attenuati); **Maiusc+clic** seleziona tutti i giorni d'incontro fino a quello cliccato, utile per le vacanze. I giorni già senza incontro partono selezionati: deselezionarli li riporta da programmare.
+- Nella barra: un **motivo** facoltativo per tutta la selezione, «Elenco…» per consultare i periodi segnati, «Annulla» e «OK». Si può passare da un mese all'altro, anche con la vista «Due mesi», senza perdere la selezione.
+- I giorni consecutivi dello stesso incontro diventano un periodo; togliere un giorno da un periodo lo spezza in due, con lo stesso motivo.
+
 
 Modelli di evento.
 - «Nuovo evento» (e il clic su un giorno del Calendario) parte dalla **scelta di un modello**: Parola (in comunità), Eucaristia (ospiti), Convivenza mensile, Convivenza lunga, Incontro con i catechisti, Evangelizzazione, Traditio, Didascali, Cantori, Altro, oppure «Evento vuoto». Il modello propone titolo, simbolo, colore e, se indicati, orario, luogo e descrizione; tutto resta modificabile, e nel pannello dell'evento si può cambiare modello.

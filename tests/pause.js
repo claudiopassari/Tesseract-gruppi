@@ -54,9 +54,12 @@ esegui(c, async browser => {
   ok(await st() === 'man', "l'evento prevale sulla pausa");
   await page.evaluate(() => { const S = window.__tesseract.S; S.eventi = S.eventi.filter(e => e.id !== 'tpa1'); });
 
-  // Elenco delle pause (comando del Calendario).
+  // v0.84.1: «Giorni senza incontro…» apre la selezione sul Calendario; l'elenco resta dalla barra.
   await page.click('#c-altro');
   await page.click('[data-cal="pause"]');
+  await page.waitForSelector('#c-psbar:not([hidden])');
+  ok(await page.evaluate(() => !!window.__tesseract.S.cal.ps && document.querySelector('#c-nuovo').disabled), 'selezione avviata, «Nuovo evento» disattivato');
+  await page.click('#c-pse');
   await page.waitForSelector('.pa-l .pa-r');
   ok(await page.$$eval('.pa-l .pa-r', l => l.length) === 1, 'elenco: una data segnata');
   await page.click('.pa-l [data-pam="mod"]');
@@ -64,5 +67,37 @@ esegui(c, async browser => {
   await page.fill('#pa-m', 'Ritiro di comunità');
   await page.click('#pa-ok');
   ok(await page.evaluate(() => window.__tesseract.S.pause[0].m === 'Ritiro di comunità'), 'elenco: pausa modificata');
+  await page.evaluate(() => { document.querySelector('#host').innerHTML = ''; window.__tesseract.psChiudi(); });
+
+  // v0.84.1: selezione sul Calendario.
+  const piu = (k, n) => page.evaluate(([k, n]) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return window.__tesseract.ymd(d); }, [k, n]);
+  const k7 = await piu(k, 7), k14 = await piu(k, 14), k21 = await piu(k, 21), k1 = await piu(k, 1);
+  await page.evaluate(k => { const t = window.__tesseract; t.S.cal.vista = 'due'; t.S.cal.mese = new Date(k + 'T12:00:00'); t.rendiCal(); t.psAvvia(); }, k);
+  const cella = x => `#c-corpo .dd[data-d="${x}"]:not(.fuori)`;
+  ok(await page.$eval(cella(k), el => el.classList.contains('pson')), 'giorno già senza incontro preselezionato');
+  ok(await page.$eval(cella(k1), el => el.classList.contains('psno') || el.classList.contains('psok')), 'giorno senza incontro: segno di selezionabilità');
+  const nPrima = await page.evaluate(() => window.__tesseract.S.cal.ps.sel.size);
+  if (await page.$eval(cella(k1), el => el.classList.contains('psno'))) {
+    await page.click(cella(k1));
+    ok(await page.evaluate(() => window.__tesseract.S.cal.ps.sel.size) === nPrima, 'giorno non d\'incontro: non selezionabile');
+  }
+  await page.click(cella(k7));
+  await page.click(cella(k21), { modifiers: ['Shift'] });
+  ok(await page.evaluate(([a, b, c]) => { const s = window.__tesseract.S.cal.ps.sel; return s.has('sab|' + a) && s.has('sab|' + b) && s.has('sab|' + c); }, [k7, k14, k21]), 'Maiusc+clic: intervallo selezionato');
+  ok(/5 da aggiungere/.test(await page.textContent('#c-psn')), 'barra: giorni da aggiungere, entrambi gli incontri nell\'intervallo ' + await page.textContent('#c-psn'));
+  await page.fill('#c-psm', 'Estate');
+  await page.click('#c-psok');
+  const pp = await page.evaluate(() => window.__tesseract.S.pause.map(p => ({ t: p.t, da: p.da, a: p.a, m: p.m })).sort((x, y) => x.da.localeCompare(y.da)));
+  ok(!(await page.evaluate(() => window.__tesseract.S.cal.ps)) && pp.length === 3 && pp[1].da === k7 && pp[1].a === k21 && pp[1].m === 'Estate' && pp[1].t === 'sab' && pp[2].t === 'mar' && pp[2].m === 'Estate' && pp[0].m === 'Ritiro di comunità', 'OK: periodo creato, pausa non toccata conservata ' + JSON.stringify(pp));
+  await page.evaluate(() => window.__tesseract.psAvvia());
+  await page.click(cella(k14));
+  await page.click('#c-psok');
+  const p2 = await page.evaluate(() => window.__tesseract.S.pause.map(p => ({ t: p.t, da: p.da, a: p.a, m: p.m })).sort((x, y) => x.da.localeCompare(y.da)));
+  const ps2 = p2.filter(p => p.t === 'sab');
+  ok(ps2.length === 2 && ps2[0].da === k7 && ps2[0].a === k7 && ps2[1].da === k21 && ps2[1].a === k21 && ps2[0].m === 'Estate' && ps2[1].m === 'Estate' && p2.some(p => p.t === 'mar'), 'giorno tolto: il periodo si spezza, motivo conservato ' + JSON.stringify(p2));
+  ok(await page.evaluate(k => window.__tesseract.pausaDi('sab', k), k14) === null, 'giorno tolto di nuovo da programmare');
+  await page.evaluate(() => window.__tesseract.psAvvia());
+  await page.click('#c-psx');
+  ok(await page.evaluate(() => !window.__tesseract.S.cal.ps && document.querySelector('#c-psbar').hidden && !document.querySelector('#c-nuovo').disabled), 'Annulla: selezione chiusa');
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

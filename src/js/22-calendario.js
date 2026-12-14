@@ -69,9 +69,9 @@ function calMeseHtml(d) {
             `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
         )
       ];
-    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
+    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${psCls(c, k)}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
   }
-  return `<div class="cal${S.cal.sel ? ' selm' : ''}">${h}</div>`;
+  return `<div class="cal${S.cal.sel ? ' selm' : ''}${S.cal.ps ? ' psm' : ''}">${h}</div>`;
 }
 /* Mesi mostrati: il mese corrente della vista e, in «Due mesi», il successivo. */
 function calMesi() {
@@ -421,6 +421,10 @@ $('#c-selnone').addEventListener('click', () => {
 $('#c-del').addEventListener('click', calEliminaSel);
 $('#c-mod').addEventListener('click', () => calModSel());
 $('#c-corpo').addEventListener('click', e => {
+  if (S.cal.ps) {
+    psClick(e);
+    return;
+  }
   if (S.cal.sel) {
     const ev = e.target.closest('[data-e]');
     if (ev) {
@@ -511,7 +515,7 @@ $('#c-altro').addEventListener('click', e => {
     if (!b) return;
     chiudiPop();
     if (b.dataset.cal === 'modelli') modelliElenco();
-    else if (b.dataset.cal === 'pause') pauseElenco();
+    else if (b.dataset.cal === 'pause') psAvvia();
     else apriStorico(null);
   });
 });
