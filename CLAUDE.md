@@ -26,6 +26,8 @@ Moduli JS: `src/js/NN-nome.js`, uno per argomento (elenco, scheda, sorteggi, Goo
 
 ## Flusso di lavoro
 
+0. Codice nuovo: **righe corte**, una istruzione per riga, massimo circa 100 caratteri (regola della v0.79 del lotto 20; il codice più vecchio può avere righe lunghe finché non è formattato).
+
 1. Modifica solo `src/`, `modulo.html` e `Ricevitore_Tesseract.gs`. Mai `index.html` a mano.
 2. `node tools/build.js` dopo ogni modifica; `index.html` va nello stesso commit dei sorgenti (la CI fallisce se non coincidono).
 3. Test: `bash tests/runall.sh` (ricostruisce e li esegue tutti) oppure `bash tests/runall.sh sincronizzazione` (solo quelli indicati). Ogni test stampa `pass N fail M`. Dipendenze: `npm ci`, `npx playwright install chromium`.
