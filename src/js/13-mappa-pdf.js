@@ -266,7 +266,9 @@ function modComp(o) {
 }
 /* v0.65: colonne dell'esportazione dell'elenco, tutte selezionabili. [chiave nell'opzione, intestazione, larghezza, predefinita, descrizione] */
 const PDF_COL = [
+  ['alt', 'Altri nomi', 16, false, 'Altri nomi di battesimo (v0.84.3).'],
   ['tel', 'Telefono', 19, true],
+  ['mail', 'Email', 26, false],
   ['ind', 'Indirizzo', 24, true],
   ['fig', 'Figli', 20, true],
   ['ruo', 'Ruoli', 16, true],
@@ -308,6 +310,8 @@ function modElenco(o) {
           ? tp[0].tel
           : '';
     },
+    alt: (f, ps) => per(ps, p => p.nome2 || ''),
+    mail: (f, ps) => per(ps, p => p.email || ''),
     ind: (f, ps) => f.ind || (ps.find(p => p.indirizzo) || {}).indirizzo || '',
     fig: f =>
       parseFigli(f.ps.map(p => p.figli).find(Boolean))

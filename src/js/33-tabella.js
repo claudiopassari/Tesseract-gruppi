@@ -261,6 +261,16 @@ function tbNorm(k, v, incolla) {
     }
     return { v: dtFmt(r) };
   }
+  if (k === 'email' && v) {
+    const m = normEmail(v);
+    if (!emailOk(m))
+      return {
+        err: 'Email non valida: il valore precedente è stato ripristinato.',
+        scarta: true,
+        breve: 'email non valida'
+      };
+    return { v: m };
+  }
   if (k === 'tel' && v && incolla && !normNum(v))
     return { err: 'Telefono non riconosciuto.', scarta: true, breve: 'telefono non riconosciuto' };
   if (k === 'prec') {
@@ -286,6 +296,8 @@ function tbScrivi(f, k, s, v) {
     case 'nome':
     case 'tel':
     case 'nasc':
+    case 'nome2':
+    case 'email':
       p[k] = v;
       break;
     case 'indirizzo':

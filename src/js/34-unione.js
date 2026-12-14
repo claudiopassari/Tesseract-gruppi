@@ -660,7 +660,7 @@ function apriSeparaNomi() {
     return;
   }
   modale(
-    `<h2>Separa i secondi nomi</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Per ogni fratello scelto resta come nome solo la prima parola; le altre vanno in «Altri nomi», che si salvano ma non compaiono nell'elenco, nei bigliettini, nel calendario o nel portale. Togli la spunta ai nomi composti che vuoi mostrare per intero. Si può annullare.</div>
+    `<h2>Separa i secondi nomi</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Per ogni fratello scelto resta come nome solo la prima parola; le altre vanno in «Altri nomi», che si vedono solo nella scheda e nella colonna «Altri nomi» dell'Elenco, mai nei bigliettini, nel calendario o nel portale. Togli la spunta ai nomi composti che vuoi mostrare per intero. Si può annullare.</div>
     <div class="imp-l">${l
       .map(p => {
         const [a, b] = separaNome(p.nome);

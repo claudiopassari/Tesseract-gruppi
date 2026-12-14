@@ -1,4 +1,4 @@
-// Altri nomi di battesimo (v0.72.2): campo «nome2» salvato e mai mostrato (Elenco, bigliettini, testi del calendario, portale);
+// Altri nomi di battesimo (v0.72.2): campo «nome2» salvato, mostrato solo nella scheda e nella colonna dell'Elenco (v0.84.3), mai nei bigliettini, testi del calendario, portale);
 // scheda, ricerca, CSV, importazione che riconosce i fratelli già presenti, «Separa i secondi nomi…» con anteprima e annullamento,
 // recupero dello storico. Solo dati dimostrativi e nomi inventati. Uso: node tests/nomi.js
 'use strict';
@@ -18,9 +18,9 @@ esegui(c, async browser => {
     s[0].nome = 'Zelinda Qorvina'; s[1].nome = 'Ximena (Yulia)'; s[2].nome2 = 'Wolfrida';
     t.modificato('prova'); return { a: s[0].id, b: s[1].id, w: s[2].id, wn: s[2].nome, wc: s[2].cognome }; });
 
-  // Il secondo nome non compare nell'Elenco ma la ricerca lo trova
+  // v0.84.3: il secondo nome compare solo nella colonna «Altri nomi» dell'Elenco; la ricerca lo trova
   await T(() => window.__tesseract.mostra('fratelli'));
-  ok(await T(() => !document.querySelector('#f-tab').innerText.includes('Wolfrida')), 'Elenco: il secondo nome non compare');
+  ok(await T(() => { const c = [...document.querySelectorAll('#f-tab td')].filter(td => td.innerText.includes('Wolfrida')); return c.length === 1 && c[0].dataset.c === 'nome2'; }), 'Elenco: il secondo nome solo nella colonna «Altri nomi»');
   await page.fill('#f-q', 'wolfrida'); await page.waitForTimeout(250);
   const trov = await T(() => [...document.querySelectorAll('#f-tab tbody tr[data-id]')].map(r => +r.dataset.id));
   ok(trov.length === 1 && trov[0] === P.w, 'ricerca anche negli altri nomi: ' + JSON.stringify(trov));

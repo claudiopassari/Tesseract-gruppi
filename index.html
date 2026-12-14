@@ -4280,7 +4280,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.84.2',
+const SW_VER = '0.84.3',
   SW_DATA = '14/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4630,8 +4630,10 @@ const AVANZ = false;
 const COLS = [
   ['cognome', 'Cognome', '10rem', 'txt'],
   ['nome', 'Nome', '12rem', 'nm'],
+  ['nome2', 'Altri nomi', '10rem', 'pp'],
   ['sesso', 'Sesso', '6rem', 'ses'],
   ['tel', 'Telefono', '10rem', 'tel'],
+  ['email', 'Email', '14rem', 'pp'],
   ['nasc', 'Nascita', '9.8rem', 'nasc'],
   ['eta', 'Età', '6.2rem', 'eta'],
   ['indirizzo', 'Indirizzo', '18rem', 'txt'],
@@ -4671,6 +4673,9 @@ function ruoliCella(ps) {
 const COLD = {
   cognome: 'Cognome; per le coppie quello del marito',
   nome: 'Nome, o i due nomi della coppia',
+  nome2:
+    'Altri nomi di battesimo: si vedono solo qui, mai nei bigliettini, nel calendario o nel portale',
+  email: 'Indirizzo email',
   sesso: 'Sesso: nella coppia è automatico, per i singoli va indicato',
   tel: 'Numero di telefono',
   nasc: 'Data di nascita',
@@ -4695,12 +4700,18 @@ const colTip = k =>
   (k === 'dispS' || k === 'dispM' ? COLT[k] : COLD[k] || COLM[k][1]) +
   '. Clic per ordinare; trascina per spostare la colonna.';
 const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
+  /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente */
   PR_EST = [
+    'tipo',
     'cognome',
     'nome',
+    'nome2',
+    'nasc',
     'eta',
     'livello',
     'ruoli',
+    'tel',
+    'email',
     'indirizzo',
     'casa',
     'auto',
@@ -4709,10 +4720,11 @@ const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza',
     'idoneo',
     'dispS',
     'dispM',
+    'nfigli',
     'ciclo',
     'figli',
-    'nfigli',
-    'cont'
+    'sesso',
+    'carismaNota'
   ];
 /* v0.65.2: «Compatta» (una riga di tabella = una famiglia su due righe di testo). Le colonne servono solo a riconoscere la scelta. */
 const PR_COMP = [
@@ -4732,7 +4744,11 @@ const PR_COMP = [
 ];
 const COLV0 = PR_EST.slice();
 const vista = Object.assign(
-  { ord: COLS.map(c => c[0]), vis: COLV0.slice(), sort: { k: 'cognome', d: 1 } },
+  {
+    ord: COLV0.concat(COLS.map(c => c[0]).filter(k => !COLV0.includes(k))),
+    vis: COLV0.slice(),
+    sort: { k: 'cognome', d: 1 }
+  },
   LS.g('colonne5', {})
 );
 vista.ord = vista.ord.filter(k => COLM[k]);
@@ -4762,6 +4778,17 @@ const applicaPreset = n => {
   salvaVista();
   rendiFratelli();
 };
+/* v0.84.3: una volta sola, le viste salvate su questo dispositivo (tranne «Base» e «Compatta») passano alla nuova
+   «Estesa»; larghezze e ordinamento restano. */
+if (LS.g('colonne5', null) !== null && !LS.g('estesa0843', false)) {
+  const pc = presetCorr();
+  if (pc !== 'base' && pc !== 'comp') {
+    vista.vis = PR_EST.slice();
+    vista.ord = ordPreset(PR_EST);
+    salvaVista();
+  }
+}
+LS.s('estesa0843', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -4806,6 +4833,12 @@ function valCol(f, k) {
       return ps.map(p => p.sesso).join('');
     case 'tel':
       return ps.map(p => p.tel).join(' ');
+    case 'nome2':
+    case 'email':
+      return ps
+        .map(p => p[k] || '')
+        .filter(Boolean)
+        .join(' ');
     case 'nasc':
       return ps.map(p => p.nasc).join(' ');
     case 'indirizzo':
@@ -4970,8 +5003,9 @@ const TB = {
 };
 /* v0.61: larghezza della colonna «#» (rem) */
 const RNW = 2.6;
-const SUBK = ['nome', 'sesso', 'tel', 'nasc'],
+const SUBK = ['nome', 'sesso', 'tel', 'nasc', 'nome2', 'email'],
   TB_TIPO = {
+    pp: 'testo',
     txt: 'testo',
     nm: 'testo',
     tel: 'testo',
@@ -5021,6 +5055,8 @@ function celleSola(f, k) {
       return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.nasc), 1)).join('') : esc(a.nasc)}</span>`;
     case 'tel':
       return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.tel), 1)).join('') : esc(a.tel)}</span>`;
+    case 'pp':
+      return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p[k] || ''), 1)).join('') : esc(a[k] || '')}</span>`;
     case 'eta': {
       const es = ps.map(etaP);
       return `<span class="rd">${es.some(e => e != null) ? es.map(e => (e == null ? '—' : e)).join(' · ') : '<span class="mut">—</span>'}</span>`;
@@ -5061,6 +5097,8 @@ function cella(f, k) {
       return `<div class="mm col">${ps.map(p => dtHtml(`data-k="nasc" data-pid="${p.id}"`, p.nasc, 'GG/MM/AAAA', { lab: 'Calendario: data di nascita di ' + (p.nome || 'questo fratello') })).join('')}</div>`;
     case 'tel':
       return `<div class="mm col">${ps.map(p => `<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
+    case 'pp':
+      return `<div class="mm col">${ps.map(p => `<input type="text" data-k="${k}" data-pid="${p.id}" value="${esc(p[k] || '')}">`).join('')}</div>`;
     case 'eta': {
       const es = ps.map(etaP);
       return `<span class="rd">${es.some(e => e != null) ? es.map(e => (e == null ? '—' : e)).join(' · ') : '<span class="mut">—</span>'}</span>`;
@@ -5873,7 +5911,7 @@ function rendiDettaglio() {
     ${ps
       .map(
         p => `<div class="pers" data-pid="${p.id}">
-      <div class="dr3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}">${cp ? '' : `<option value=""${p.sesso ? '' : ' selected'}title="Sesso non indicato">—</option>`}<option value="M"${p.sesso === 'M' ? ' selected' : ''}>Uomo</option><option value="F"${p.sesso === 'F' ? ' selected' : ''}>Donna</option></select></div></div><div class="fld"><label for="d-nome2-${p.id}">Altri nomi</label><input type="text" id="d-nome2-${p.id}" data-k="nome2" data-pid="${p.id}" value="${esc(p.nome2 || '')}" placeholder="Secondi nomi: salvati, mai mostrati" title="Altri nomi di battesimo. Non compaiono nell'elenco, nei bigliettini, nel calendario né nel portale: servono solo a riconoscere il fratello (ricerca, doppioni, recupero dello storico dal calendario)."></div>
+      <div class="dr3"><div class="fld"><label>Nome</label><input type="text" data-k="nome" data-pid="${p.id}" value="${esc(p.nome)}"></div><div class="fld"><label>Cognome</label><input type="text" data-k="cognome" data-pid="${p.id}" value="${esc(p.cognome)}"></div><div class="fld"><label>Sesso</label><select data-k="sesso" data-pid="${p.id}">${cp ? '' : `<option value=""${p.sesso ? '' : ' selected'}title="Sesso non indicato">—</option>`}<option value="M"${p.sesso === 'M' ? ' selected' : ''}>Uomo</option><option value="F"${p.sesso === 'F' ? ' selected' : ''}>Donna</option></select></div></div><div class="fld"><label for="d-nome2-${p.id}">Altri nomi</label><input type="text" id="d-nome2-${p.id}" data-k="nome2" data-pid="${p.id}" value="${esc(p.nome2 || '')}" placeholder="Secondi nomi" title="Altri nomi di battesimo. Compaiono solo qui e nella colonna «Altri nomi» dell'Elenco, mai nei bigliettini, nel calendario o nel portale: servono a riconoscere il fratello (ricerca, doppioni, recupero dello storico dal calendario)."></div>
       <div class="dr2"><div class="fld"><label>Telefono</label><input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}"></div><div class="fld"><label>Nascita</label>${dtHtml(`data-k="nasc" data-pid="${p.id}"`, p.nasc, 'GG/MM/AAAA', { lab: 'Calendario: data di nascita' })}</div></div>
       <div class="fld"><label>Email</label><input type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="email" data-pid="${p.id}" value="${esc(p.email)}" placeholder="nome@esempio.it"></div>
       ${cp ? `<div class="lbl">Opzioni di ${esc(p.nome || 'questo fratello')}</div>${tgGrp(PF.map(k => tgD(k, p[k], p.id)).join(''), 'Opzioni di ' + (p.nome || 'questo fratello'))}<div class="lbl">Frequenza di ${esc(p.nome || 'questo fratello')}</div>${fslHtml(p.livello, `data-fs="p" data-pid="${p.id}"`, false)}` : ''}
@@ -8574,7 +8612,7 @@ const hintCol = c =>
     id: "Numero progressivo, utile per ordinare l'elenco. Lasciare vuoto per una nuovo fratello.",
     nome: 'Nome di battesimo (solo il primo). Obbligatorio.',
     nome2:
-      'Altri nomi di battesimo (facoltativo): salvati ma mai mostrati, servono a riconoscere il fratello.',
+      "Altri nomi di battesimo (facoltativo): servono a riconoscere il fratello; si vedono solo nella scheda e nella colonna «Altri nomi» dell'Elenco.",
     cognome: 'Cognome. Obbligatorio.',
     sesso: 'M oppure F.',
     coppia:
@@ -9812,7 +9850,9 @@ function modComp(o) {
 }
 /* v0.65: colonne dell'esportazione dell'elenco, tutte selezionabili. [chiave nell'opzione, intestazione, larghezza, predefinita, descrizione] */
 const PDF_COL = [
+  ['alt', 'Altri nomi', 16, false, 'Altri nomi di battesimo (v0.84.3).'],
   ['tel', 'Telefono', 19, true],
+  ['mail', 'Email', 26, false],
   ['ind', 'Indirizzo', 24, true],
   ['fig', 'Figli', 20, true],
   ['ruo', 'Ruoli', 16, true],
@@ -9854,6 +9894,8 @@ function modElenco(o) {
           ? tp[0].tel
           : '';
     },
+    alt: (f, ps) => per(ps, p => p.nome2 || ''),
+    mail: (f, ps) => per(ps, p => p.email || ''),
     ind: (f, ps) => f.ind || (ps.find(p => p.indirizzo) || {}).indirizzo || '',
     fig: f =>
       parseFigli(f.ps.map(p => p.figli).find(Boolean))
@@ -19177,6 +19219,9 @@ window.__tesseract = {
   G,
   sorteggia,
   mostra,
+  rendiFratelli,
+  tbNorm,
+  apriPdfElenco,
   Mappa,
   indiceCas,
   csvLeggi,
@@ -20164,6 +20209,16 @@ function tbNorm(k, v, incolla) {
     }
     return { v: dtFmt(r) };
   }
+  if (k === 'email' && v) {
+    const m = normEmail(v);
+    if (!emailOk(m))
+      return {
+        err: 'Email non valida: il valore precedente è stato ripristinato.',
+        scarta: true,
+        breve: 'email non valida'
+      };
+    return { v: m };
+  }
   if (k === 'tel' && v && incolla && !normNum(v))
     return { err: 'Telefono non riconosciuto.', scarta: true, breve: 'telefono non riconosciuto' };
   if (k === 'prec') {
@@ -20189,6 +20244,8 @@ function tbScrivi(f, k, s, v) {
     case 'nome':
     case 'tel':
     case 'nasc':
+    case 'nome2':
+    case 'email':
       p[k] = v;
       break;
     case 'indirizzo':
@@ -22126,7 +22183,7 @@ function apriSeparaNomi() {
     return;
   }
   modale(
-    `<h2>Separa i secondi nomi</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Per ogni fratello scelto resta come nome solo la prima parola; le altre vanno in «Altri nomi», che si salvano ma non compaiono nell'elenco, nei bigliettini, nel calendario o nel portale. Togli la spunta ai nomi composti che vuoi mostrare per intero. Si può annullare.</div>
+    `<h2>Separa i secondi nomi</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">Per ogni fratello scelto resta come nome solo la prima parola; le altre vanno in «Altri nomi», che si vedono solo nella scheda e nella colonna «Altri nomi» dell'Elenco, mai nei bigliettini, nel calendario o nel portale. Togli la spunta ai nomi composti che vuoi mostrare per intero. Si può annullare.</div>
     <div class="imp-l">${l
       .map(p => {
         const [a, b] = separaNome(p.nome);

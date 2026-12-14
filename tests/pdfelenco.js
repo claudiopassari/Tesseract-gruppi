@@ -23,7 +23,7 @@ esegui(c, async browser => {
 
   // La finestra: scelta delle colonne, «Tutte»/«Nessuna», ricordata sul dispositivo.
   await ev(() => window.__tesseract.apriPdfElenco());
-  c.ok(await ev(() => document.querySelectorAll('.pdfo input[id^="pe-"]').length === 13), 'finestra: dodici colonne e «fratelli inclusi»');
+  c.ok(await ev(() => document.querySelectorAll('.pdfo input[id^="pe-"]').length === 15), 'finestra: quattordici colonne e «fratelli inclusi»');
   await page.click('#pe-nessuna');
   c.ok(await ev(() => [...document.querySelectorAll('.pdfo input[id^="pe-"]')].filter(x => x.id !== 'pe-ina').every(x => !x.checked)), '«Nessuna» toglie tutte le colonne');
   await page.click('#pe-liv'); await page.click('#pe-tel');

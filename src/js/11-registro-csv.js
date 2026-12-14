@@ -70,7 +70,7 @@ const hintCol = c =>
     id: "Numero progressivo, utile per ordinare l'elenco. Lasciare vuoto per una nuovo fratello.",
     nome: 'Nome di battesimo (solo il primo). Obbligatorio.',
     nome2:
-      'Altri nomi di battesimo (facoltativo): salvati ma mai mostrati, servono a riconoscere il fratello.',
+      "Altri nomi di battesimo (facoltativo): servono a riconoscere il fratello; si vedono solo nella scheda e nella colonna «Altri nomi» dell'Elenco.",
     cognome: 'Cognome. Obbligatorio.',
     sesso: 'M oppure F.',
     coppia:

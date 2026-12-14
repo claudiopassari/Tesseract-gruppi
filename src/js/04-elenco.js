@@ -30,8 +30,10 @@ const AVANZ = false;
 const COLS = [
   ['cognome', 'Cognome', '10rem', 'txt'],
   ['nome', 'Nome', '12rem', 'nm'],
+  ['nome2', 'Altri nomi', '10rem', 'pp'],
   ['sesso', 'Sesso', '6rem', 'ses'],
   ['tel', 'Telefono', '10rem', 'tel'],
+  ['email', 'Email', '14rem', 'pp'],
   ['nasc', 'Nascita', '9.8rem', 'nasc'],
   ['eta', 'Età', '6.2rem', 'eta'],
   ['indirizzo', 'Indirizzo', '18rem', 'txt'],
@@ -71,6 +73,9 @@ function ruoliCella(ps) {
 const COLD = {
   cognome: 'Cognome; per le coppie quello del marito',
   nome: 'Nome, o i due nomi della coppia',
+  nome2:
+    'Altri nomi di battesimo: si vedono solo qui, mai nei bigliettini, nel calendario o nel portale',
+  email: 'Indirizzo email',
   sesso: 'Sesso: nella coppia è automatico, per i singoli va indicato',
   tel: 'Numero di telefono',
   nasc: 'Data di nascita',
@@ -95,12 +100,18 @@ const colTip = k =>
   (k === 'dispS' || k === 'dispM' ? COLT[k] : COLD[k] || COLM[k][1]) +
   '. Clic per ordinare; trascina per spostare la colonna.';
 const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
+  /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente */
   PR_EST = [
+    'tipo',
     'cognome',
     'nome',
+    'nome2',
+    'nasc',
     'eta',
     'livello',
     'ruoli',
+    'tel',
+    'email',
     'indirizzo',
     'casa',
     'auto',
@@ -109,10 +120,11 @@ const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza',
     'idoneo',
     'dispS',
     'dispM',
+    'nfigli',
     'ciclo',
     'figli',
-    'nfigli',
-    'cont'
+    'sesso',
+    'carismaNota'
   ];
 /* v0.65.2: «Compatta» (una riga di tabella = una famiglia su due righe di testo). Le colonne servono solo a riconoscere la scelta. */
 const PR_COMP = [
@@ -132,7 +144,11 @@ const PR_COMP = [
 ];
 const COLV0 = PR_EST.slice();
 const vista = Object.assign(
-  { ord: COLS.map(c => c[0]), vis: COLV0.slice(), sort: { k: 'cognome', d: 1 } },
+  {
+    ord: COLV0.concat(COLS.map(c => c[0]).filter(k => !COLV0.includes(k))),
+    vis: COLV0.slice(),
+    sort: { k: 'cognome', d: 1 }
+  },
   LS.g('colonne5', {})
 );
 vista.ord = vista.ord.filter(k => COLM[k]);
@@ -162,6 +178,17 @@ const applicaPreset = n => {
   salvaVista();
   rendiFratelli();
 };
+/* v0.84.3: una volta sola, le viste salvate su questo dispositivo (tranne «Base» e «Compatta») passano alla nuova
+   «Estesa»; larghezze e ordinamento restano. */
+if (LS.g('colonne5', null) !== null && !LS.g('estesa0843', false)) {
+  const pc = presetCorr();
+  if (pc !== 'base' && pc !== 'comp') {
+    vista.vis = PR_EST.slice();
+    vista.ord = ordPreset(PR_EST);
+    salvaVista();
+  }
+}
+LS.s('estesa0843', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -206,6 +233,12 @@ function valCol(f, k) {
       return ps.map(p => p.sesso).join('');
     case 'tel':
       return ps.map(p => p.tel).join(' ');
+    case 'nome2':
+    case 'email':
+      return ps
+        .map(p => p[k] || '')
+        .filter(Boolean)
+        .join(' ');
     case 'nasc':
       return ps.map(p => p.nasc).join(' ');
     case 'indirizzo':
@@ -370,8 +403,9 @@ const TB = {
 };
 /* v0.61: larghezza della colonna «#» (rem) */
 const RNW = 2.6;
-const SUBK = ['nome', 'sesso', 'tel', 'nasc'],
+const SUBK = ['nome', 'sesso', 'tel', 'nasc', 'nome2', 'email'],
   TB_TIPO = {
+    pp: 'testo',
     txt: 'testo',
     nm: 'testo',
     tel: 'testo',
@@ -421,6 +455,8 @@ function celleSola(f, k) {
       return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.nasc), 1)).join('') : esc(a.nasc)}</span>`;
     case 'tel':
       return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.tel), 1)).join('') : esc(a.tel)}</span>`;
+    case 'pp':
+      return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p[k] || ''), 1)).join('') : esc(a[k] || '')}</span>`;
     case 'eta': {
       const es = ps.map(etaP);
       return `<span class="rd">${es.some(e => e != null) ? es.map(e => (e == null ? '—' : e)).join(' · ') : '<span class="mut">—</span>'}</span>`;
@@ -461,6 +497,8 @@ function cella(f, k) {
       return `<div class="mm col">${ps.map(p => dtHtml(`data-k="nasc" data-pid="${p.id}"`, p.nasc, 'GG/MM/AAAA', { lab: 'Calendario: data di nascita di ' + (p.nome || 'questo fratello') })).join('')}</div>`;
     case 'tel':
       return `<div class="mm col">${ps.map(p => `<input type="text" data-k="tel" data-pid="${p.id}" value="${esc(p.tel)}">`).join('')}</div>`;
+    case 'pp':
+      return `<div class="mm col">${ps.map(p => `<input type="text" data-k="${k}" data-pid="${p.id}" value="${esc(p[k] || '')}">`).join('')}</div>`;
     case 'eta': {
       const es = ps.map(etaP);
       return `<span class="rd">${es.some(e => e != null) ? es.map(e => (e == null ? '—' : e)).join(' · ') : '<span class="mut">—</span>'}</span>`;
