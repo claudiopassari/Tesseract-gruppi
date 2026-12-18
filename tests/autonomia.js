@@ -20,6 +20,8 @@ esegui(c, async browser => {
   ok(r.pdf === '%PDF-' && r.auto === 'function' && r.n > 500, 'PDF generato senza rete con tabella ' + JSON.stringify(r));
   ok(!rich.some(u => /jspdf/i.test(u)), 'nessuna richiesta di rete per jsPDF');
   ok(await page.evaluate(() => { document.querySelector('#btn-info').click(); const t = document.querySelector('#inf-terzi'); return !!t && /jsPDF 4\.2\.1/.test(t.textContent) && /MIT/.test(t.textContent); }), 'Informazioni: avviso dei componenti di terzi');
+  const contatto = page.locator('#inf-contatti a');
+  ok(await contatto.isVisible() && await contatto.textContent() === 'passari.lab@gmail.com' && await contatto.getAttribute('href') === 'mailto:passari.lab@gmail.com', 'Informazioni: contatto email');
   ok(await page.evaluate(() => /Tutti i diritti riservati/.test(document.querySelector('#host').textContent) && /uso commerciale/.test(document.querySelector('#host').textContent)), 'Informazioni: avviso di licenza');
   ok(errori.length === 0, 'nessun errore della pagina ' + errori.join(' | '));
 
