@@ -47,6 +47,7 @@ function dg(a, l, m) {
   const L = dgLeggi();
   L.push({ t: Date.now(), s: DG_SES, l: l || 'i', a: String(a || ''), m: dgPulisci(m) });
   if (L.length > DG_MAX) L.splice(0, L.length - DG_MAX);
+  if (l === 'e') usoConta('errore');
   if (!DG_T) DG_T = setTimeout(dgScrivi, 800);
 }
 function dgSvuota() {

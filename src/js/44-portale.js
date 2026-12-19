@@ -468,6 +468,7 @@ async function portaleCrea() {
 }
 /* Aggiornamento: scrive solo se il contenuto è cambiato (o `forza`). File sparito: lo ricrea e segnala che il link è cambiato. */
 async function portaleAggiorna(forza) {
+  if (forza) usoConta('portale');
   const P = portImp(),
     st = portSt();
   if (!P.fid || !portScrivibile() || st.inCorso) return 'no';

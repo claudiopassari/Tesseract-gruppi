@@ -442,6 +442,7 @@ document.addEventListener(
 );
 async function salva(modo) {
   const auto = modo === 'auto';
+  if (modo === 'sov') usoConta('salva');
   if (G.fitt) {
     if (!auto) toast('Dati dimostrativi: non vengono salvati.');
     return;

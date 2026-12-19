@@ -54,6 +54,8 @@ $('#par-sab').addEventListener('input', aggIxD);
 $('#par-sab').addEventListener('change', aggIxD);
 function mostra(t) {
   S.tab = t;
+  usoConta('v.' + t);
+  if (t === 'impostazioni') rendiUsoImp();
   chiudiPop();
   TAB.forEach(k => {
     $('#p-' + k).hidden = k !== t;

@@ -449,6 +449,7 @@ document.addEventListener('pointerdown', e => {
   if (!e.target.closest('.pop') && !e.target.closest('.uchip')) chiudiPop();
 });
 function apriSostituisci() {
+  usoConta('sostituzione');
   if (lavBloccata(true)) return;
   const m = S.mode,
     b = S.board[m];

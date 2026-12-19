@@ -782,6 +782,7 @@ function serieProg() {
 }
 /* Comando principale dell'esecuzione: Sorteggia → Conferma e prosegui → (ultimo) Pubblica la serie. */
 async function serieAvanti() {
+  usoConta('serie');
   serSalva();
   const se = S.serie,
     p = serCorr();

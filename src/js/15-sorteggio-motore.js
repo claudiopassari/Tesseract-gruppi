@@ -649,6 +649,7 @@ function chiediScelta(titolo, testo, bott) {
 }
 /* Esecuzione del sorteggio */
 async function sorteggia() {
+  usoConta('sorteggio');
   if (SOST) {
     SOST = null;
     sostClassi();

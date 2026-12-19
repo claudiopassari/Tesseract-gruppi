@@ -159,6 +159,7 @@ function menuContestuale(e) {
   const tastiera = !e.clientX && !e.clientY;
   const chip = t.closest('.uchip');
   e.preventDefault();
+  usoConta('menu');
   if (chip) {
     apriMenu(chip, chip.dataset.mode, +chip.dataset.key);
     return;

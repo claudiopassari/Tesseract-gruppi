@@ -14,7 +14,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 | **v0.70** | Revisione grafica completa, cruscotto compreso (specifica sotto). | basso-medio |
 | **v0.71 (fatta)** | Portale dei fratelli, lato Tesseract: file cifrato su Drive, cartella, Impostazioni «Portale dei fratelli», aggiornamento automatico, «Da fare». | alto |
 | **v0.71.1 (fatta)** | Pagina `portale.html` (lettura dal link, codice di accesso, scelta del nome, elenco dei prossimi incontri) e test. | medio |
-| **v0.73** | Contatori d'uso del programma: come, quando e quanto viene usato (specifica e domande sotto). | medio-alto |
+| **v0.73 (fatta nella v0.87)** | Contatori d'uso del programma: come, quando e quanto viene usato (specifica e domande sotto). | medio-alto |
 | **v0.72.6 (fatta nella v0.82)** | «Nessun incontro» in una data di Eucaristia o di Parola: la data non risulta più scoperta, senza avvisi né allerta (specifica sotto). | medio |
 | **v0.72 (fatta)** | Recupero dello storico dal calendario collegato (specifica sotto). | medio |
 | **v0.71.3 (fatta)** | «Pubblica il sorteggio unico» / «Pubblica la distribuzione»; filtro «Mostra» del Calendario. | basso |
@@ -483,7 +483,7 @@ Richiesta dell'utente (dicembre 2026): un modo per dire al programma che in una 
   5. Il ritmo della Parola (martedì alterni) e le serie devono saltare quelle date quando si programma?
 - **Test**: data segnata → nessuna voce «Da fare» né allerta, Dashboard con stato neutro; data tolta → torna scoperta; evento già pubblicato in una data segnata; serie; compatibilità del file dati.
 
-## Specifica: contatori d'uso (v0.73)
+## Specifica: contatori d'uso (v0.87, fatta: opzione 1)
 
 Richiesta dell'utente (dicembre 2026): contatori per vedere come, quando e quanto viene usato il programma. Solo in coda: da fare dopo il **«procedi»** e dopo le risposte alle domande, perché tocca la regola «nessun dato fuori dal dispositivo» e la privacy.
 
@@ -921,6 +921,7 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
 
+**v0.87**: contatori d'uso, opzione 1 (`55-uso.js`): solo sul dispositivo (LS `uso`, nessuna modifica del file dati, nessun invio), per giorno accessi, minuti attivi (azione negli ultimi 2 minuti), ore, tipo di dispositivo, schede (`mostra`) e comandi (`usoConta` in sorteggia, apriSostituisci, ribilancia, serieAvanti, pubblicaLista, portaleAggiorna a mano, pdfEsporta, salva a mano, menu contestuale, errori di `dg`); ultimi 90 giorni; riquadro «Uso del programma» in Impostazioni con interruttore, esportazione .json e «Azzera». L'opzione 3 (invio) resta esclusa: servirebbe un'eccezione scritta a `CLAUDE.md`. Test: `uso.js`.
 **v0.86**: menu contestuale dell'app (`54-menu-contestuale.js`): `contextmenu` sul documento, menu del browser solo in caselle di testo, collegamenti e testo selezionato; voci dell'oggetto `mcOggetto` (riga dell'Elenco, giorno ed evento del Calendario, giorno della serie, bozze) e della scheda `mcPagina` (pulsanti visibili e attivi, «Vai a» con F1–F8); bigliettino con il menu esistente `apriMenu`; tasto Menu e Maiusc+F10 ancorati all'elemento attivo con fuoco sulla prima voce; finestra aperta: nessun menu; al tocco solo sugli oggetti. Test: `menu.js`.
 **v0.85.2**: Serie, voce «Nessun incontro» nel menu del tipo delle righe (`serieNessuno`: `pausaSalva` per l'incontro della riga, riga tolta); tocco su un giorno tratteggiato `serieTogliPausa` (toglie solo quel giorno, divide i periodi); tratteggio anche nei giorni non d'incontro con un segno di quel giorno. Test: `serie.js`; `pause.js` reso indipendente dal giorno della settimana.
 

@@ -1429,6 +1429,16 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 @media (max-width:560px){.sf-r{grid-template-columns:1fr;gap:0}.sf-r+.sf-r{margin-top:.3rem}}
 .pop.mcm kbd.k{margin-left:auto;padding-left:.3rem}
 .pop.mcm button{gap:.75rem}
+.uso-t{border-collapse:collapse;font-size:.84rem;margin:.4rem 0}
+.uso-t th,.uso-t td{padding:.25rem .6rem;text-align:right;border-bottom:1px solid var(--bd)}
+.uso-t th[scope=row]{text-align:left;font-weight:500}
+.uso-t thead th{font-weight:600;color:var(--mut);font-size:.76rem}
+.uso-n{font-size:.78rem;margin:.2rem 0 .4rem}
+.uso-h{display:flex;align-items:flex-end;gap:2px;height:4rem;border-bottom:1px solid var(--bd);max-width:24rem}
+.uso-b{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px}
+.uso-hx{display:flex;justify-content:space-between;font-size:.7rem;max-width:24rem}
+.uso-l{list-style:none;margin:.2rem 0;padding:0;max-width:24rem;font-size:.84rem}
+.uso-l li{display:flex;justify-content:space-between;padding:.2rem 0;border-bottom:1px solid var(--bd)}
 html[data-tema="scuro"]{
   --bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;
   --acc:#a03545;--acc2:#b84758;--accs:#3a2226;--accink:#fff;--oro:#d4af37;--ok:#6fae80;--respc:#e0c25a;
@@ -2441,6 +2451,7 @@ button.ds-li{cursor:pointer}
       <div class="inl"><div class="fld"><label for="i-os">Gruppo unico</label><input type="time" id="i-os"></div><div class="fld"><label for="i-om">Distribuzione</label><input type="time" id="i-om"></div></div>
     </div>
     <div class="card" id="i-portale"></div>
+    <div class="card" id="i-uso"></div>
   </div>
 </section>
 
@@ -2510,6 +2521,7 @@ function dg(a, l, m) {
   const L = dgLeggi();
   L.push({ t: Date.now(), s: DG_SES, l: l || 'i', a: String(a || ''), m: dgPulisci(m) });
   if (L.length > DG_MAX) L.splice(0, L.length - DG_MAX);
+  if (l === 'e') usoConta('errore');
   if (!DG_T) DG_T = setTimeout(dgScrivi, 800);
 }
 function dgSvuota() {
@@ -4308,7 +4320,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.86',
+const SW_VER = '0.87',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -9695,6 +9707,7 @@ const dataOggiIt = () =>
   new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const bollo = () => new Date().toISOString().slice(0, 10);
 async function pdfEsporta(M, nome) {
+  usoConta('pdf');
   await libPdf();
   const { jsPDF } = window.jspdf,
     land = M.orient === 'l',
@@ -11817,6 +11830,7 @@ function chiediScelta(titolo, testo, bott) {
 }
 /* Esecuzione del sorteggio */
 async function sorteggia() {
+  usoConta('sorteggio');
   if (SOST) {
     SOST = null;
     sostClassi();
@@ -12780,6 +12794,7 @@ document.addEventListener('pointerdown', e => {
   if (!e.target.closest('.pop') && !e.target.closest('.uchip')) chiudiPop();
 });
 function apriSostituisci() {
+  usoConta('sostituzione');
   if (lavBloccata(true)) return;
   const m = S.mode,
     b = S.board[m];
@@ -13978,6 +13993,7 @@ document.addEventListener(
 );
 async function salva(modo) {
   const auto = modo === 'auto';
+  if (modo === 'sov') usoConta('salva');
   if (G.fitt) {
     if (!auto) toast('Dati dimostrativi: non vengono salvati.');
     return;
@@ -17541,6 +17557,7 @@ function rendiImp() {
     portImpInit();
     rendiPortaleImp();
   } catch (e) {}
+  rendiUsoImp();
 }
 $('#i-os').addEventListener('change', e => {
   S.impost.orari.sab = e.target.value;
@@ -17606,6 +17623,8 @@ $('#par-sab').addEventListener('input', aggIxD);
 $('#par-sab').addEventListener('change', aggIxD);
 function mostra(t) {
   S.tab = t;
+  usoConta('v.' + t);
+  if (t === 'impostazioni') rendiUsoImp();
   chiudiPop();
   TAB.forEach(k => {
     $('#p-' + k).hidden = k !== t;
@@ -23414,6 +23433,7 @@ Object.assign(window.__tesseract, {
 /* Pubblicazione con conferme, storico e marcatura: items = [{o (evento da scrivere), e (evento esistente o null), n (numero nella serie)}].
    Restituisce null se l'utente annulla; altrimenti {fatti, err, res}. Una sola modifica annullabile per tutta l'operazione. */
 async function pubblicaLista(items, marca, opz) {
+  usoConta('pubblicazione');
   opz = opz || {};
   const sab = items.some(x => x.o.tipo === 'sabato' && x.o.unita),
     mk = !!marca && sab,
@@ -24255,6 +24275,7 @@ function serieProg() {
 }
 /* Comando principale dell'esecuzione: Sorteggia → Conferma e prosegui → (ultimo) Pubblica la serie. */
 async function serieAvanti() {
+  usoConta('serie');
   serSalva();
   const se = S.serie,
     p = serCorr();
@@ -27984,6 +28005,7 @@ async function portaleCrea() {
 }
 /* Aggiornamento: scrive solo se il contenuto è cambiato (o `forza`). File sparito: lo ricrea e segnala che il link è cambiato. */
 async function portaleAggiorna(forza) {
+  if (forza) usoConta('portale');
   const P = portImp(),
     st = portSt();
   if (!P.fid || !portScrivibile() || st.inCorso) return 'no';
@@ -30959,6 +30981,7 @@ function rbNumeri(g) {
 }
 /* Comando della lavagna: sorteggio aperto, oppure tutti i sorteggi della serie. */
 function ribilancia() {
+  usoConta('ribilancia');
   const ser = serAttiva(),
     m = S.mode;
   if (lavBloccata(true)) return;
@@ -31301,6 +31324,7 @@ function menuContestuale(e) {
   const tastiera = !e.clientX && !e.clientY;
   const chip = t.closest('.uchip');
   e.preventDefault();
+  usoConta('menu');
   if (chip) {
     apriMenu(chip, chip.dataset.mode, +chip.dataset.key);
     return;
@@ -31321,6 +31345,214 @@ function menuContestuale(e) {
 }
 document.addEventListener('contextmenu', menuContestuale);
 if (window.__tesseract) Object.assign(window.__tesseract, { menuContestuale, mcOggetto, mcPagina });
+/* v0.87: contatori d'uso del programma, solo su questo dispositivo.
+   Conta accessi, minuti di uso attivo, ore del giorno, tipo di dispositivo, schede aperte e comandi
+   usati; mai nomi, dati dei fratelli, date degli incontri o contenuti. Niente viene inviato: i
+   conteggi stanno in LS 'uso' (ultimi 90 giorni), si vedono in Impostazioni, si esportano a mano
+   e si azzerano. Può essere chiamato prima di essere eseguito: solo function e var. */
+/* Costanti come funzioni: il modulo può essere chiamato prima di essere eseguito. */
+function usoGG() {
+  return 90;
+}
+var USO_ULT = 0;
+var USO_TIMER = null;
+function usoF() {
+  return {
+    sorteggio: 'Sorteggi',
+    sostituzione: 'Sostituzioni',
+    ribilancia: 'Ribilanciamenti',
+    serie: 'Passi della serie',
+    pubblicazione: 'Pubblicazioni nel calendario',
+    portale: 'Portale aggiornato a mano',
+    pdf: 'PDF esportati',
+    salva: 'Salvataggi a mano',
+    menu: 'Menu contestuale',
+    errore: 'Errori registrati'
+  };
+}
+function usoTab() {
+  return {
+    dashboard: 'Dashboard',
+    fratelli: 'Elenco',
+    mappa: 'Mappa',
+    sorteggio: 'Sorteggio',
+    calendario: 'Calendario',
+    abbinamenti: 'Abbinamenti',
+    impostazioni: 'Impostazioni'
+  };
+}
+function usoLeggi() {
+  const u = LS.g('uso', null);
+  return u && typeof u === 'object' && u.g ? u : { on: true, g: {} };
+}
+function usoDisp() {
+  const tocco = matchMedia('(pointer:coarse)').matches;
+  return tocco && Math.min(screen.width, screen.height) < 820 ? 'tel' : 'pc';
+}
+/* Aggiorna il giorno di oggi con fn(giorno); toglie i giorni oltre usoGG(). */
+function usoTocca(fn) {
+  try {
+    const u = usoLeggi();
+    if (u.on === false) return;
+    const k = ymd(new Date());
+    const g = u.g[k] || (u.g[k] = { s: 0, m: 0, h: [], f: {}, t: {} });
+    fn(g);
+    const lim = ymd(new Date(Date.now() - usoGG() * 864e5));
+    Object.keys(u.g).forEach(d => {
+      if (d < lim) delete u.g[d];
+    });
+    if (!u.da || u.da < lim) u.da = Object.keys(u.g).sort()[0];
+    LS.s('uso', u);
+  } catch (e) {}
+}
+function usoConta(c) {
+  usoTocca(g => {
+    g.f[c] = (g.f[c] || 0) + 1;
+  });
+}
+function usoMinuto() {
+  if (document.visibilityState !== 'visible') return;
+  if (Date.now() - USO_ULT > 120000) return;
+  const h = new Date().getHours();
+  usoTocca(g => {
+    g.m++;
+    g.h[h] = (g.h[h] || 0) + 1;
+  });
+}
+function usoAvvio() {
+  usoTocca(g => {
+    g.s++;
+    const d = usoDisp();
+    g.t[d] = (g.t[d] || 0) + 1;
+  });
+  USO_ULT = Date.now();
+  const att = () => {
+    USO_ULT = Date.now();
+  };
+  ['pointerdown', 'keydown', 'wheel'].forEach(t =>
+    document.addEventListener(t, att, { capture: true, passive: true })
+  );
+  if (!USO_TIMER) USO_TIMER = setInterval(usoMinuto, 60000);
+}
+/* Somme sugli ultimi n giorni (n=0: tutti). */
+function usoSomma(n) {
+  const u = usoLeggi(),
+    lim = n ? ymd(new Date(Date.now() - (n - 1) * 864e5)) : '';
+  const r = { gg: 0, s: 0, m: 0, h: Array(24).fill(0), f: {}, t: {} };
+  Object.keys(u.g).forEach(d => {
+    if (d < lim) return;
+    const g = u.g[d];
+    r.gg++;
+    r.s += g.s || 0;
+    r.m += g.m || 0;
+    (g.h || []).forEach((x, i) => {
+      r.h[i] += x || 0;
+    });
+    Object.entries(g.f || {}).forEach(([k, x]) => {
+      r.f[k] = (r.f[k] || 0) + x;
+    });
+    Object.entries(g.t || {}).forEach(([k, x]) => {
+      r.t[k] = (r.t[k] || 0) + x;
+    });
+  });
+  return r;
+}
+function usoOre(m) {
+  return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + z2(m % 60) + ' min';
+}
+function usoHtml() {
+  const u = usoLeggi(),
+    on = u.on !== false;
+  const p = [7, 30, usoGG()].map(usoSomma),
+    a = p[2];
+  const riga = (t, f) =>
+    `<tr><th scope="row">${t}</th>${p.map(x => `<td>${f(x)}</td>`).join('')}</tr>`;
+  const tab = `<table class="uso-t"><thead><tr><th></th><th>7 giorni</th><th>30 giorni</th><th>${usoGG()} giorni</th></tr></thead><tbody>${riga('Giorni di uso', x => x.gg)}${riga('Accessi', x => x.s)}${riga('Tempo attivo', x => usoOre(x.m))}</tbody></table>`;
+  const voci = (o, nomi) =>
+    Object.keys(nomi)
+      .filter(k => o[k])
+      .sort((x, y) => o[y] - o[x])
+      .map(k => `<li><span>${nomi[k]}</span><b>${o[k]}</b></li>`)
+      .join('');
+  const sch = {};
+  Object.keys(usoTab()).forEach(k => {
+    if (a.f['v.' + k]) sch[k] = a.f['v.' + k];
+  });
+  const mx = Math.max(1, ...a.h);
+  const ore = a.h
+    .map(
+      (x, i) =>
+        `<span class="uso-b" style="height:${Math.round((x / mx) * 100)}%" title="${z2(i)}:00 · ${usoOre(x)}"></span>`
+    )
+    .join('');
+  const disp = [
+    ['pc', 'computer'],
+    ['tel', 'telefono o tablet']
+  ]
+    .filter(([k]) => a.t[k])
+    .map(([k, n]) => `${a.t[k]} da ${n}`)
+    .join(', ');
+  const fz = voci(a.f, usoF()),
+    sc = voci(sch, usoTab());
+  return `<h2>Uso del programma</h2>
+    <label class="tg"><input type="checkbox" id="uso-on"${on ? ' checked' : ''}><span>Conta l'uso su questo dispositivo<small>Accessi, minuti di uso, ore del giorno, schede aperte e comandi usati negli ultimi ${usoGG()} giorni. I conteggi restano su questo dispositivo, non vengono inviati a nessuno e non contengono nomi, dati dei fratelli, date degli incontri o contenuti.</small></span></label>
+    ${
+      a.gg
+        ? `<div class="uso">${tab}
+    <div class="mut uso-n">Dal ${dataIt(u.da)}${disp ? ' · accessi: ' + disp : ''}. Ogni dispositivo conta solo sé stesso.</div>
+    <h3>Ore del giorno</h3><div class="uso-h" role="img" aria-label="Tempo attivo per ora del giorno">${ore}</div><div class="uso-hx mut"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
+    ${fz ? `<h3>Comandi usati</h3><ul class="uso-l">${fz}</ul>` : ''}
+    ${sc ? `<h3>Schede aperte</h3><ul class="uso-l">${sc}</ul>` : ''}</div>`
+        : `<p class="mut">${on ? 'Nessun conteggio ancora.' : 'Conteggio spento.'}</p>`
+    }
+    <div class="row" style="margin-top:.6rem"><button class="btn" id="uso-esp" type="button"${a.gg ? '' : ' disabled'} title="Scarica i conteggi in un file .json, per esempio per mandarli all'autore">Esporta i conteggi</button><button class="btn" id="uso-az" type="button"${a.gg ? '' : ' disabled'}>Azzera</button></div>`;
+}
+function rendiUsoImp() {
+  const b = document.getElementById('i-uso');
+  if (!b) return;
+  b.innerHTML = usoHtml();
+  if (b.dataset.ok) return;
+  b.dataset.ok = '1';
+  b.addEventListener('change', e => {
+    if (e.target.id !== 'uso-on') return;
+    const u = usoLeggi();
+    u.on = e.target.checked;
+    LS.s('uso', u);
+    toast(
+      u.on
+        ? 'Conteggio dell’uso attivo.'
+        : 'Conteggio dell’uso spento: i conteggi già fatti restano.'
+    );
+    rendiUsoImp();
+  });
+  b.addEventListener('click', async e => {
+    if (e.target.closest('#uso-esp')) {
+      const u = usoLeggi();
+      const o = {
+        programma: 'Tesseract',
+        versione: SW_VER,
+        esportato: ymd(new Date()),
+        giorni: u.g
+      };
+      scarica('tesseract-uso.json', JSON.stringify(o, null, 1), 'application/json');
+      return;
+    }
+    if (e.target.closest('#uso-az')) {
+      const ok = await conferma(
+        'Azzerare i conteggi?',
+        'Si cancellano i conteggi d’uso di questo dispositivo.',
+        'Azzera'
+      );
+      if (!ok) return;
+      const u = usoLeggi();
+      LS.s('uso', { on: u.on !== false, g: {} });
+      rendiUsoImp();
+    }
+  });
+}
+usoAvvio();
+if (window.__tesseract)
+  Object.assign(window.__tesseract, { usoConta, usoSomma, usoLeggi, usoMinuto, rendiUsoImp });
 })();
 </script>
 </body>

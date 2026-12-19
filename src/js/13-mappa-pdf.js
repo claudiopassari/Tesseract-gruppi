@@ -83,6 +83,7 @@ const dataOggiIt = () =>
   new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const bollo = () => new Date().toISOString().slice(0, 10);
 async function pdfEsporta(M, nome) {
+  usoConta('pdf');
   await libPdf();
   const { jsPDF } = window.jspdf,
     land = M.orient === 'l',

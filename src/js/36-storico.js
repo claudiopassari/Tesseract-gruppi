@@ -581,6 +581,7 @@ Object.assign(window.__tesseract, {
 /* Pubblicazione con conferme, storico e marcatura: items = [{o (evento da scrivere), e (evento esistente o null), n (numero nella serie)}].
    Restituisce null se l'utente annulla; altrimenti {fatti, err, res}. Una sola modifica annullabile per tutta l'operazione. */
 async function pubblicaLista(items, marca, opz) {
+  usoConta('pubblicazione');
   opz = opz || {};
   const sab = items.some(x => x.o.tipo === 'sabato' && x.o.unita),
     mk = !!marca && sab,

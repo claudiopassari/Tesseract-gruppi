@@ -96,3 +96,13 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 @media (max-width:560px){.sf-r{grid-template-columns:1fr;gap:0}.sf-r+.sf-r{margin-top:.3rem}}
 .pop.mcm kbd.k{margin-left:auto;padding-left:.3rem}
 .pop.mcm button{gap:.75rem}
+.uso-t{border-collapse:collapse;font-size:.84rem;margin:.4rem 0}
+.uso-t th,.uso-t td{padding:.25rem .6rem;text-align:right;border-bottom:1px solid var(--bd)}
+.uso-t th[scope=row]{text-align:left;font-weight:500}
+.uso-t thead th{font-weight:600;color:var(--mut);font-size:.76rem}
+.uso-n{font-size:.78rem;margin:.2rem 0 .4rem}
+.uso-h{display:flex;align-items:flex-end;gap:2px;height:4rem;border-bottom:1px solid var(--bd);max-width:24rem}
+.uso-b{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px}
+.uso-hx{display:flex;justify-content:space-between;font-size:.7rem;max-width:24rem}
+.uso-l{list-style:none;margin:.2rem 0;padding:0;max-width:24rem;font-size:.84rem}
+.uso-l li{display:flex;justify-content:space-between;padding:.2rem 0;border-bottom:1px solid var(--bd)}

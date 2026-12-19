@@ -225,6 +225,7 @@ function rendiImp() {
     portImpInit();
     rendiPortaleImp();
   } catch (e) {}
+  rendiUsoImp();
 }
 $('#i-os').addEventListener('change', e => {
   S.impost.orari.sab = e.target.value;

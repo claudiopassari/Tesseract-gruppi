@@ -277,6 +277,7 @@ function rbNumeri(g) {
 }
 /* Comando della lavagna: sorteggio aperto, oppure tutti i sorteggi della serie. */
 function ribilancia() {
+  usoConta('ribilancia');
   const ser = serAttiva(),
     m = S.mode;
   if (lavBloccata(true)) return;
