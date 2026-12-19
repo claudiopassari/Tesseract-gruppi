@@ -655,6 +655,21 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
+## Specifica: impostazioni del portale legate all'account Google (in attesa, v0.91.1)
+
+Segnalazione dell'utente (19/12/2026): portale trovato attivo nell'account della comunità senza ricordare di averlo configurato. Causa probabile: chiave API (`S.impost.google.apiKey`) e configurazione del portale (`S.impost.portale`: `fid`, chiave di cifratura, codice) stanno nelle impostazioni del browser (`localStorage`, `tesseract.impost`), uguali per ogni account. Accedendo con un secondo account sullo stesso browser, `portChiaveCarica` (`44-portale.js`) trova sul suo Drive nessun file di configurazione e vi scrive quella del dispositivo (`portCfgScrivi`); il primo aggiornamento non vede il file del portale dell'altro account (404 con `drive.file`) e ne crea uno nuovo (`portaleAggiorna`: «Il file del portale è stato ricreato»), con un link diverso.
+- Proposta: configurazione del portale per account (chiave `G.email`); al cambio di account si carica quella dell'account (o nessuna), mai copiata da un account all'altro. Chiave API: resta del dispositivo (è dell'app, non dell'account) oppure anch'essa per account: da decidere.
+- Da verificare anche: cartelle in memoria (`CC` in `18-google-drive.js`, 10 minuti) e `S.impost.drive` al cambio di account.
+- Test: due account simulati sullo stesso browser, nessuna scrittura della configurazione dell'uno nel Drive dell'altro.
+
+## Specifica: filtri del portale esposti con le icone (in attesa, v0.92)
+
+Richiesta dell'utente (19/12/2026). Oggi (`portale.html`, `struttura`) la ricerca occupa tutta la riga e le opzioni (giorni senza preparazione, compleanni dei fratelli e dei figli, festività) sono nascoste nel pulsante «Mostra».
+- Ricerca più corta; le opzioni diventano pulsanti a icona sempre visibili accanto (acceso/spento), solo quelle attivabili: compleanni dei figli 🎈, dei fratelli 🎂 (o il simbolo del modello del compleanno, se cambiato), più icone per giorni senza preparazione e festività.
+- Scorrimento orizzontale (swipe) per passare dalla vista Attività alla vista Mese e viceversa (richiesta successiva, stesso giorno).
+- Separatori di settimana nella vista Attività («settimana dal …», `.sett`) nel colore dei mesi (`--acc`, rosso), più evidenti; linee tratteggiate nello stesso colore, più tenue.
+- Domande aperte: icone di giorni senza preparazione e festività; filtri anche per tipo di evento (Eucaristia, Parola, altri) con il simbolo del modello; solo icona o icona con etichetta breve; posizione (stessa riga della ricerca o riga sotto).
+
 ## Specifica: tipo di evento libero nella pubblicazione (v0.90, fatta)
 
 Richiesta dell'utente (19/12/2026): «massima flessibilità, sempre». Oggi (`51-modelli.js`, `modelliPer`) la pubblicazione del gruppo unico offre solo i modelli «dal Sorteggio» di tipo Eucaristia (`m-eu-prep`), la distribuzione solo quelli della Parola (`m-par-case`); «Nuovo evento» offre solo i modelli manuali, quindi non «Eucaristia (di preparazione)» né «Parola (nelle case)». Il tipo dell'evento (`sabato`, `martedi`, `altro`) decide i conteggi: giorni d'incontro coperti (Dashboard, Calendario, portale), ciclo, abbinamenti per incontro, peso del sorteggio; circa 40 punti del codice legano `sabato` a un gruppo (`unita`) e `martedi` a più gruppi (`gruppi`).
