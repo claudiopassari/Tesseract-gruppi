@@ -1,6 +1,6 @@
 /* ---- v0.66: storico delle pubblicazioni e marcatura alla pubblicazione ----
    S.storico (file dati, schema 4): una voce per evento pubblicato, id = 'ev:' + id dell'evento.
-   {id, ev, tipo:'sabato'|'martedi', inizio:'AAAA-MM-GGTHH:MM', titolo, unita:[[id]] | gruppi:[{unita,resp}], t (pubblicazione),
+   {id, ev, tipo:'sabato'|'martedi'|'altro' (v0.90: il tipo è libero, la forma segue unita o gruppi), inizio:'AAAA-MM-GGTHH:MM', titolo, unita:[[id]] | gruppi:[{unita,resp}], t (pubblicazione),
     stato:'pubblicato'|'eliminato', marc:'si'|'no'|'ignota', cic:{n, prima:[id], dopo:[id]} | null, rec:1 se recuperata dal calendario}.
    La marcatura avviene solo alla pubblicazione e va sempre insieme a essa. Gli identificativi dei fratelli uniti si traducono
    alla lettura con unAlias (come per gli eventi), senza riscrivere lo storico.
@@ -15,7 +15,8 @@ function normStorico(a) {
     visti = new Set();
   (Array.isArray(a) ? a : []).forEach(x => {
     if (!x || typeof x !== 'object' || Array.isArray(x)) return;
-    if (x.tipo !== 'sabato' && x.tipo !== 'martedi') return;
+    if (!['sabato', 'martedi', 'altro'].includes(x.tipo)) return;
+    if (x.tipo === 'altro' && !Array.isArray(x.unita) && !Array.isArray(x.gruppi)) return;
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(x.inizio || ''))) return;
     const ev =
       x.ev != null && x.ev !== ''
@@ -35,7 +36,7 @@ function normStorico(a) {
       stato: x.stato === 'eliminato' ? 'eliminato' : 'pubblicato',
       marc: ['si', 'no', 'ignota'].includes(x.marc) ? x.marc : 'ignota'
     });
-    if (x.tipo === 'sabato') {
+    if (Array.isArray(x.unita) || (x.tipo === 'sabato' && !Array.isArray(x.gruppi))) {
       v.unita = stUnita(x.unita);
       delete v.gruppi;
     } else {
@@ -76,7 +77,8 @@ function stDaEvento(e) {
     inizio: String(e.inizio).slice(0, 16),
     titolo: e.titolo || ''
   };
-  if (e.tipo === 'sabato')
+  const un = e.orig ? e.orig.unita : e.unita;
+  if (un || (e.tipo === 'sabato' && !(e.orig ? e.orig.gruppi : e.gruppi)))
     v.unita = JSON.parse(JSON.stringify((e.orig && e.orig.unita) || e.unita || []));
   else v.gruppi = JSON.parse(JSON.stringify((e.orig && e.orig.gruppi) || e.gruppi || []));
   return v;
@@ -114,7 +116,7 @@ function pubblicazioni() {
   });
   S.eventi.forEach(e => {
     if (
-      (e.tipo === 'sabato' || e.tipo === 'martedi') &&
+      ['sabato', 'martedi', 'altro'].includes(e.tipo) &&
       (e.unita || e.gruppi) &&
       !visti.has(String(e.id))
     )
@@ -131,7 +133,7 @@ function stCambiato() {
 function stRecupera(eventi, silenzioso) {
   const l = (eventi || S.eventi).filter(
     e =>
-      (e.tipo === 'sabato' || e.tipo === 'martedi') &&
+      ['sabato', 'martedi', 'altro'].includes(e.tipo) &&
       (e.unita || e.gruppi) &&
       stIds(e.orig || e).length &&
       !stTrova(e.id)
@@ -187,7 +189,7 @@ function stUltimoN() {
 }
 /* Marca le voci indicate (sorteggi unici), in ordine di data; restituisce i dettagli per i messaggi. Non chiama modificato. */
 function stMarca(voci) {
-  voci = voci.filter(v => v.tipo === 'sabato').sort((a, b) => a.inizio.localeCompare(b.inizio));
+  voci = voci.filter(v => v.unita).sort((a, b) => a.inizio.localeCompare(b.inizio));
   if (!voci.length) return [];
   let s = cicloSet(),
     n = stUltimoN();
@@ -389,7 +391,7 @@ function stPubblicati(lista, marca) {
       delete v.rec;
     }
     voci.push(v);
-    if (v.tipo !== 'sabato' || !marca) return;
+    if (!v.unita || !marca) return;
     if (v.marc === 'si') {
       if (prec === JSON.stringify(stIds(v))) return;
       const a = stAnnullabile([v]);
@@ -414,7 +416,7 @@ function stDaMarcare(lista) {
   const m = unAlias(),
     tr = id => (m.has(id) ? m.get(id) : id);
   return lista
-    .filter(x => x.o.tipo === 'sabato' && x.o.unita)
+    .filter(x => x.o.unita)
     .filter(x => {
       const v = x.e ? stTrova(x.e.id) : null;
       return !(
@@ -487,7 +489,7 @@ function stRighe() {
     );
 }
 function stMarcTxt(v) {
-  return v.tipo !== 'sabato' ? '—' : v.marc === 'si' ? 'Sì' : v.marc === 'no' ? 'No' : 'Non nota';
+  return !v.unita ? '—' : v.marc === 'si' ? 'Sì' : v.marc === 'no' ? 'No' : 'Non nota';
 }
 function apriStorico(pid) {
   ST_F.pid = pid == null ? null : pid;
@@ -498,7 +500,8 @@ function apriStorico(pid) {
     return `<div class="row" style="gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .7rem"><span class="seg sm" id="st-tipo" role="group" aria-label="Tipo di sorteggio">${[
       ['tutti', 'Tutti'],
       ['sabato', esc(incNome('sab'))],
-      ['martedi', esc(incNome('mar'))]
+      ['martedi', esc(incNome('mar'))],
+      ['altro', 'Altri eventi']
     ]
       .map(
         ([v, t]) =>
@@ -512,7 +515,7 @@ function apriStorico(pid) {
         .slice(0, 1000)
         .map(
           v =>
-            `<tr data-ev="${esc(v.ev)}"><td>${dataIt(v.inizio)}</td><td>${esc(incTipoNome(v.tipo))}</td><td>${esc(v.titolo || '')}</td><td>${new Set(stIds(v)).size}</td><td>${stMarcTxt(v)}</td><td${v.stato === 'eliminato' ? ' class="x"' : ''}>${v.stato === 'eliminato' ? 'Eliminato' : v.rec ? 'Recuperato dal calendario' : 'Pubblicato'}</td></tr>`
+            `<tr data-ev="${esc(v.ev)}"><td>${dataIt(v.inizio)}</td><td>${esc(v.tipo === 'altro' ? 'Altro' : incTipoNome(v.tipo))}</td><td>${esc(v.titolo || '')}</td><td>${new Set(stIds(v)).size}</td><td>${stMarcTxt(v)}</td><td${v.stato === 'eliminato' ? ' class="x"' : ''}>${v.stato === 'eliminato' ? 'Eliminato' : v.rec ? 'Recuperato dal calendario' : 'Pubblicato'}</td></tr>`
         )
         .join('') || '<tr><td colspan="6" class="mut">Nessuna pubblicazione.</td></tr>'
     }</tbody></table></div>`;
@@ -583,7 +586,7 @@ Object.assign(window.__tesseract, {
 async function pubblicaLista(items, marca, opz) {
   usoConta('pubblicazione');
   opz = opz || {};
-  const sab = items.some(x => x.o.tipo === 'sabato' && x.o.unita),
+  const sab = items.some(x => x.o.unita) /* v0.90: gruppo unico, qualunque sia il tipo */,
     mk = !!marca && sab,
     gruppi = mk ? stDaMarcare(items) : [];
   const ok = await confermePubblicazione({

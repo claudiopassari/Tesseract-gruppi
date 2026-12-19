@@ -173,8 +173,9 @@ function cpAggiungi(par, ids, w) {
       par.set(k, (par.get(k) || 0) + w);
     }
 }
+/* v0.90: un gruppo (unita) o più gruppi (gruppi), qualunque sia il tipo dell'evento */
 const gruppiEvento = e =>
-  e.tipo === 'sabato'
+  e.unita || (e.tipo === 'sabato' && !e.gruppi)
     ? [e.membri && e.membri.length ? e.membri : e.unita ? e.unita.flat() : []]
     : e.gruppi && e.gruppi.length
       ? e.gruppi.map(x => x.unita.flat())

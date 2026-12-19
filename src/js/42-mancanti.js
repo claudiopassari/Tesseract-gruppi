@@ -18,7 +18,7 @@ function mancanti() {
     nDa = da.flat().length;
   const ult = new Map();
   pubblicazioni().forEach(e => {
-    if (e.tipo !== 'sabato') return;
+    if (!e.unita) return; /* v0.90: gruppi unici, qualunque sia il tipo */
     (e.membri || []).forEach(id => {
       const v = ult.get(id);
       if (!v || e.inizio > v) ult.set(id, e.inizio);

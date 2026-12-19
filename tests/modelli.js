@@ -49,7 +49,9 @@ esegui(c, async browser => {
   await page.click('#c-nuovo');
   await page.waitForSelector('.mod-sc');
   const nb = await T(() => ({ n: document.querySelectorAll('.mod-sc [data-mod]').length, man: window.__tesseract.modelliPer(false).length }));
-  ok(nb.n === nb.man + 1 && nb.man === 10, 'scelta: 10 modelli di «Nuovo evento» ed «Evento vuoto» ' + JSON.stringify(nb));
+  ok(nb.n === nb.man + 1 && nb.man === 12, 'scelta: tutti i 12 modelli (anche Eucaristia di preparazione e Parola nelle case) ed «Evento vuoto» ' + JSON.stringify(nb));
+  const nb2 = await T(() => [...document.querySelectorAll('.mod-sc [data-mod]')].map(b => b.dataset.mod));
+  ok(nb2.includes('m-eu-prep') && nb2.includes('m-par-case') && !nb2.includes('m-comp'), 'v0.90: «Nuovo evento» con i modelli dei sorteggi, senza i compleanni');
   await page.click('.mod-sc [data-mod="m-conv-m"]');
   await page.waitForSelector('#ev-ok');
   const d0 = await T(() => ({ t: document.querySelector('#ev-tit').value, m: document.querySelector('#ev-mod-sel').value, st: document.querySelector('#ev-stile').textContent }));
@@ -128,7 +130,24 @@ esegui(c, async browser => {
   const p0 = await T(() => ({ t: document.querySelector('#ev-tit').value, m: document.querySelector('#ev-mod-sel').value,
     o: [...document.querySelectorAll('#ev-mod-sel option')].map(x => x.value).join(',') }));
   ok(p0.t === 'Eucaristia (di preparazione)' && p0.m === 'm-eu-prep', 'Sorteggio: modello predefinito ' + JSON.stringify(p0));
-  ok(p0.o.split(',').length === 2 && p0.o.includes('m-eu-prep') && !p0.o.includes('m-eu-osp'), 'Sorteggio: solo i modelli dei sorteggi del tipo');
+  ok(p0.o.split(',')[0] === 'm-eu-prep' && p0.o.includes('m-par-case') && p0.o.includes('m-eu-osp') && p0.o.includes('m-altro') && !p0.o.includes('m-comp'), 'v0.90: Sorteggio, tutti i modelli, prima quello del tipo ' + p0.o);
+  // v0.90: gruppo unico pubblicato come Parola: tipo martedi, un solo gruppo, marcatura proposta come per l'Eucaristia
+  await T(() => { const s = document.querySelector('#ev-mod-sel'); s.value = 'm-par-case'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  const p1 = await T(() => ({ t: document.querySelector('#ev-tit').value, mk: !!(document.querySelector('#ev-marca') || {}).checked }));
+  ok(p1.t === 'Parola (nelle case)' && p1.mk, 'v0.90: modello Parola sul gruppo unico, marcatura accesa ' + JSON.stringify(p1));
+  await T(() => { const m = document.querySelector('#ev-marca'); if (m) m.checked = false; });
+  await page.click('#ev-ok');
+  const cf = await page.waitForSelector('#cnf [data-r="si"]', { timeout: 1500 }).catch(() => null);
+  if (cf) await cf.click();
+  await page.waitForFunction(() => !document.querySelector('#ev-ok'), null, { timeout: 4000 }).catch(() => {});
+  const p2 = await T(() => {
+    const t = window.__tesseract, e = t.S.eventi.find(x => x.id === t.S.board.sab.eventoId);
+    const v = e && t.S.storico.find(x => x.ev === String(e.id));
+    return e ? { tipo: e.tipo, mod: e.mod, un: !!e.unita, gr: !!e.gruppi, desc: e.descrizione.startsWith('Gruppo di preparazione'), vt: v && v.tipo, vu: !!(v && v.unita),
+      pub: t.pubblicazioni().some(x => x.id === e.id && x.tipo === 'martedi') } : null;
+  });
+  ok(p2 && p2.tipo === 'martedi' && p2.mod === 'm-par-case' && p2.un && !p2.gr && p2.desc, 'v0.90: evento della Parola con un solo gruppo ' + JSON.stringify(p2));
+  ok(p2 && p2.vt === 'martedi' && p2.vu && p2.pub, 'v0.90: storico e pubblicazioni con il tipo scelto ' + JSON.stringify(p2));
   await T(() => { document.querySelector('#host').innerHTML = ''; });
 
   ok(errori.length === 0, 'nessun errore della pagina ' + errori.join(' | '));

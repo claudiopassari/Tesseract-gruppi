@@ -655,7 +655,7 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
-## Specifica: tipo di evento libero nella pubblicazione (in attesa, v0.90, urgente)
+## Specifica: tipo di evento libero nella pubblicazione (v0.90, fatta)
 
 Richiesta dell'utente (19/12/2026): «massima flessibilità, sempre». Oggi (`51-modelli.js`, `modelliPer`) la pubblicazione del gruppo unico offre solo i modelli «dal Sorteggio» di tipo Eucaristia (`m-eu-prep`), la distribuzione solo quelli della Parola (`m-par-case`); «Nuovo evento» offre solo i modelli manuali, quindi non «Eucaristia (di preparazione)» né «Parola (nelle case)». Il tipo dell'evento (`sabato`, `martedi`, `altro`) decide i conteggi: giorni d'incontro coperti (Dashboard, Calendario, portale), ciclo, abbinamenti per incontro, peso del sorteggio; circa 40 punti del codice legano `sabato` a un gruppo (`unita`) e `martedi` a più gruppi (`gruppi`).
 - Richiesta: gruppo unico predefinito «Eucaristia (di preparazione)», distribuzione predefinita «Parola (nelle case)», ma si può scegliere qualsiasi modello (Parola, Eucaristia, altri). «Nuovo evento»: anche i modelli dell'Eucaristia di preparazione e della Parola nelle case.
@@ -665,6 +665,7 @@ Richiesta dell'utente (19/12/2026): «massima flessibilità, sempre». Oggi (`51
   3. Serie: nella finestra «Pubblica la serie» il modello si sceglie per ogni riga, come il luogo, predefinito per tipo. Proposta: sì.
   4. Modelli «dal Sorteggio» e «manuali»: la distinzione resta solo per il predefinito; tutte le liste mostrano tutti i modelli (tranne i compleanni). Proposta: sì.
   5. Ordine: prima questa (v0.90), poi la programmazione di più settimane (v0.91), di seguito. Proposta: sì.
+- **Risposte dell'utente (19/12/2026)**: 1, 3, 4, 5 sì. 2: la marcatura resta come per l'Eucaristia (casella accesa per ogni gruppo unico, qualunque sia il modello); al massimo la toglie il responsabile. Nessuna domanda al cambio del modello. «Procedi»: v0.90 calendario (pubblicazioni e nuovi eventi), poi v0.91 serie (modello per riga e programmazione di più settimane).
 - Rischi: formato dei dati (`tipo` con struttura diversa da quella abituale) da verificare in `compatibilita.js`, `sincronizzazione.js`, storico, abbinamenti, «Sposta», «Modifica i gruppi nel sorteggio», portale.
 
 ## Specifica: programmazione di più settimane nella serie (in coda, v0.91)
@@ -963,6 +964,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.90**: Tipo di evento libero nella pubblicazione: `modelliPer` (`51-modelli.js`) restituisce tutti i modelli tranne i compleanni, con prima quelli del caso; nella finestra dell'evento il modello decide il tipo anche con i gruppi (`22-calendario.js`); la forma (`unita` per un gruppo, `gruppi` per più gruppi) non dipende più dal tipo in `testoStruttura`, `gruppiEvento`, storico (`normStorico`, `stDaEvento`, marcatura sui gruppi unici), portale, mancanti, `caricaEvento`, «Sposta», lettura da Google (`daG`); il tipo `altro` con i gruppi entra nello storico e negli abbinamenti con «Entrambi». Test: `modelli.js`, `storico.js`, `abbinamenti.js`.
 
 **v0.89**: Abbinamenti con gli incontri programmati: `calcola` (`29-abbinamenti.js`) conta gli eventi pubblicati con data futura (`AB.prog`, interruttore `#ab-prog`, contatore `nf`, «(programmato)» in matrice, graduatoria e vista per fratello); `coprepPesi` (`15-sorteggio-motore.js`) non filtra più per data; tabelle sempre disegnate, anche a 0 (scheda e riquadro della Dashboard). Test: nuovo `abbinamenti.js`, `peso.js`, `dashboard.js`.
 

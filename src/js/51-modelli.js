@@ -127,11 +127,24 @@ function modelloEv(o) {
 function modelloPred(m) {
   return modello(m === 'sab' ? 'm-eu-prep' : 'm-par-case');
 }
-/* Modelli tra cui scegliere: con i gruppi, quelli dei sorteggi dello stesso tipo; senza, quelli manuali. */
+/* Modelli tra cui scegliere. v0.90: sempre tutti (tranne i compleanni), con prima quelli del caso: con i gruppi, quelli
+   della pubblicazione dal Sorteggio dello stesso tipo, poi gli altri del Sorteggio; senza gruppi, prima quelli manuali. */
 function modelliPer(conGruppi, tipo) {
-  return modelliL().filter(m =>
-    conGruppi ? m.orig === 'sor' && m.tipo === tipo : m.orig === 'man'
-  );
+  const pri = m =>
+    conGruppi
+      ? m.orig === 'sor' && m.tipo === tipo
+        ? 0
+        : m.orig === 'sor'
+          ? 1
+          : 2
+      : m.orig === 'sor'
+        ? 1
+        : 0;
+  return modelliL()
+    .filter(m => m.tipo !== 'compleanno' && m.tipo !== 'compfiglio')
+    .map((m, i) => [m, i])
+    .sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1])
+    .map(x => x[0]);
 }
 function modOraInc(tipo) {
   const k = tipo === 'sabato' ? 'sab' : tipo === 'martedi' ? 'mar' : '';

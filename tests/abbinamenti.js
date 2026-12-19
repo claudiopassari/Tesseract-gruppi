@@ -71,5 +71,19 @@ esegui(c, async browser => {
   await T(() => { const t = window.__tesseract; t.S.storico = t.S.storico.filter(v => v.ev !== 'pf1'); t.stCambiato(); });
   ok(await T(() => window.__abb.calcola().n === 0 && window.__tesseract.coprepPesi('tutti').size === 0), 'incontro tolto dallo storico: non conta più');
 
+  // ---- v0.90: un altro evento con i gruppi conta solo in «Entrambi»; la Parola con un solo gruppo conta per la Parola ----
+  const alt = await T(ids => {
+    const t = window.__tesseract, S = t.S;
+    S.storico.push({ id: 'ev:pa1', ev: 'pa1', tipo: 'altro', inizio: '2026-01-10T21:00', titolo: 'Convivenza', gruppi: [{ unita: ids.map(i => [i]), resp: null }], stato: 'pubblicato', marc: 'no' });
+    S.storico.push({ id: 'ev:pm1', ev: 'pm1', tipo: 'martedi', inizio: '2026-01-13T21:00', titolo: 'Parola', unita: ids.slice(0, 2).map(i => [i]), stato: 'pubblicato', marc: 'no' });
+    t.stCambiato();
+    const A = window.__abb, c = o => A.calcola(Object.assign({}, A.AB, o)).n;
+    const r = { tutti: c({ tipo: 'tutti' }), sab: c({ tipo: 'sabato' }), mar: c({ tipo: 'martedi' }) };
+    S.storico = S.storico.filter(v => v.ev !== 'pa1' && v.ev !== 'pm1');
+    t.stCambiato();
+    return r;
+  }, fam);
+  ok(alt.tutti === 2 && alt.sab === 0 && alt.mar === 1, 'v0.90: altro evento solo in «Entrambi», Parola con un gruppo nella Parola ' + JSON.stringify(alt));
+
   ok(!errori.length, 'nessun errore JS: ' + errori.join(' | '));
 });

@@ -319,11 +319,12 @@ function testoStruttura(e, fmt) {
   fmt = fmt || (S.impost && S.impost.descFmt) || 'esteso';
   const cmp = fmt === 'compatto',
     unitLabel = siglaU;
-  if (e.tipo === 'sabato' && e.unita)
+  /* v0.90: il testo segue la forma (un gruppo o più gruppi), non il tipo dell'evento */
+  if (e.unita)
     return cmp
       ? 'Gruppo di preparazione: ' + e.unita.map(u => unitLabel(u)).join(', ')
       : 'Gruppo di preparazione:\n' + e.unita.map(u => '- ' + unitLabel(u)).join('\n');
-  if (e.tipo === 'martedi' && e.gruppi)
+  if (e.gruppi)
     return e.gruppi
       .map((g, i) => {
         const r = g.unita.find(u => uk(u) === g.resp),
@@ -523,7 +524,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.89',
+const SW_VER = '0.90',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),

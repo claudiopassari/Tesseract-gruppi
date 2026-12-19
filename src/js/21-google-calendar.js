@@ -74,7 +74,8 @@ function daG(ev) {
   };
   if (pr.ck) e.ck = pr.ck;
   if (pr.tess && pr.mod) e.mod = String(pr.mod); /* v0.84: modello dell'evento */
-  if (pr.tess && e.tipo !== 'altro') {
+  if (pr.tess && +pr.n > 0) {
+    /* v0.90: anche gli altri eventi possono avere i gruppi */
     let s = '';
     const n = +pr.n || 0;
     for (let i = 0; i < n; i++) s += pr['s' + i] || '';

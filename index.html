@@ -4126,11 +4126,12 @@ function testoStruttura(e, fmt) {
   fmt = fmt || (S.impost && S.impost.descFmt) || 'esteso';
   const cmp = fmt === 'compatto',
     unitLabel = siglaU;
-  if (e.tipo === 'sabato' && e.unita)
+  /* v0.90: il testo segue la forma (un gruppo o più gruppi), non il tipo dell'evento */
+  if (e.unita)
     return cmp
       ? 'Gruppo di preparazione: ' + e.unita.map(u => unitLabel(u)).join(', ')
       : 'Gruppo di preparazione:\n' + e.unita.map(u => '- ' + unitLabel(u)).join('\n');
-  if (e.tipo === 'martedi' && e.gruppi)
+  if (e.gruppi)
     return e.gruppi
       .map((g, i) => {
         const r = g.unita.find(u => uk(u) === g.resp),
@@ -4330,7 +4331,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.89',
+const SW_VER = '0.90',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -11382,8 +11383,9 @@ function cpAggiungi(par, ids, w) {
       par.set(k, (par.get(k) || 0) + w);
     }
 }
+/* v0.90: un gruppo (unita) o più gruppi (gruppi), qualunque sia il tipo dell'evento */
 const gruppiEvento = e =>
-  e.tipo === 'sabato'
+  e.unita || (e.tipo === 'sabato' && !e.gruppi)
     ? [e.membri && e.membri.length ? e.membri : e.unita ? e.unita.flat() : []]
     : e.gruppi && e.gruppi.length
       ? e.gruppi.map(x => x.unita.flat())
@@ -14896,7 +14898,8 @@ function daG(ev) {
   };
   if (pr.ck) e.ck = pr.ck;
   if (pr.tess && pr.mod) e.mod = String(pr.mod); /* v0.84: modello dell'evento */
-  if (pr.tess && e.tipo !== 'altro') {
+  if (pr.tess && +pr.n > 0) {
+    /* v0.90: anche gli altri eventi possono avere i gruppi */
     let s = '';
     const n = +pr.n || 0;
     for (let i = 0; i < n; i++) s += pr['s' + i] || '';
@@ -15658,7 +15661,8 @@ function pubblicaDaBoard(m) {
   const b = S.board[m];
   if (!b) return;
   const st = strutturaDaBoard(m),
-    tipo = m === 'sab' ? 'sabato' : 'martedi';
+    mp = modelloPred(m) /* v0.84: modello predefinito della pubblicazione */,
+    tipo = mp ? mp.tipo : m === 'sab' ? 'sabato' : 'martedi'; /* v0.90: il tipo segue il modello */
   const ex = b.eventoId ? S.eventi.find(e => e.id === b.eventoId) : null;
   if (ex) {
     apriEvento(ex.id, null, { struttura: st, mode: m });
@@ -15669,7 +15673,6 @@ function pubblicaDaBoard(m) {
   const dow = incDow(m);
   d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7 || 7));
   const bz = b.bozza ? bozzaTrova(b.bozza) : null; /* v0.78: data prevista della bozza */
-  const mp = modelloPred(m); /* v0.84: modello predefinito della pubblicazione */
   apriEvento(null, {
     tipo,
     titolo: mp ? mp.titolo : incNome(m),
@@ -15733,19 +15736,19 @@ function apriEvento(id, def, agg) {
       : st.gruppi.flatMap(g => g.unita).flat().length
     : 0;
   const dr = `<div class="scrim" id="scr"><aside class="drawer" role="dialog" aria-label="Evento"><header><h2>${nuovo ? (st ? 'Inserisci nel calendario' : 'Nuovo evento') : 'Evento'}</h2><button class="btn gh sm" data-x="1" aria-label="Chiudi">${ic('x')}</button></header><div class="body">
-    ${st ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>${tipo === 'sabato' ? 'Gruppo unico' : 'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>` : ''}
+    ${st ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>${st.unita ? 'Gruppo unico' : 'Distribuzione in gruppi'}: ${nPers} fratelli. Il testo seguente è generato dai gruppi e resta modificabile.</span></div>` : ''}
     ${e && e.tuttoGiorno ? `<div class="note" style="margin-bottom:.9rem">${ic('info', 's')}<span>Evento per l'intera giornata: salvandolo diventerà un evento con orario.</span></div>` : ''}
     ${modL.length ? `<div class="fld"><label for="ev-mod-sel">Modello</label><div class="row" style="gap:var(--sp2);flex-wrap:nowrap"><select id="ev-mod-sel" style="flex:1;min-width:0">${st ? '' : `<option value=""${mod ? '' : ' selected'}>Nessun modello</option>`}${modL.map(m => `<option value="${esc(m.id)}"${m.id === mod ? ' selected' : ''}>${esc((m.s ? m.s + ' ' : '') + m.titolo)}</option>`).join('')}</select><button class="btn sm" id="ev-salvamod" type="button" style="flex:none" title="Crea un nuovo modello di evento con titolo, colori, orario, luogo e descrizione di questo evento">Salva come modello</button></div></div>` : ''}
     <div class="fld"><label for="ev-tit">Titolo</label><input type="text" id="ev-tit" value="${esc(val.titolo)}"></div>
     <div class="fld"><label for="ev-stile">Colore e simbolo</label><div><button type="button" class="btn sm stb" id="ev-stile" aria-haspopup="dialog" title="Colore dell'evento in Google Calendar e simbolo all'inizio del titolo"></button></div></div>
-    <div class="fld"><label>${tipo === 'altro' ? 'Data o intervallo di date' : 'Data'}</label>${dpHtml('ev-data', val.data, val.data2, { single: tipo !== 'altro', idEnd: 'ev-data2', label: "Data dell'evento" })}</div>
+    <div class="fld"><label>${tipo === 'altro' ? 'Data o intervallo di date' : 'Data'}</label>${dpHtml('ev-data', val.data, val.data2, { single: tipo !== 'altro' || !!st, idEnd: 'ev-data2', label: "Data dell'evento" })}</div>
     <div class="inl"><div class="fld"><label for="ev-ini">Inizio</label><input type="time" id="ev-ini" value="${val.ini}"></div><div class="fld"><label for="ev-fin">Fine</label><input type="time" id="ev-fin" value="${val.fin}"></div></div>
     <div class="fld"><label for="ev-luogo">Luogo</label><select id="ev-luogo">${luoghiOpz(val.luogo)}<option value="__alt"${!inList ? ' selected' : ''}>Altro luogo…</option></select></div>
     <div class="fld" id="ev-alt-w" ${inList ? 'hidden' : ''}><input type="text" id="ev-alt" placeholder="Nome e indirizzo" value="${inList ? '' : esc(val.luogo)}"></div>${luogoCasaHtml('ev', val.luogo)}
     <div class="fld"><label for="ev-desc">Descrizione${st ? ' (testo dei gruppi)' : ''}</label><textarea id="ev-desc" rows="10">${esc(val.desc)}</textarea></div>
     <div class="row">${st ? `<span class="seg sm" id="ev-fmt" role="group" aria-label="Formato del testo"><button data-v="esteso" type="button" title="Un nome per riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi a capo</button><button data-v="compatto" type="button" title="Tutti i nomi del gruppo sulla stessa riga. Premuto di nuovo, riscrive il testo dai gruppi">Nomi in linea</button></span>` : ''}<button class="btn sm" id="ev-copia" type="button" title="Copia il testo negli appunti">Copia testo</button></div>
     ${
-      st && tipo === 'sabato'
+      st && st.unita
         ? (() => {
             const v = e ? stTrova(e.id) : null,
               gia = !!(v && v.marc === 'si'),
@@ -15754,7 +15757,7 @@ function apriEvento(id, def, agg) {
           })()
         : ''
     }
-    ${!nuovo && st ? `<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle', 's')}Modifica i gruppi nel sorteggio</button>${tipo === 'sabato' || tipo === 'martedi' ? `<button class="btn sm" id="ev-sposta" type="button" aria-expanded="false" title="Sposta l'incontro, oppure un solo gruppo, a un'altra data; gli altri eventi non si spostano">${ic('cal', 's')}Sposta a un'altra data…</button>` : ''}</div>${spostaHtml(tipo, st, val.data)}` : ''}
+    ${!nuovo && st ? `<div class="row" style="margin-top:.6rem"><button class="btn sm" id="ev-mod" type="button">${ic('shuffle', 's')}Modifica i gruppi nel sorteggio</button>${`<button class="btn sm" id="ev-sposta" type="button" aria-expanded="false" title="Sposta l'incontro, oppure un solo gruppo, a un'altra data; gli altri eventi non si spostano">${ic('cal', 's')}Sposta a un'altra data…</button>`}</div>${spostaHtml(tipo, st, val.data)}` : ''}
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato === 'google' ? "L'evento sarà scritto nel calendario predefinito dell'account Google." : "Senza accesso Google l'evento resta in memoria e non viene pubblicato nel calendario."}</div>
   </div><footer>${nuovo ? '' : '<button class="btn dg" id="ev-del" type="button">' + ic('trash', 's') + 'Elimina</button>'}${!nuovo && !st && !e.tuttoGiorno ? '<button class="btn" id="ev-rip" type="button" title="Copia l\'evento in altre date: ogni data è un evento a sé">Ripeti…</button>' : ''}<span style="flex:1"></span><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="ev-ok" type="button">${nuovo ? 'Pubblica nel calendario' : 'Salva le modifiche'}</button></footer></aside></div>`;
   const host = $('#host');
@@ -15784,12 +15787,14 @@ function apriEvento(id, def, agg) {
         if (m && (!ti.value.trim() || (ant && ti.value.trim() === ant.titolo))) ti.value = m.titolo;
         cs = '';
         ss = '';
-        if (m && !st) {
+        /* v0.90: anche con i gruppi il modello decide il tipo dell'evento (Eucaristia, Parola, altro) */
+        if (m) {
           tipo = m.tipo;
           if (m.ora) $('#ev-ini').value = m.ora;
           if (m.fin) $('#ev-fin').value = m.fin;
           const dsc = $('#ev-desc');
-          if (m.desc && (!dsc.value.trim() || (ant && dsc.value === ant.desc))) dsc.value = m.desc;
+          if (!st && m.desc && (!dsc.value.trim() || (ant && dsc.value === ant.desc)))
+            dsc.value = m.desc;
           if (m.luogo && luogoInElenco(m.luogo)) {
             $('#ev-luogo').value = m.luogo;
             luogoSceltaAgg('ev');
@@ -15859,7 +15864,7 @@ function apriEvento(id, def, agg) {
   $('#ev-ok').addEventListener('click', async () => {
     const luogo = luogoLeggi('ev');
     const data = $('#ev-data').value,
-      data2 = (tipo === 'altro' && $('#ev-data2') && $('#ev-data2').value) || data;
+      data2 = (!st && tipo === 'altro' && $('#ev-data2') && $('#ev-data2').value) || data;
     if (!data) {
       toast('Indicare la data.');
       return;
@@ -15989,8 +15994,8 @@ function apriEvento(id, def, agg) {
    Lo storico segue (stPubblicati aggiorna la voce dell'evento e ne aggiunge una per il nuovo), quindi ciclo, abbinamenti e peso
    contano la nuova data. La marcatura del ciclo non cambia. ---- */
 function spostaHtml(tipo, st, data) {
-  if (tipo !== 'sabato' && tipo !== 'martedi') return '';
-  const gs = tipo === 'martedi' && st && st.gruppi ? st.gruppi : [],
+  if (!st) return '';
+  const gs = st.gruppi || [],
     nome = g => {
       const u = (g.unita || []).find(x => x && x.length && S.byId.has(x[0]));
       return u ? unitLabel(u) : '—';
@@ -16092,7 +16097,7 @@ function spostaInit(e, tipo, st, cur) {
   });
 }
 function caricaEvento(e) {
-  const m = e.tipo === 'sabato' ? 'sab' : 'mar',
+  const m = e.unita || (e.tipo === 'sabato' && !e.gruppi) ? 'sab' : 'mar',
     un = costruisciUnita(true);
   if (serAttiva()) serieEsci(m);
   if (m === 'sab') {
@@ -18618,7 +18623,11 @@ const AVVIO_DEMO = (() => {
       prog = o.prog !== false;
     const tutti = pubblicazioni().filter(
       e =>
-        (e.tipo === 'sabato' || e.tipo === 'martedi') && (o.tipo === 'tutti' || e.tipo === o.tipo)
+        /* v0.90: gli altri eventi con i gruppi contano solo in «Entrambi» */
+        (e.tipo === 'sabato' ||
+          e.tipo === 'martedi' ||
+          (e.tipo === 'altro' && o.tipo === 'tutti')) &&
+        (o.tipo === 'tutti' || e.tipo === o.tipo)
     );
     const key = id => {
       const p = S.byId.get(id);
@@ -19338,6 +19347,10 @@ window.__tesseract = {
   costruisciUnita,
   testoStruttura,
   strutturaDaBoard,
+  normStorico /* v0.90 */,
+  gruppiEvento,
+  daG,
+  perG,
   etaP,
   aHtml,
   daHtml,
@@ -22926,7 +22939,7 @@ Object.assign(window.__tesseract, {
 });
 /* ---- v0.66: storico delle pubblicazioni e marcatura alla pubblicazione ----
    S.storico (file dati, schema 4): una voce per evento pubblicato, id = 'ev:' + id dell'evento.
-   {id, ev, tipo:'sabato'|'martedi', inizio:'AAAA-MM-GGTHH:MM', titolo, unita:[[id]] | gruppi:[{unita,resp}], t (pubblicazione),
+   {id, ev, tipo:'sabato'|'martedi'|'altro' (v0.90: il tipo è libero, la forma segue unita o gruppi), inizio:'AAAA-MM-GGTHH:MM', titolo, unita:[[id]] | gruppi:[{unita,resp}], t (pubblicazione),
     stato:'pubblicato'|'eliminato', marc:'si'|'no'|'ignota', cic:{n, prima:[id], dopo:[id]} | null, rec:1 se recuperata dal calendario}.
    La marcatura avviene solo alla pubblicazione e va sempre insieme a essa. Gli identificativi dei fratelli uniti si traducono
    alla lettura con unAlias (come per gli eventi), senza riscrivere lo storico.
@@ -22941,7 +22954,8 @@ function normStorico(a) {
     visti = new Set();
   (Array.isArray(a) ? a : []).forEach(x => {
     if (!x || typeof x !== 'object' || Array.isArray(x)) return;
-    if (x.tipo !== 'sabato' && x.tipo !== 'martedi') return;
+    if (!['sabato', 'martedi', 'altro'].includes(x.tipo)) return;
+    if (x.tipo === 'altro' && !Array.isArray(x.unita) && !Array.isArray(x.gruppi)) return;
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(x.inizio || ''))) return;
     const ev =
       x.ev != null && x.ev !== ''
@@ -22961,7 +22975,7 @@ function normStorico(a) {
       stato: x.stato === 'eliminato' ? 'eliminato' : 'pubblicato',
       marc: ['si', 'no', 'ignota'].includes(x.marc) ? x.marc : 'ignota'
     });
-    if (x.tipo === 'sabato') {
+    if (Array.isArray(x.unita) || (x.tipo === 'sabato' && !Array.isArray(x.gruppi))) {
       v.unita = stUnita(x.unita);
       delete v.gruppi;
     } else {
@@ -23002,7 +23016,8 @@ function stDaEvento(e) {
     inizio: String(e.inizio).slice(0, 16),
     titolo: e.titolo || ''
   };
-  if (e.tipo === 'sabato')
+  const un = e.orig ? e.orig.unita : e.unita;
+  if (un || (e.tipo === 'sabato' && !(e.orig ? e.orig.gruppi : e.gruppi)))
     v.unita = JSON.parse(JSON.stringify((e.orig && e.orig.unita) || e.unita || []));
   else v.gruppi = JSON.parse(JSON.stringify((e.orig && e.orig.gruppi) || e.gruppi || []));
   return v;
@@ -23040,7 +23055,7 @@ function pubblicazioni() {
   });
   S.eventi.forEach(e => {
     if (
-      (e.tipo === 'sabato' || e.tipo === 'martedi') &&
+      ['sabato', 'martedi', 'altro'].includes(e.tipo) &&
       (e.unita || e.gruppi) &&
       !visti.has(String(e.id))
     )
@@ -23057,7 +23072,7 @@ function stCambiato() {
 function stRecupera(eventi, silenzioso) {
   const l = (eventi || S.eventi).filter(
     e =>
-      (e.tipo === 'sabato' || e.tipo === 'martedi') &&
+      ['sabato', 'martedi', 'altro'].includes(e.tipo) &&
       (e.unita || e.gruppi) &&
       stIds(e.orig || e).length &&
       !stTrova(e.id)
@@ -23113,7 +23128,7 @@ function stUltimoN() {
 }
 /* Marca le voci indicate (sorteggi unici), in ordine di data; restituisce i dettagli per i messaggi. Non chiama modificato. */
 function stMarca(voci) {
-  voci = voci.filter(v => v.tipo === 'sabato').sort((a, b) => a.inizio.localeCompare(b.inizio));
+  voci = voci.filter(v => v.unita).sort((a, b) => a.inizio.localeCompare(b.inizio));
   if (!voci.length) return [];
   let s = cicloSet(),
     n = stUltimoN();
@@ -23315,7 +23330,7 @@ function stPubblicati(lista, marca) {
       delete v.rec;
     }
     voci.push(v);
-    if (v.tipo !== 'sabato' || !marca) return;
+    if (!v.unita || !marca) return;
     if (v.marc === 'si') {
       if (prec === JSON.stringify(stIds(v))) return;
       const a = stAnnullabile([v]);
@@ -23340,7 +23355,7 @@ function stDaMarcare(lista) {
   const m = unAlias(),
     tr = id => (m.has(id) ? m.get(id) : id);
   return lista
-    .filter(x => x.o.tipo === 'sabato' && x.o.unita)
+    .filter(x => x.o.unita)
     .filter(x => {
       const v = x.e ? stTrova(x.e.id) : null;
       return !(
@@ -23413,7 +23428,7 @@ function stRighe() {
     );
 }
 function stMarcTxt(v) {
-  return v.tipo !== 'sabato' ? '—' : v.marc === 'si' ? 'Sì' : v.marc === 'no' ? 'No' : 'Non nota';
+  return !v.unita ? '—' : v.marc === 'si' ? 'Sì' : v.marc === 'no' ? 'No' : 'Non nota';
 }
 function apriStorico(pid) {
   ST_F.pid = pid == null ? null : pid;
@@ -23424,7 +23439,8 @@ function apriStorico(pid) {
     return `<div class="row" style="gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .7rem"><span class="seg sm" id="st-tipo" role="group" aria-label="Tipo di sorteggio">${[
       ['tutti', 'Tutti'],
       ['sabato', esc(incNome('sab'))],
-      ['martedi', esc(incNome('mar'))]
+      ['martedi', esc(incNome('mar'))],
+      ['altro', 'Altri eventi']
     ]
       .map(
         ([v, t]) =>
@@ -23438,7 +23454,7 @@ function apriStorico(pid) {
         .slice(0, 1000)
         .map(
           v =>
-            `<tr data-ev="${esc(v.ev)}"><td>${dataIt(v.inizio)}</td><td>${esc(incTipoNome(v.tipo))}</td><td>${esc(v.titolo || '')}</td><td>${new Set(stIds(v)).size}</td><td>${stMarcTxt(v)}</td><td${v.stato === 'eliminato' ? ' class="x"' : ''}>${v.stato === 'eliminato' ? 'Eliminato' : v.rec ? 'Recuperato dal calendario' : 'Pubblicato'}</td></tr>`
+            `<tr data-ev="${esc(v.ev)}"><td>${dataIt(v.inizio)}</td><td>${esc(v.tipo === 'altro' ? 'Altro' : incTipoNome(v.tipo))}</td><td>${esc(v.titolo || '')}</td><td>${new Set(stIds(v)).size}</td><td>${stMarcTxt(v)}</td><td${v.stato === 'eliminato' ? ' class="x"' : ''}>${v.stato === 'eliminato' ? 'Eliminato' : v.rec ? 'Recuperato dal calendario' : 'Pubblicato'}</td></tr>`
         )
         .join('') || '<tr><td colspan="6" class="mut">Nessuna pubblicazione.</td></tr>'
     }</tbody></table></div>`;
@@ -23509,7 +23525,7 @@ Object.assign(window.__tesseract, {
 async function pubblicaLista(items, marca, opz) {
   usoConta('pubblicazione');
   opz = opz || {};
-  const sab = items.some(x => x.o.tipo === 'sabato' && x.o.unita),
+  const sab = items.some(x => x.o.unita) /* v0.90: gruppo unico, qualunque sia il tipo */,
     mk = !!marca && sab,
     gruppi = mk ? stDaMarcare(items) : [];
   const ok = await confermePubblicazione({
@@ -24736,7 +24752,7 @@ function pubblicaSerieX() {
           const sm = $('#sp-mod-' + p.tipo, h),
             mm = sm ? modello(sm.value) : null;
           const o = {
-            tipo: tp,
+            tipo: mm ? mm.tipo : tp /* v0.90: il tipo segue il modello */,
             mod: mm ? mm.id : '',
             titolo: $('#sp-tit-' + p.tipo, h).value.trim() || incNome(p.tipo),
             inizio: p.data + 'T' + ($('#sp-ini-' + p.tipo, h).value || '21:00'),
@@ -26868,7 +26884,7 @@ function mancanti() {
     nDa = da.flat().length;
   const ult = new Map();
   pubblicazioni().forEach(e => {
-    if (e.tipo !== 'sabato') return;
+    if (!e.unita) return; /* v0.90: gruppi unici, qualunque sia il tipo */
     (e.membri || []).forEach(id => {
       const v = ult.get(id);
       if (!v || e.inizio > v) ult.set(id, e.inizio);
@@ -27821,8 +27837,8 @@ function portaleDati(oggi) {
     if (st.s) o.s = st.s;
     const l = portLuogo(e.luogo);
     if (l) o.l = l;
-    if (e.tipo === 'sabato' && e.unita) o.g = [gr(e.unita, null)];
-    else if (e.tipo === 'martedi' && e.gruppi) o.g = e.gruppi.map(g => gr(g.unita, g.resp));
+    if (e.unita) o.g = [gr(e.unita, null)];
+    else if (e.gruppi) o.g = e.gruppi.map(g => gr(g.unita, g.resp));
     return o;
   });
   const mo = portImp().mo,
@@ -30441,11 +30457,24 @@ function modelloEv(o) {
 function modelloPred(m) {
   return modello(m === 'sab' ? 'm-eu-prep' : 'm-par-case');
 }
-/* Modelli tra cui scegliere: con i gruppi, quelli dei sorteggi dello stesso tipo; senza, quelli manuali. */
+/* Modelli tra cui scegliere. v0.90: sempre tutti (tranne i compleanni), con prima quelli del caso: con i gruppi, quelli
+   della pubblicazione dal Sorteggio dello stesso tipo, poi gli altri del Sorteggio; senza gruppi, prima quelli manuali. */
 function modelliPer(conGruppi, tipo) {
-  return modelliL().filter(m =>
-    conGruppi ? m.orig === 'sor' && m.tipo === tipo : m.orig === 'man'
-  );
+  const pri = m =>
+    conGruppi
+      ? m.orig === 'sor' && m.tipo === tipo
+        ? 0
+        : m.orig === 'sor'
+          ? 1
+          : 2
+      : m.orig === 'sor'
+        ? 1
+        : 0;
+  return modelliL()
+    .filter(m => m.tipo !== 'compleanno' && m.tipo !== 'compfiglio')
+    .map((m, i) => [m, i])
+    .sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1])
+    .map(x => x[0]);
 }
 function modOraInc(tipo) {
   const k = tipo === 'sabato' ? 'sab' : tipo === 'martedi' ? 'mar' : '';

@@ -64,7 +64,11 @@
       prog = o.prog !== false;
     const tutti = pubblicazioni().filter(
       e =>
-        (e.tipo === 'sabato' || e.tipo === 'martedi') && (o.tipo === 'tutti' || e.tipo === o.tipo)
+        /* v0.90: gli altri eventi con i gruppi contano solo in «Entrambi» */
+        (e.tipo === 'sabato' ||
+          e.tipo === 'martedi' ||
+          (e.tipo === 'altro' && o.tipo === 'tutti')) &&
+        (o.tipo === 'tutti' || e.tipo === o.tipo)
     );
     const key = id => {
       const p = S.byId.get(id);

@@ -152,6 +152,22 @@ esegui(c, async browser => {
   ok(al.mem && al.mem.includes(al.x) && !al.mem.includes(99990), 'alias: identificativo unito tradotto alla lettura dello storico');
   ok(al.cnt1 === al.cnt0 - 1, 'voce eliminata: non conta più');
 
+  // v0.90: tipo libero; la forma segue unita o gruppi (Parola con un gruppo, altro evento con i gruppi, voci vecchie).
+  const lib = await T(() => { const t = window.__tesseract;
+    const n = t.normStorico([
+      { ev: 'a', tipo: 'martedi', inizio: '2026-03-03T21:00', unita: [[1], [2, 3]] },
+      { ev: 'b', tipo: 'altro', inizio: '2026-03-04T21:00', gruppi: [{ unita: [[1]], resp: 1 }, { unita: [[2]], resp: null }] },
+      { ev: 'c', tipo: 'sabato', inizio: '2026-03-07T21:00' },
+      { ev: 'd', tipo: 'compleanno', inizio: '2026-03-08T21:00' }]);
+    const ge = t.gruppiEvento({ tipo: 'martedi', unita: [[1], [2, 3]] }), ga = t.gruppiEvento({ tipo: 'altro', gruppi: [{ unita: [[1], [4]] }, { unita: [[2]] }] });
+    const g = t.perG({ tipo: 'altro', titolo: 'X', inizio: '2026-03-04T21:00', fine: '2026-03-04T23:00', gruppi: [{ unita: [[1]], resp: 1 }] });
+    const d = t.daG({ id: 'g1', start: { dateTime: '2026-03-04T21:00:00+01:00' }, end: { dateTime: '2026-03-04T23:00:00+01:00' }, summary: 'X', extendedProperties: g.extendedProperties });
+    return { n: n.map(v => v.tipo + ':' + (v.unita ? 'u' + v.unita.length : 'g' + v.gruppi.length)).join(','), ge: JSON.stringify(ge), ga: JSON.stringify(ga),
+      d: d && d.tipo + ':' + JSON.stringify(d.gruppi), txt: t.testoStruttura({ tipo: 'martedi', unita: [[1]] }).startsWith('Gruppo di preparazione') }; });
+  ok(lib.n === 'martedi:u2,altro:g2,sabato:u0', 'v0.90: storico con tipo libero, forma conservata, compleanni esclusi ' + lib.n);
+  ok(lib.ge === '[[1,2,3]]' && lib.ga === '[[1,4],[2]]', 'v0.90: gruppi di un evento secondo la forma ' + lib.ge + ' ' + lib.ga);
+  ok(lib.d === 'altro:[{"unita":[[1]],"resp":1}]' && lib.txt, 'v0.90: gruppi di un altro evento letti da Google; testo del gruppo unico per la Parola ' + lib.d);
+
   // Finestre: storico generale dal calendario e per fratello dalla scheda.
   await T(() => window.__tesseract.mostra('calendario'));
   await page.click('#c-altro');

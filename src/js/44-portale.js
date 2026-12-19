@@ -121,8 +121,8 @@ function portaleDati(oggi) {
     if (st.s) o.s = st.s;
     const l = portLuogo(e.luogo);
     if (l) o.l = l;
-    if (e.tipo === 'sabato' && e.unita) o.g = [gr(e.unita, null)];
-    else if (e.tipo === 'martedi' && e.gruppi) o.g = e.gruppi.map(g => gr(g.unita, g.resp));
+    if (e.unita) o.g = [gr(e.unita, null)];
+    else if (e.gruppi) o.g = e.gruppi.map(g => gr(g.unita, g.resp));
     return o;
   });
   const mo = portImp().mo,

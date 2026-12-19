@@ -1169,7 +1169,7 @@ function pubblicaSerieX() {
           const sm = $('#sp-mod-' + p.tipo, h),
             mm = sm ? modello(sm.value) : null;
           const o = {
-            tipo: tp,
+            tipo: mm ? mm.tipo : tp /* v0.90: il tipo segue il modello */,
             mod: mm ? mm.id : '',
             titolo: $('#sp-tit-' + p.tipo, h).value.trim() || incNome(p.tipo),
             inizio: p.data + 'T' + ($('#sp-ini-' + p.tipo, h).value || '21:00'),
