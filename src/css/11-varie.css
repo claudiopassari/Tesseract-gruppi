@@ -94,3 +94,5 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .sf-n{display:block;font-size:.74rem}
 .sf-ko{color:var(--sgko);font-weight:600}
 @media (max-width:560px){.sf-r{grid-template-columns:1fr;gap:0}.sf-r+.sf-r{margin-top:.3rem}}
+.pop.mcm kbd.k{margin-left:auto;padding-left:.3rem}
+.pop.mcm button{gap:.75rem}

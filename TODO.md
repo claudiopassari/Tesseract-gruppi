@@ -650,7 +650,7 @@ Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu de
 
 Proposta del 14/12/2026 (strade A e B, la C sconsigliata). A: il responsabile segna per ogni gruppo il fratello o la coppia che ospita (menu nella lavagna o nell'evento); il portale mostra 🏠 accanto al nome, mai l'indirizzo; nuovo campo per gruppo nel file dati e nuovo formato del portale (la pagina legge i precedenti). B: nel portale «Comunica la casa» apre la condivisione di WhatsApp con un messaggio già scritto, senza numeri. C (scrittura dal portale) sconsigliata: servirebbe un servizio esterno o l'accesso Google di ogni fratello, e il nome nel portale non è verificato. In attesa di risposta.
 
-## Specifica: menu contestuale dell'app (in coda, da numerare)
+## Specifica: menu contestuale dell'app (v0.86, fatta)
 
 Richiesta dell'utente (14/12/2026, sessione 9). Il tasto destro non apre il menu contestuale del browser, salvo nelle caselle di testo (dove servono Copia/Incolla). Il menu contestuale dell'app si adatta all'oggetto cliccato (riga dell'Elenco, cella della tabella, fratello sulla lavagna, evento o giorno del Calendario, card delle bozze…) e alla scheda in cui si è, con i comandi e i tasti funzione di quell'oggetto. Da analizzare: menu contestuali già esistenti (`31-descrizioni.js` intercetta `contextmenu`; menu della tabella e della lavagna), telefono (pressione prolungata), accessibilità (tasto Menu, Maiusc+F10).
 
@@ -921,6 +921,7 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
 
+**v0.86**: menu contestuale dell'app (`54-menu-contestuale.js`): `contextmenu` sul documento, menu del browser solo in caselle di testo, collegamenti e testo selezionato; voci dell'oggetto `mcOggetto` (riga dell'Elenco, giorno ed evento del Calendario, giorno della serie, bozze) e della scheda `mcPagina` (pulsanti visibili e attivi, «Vai a» con F1–F8); bigliettino con il menu esistente `apriMenu`; tasto Menu e Maiusc+F10 ancorati all'elemento attivo con fuoco sulla prima voce; finestra aperta: nessun menu; al tocco solo sugli oggetti. Test: `menu.js`.
 **v0.85.2**: Serie, voce «Nessun incontro» nel menu del tipo delle righe (`serieNessuno`: `pausaSalva` per l'incontro della riga, riga tolta); tocco su un giorno tratteggiato `serieTogliPausa` (toglie solo quel giorno, divide i periodi); tratteggio anche nei giorni non d'incontro con un segno di quel giorno. Test: `serie.js`; `pause.js` reso indipendente dal giorno della settimana.
 
 **v0.85.1**: descrizione di «Frequenza media dei gruppi» con i vantaggi (gruppi più equilibrati, meno interventi del responsabile in caso di assenze), anche in «Come funziona». Richiesta dell'utente del 14/12/2026.

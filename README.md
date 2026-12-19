@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.85.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.86** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.86
+
+Menu contestuale dell'app.
+- Il tasto destro apre il menu dell'app al posto di quello del browser: in cima i comandi dell'oggetto cliccato (riga dell'Elenco, bigliettino della lavagna, giorno o evento del Calendario, giorno del calendario della serie, bozze di un giorno), sotto i comandi della scheda con i tasti funzione (Sorteggia F9, Sostituisci F7, Annulla Ctrl+Z…) e «Vai a» con F1–F8.
+- Nelle caselle di testo, sui collegamenti e sul testo selezionato resta il menu del browser (Copia, Incolla). Con una finestra aperta non compare nessun menu.
+- Da tastiera: tasto Menu o Maiusc+F10 aprono il menu sull'elemento attivo; frecce per scegliere, Invio per eseguire, Esc per chiudere.
+- Al telefono la pressione prolungata continua a mostrare le descrizioni; sugli oggetti apre il loro menu.
 
 ## Novità della v0.85.2
 
