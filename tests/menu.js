@@ -61,6 +61,23 @@ esegui(c, async browser => {
   await page.keyboard.press('Escape');
   ok(await T(() => !document.querySelector('#pop')), 'Esc chiude il menu');
 
+  // ---- Tabella a celle (v0.87.1) ----
+  await T(() => {
+    const b = document.querySelector('#f-mod [data-v="mod"]');
+    if (!b.classList.contains('on')) b.click();
+    document.querySelector('#f-vis [data-v="fam"]').click();
+  });
+  await page.waitForTimeout(200);
+  r = await destro('table.gr tbody tr[data-r] td[data-c="cognome"]');
+  ok(r && r.impedito && r.voci.some(v => /^Modifica la cella/.test(v)) && r.voci.some(v => /^CopiaCtrl\+C$/.test(v)), 'cella: Modifica, Copia ' + JSON.stringify(r && r.voci));
+  ok(r.voci.some(v => /^IncollaCtrl\+V$/.test(v)) && r.voci.some(v => /^Aggiungi un fratello/.test(v)) && r.voci.includes('Apri la scheda'), 'cella: Incolla, Aggiungi, Apri la scheda');
+  ok(await T(() => window.__tesseract.TB ? !!window.__tesseract.TB.cur : true), 'il clic destro attiva la cella');
+  await T(() => [...document.querySelectorAll('#pop [data-mc]')].find(b => /^Modifica la cella/.test(b.textContent)).click());
+  await page.waitForTimeout(150);
+  ok(await T(() => !!document.querySelector('table.gr input, table.gr textarea, .tbed')), 'Modifica la cella apre la modifica');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
   // ---- Sorteggio: bigliettino e pagina ----
   await T(() => window.__tesseract.mostra('sorteggio'));
   await page.waitForTimeout(150);
@@ -73,6 +90,20 @@ esegui(c, async browser => {
   r = await destro('#p-sorteggio');
   ok(r.voci.some(v => /^SorteggiaF9$/.test(v)) && r.voci.some(v => /^Sostituisci un fratelloF7$/.test(v)), 'pagina del sorteggio: Sorteggia F9, Sostituisci F7');
   await page.keyboard.press('Escape');
+
+  // ---- Card delle bozze (v0.87.1) ----
+  await T(() => {
+    window.__tesseract.bozzaSalva(window.__tesseract.S.mode, { titolo: 'Prova menu', data: '2027-03-06' });
+    window.__tesseract.bozzeVista(true);
+  });
+  await page.waitForTimeout(200);
+  r = await destro('#bz-pag article.bz-r[data-bz] .bz-meta');
+  ok(r && r.impedito && ['Apri sulla lavagna', 'Pubblica…', 'Duplica', 'PDF della bozza', 'Elimina'].every(v => r.voci.includes(v)), 'card della bozza ' + JSON.stringify(r && r.voci));
+  const nb = await T(() => window.__tesseract.S.bozze.length);
+  await T(() => [...document.querySelectorAll('#pop [data-mc]')].find(b => b.textContent === 'Duplica').click());
+  await page.waitForTimeout(150);
+  ok(await T(n => window.__tesseract.S.bozze.length === n + 1, nb), 'Duplica dal menu');
+  await T(() => window.__tesseract.bozzeVista(false));
 
   // ---- Calendario: giorno ed evento ----
   await T(() => window.__tesseract.mostra('calendario'));

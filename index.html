@@ -4320,7 +4320,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.87',
+const SW_VER = '0.87.1',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -31245,6 +31245,10 @@ function mcOggetto(t) {
     v.push({ t: 'Apri le bozze', f: () => bozzeElenco({ data: bz.dataset.bz }) });
     return v;
   }
+  const td = t.closest('table.gr td[data-c]');
+  if (td) return mcCella(td);
+  const card = t.closest('#bz-pag article.bz-r');
+  if (card) return mcBozza(card);
   const tr = t.closest('#p-fratelli tr[data-id]');
   if (tr) {
     const p = S.byId.get(+tr.dataset.id);
@@ -31254,6 +31258,84 @@ function mcOggetto(t) {
     }
     return v;
   }
+  return v;
+}
+/* v0.87.1: cella della tabella dell'Elenco. Il clic destro attiva la cella, salvo dentro la selezione. */
+function mcCella(td) {
+  const tr = td.closest('tr[data-r]');
+  if (!tr) return [];
+  const r = tr.dataset.r,
+    k = td.dataset.c;
+  if (!TB.sel.has(r)) tbAttiva({ r, k }, { clic: true });
+  const c = TB.cur;
+  if (!c) return [];
+  const v = [],
+    nv = r === 'nuova',
+    f = nv ? null : tbRiga(tr),
+    sel = TB.rs && TB.sel.size;
+  v.push({ h: f ? unitLabelF(f.fam || f) : 'Riga nuova' });
+  if (tbModCella(c)) v.push({ t: 'Modifica la cella', k: 'F2', f: () => tbApriEd() });
+  if (!nv) {
+    v.push({ t: sel ? 'Copia le righe' : 'Copia', k: 'Ctrl+C', f: mcCopiaCelle });
+    if (modTab && vistaEl !== 'fig') v.push({ t: 'Incolla', k: 'Ctrl+V', f: mcIncollaCelle });
+  }
+  if (!nv && modTab && vistaEl !== 'fig' && !sel)
+    v.push({ t: 'Svuota la cella', k: 'Canc', f: () => tbSvuota() });
+  if (sel && modTab && vistaEl !== 'fig')
+    v.push({ t: 'Elimina i fratelli selezionati', k: 'Canc', f: () => tbElimina() });
+  if (f) v.push({ t: 'Apri la scheda', f: () => seleziona(+tr.dataset.id, true) });
+  if (modTab && vistaEl !== 'fig')
+    v.push({ t: 'Aggiungi un fratello', k: 'Alt+Invio', f: () => tbAggiungi() });
+  v.push({ t: 'Tasti dell’elenco…', f: () => apriTastiElenco() });
+  return v;
+}
+async function mcCopiaCelle() {
+  const t = tbCopiaTesto();
+  if (!t) return;
+  try {
+    await navigator.clipboard.writeText(t);
+    const n = t.split('\n').length;
+    toast(n === 1 ? 'Copiato.' : n + ' righe copiate.');
+  } catch (e) {
+    toast('Copia non riuscita: usa Ctrl+C.');
+  }
+  tbFuoco();
+}
+async function mcIncollaCelle() {
+  let t = '';
+  try {
+    t = await navigator.clipboard.readText();
+  } catch (e) {
+    toast('Il browser non permette di leggere gli appunti dal menu: usa Ctrl+V.');
+    tbFuoco();
+    return;
+  }
+  tbIncolla(t);
+}
+/* v0.87.1: card della scheda «Bozze» (bozza o serie). */
+function mcBozza(card) {
+  const v = [];
+  if (card.classList.contains('bz-ser')) {
+    v.push({ h: 'Serie' });
+    v.push({ t: 'Apri la serie', f: () => $('[data-bzs="apri"]', card).click() });
+    v.push({ t: 'Elimina', f: () => $('[data-bzs="del"]', card).click() });
+    return v;
+  }
+  const id = card.dataset.bz,
+    z = id && bozzaTrova(id);
+  if (!z) return v;
+  bzv().evid = id;
+  v.push({ h: z.titolo || 'Bozza' });
+  v.push({ t: 'Apri sulla lavagna', f: () => bozzaApriUI(id) });
+  v.push({ t: 'Pubblica…', f: () => bozzaPubblicaUI(id) });
+  v.push({ t: 'Rinomina o cambia la data', f: () => bozzaDlgModifica(id) });
+  v.push({ t: 'Duplica', f: () => bozzaDuplica(id) });
+  v.push({
+    t: 'Copia il testo dei gruppi',
+    f: () => copiaTesto(bozzaTesto(id), 'Testo dei gruppi copiato: incollalo in un messaggio.')
+  });
+  v.push({ t: 'PDF della bozza', f: () => bozzaPdf(id) });
+  v.push({ t: 'Elimina', f: () => bozzaEliminaUI(id) });
   return v;
 }
 function mcPagina() {
@@ -31344,7 +31426,8 @@ function menuContestuale(e) {
   mcApri(og.concat(pg), x, y, tastiera);
 }
 document.addEventListener('contextmenu', menuContestuale);
-if (window.__tesseract) Object.assign(window.__tesseract, { menuContestuale, mcOggetto, mcPagina });
+if (window.__tesseract)
+  Object.assign(window.__tesseract, { menuContestuale, mcOggetto, mcPagina, mcCella, mcBozza });
 /* v0.87: contatori d'uso del programma, solo su questo dispositivo.
    Conta accessi, minuti di uso attivo, ore del giorno, tipo di dispositivo, schede aperte e comandi
    usati; mai nomi, dati dei fratelli, date degli incontri o contenuti. Niente viene inviato: i
