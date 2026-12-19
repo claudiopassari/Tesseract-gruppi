@@ -639,6 +639,16 @@ Richiesta dell'utente (14/12/2026, sessione 9), dopo la v0.84.9. Opzione nei par
 - Domande aperte: soglie; comportamento se nessun gruppo è nella fascia; «Ribilancia» con l'opzione attiva si ferma alla fascia (meno scambi) invece di ridurre lo scarto al minimo.
 - **Decisioni (14/12/2026)**: l'utente ha notato che una percentuale più bassa bilancia di più, contro l'intuito: il comando usa livelli (Spenta, Lieve 20%, Media 15%, Forte 10%), con una descrizione breve di cosa fa e dei rischi (fratelli che partecipano più assiduamente). Il resto come proposto. Misura sui dati dimostrativi: le stime iniziali erano ottimiste (gruppo unico di 7: scarto mediano 12%, con «Forte» oltre metà dei gruppi casuali scartati); coppie di assidui nello stesso gruppo della distribuzione da 5,9% a 4,7% con «Forte».
 
+## Specifica: «Nessun incontro» dalla programmazione della serie (in coda, da numerare)
+
+Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu del tipo di ogni riga (Gruppo unico, Distribuzione) ha una terza voce «Nessun incontro»: la riga esce dai sorteggi e quel giorno diventa un giorno senza incontro (`S.pause`, v0.82), così la serie programma anche i giorni in cui non si prepara.
+- Domande: 1. Il segno vale per l'incontro della riga (Eucaristia o Parola)? Proposta: sì, solo quello. 2. Il segno si scrive subito nei dati del calendario, come dal Calendario? Proposta: sì, con un messaggio; resta anche se la serie si ricomincia. 3. Tocco su un giorno tratteggiato del calendario della serie: si chiede se togliere il segno (oggi è rifiutato con un avviso). Proposta: sì. 4. Motivo del giorno senza incontro? Proposta: nessuno qui, si aggiunge dal Calendario.
+- Test: `tests/serie.js` e `tests/pause.js`.
+
+## Specifica: casa in cui il gruppo prepara (in coda, da numerare)
+
+Proposta del 14/12/2026 (strade A e B, la C sconsigliata). A: il responsabile segna per ogni gruppo il fratello o la coppia che ospita (menu nella lavagna o nell'evento); il portale mostra 🏠 accanto al nome, mai l'indirizzo; nuovo campo per gruppo nel file dati e nuovo formato del portale (la pagina legge i precedenti). B: nel portale «Comunica la casa» apre la condivisione di WhatsApp con un messaggio già scritto, senza numeri. C (scrittura dal portale) sconsigliata: servirebbe un servizio esterno o l'accesso Google di ogni fratello, e il nome nel portale non è verificato. In attesa di risposta.
+
 ## Specifica: menu contestuale dell'app (in coda, da numerare)
 
 Richiesta dell'utente (14/12/2026, sessione 9). Il tasto destro non apre il menu contestuale del browser, salvo nelle caselle di testo (dove servono Copia/Incolla). Il menu contestuale dell'app si adatta all'oggetto cliccato (riga dell'Elenco, cella della tabella, fratello sulla lavagna, evento o giorno del Calendario, card delle bozze…) e alla scheda in cui si è, con i comandi e i tasti funzione di quell'oggetto. Da analizzare: menu contestuali già esistenti (`31-descrizioni.js` intercetta `contextmenu`; menu della tabella e della lavagna), telefono (pressione prolungata), accessibilità (tasto Menu, Maiusc+F10).
