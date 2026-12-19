@@ -9,7 +9,8 @@
     mesiMan: false,
     ord: 'alf',
     ordF: 'ult',
-    sel: null
+    sel: null,
+    prog: true /* v0.89: incontri programmati (pubblicati con data futura) inclusi */
   };
   /* v0.69.1: periodo predefinito per incontro (sempre per l'Eucaristia, un anno per la Parola e per entrambi) finché non lo si sceglie. */
   const perDef = t => (t === 'sabato' ? 0 : 12);
@@ -59,7 +60,8 @@
     o = o || AB;
     const fine = new Date();
     fine.setHours(23, 59, 59, 999);
-    const da = o.mesi ? new Date(Date.now() - o.mesi * MS) : null;
+    const da = o.mesi ? new Date(Date.now() - o.mesi * MS) : null,
+      prog = o.prog !== false;
     const tutti = pubblicazioni().filter(
       e =>
         (e.tipo === 'sabato' || e.tipo === 'martedi') && (o.tipo === 'tutti' || e.tipo === o.tipo)
@@ -74,6 +76,7 @@
       add = (m, k) => m.set(k, (m.get(k) || 0) + 1),
       lista = [];
     let n = 0,
+      nf = 0,
       esc = 0,
       gr = 0,
       d0 = null,
@@ -84,9 +87,9 @@
         d = e.inizio.slice(0, 10);
       let st = 'incluso',
         mot = '';
-      if (t > fine) {
+      if (t > fine && !prog) {
         st = 'escluso';
-        mot = 'evento futuro';
+        mot = 'incontro programmato (non incluso)';
       } else if (da && t < da) {
         st = 'escluso';
         mot = 'fuori dal periodo scelto';
@@ -100,11 +103,13 @@
         d,
         st,
         mot,
+        fut: t > fine,
         np: new Set(g.flat().filter(id => S.byId.has(id))).size,
         ng: g.filter(x => x.length).length
       });
       if (st !== 'incluso') return;
       n++;
+      if (t > fine) nf++;
       if (!d0 || d < d0) d0 = d;
       if (!d1 || d > d1) d1 = d;
       g.forEach(x => {
@@ -120,7 +125,7 @@
           }
       });
     });
-    const D = { n, esc, gr, cnt, par, ult, d0, d1, lista, peso: false };
+    const D = { n, nf, esc, gr, cnt, par, ult, d0, d1, lista, peso: false };
     /* v0.69.4: «Peso nel tempo»: al posto del numero di volte, il peso di ogni coppia (pesoGiri) sugli stessi eventi. */
     if (o.mis === 'peso') {
       const P = pesoGiri(
@@ -138,6 +143,9 @@
   const txV = (D, n) => (D.peso ? 'peso ' + fmtV(D, n) : n + ' ' + (n === 1 ? 'volta' : 'volte'));
   const pk2 = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   const pv = (D, a, b) => D.par.get(pk2(a, b)) || 0;
+  /* v0.89: «ultima volta» di una coppia: una data futura è un incontro programmato. */
+  const ultTx = d =>
+    d > ymd(new Date()) ? 'ultima il ' + fmtD(d) + ' (programmato)' : 'ultima ' + mesiFa(d);
   const mesiFa = d => {
     const m = Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / MS);
     return m < 1
@@ -168,7 +176,7 @@
         }
         const n = pv(D, r.k, cl.k);
         h += n
-          ? `<td class="ab-v${n / mx > 0.55 ? ' hi' : ''}" style="--p:${Math.round(18 + (72 * n) / mx)}%" title="${esc(r.l)} e ${esc(cl.l)}: ${D.peso ? txV(D, n) + ' (' + (D.vol.get(pk2(r.k, cl.k)) || 0) + ' volte)' : txV(D, n)}, ultima ${mesiFa(D.ult.get(pk2(r.k, cl.k)))}">${fmtV(D, n)}</td>`
+          ? `<td class="ab-v${n / mx > 0.55 ? ' hi' : ''}" style="--p:${Math.round(18 + (72 * n) / mx)}%" title="${esc(r.l)} e ${esc(cl.l)}: ${D.peso ? txV(D, n) + ' (' + (D.vol.get(pk2(r.k, cl.k)) || 0) + ' volte)' : txV(D, n)}, ${ultTx(D.ult.get(pk2(r.k, cl.k)))}">${fmtV(D, n)}</td>`
           : `<td class="ab-0" title="${esc(r.l)} e ${esc(cl.l)}: mai insieme"></td>`;
       });
       h += '</tr>';
@@ -200,7 +208,7 @@
     li.forEach(x => {
       if (x.n > mx) mx = x.n;
     });
-    c.innerHTML = `<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo === 'fam' ? 'Famiglia' : 'Fratello'}</label><select id="ab-sel">${V.map(v => `<option value="${esc(v.k)}"${v.k === sel.k ? ' selected' : ''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k) || 0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x => `<div class="abr${x.n ? '' : ' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round((100 * x.n) / mx)}%"></i></span><b>${x.n ? fmtV(D, x.n) : 'mai'}</b><small class="abu">${x.u ? mesiFa(x.u) : '—'}</small></div>`).join('')}</div>`;
+    c.innerHTML = `<div class="abf"><div class="abf-t"><label for="ab-sel">${AB.modo === 'fam' ? 'Famiglia' : 'Fratello'}</label><select id="ab-sel">${V.map(v => `<option value="${esc(v.k)}"${v.k === sel.k ? ' selected' : ''}>${esc(v.l)}</option>`).join('')}</select><span class="mut">Gruppi: <b>${D.cnt.get(sel.k) || 0}</b> · mai insieme a <b>${z}</b> su ${li.length}</span></div>${li.map(x => `<div class="abr${x.n ? '' : ' z'}"><span class="abn" title="${esc(x.v.l)}">${esc(x.v.l)}</span><span class="abb"><i style="width:${Math.round((100 * x.n) / mx)}%"></i></span><b>${x.n ? fmtV(D, x.n) : 'mai'}</b><small class="abu">${x.u ? (x.u > ymd(new Date()) ? 'programmato il ' + fmtD(x.u) : mesiFa(x.u)) : '—'}</small></div>`).join('')}</div>`;
   }
   /* v0.69.1: fasce e graduatoria. Eucaristia: fasce assolute (mai, 1, 2, 3–4, 5 o più); Parola ed entrambi: fasce relative al
    valore atteso (media delle coppie). Graduatoria: meno volte insieme, poi ultima volta più lontana. */
@@ -240,7 +248,7 @@
   }
   function voceGrad(x, D) {
     return x.n
-      ? `${D && D.peso ? txV(D, x.n) : x.n + ' ' + (x.n === 1 ? 'volta' : 'volte')}, ultima ${mesiFa(x.u)}`
+      ? `${D && D.peso ? txV(D, x.n) : x.n + ' ' + (x.n === 1 ? 'volta' : 'volte')}, ${ultTx(x.u)}`
       : 'mai insieme';
   }
   function fasce(c, D, V) {
@@ -262,7 +270,13 @@
     const o = { tipo, mesi: mesi == null ? perDef(tipo) : mesi, modo: modo || 'fam' },
       D = calcola(o),
       V = voci(o);
-    return Object.assign(fasceDi(D, V, tipo), { n: D.n, d0: D.d0, d1: D.d1, mesi: o.mesi });
+    return Object.assign(fasceDi(D, V, tipo), {
+      n: D.n,
+      nf: D.nf,
+      d0: D.d0,
+      d1: D.d1,
+      mesi: o.mesi
+    });
   }
   function controllo() {
     const D = calcola(),
@@ -273,7 +287,7 @@
       .slice(0, 400)
       .map(
         r =>
-          `<tr><td>${fmtD(r.d)}</td><td>${esc(incTipoNome(r.e.tipo))}</td><td>${esc(r.e.titolo || '')}</td><td>${r.np}</td><td>${r.ng}</td><td${r.st === 'incluso' ? '' : ' class="x"'}>${r.st === 'incluso' ? 'Considerato' : 'Escluso: ' + esc(r.mot)}</td></tr>`
+          `<tr><td>${fmtD(r.d)}</td><td>${esc(incTipoNome(r.e.tipo))}</td><td>${esc(r.e.titolo || '')}</td><td>${r.np}</td><td>${r.ng}</td><td${r.st === 'incluso' ? '' : ' class="x"'}>${r.st === 'incluso' ? (r.fut ? 'Considerato (programmato)' : 'Considerato') : 'Escluso: ' + esc(r.mot)}</td></tr>`
       )
       .join(
         ''
@@ -317,16 +331,17 @@
       const [a, b] = k.split('|');
       if (set.has(a) && set.has(b)) pres++;
     });
+    const pa = $('#ab-prog');
+    if (pa) {
+      pa.setAttribute('aria-pressed', String(AB.prog));
+      pa.classList.toggle('on', AB.prog);
+    }
     $('#ab-info').innerHTML = D.n
-      ? `${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)} · ${D.gr} gruppi · coppie ${AB.modo === 'fam' ? 'di famiglie' : 'di fratelli'} mai abbinate: <b>${tot - pres}</b> su ${tot}${tot ? ' (' + Math.round((100 * (tot - pres)) / tot) + '%)' : ''}${D.esc ? ` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)` : ''}${D.peso ? ` · peso nel tempo: emivita ${D.P.T.toFixed(1).replace('.', ',')} giri${pesoParam().th ? ' (forzata)' : ' (automatica)'}, volte precedenti al ${Math.round(D.P.r * 100)}%` : ''}`
-      : '';
+      ? `${D.n} eventi (${NM[AB.tipo]}) dal ${fmtD(D.d0)} al ${fmtD(D.d1)}${D.nf ? `, di cui ${D.nf} programmati` : ''} · ${D.gr} gruppi · coppie ${AB.modo === 'fam' ? 'di famiglie' : 'di fratelli'} mai abbinate: <b>${tot - pres}</b> su ${tot}${tot ? ' (' + Math.round((100 * (tot - pres)) / tot) + '%)' : ''}${D.esc ? ` · ${D.esc} eventi senza composizione dei gruppi, esclusi (vedi «Controllo dati»)` : ''}${D.peso ? ` · peso nel tempo: emivita ${D.P.T.toFixed(1).replace('.', ',')} giri${pesoParam().th ? ' (forzata)' : ' (automatica)'}, volte precedenti al ${Math.round(D.P.r * 100)}%` : ''}`
+      : `Nessun incontro con i gruppi nel periodo scelto${D.esc ? ` (${D.esc} eventi senza composizione, esclusi)` : ''}: per ora tutti i valori sono 0. Gli abbinamenti si ricavano dagli incontri pubblicati, anche programmati; «Controllo dati» elenca gli eventi.`;
     if (!S.persone.length) {
       c.innerHTML =
         '<div class="abv">Nessun fratello nell\'elenco: aprire un file o importare un elenco.</div>';
-      return;
-    }
-    if (!D.n) {
-      c.innerHTML = `<div class="abv">Nessun evento con la composizione dei gruppi nel periodo scelto${D.esc ? ` (${D.esc} eventi senza composizione, esclusi)` : ''}. Gli abbinamenti sono ricavati dagli eventi del calendario: occorre aver pubblicato i sorteggi o aver caricato il calendario. «Controllo dati» elenca gli eventi presenti.</div>`;
       return;
     }
     if (AB.vista === 'matrice') matrice(c, D, V);
@@ -338,6 +353,11 @@
   P.addEventListener('click', e => {
     if (e.target.closest('#ab-ctl')) {
       controllo();
+      return;
+    }
+    if (e.target.closest('#ab-prog')) {
+      AB.prog = !AB.prog;
+      rendi();
       return;
     }
     const b = e.target.closest('.seg button');

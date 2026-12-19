@@ -259,14 +259,11 @@ function pesoGiri(ev, o) {
     giri: { sabato: per.sabato.length / c, martedi: per.martedi.length }
   };
 }
-/* Peso delle coppie di famiglie per il sorteggio, dagli eventi pubblicati e già passati. */
+/* Peso delle coppie di famiglie per il sorteggio, dagli eventi pubblicati: dalla v0.89 anche quelli programmati
+   (data futura), perché i sorteggi seguenti devono tenerne conto. */
 function coprepPesi(fonte) {
-  const fine = new Date();
-  fine.setHours(23, 59, 59, 999);
-  const ev = pubblicazioni().filter(
-    e =>
-      (fonte === 'tutti' ? e.tipo === 'sabato' || e.tipo === 'martedi' : e.tipo === fonte) &&
-      new Date(e.inizio) <= fine
+  const ev = pubblicazioni().filter(e =>
+    fonte === 'tutti' ? e.tipo === 'sabato' || e.tipo === 'martedi' : e.tipo === fonte
   );
   const prm = pesoParam(),
     sig =

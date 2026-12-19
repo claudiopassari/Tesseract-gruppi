@@ -99,6 +99,7 @@ window.__tesseract = {
   pesoGiri,
   pesoParam,
   coprepPesi,
+  stCambiato,
   PESO_BETA,
   criteri,
   ruoliFam,

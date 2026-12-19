@@ -84,3 +84,4 @@ button.ds-li{cursor:pointer}
 /* v0.78: data con una bozza del sorteggio, da pubblicare */
 .ds-boz{border:2px dashed var(--g1);background:transparent}
 .ds-st-boz{color:var(--g1)!important}
+.ds-as0{font-size:.8rem;margin:.2rem 0 .4rem}

@@ -646,14 +646,25 @@ Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu de
 - **Risposte dell'utente (19/12/2026)**: proposte 1–4 accettate («procedi»).
 - Test: `tests/serie.js` e `tests/pause.js`.
 
-## Specifica: abbinamenti con gli incontri programmati (in coda, v0.89)
+## Specifica: abbinamenti con gli incontri programmati (v0.89, fatta)
 
 Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la tabella degli abbinamenti della Dashboard sparisce («Nessun incontro con i gruppi nel periodo…»). Oggi `calcola` (`29-abbinamenti.js`) e `coprepPesi` (`15-sorteggio-motore.js`) escludono gli eventi con data futura; la marcatura del ciclo invece li conta.
 - Gli incontri pubblicati con data futura (programmati) contano negli abbinamenti e nel sorteggio pesato; nella tabella la data futura si legge «programmato il …».
 - Risposta dell'utente: le tabelle degli abbinamenti (riquadro della Dashboard e scheda Abbinamenti) sono **sempre visibili**, anche senza dati utili: all'inizio poco affidabili, ma serve vedere chi ha preparato con chi anche dopo un solo incontro. Senza incontri: valori a 0.
 - Interruttore «Includi gli incontri programmati» nella scheda Abbinamenti, acceso per impostazione.
-- Da confermare: il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta).
+- Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
+
+## Specifica: programmazione di più settimane nella serie (in attesa, v0.90)
+
+Richiesta dell'utente (19/12/2026). Nella programmazione della serie, comando facoltativo che aggiunge in un colpo i sorteggi di N settimane: nei giorni d'incontro impostati (Eucaristia → gruppo unico, Parola → distribuzione), ciascuno con il luogo predefinito del tipo (v0.88). Serve a velocizzare la programmazione mensile; oggi si tocca un giorno per volta (v0.84.4).
+- Limite attuale: `SER_MAX` = 20 sorteggi per serie, cioè 10 settimane con due incontri.
+- Domande aperte (proposte):
+  1. Dove: pulsante «Programma settimane…» accanto a «Ricomincia», con una piccola finestra (numero di settimane, predefinito 4; caselle Eucaristia e Parola, entrambe accese). Proposta: sì.
+  2. Da quando: dalla settimana dopo l'ultima data già nella serie; serie vuota: dal primo giorno d'incontro dopo oggi. Proposta: sì.
+  3. Giorni non preparabili (passati, «Nessun incontro», con l'evento dello stesso incontro già in calendario): saltati, con un messaggio che li elenca; le settimane si contano come settimane di calendario, non come incontri. Proposta: sì.
+  4. Oltre 20 sorteggi: si aggiunge fino a 20 con un messaggio, oppure si alza `SER_MAX`. Proposta: tenere 20.
+- Test: `tests/serie.js` (numero e tipi delle righe, giorni saltati, limite, luogo predefinito).
 
 ## Specifica: luogo per ogni sorteggio della serie (v0.88, fatta)
 
@@ -939,6 +950,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.89**: Abbinamenti con gli incontri programmati: `calcola` (`29-abbinamenti.js`) conta gli eventi pubblicati con data futura (`AB.prog`, interruttore `#ab-prog`, contatore `nf`, «(programmato)» in matrice, graduatoria e vista per fratello); `coprepPesi` (`15-sorteggio-motore.js`) non filtra più per data; tabelle sempre disegnate, anche a 0 (scheda e riquadro della Dashboard). Test: nuovo `abbinamenti.js`, `peso.js`, `dashboard.js`.
 
 **v0.88.2**: Elenco, «Estesa»: ordine nome, cognome, sesso (`PR_EST`), «Altri nomi» nascosta ma al suo posto in `ORD_EST`; larghezze predefinite ridotte in `COLS`; colonne strette `colStretta` con classe `th.hb` e filtro sovrapposto (`15-sovrapposizioni.css`); riallineamento una tantum `estesa0882`. Test: `elenco-colonne.js`, `nomi.js`.
 **v0.88.1**: correzione dei fratelli inseriti più volte: `modale` registra i gestori che la funzione della finestra aggancia a `#host` (`hostAsc`) e `hostStacca` li toglie in `chiudiHost`, `modale` e `apriEvento`; prima si sommavano a ogni apertura (`35-inserimento.js`, e le finestre di `16`, `36`, `34`, `24`, `10`). Test: `inserimento.js` (quattro aperture, un solo inserimento), `finestre.js`.

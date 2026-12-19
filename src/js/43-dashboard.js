@@ -444,19 +444,18 @@ var DS_RIQ = [
             : a.mesi + ' mesi'
           : 'sempre';
       return `<div class="card ds-c ds-as" data-ds="abbinamenti" role="button" tabindex="0">${dsTesta('Abbinamenti', 'grid', 'Tabella completa')}
-      <div class="ds-ast"><span class="seg" role="group" aria-label="Incontro">${['sabato', 'martedi'].map(x => `<button type="button" data-ast="${x}" class="${x === t ? 'on' : ''}">${esc(incTipoNome(x))}</button>`).join('')}</span><span class="ds-mut">periodo: ${per}${a.n ? ` · ${a.n} ${dsPl(a.n, 'incontro', 'incontri')} dal ${esc(mncData(a.d0))}` : ''}</span></div>
+      <div class="ds-ast"><span class="seg" role="group" aria-label="Incontro">${['sabato', 'martedi'].map(x => `<button type="button" data-ast="${x}" class="${x === t ? 'on' : ''}">${esc(incTipoNome(x))}</button>`).join('')}</span><span class="ds-mut">periodo: ${per}${a.n ? ` · ${a.n} ${dsPl(a.n, 'incontro', 'incontri')} dal ${esc(mncData(a.d0))}${a.nf ? `, ${a.nf} ${dsPl(a.nf, 'programmato', 'programmati')}` : ''}` : ''}</span></div>
       ${
-        !a.n
-          ? '<span class="ds-mut">Nessun incontro con i gruppi nel periodo: gli abbinamenti si ricavano dagli eventi pubblicati.</span>'
-          : `<div class="ds-as2"><div><h3 class="ds-sh">${a.tot} coppie di famiglie</h3>${dsBarre(
-              a.fasce.map(f => [f.t, f.n, f.c ? 'var(--acc)' : 'var(--oro)']),
-              mx
-            )}${a.rel ? `<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.', ',')} volte per coppia</div>` : ''}</div>
+        /* v0.89: sempre visibile, anche senza incontri (valori a 0) */
+        `${a.n ? '' : '<div class="ds-mut ds-as0">Ancora nessun incontro con i gruppi: per ora tutti a 0. Contano anche gli incontri programmati.</div>'}<div class="ds-as2"><div><h3 class="ds-sh">${a.tot} coppie di famiglie</h3>${dsBarre(
+          a.fasce.map(f => [f.t, f.n, f.c ? 'var(--acc)' : 'var(--oro)']),
+          mx
+        )}${a.rel ? `<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.', ',')} volte per coppia</div>` : ''}</div>
       <div><h3 class="ds-sh">Da abbinare per primi</h3>${a.grad
         .slice(0, 4)
         .map(
           x =>
-            `<div class="ds-li"><span><b>${esc(x.a.l)}</b> · <b>${esc(x.b.l)}</b></span><small>${x.n ? x.n + ' ' + dsPl(x.n, 'volta', 'volte') + ', ultima ' + esc(mncData(x.u)) : 'mai insieme'}</small></div>`
+            `<div class="ds-li"><span><b>${esc(x.a.l)}</b> · <b>${esc(x.b.l)}</b></span><small>${x.n ? x.n + ' ' + dsPl(x.n, 'volta', 'volte') + ', ultima ' + esc(mncData(x.u)) + (x.u > ymd(new Date()) ? ' (programmato)' : '') : 'mai insieme'}</small></div>`
         )
         .join('')}</div></div>`
       }</div>`;
