@@ -20,7 +20,10 @@ esegui(c, async browser => {
 
   // v0.84.3: il secondo nome compare solo nella colonna «Altri nomi» dell'Elenco; la ricerca lo trova
   await T(() => window.__tesseract.mostra('fratelli'));
+  ok(await T(() => ![...document.querySelectorAll('#f-tab td')].some(td => td.innerText.includes('Wolfrida'))), 'Elenco: «Altri nomi» nascosta per impostazione (v0.88.2)');
+  await T(() => { const t = window.__tesseract; if (!t.vista.vis.includes('nome2')) t.vista.vis.push('nome2'); t.rendiFratelli(); });
   ok(await T(() => { const c = [...document.querySelectorAll('#f-tab td')].filter(td => td.innerText.includes('Wolfrida')); return c.length === 1 && c[0].dataset.c === 'nome2'; }), 'Elenco: il secondo nome solo nella colonna «Altri nomi»');
+  await T(() => { const t = window.__tesseract; t.vista.vis = t.vista.vis.filter(k => k !== 'nome2'); t.rendiFratelli(); });
   await page.fill('#f-q', 'wolfrida'); await page.waitForTimeout(250);
   const trov = await T(() => [...document.querySelectorAll('#f-tab tbody tr[data-id]')].map(r => +r.dataset.id));
   ok(trov.length === 1 && trov[0] === P.w, 'ricerca anche negli altri nomi: ' + JSON.stringify(trov));

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.88.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.88.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.88.2
+
+Elenco, vista «Estesa» più compatta.
+- Ordine: Tipo, **Nome, Cognome, Sesso**, Nascita, Età, Frequenza, Ruoli, Telefono, Email, Indirizzo, poi le colonne sì/no, N. figli, Ciclo, Figli, Nota carisma.
+- «Altri nomi» è nascosta per impostazione: si mostra da «Colonne» e compare subito dopo il cognome.
+- Colonne più strette, soprattutto quelle con i pulsanti sì/no (Casa, Auto, Incluso, Escluso, Idoneo, Euca., Paro., Ciclo) e N. figli: l'icona del filtro sta sopra l'intestazione e compare al passaggio del mouse o quando il filtro è attivo.
+- Le colonne restano ridimensionabili (trascinando il bordo destro dell'intestazione; doppio clic per adattarla al contenuto) e spostabili (trascinando l'intestazione). Le larghezze scelte a mano restano.
+- Chi ha la vista «Estesa» salvata sul dispositivo riceve una volta il nuovo ordine.
 
 ## Novità della v0.88.1
 

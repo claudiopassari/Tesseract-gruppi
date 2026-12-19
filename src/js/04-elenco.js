@@ -28,33 +28,36 @@ const COLT = {
 };
 const AVANZ = false;
 const COLS = [
-  ['cognome', 'Cognome', '10rem', 'txt'],
-  ['nome', 'Nome', '12rem', 'nm'],
-  ['nome2', 'Altri nomi', '10rem', 'pp'],
-  ['sesso', 'Sesso', '6rem', 'ses'],
-  ['tel', 'Telefono', '10rem', 'tel'],
-  ['email', 'Email', '14rem', 'pp'],
-  ['nasc', 'Nascita', '9.8rem', 'nasc'],
-  ['eta', 'Età', '6.2rem', 'eta'],
-  ['indirizzo', 'Indirizzo', '18rem', 'txt'],
+  ['cognome', 'Cognome', '8.6rem', 'txt'],
+  ['nome', 'Nome', '10.5rem', 'nm'],
+  ['nome2', 'Altri nomi', '8.5rem', 'pp'],
+  ['sesso', 'Sesso', '5.8rem', 'ses'],
+  ['tel', 'Telefono', '9rem', 'tel'],
+  ['email', 'Email', '11.5rem', 'pp'],
+  ['nasc', 'Nascita', '8.6rem', 'nasc'],
+  ['eta', 'Età', '5.2rem', 'eta'],
+  ['indirizzo', 'Indirizzo', '14.5rem', 'txt'],
   ['tipo', 'Tipo', '5.5rem', 'ro'],
-  ['ruoli', 'Ruoli', '11rem', 'ruoli'],
-  ['carismaNota', 'Nota carisma', '10rem', 'ro'],
-  ['livello', 'Frequenza', '10.5rem', 'freq'],
-  ['casa', 'Casa', '4.2rem', 'bool'],
-  ['auto', 'Auto', '4.2rem', 'bool'],
-  ['escludi', 'Sempre escluso', '6.6rem', 'bool'],
-  ['forza', 'Sempre incluso', '6.6rem', 'bool'],
-  ['idoneo', 'Idoneo', '4.4rem', 'bool'],
-  ['dispS', 'Euca.', '3.6rem', 'bool'],
-  ['dispM', 'Paro.', '3.6rem', 'bool'],
-  ['ciclo', 'Ciclo', '4rem', 'bool'],
-  ['figli', 'Figli', '14rem', 'txt'],
-  ['nfigli', 'N. figli', '4.8rem', 'ro'],
+  ['ruoli', 'Ruoli', '10rem', 'ruoli'],
+  ['carismaNota', 'Nota carisma', '8.5rem', 'ro'],
+  ['livello', 'Frequenza', '9.4rem', 'freq'],
+  ['casa', 'Casa', '3.5rem', 'bool'],
+  ['auto', 'Auto', '3.5rem', 'bool'],
+  ['escludi', 'Sempre escluso', '5rem', 'bool'],
+  ['forza', 'Sempre incluso', '5rem', 'bool'],
+  ['idoneo', 'Idoneo', '4rem', 'bool'],
+  ['dispS', 'Euca.', '3.4rem', 'bool'],
+  ['dispM', 'Paro.', '3.4rem', 'bool'],
+  ['ciclo', 'Ciclo', '3.4rem', 'bool'],
+  ['figli', 'Figli', '11.5rem', 'txt'],
+  ['nfigli', 'N. figli', '4.4rem', 'ro'],
   ['prec', 'Prec.', '4.6rem', 'num'],
   ['cont', 'Cont.', '4.2rem', 'ro']
 ];
 const COLM = Object.fromEntries(COLS.map(c => [c[0], c]));
+/* v0.88.2: colonne strette (sì/no e numeri brevi): l'icona del filtro sta sopra l'intestazione e compare al
+   passaggio o quando il filtro è attivo, così la colonna non si allarga per farle posto. */
+const colStretta = k => COLM[k][3] === 'bool' || k === 'nfigli' || k === 'prec' || k === 'cont';
 /* v0.69.3: intestazioni brevi dove il nome intero non sta nella colonna (il significato resta nella descrizione). */
 const COLH = { escludi: 'Escluso', forza: 'Incluso', idoneo: 'Idoneo' };
 /* v0.69.3: ruoli nella cella: un gruppo indivisibile per persona (simbolo e targhette); nella coppia con tre o più ruoli
@@ -100,12 +103,13 @@ const colTip = k =>
   (k === 'dispS' || k === 'dispM' ? COLT[k] : COLD[k] || COLM[k][1]) +
   '. Clic per ordinare; trascina per spostare la colonna.';
 const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
-  /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente */
+  /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente; v0.88.2: prima il nome, poi
+     il cognome; il sesso prima di nascita ed età; «Altri nomi» nascosta (resta al suo posto se la si mostra) */
   PR_EST = [
     'tipo',
-    'cognome',
     'nome',
-    'nome2',
+    'cognome',
+    'sesso',
     'nasc',
     'eta',
     'livello',
@@ -123,7 +127,6 @@ const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza',
     'nfigli',
     'ciclo',
     'figli',
-    'sesso',
     'carismaNota'
   ];
 /* v0.65.2: «Compatta» (una riga di tabella = una famiglia su due righe di testo). Le colonne servono solo a riconoscere la scelta. */
@@ -142,10 +145,11 @@ const PR_COMP = [
   'dispM',
   'ciclo'
 ];
-const COLV0 = PR_EST.slice();
+const COLV0 = PR_EST.slice(),
+  ORD_EST = ['tipo', 'nome', 'cognome', 'nome2'].concat(PR_EST.slice(3));
 const vista = Object.assign(
   {
-    ord: COLV0.concat(COLS.map(c => c[0]).filter(k => !COLV0.includes(k))),
+    ord: ORD_EST.concat(COLS.map(c => c[0]).filter(k => !ORD_EST.includes(k))),
     vis: COLV0.slice(),
     sort: { k: 'cognome', d: 1 }
   },
@@ -170,7 +174,10 @@ const presetCorr = () =>
       : _eqS(vista.vis, PR_EST)
         ? 'estesa'
         : 'pers';
-const ordPreset = l => l.concat(COLS.map(c => c[0]).filter(k => !l.includes(k)));
+const ordPreset = l => {
+  const o = l === PR_EST ? ORD_EST : l;
+  return o.concat(COLS.map(c => c[0]).filter(k => !o.includes(k)));
+};
 const applicaPreset = n => {
   const l = n === 'base' ? PR_BASE : n === 'comp' ? PR_COMP : PR_EST;
   vista.vis = l.slice();
@@ -189,6 +196,17 @@ if (LS.g('colonne5', null) !== null && !LS.g('estesa0843', false)) {
   }
 }
 LS.s('estesa0843', true);
+/* v0.88.2: una volta sola, chi ha la vista «Estesa» salvata prende il nuovo ordine (nome, cognome, sesso). */
+if (
+  LS.g('colonne5', null) !== null &&
+  !LS.g('estesa0882', false) &&
+  (presetCorr() === 'estesa' || _eqS(vista.vis, PR_EST.concat('nome2')))
+) {
+  vista.vis = PR_EST.slice();
+  vista.ord = ordPreset(PR_EST);
+  salvaVista();
+}
+LS.s('estesa0882', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -742,7 +760,7 @@ function rendiFratelli() {
   const th = cols
     .map((k, i) => {
       const so = vista.sort.k === k;
-      return `<th class="${i === 0 ? 'stk' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLH[k] || COLM[k][1]}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
+      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLH[k] || COLM[k][1]}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
     })
     .join('');
   const tips = Object.fromEntries(cols.map(k => [k, esc(tbTip(k))])),

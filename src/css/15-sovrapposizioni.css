@@ -418,3 +418,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 }
 /* v0.68.6: al telefono la riga del ciclo occupa tutta la larghezza, sotto la descrizione del tipo */
 @media (max-width:760px){#srt-manca{flex:1 1 100%;margin-left:0;justify-content:space-between;min-height:var(--bh-m);font-size:.86rem}}
+/* v0.88.2: colonne strette dell'Elenco: filtro sopra l'intestazione, visibile al passaggio o se attivo */
+.ft th.hb{padding-left:.35rem;padding-right:.35rem}
+.ft th.hb .hf{position:absolute;right:.15rem;top:50%;transform:translateY(-50%);margin:0;opacity:0;background:var(--surf);z-index:5}
+.ft th.hb:hover .hf,.ft th.hb .hf:focus-visible,.ft th.hb .hf.on{opacity:1}

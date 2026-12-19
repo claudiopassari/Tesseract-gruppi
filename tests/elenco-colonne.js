@@ -4,7 +4,9 @@
 'use strict';
 const { contatore, apriApp, esegui } = require('./lib');
 const c = contatore(), ok = c.ok;
-const ORD = ['tipo', 'cognome', 'nome', 'nome2', 'nasc', 'eta', 'livello', 'ruoli', 'tel', 'email', 'indirizzo', 'casa', 'auto', 'forza', 'escludi', 'idoneo', 'dispS', 'dispM', 'nfigli', 'ciclo', 'figli', 'sesso', 'carismaNota'];
+// v0.88.2: prima il nome, poi il cognome; il sesso prima di nascita ed età.
+// «Altri nomi» nascosta per impostazione (v0.88.2), al suo posto dopo il cognome se la si mostra.
+const ORD = ['tipo', 'nome', 'cognome', 'sesso', 'nasc', 'eta', 'livello', 'ruoli', 'tel', 'email', 'indirizzo', 'casa', 'auto', 'forza', 'escludi', 'idoneo', 'dispS', 'dispM', 'nfigli', 'ciclo', 'figli', 'carismaNota'];
 
 esegui(c, async browser => {
   const { page, errori } = await apriApp(browser);
@@ -13,6 +15,9 @@ esegui(c, async browser => {
   await T(() => { const t = window.__tesseract; t.caricaDemo(true); t.mostra('fratelli'); });
   const cols = await T(() => [...document.querySelectorAll('#f-tab thead th[data-k]')].map(x => x.dataset.k));
   ok(JSON.stringify(cols) === JSON.stringify(ORD), 'Estesa predefinita: tutte le colonne nell\'ordine indicato ' + cols.join(','));
+  await T(() => { const t = window.__tesseract; t.vista.vis.push('nome2'); t.rendiFratelli(); });
+  const cols2 = await T(() => [...document.querySelectorAll('#f-tab thead th[data-k]')].map(x => x.dataset.k));
+  ok(cols2.slice(0, 4).join() === 'tipo,nome,cognome,nome2', '«Altri nomi» mostrata: subito dopo il cognome ' + cols2.slice(0, 5).join());
   const h = await T(() => [...document.querySelectorAll('#f-tab thead th[data-k="nome2"], #f-tab thead th[data-k="email"]')].map(x => x.innerText.trim()));
   ok(h.some(x => /Altri nomi/i.test(x)) && h.some(x => /Email/i.test(x)), 'intestazioni «Altri nomi» ed «Email» ' + JSON.stringify(h));
 
@@ -37,6 +42,13 @@ esegui(c, async browser => {
   await T(() => { localStorage.setItem('tesseract.colonne5', JSON.stringify({ ord: ['nome', 'cognome', 'tel'], vis: ['nome', 'cognome', 'tel'], sort: { k: 'cognome', d: 1 }, w: {} })); });
   await page.reload(); await page.waitForFunction(() => window.__tesseract);
   ok(await T(() => JSON.parse(localStorage.getItem('tesseract.colonne5')).vis.length === 3), 'riallineamento eseguito una volta sola');
+
+  // v0.88.2: una vista «Estesa» salvata con l'ordine precedente prende una volta il nuovo ordine; larghezze conservate.
+  const VEC = ['tipo', 'cognome', 'nome', 'nome2', 'nasc', 'eta', 'livello', 'ruoli', 'tel', 'email', 'indirizzo', 'casa', 'auto', 'forza', 'escludi', 'idoneo', 'dispS', 'dispM', 'nfigli', 'ciclo', 'figli', 'sesso', 'carismaNota'];
+  await T(v => { localStorage.removeItem('tesseract.estesa0882'); localStorage.setItem('tesseract.colonne5', JSON.stringify({ ord: v, vis: v, sort: { k: 'cognome', d: 1 }, w: { tel: 11 } })); }, VEC);
+  await page.reload(); await page.waitForFunction(() => window.__tesseract);
+  const v2 = await T(() => { const s = JSON.parse(localStorage.getItem('tesseract.colonne5')); return { ord: s.ord.slice(0, 6), vis: s.vis.length, n2: s.vis.includes('nome2'), w: s.w.tel }; });
+  ok(v2.ord.join() === 'tipo,nome,cognome,nome2,sesso,nasc' && v2.vis === ORD.length && !v2.n2 && v2.w === 11, 'Estesa salvata: nuovo ordine una volta, larghezze conservate ' + JSON.stringify(v2));
 
   // PDF: colonne «Altri nomi» ed «Email» facoltative, spente.
   await T(() => { const t = window.__tesseract; t.caricaDemo(true); t.apriPdfElenco(); });
