@@ -653,7 +653,8 @@ Richiesta dell'utente (19/12/2026), dopo la v0.87.2 (luogo per tipo nella finest
 - Cambio del tipo della riga: da distribuzione a gruppo unico il luogo torna «Da decidere», da gruppo unico a distribuzione «Nelle case», salvo un luogo scelto a mano.
 - Pubblicazione: l'elenco dei sorteggi della finestra mostra e permette di cambiare il luogo di ciascuno; il luogo per tipo della v0.87.2 si toglie.
 - Formato: nuovo campo `luogo` (testo) nel passo della serie (`serieDati`, `normSerie`, `serieDaDati`); file precedenti: «Nelle case» per la distribuzione e vuoto per il gruppo unico. Fusione: la serie resta un blocco unico (`unisciSerie`), nessuna modifica. Test: `serie.js`, `compatibilita.js`.
-- Domande aperte: vedi il briefing (pubblicazione con luogo vuoto, «Da fare», campo casa).
+- Risposte dell'utente (19/12/2026): il luogo **non è obbligatorio**; si pubblica anche senza. Predefiniti: distribuzione «Nelle case» (l'utente lo può togliere), gruppo unico vuoto. Prima voce del menu: «Nessun luogo» (non «Da decidere»), nessun avviso alla pubblicazione.
+- Ancora aperte: promemoria in «Da fare» (proposta: no, il luogo non è obbligatorio); campo casa nella serie (proposta: no); al telefono luogo su una seconda riga (proposta: sì).
 
 ## Specifica: casa in cui il gruppo prepara (tolta dall'utente il 19/12/2026)
 
