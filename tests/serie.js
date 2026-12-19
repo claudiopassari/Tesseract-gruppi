@@ -274,6 +274,10 @@ esegui(c, async browser => {
   ok((await pri()).t === 'Pubblica la serie', 'ultimo sorteggio: «Pubblica la serie»');
   await page.click('#sx-pri'); await page.waitForSelector('#sp-ok');
   ok(await T(() => document.querySelector('#sp-marca').checked && document.querySelectorAll('.sxpl > div').length === 4), 'maschera della serie: interruttore attivo, quattro eventi');
+  // v0.87.2: un luogo per tipo di sorteggio; il gruppo unico non prende il luogo della distribuzione.
+  const lu = await T(() => ({ g: !document.querySelector('#sp-luogo'), sab: (document.querySelector('#sp-sab-luogo') || {}).value, mar: (document.querySelector('#sp-mar-luogo') || {}).value, tipi: window.__tesseract.S.serie.b.map(p => p.tipo) }));
+  ok(lu.g && (!lu.tipi.includes('sab') || (lu.sab && lu.sab !== 'Nelle case')) && (!lu.tipi.includes('mar') || lu.mar === 'Nelle case'), 'luogo per tipo: gruppo unico in un luogo, distribuzione nelle case ' + JSON.stringify(lu));
+  await T(() => { const s = document.querySelector('#sp-sab-luogo'); if (s) { s.value = '__alt'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#sp-sab-alt').value = 'Casa di prova'; } });
   await page.click('#sp-ok');
   await page.waitForSelector('#cnf .modal');
   const m1 = await T(() => ({ t: document.querySelector('#cnf h2').textContent, b: document.querySelector('#cnf .cnf-b').textContent }));
@@ -286,6 +290,8 @@ esegui(c, async browser => {
   await page.waitForFunction(() => !document.querySelector('#sp-ok'));
   const pub = await T(() => { const { S } = window.__tesseract, ids = S.serie.b.map(p => p.board.eventoId); return { ids, ev: S.eventi.length, tipi: S.serie.b.map(p => p.tipo), st: ids.map(id => { const v = S.storico.find(x => x.ev === id); return v ? v.marc : null; }) }; });
   ok(pub.ev === nEv0 + 4 && pub.ids.every(Boolean), 'quattro eventi pubblicati');
+  const lp = await T(() => { const S = window.__tesseract.S; return S.serie.b.map(p => [p.tipo, (S.eventi.find(e => e.id === p.board.eventoId) || {}).luogo]); });
+  ok(lp.every(([t, l]) => (t === 'sab' ? l === 'Casa di prova' : l === 'Nelle case')), 'luogo scritto per tipo nella pubblicazione ' + JSON.stringify(lp));
   ok(pub.st.every((x, k) => x === (pub.tipi[k] === 'sab' ? 'si' : 'no')), 'storico: quattro voci, marcati i gruppi unici e non la distribuzione ' + JSON.stringify(pub));
   ok(JSON.stringify(await ciclo()) === JSON.stringify(atteso), 'marcature reali scritte alla pubblicazione, in ordine di data, uguali alla marcatura provvisoria');
   ok(await T(() => window.__tesseract.datiFile().serie === null), 'serie pubblicata: tolta dal file dati');
