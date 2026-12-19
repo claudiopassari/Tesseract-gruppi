@@ -646,6 +646,15 @@ Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu de
 - **Risposte dell'utente (19/12/2026)**: proposte 1–4 accettate («procedi»).
 - Test: `tests/serie.js` e `tests/pause.js`.
 
+## Specifica: abbinamenti con gli incontri programmati (in coda, v0.89)
+
+Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la tabella degli abbinamenti della Dashboard sparisce («Nessun incontro con i gruppi nel periodo…»). Oggi `calcola` (`29-abbinamenti.js`) e `coprepPesi` (`15-sorteggio-motore.js`) escludono gli eventi con data futura; la marcatura del ciclo invece li conta.
+- Gli incontri pubblicati con data futura (programmati) contano negli abbinamenti e nel sorteggio pesato; nella tabella la data futura si legge «programmato il …».
+- Risposta dell'utente: le tabelle degli abbinamenti (riquadro della Dashboard e scheda Abbinamenti) sono **sempre visibili**, anche senza dati utili: all'inizio poco affidabili, ma serve vedere chi ha preparato con chi anche dopo un solo incontro. Senza incontri: valori a 0.
+- Interruttore «Includi gli incontri programmati» nella scheda Abbinamenti, acceso per impostazione.
+- Da confermare: il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta).
+- Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
+
 ## Specifica: luogo per ogni sorteggio della serie (v0.88, fatta)
 
 Richiesta dell'utente (19/12/2026), dopo la v0.87.2 (luogo per tipo nella finestra «Pubblica la serie»). Ogni sorteggio della serie ha, oltre a tipo e data, il **proprio luogo**, scelto nella programmazione quando si aggiunge la data: per la distribuzione è predefinito «Nelle case»; per il gruppo unico (Eucaristia) è **vuoto, da decidere**.
