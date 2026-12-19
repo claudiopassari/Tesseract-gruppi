@@ -655,12 +655,13 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
-## Specifica: impostazioni del portale legate all'account Google (in attesa, v0.91.1)
+## Specifica: impostazioni del portale legate all'account Google (v0.91.1, fatta)
 
 Segnalazione dell'utente (19/12/2026): portale trovato attivo nell'account della comunità senza ricordare di averlo configurato. Causa probabile: chiave API (`S.impost.google.apiKey`) e configurazione del portale (`S.impost.portale`: `fid`, chiave di cifratura, codice) stanno nelle impostazioni del browser (`localStorage`, `tesseract.impost`), uguali per ogni account. Accedendo con un secondo account sullo stesso browser, `portChiaveCarica` (`44-portale.js`) trova sul suo Drive nessun file di configurazione e vi scrive quella del dispositivo (`portCfgScrivi`); il primo aggiornamento non vede il file del portale dell'altro account (404 con `drive.file`) e ne crea uno nuovo (`portaleAggiorna`: «Il file del portale è stato ricreato»), con un link diverso.
 - Proposta: configurazione del portale per account (chiave `G.email`); al cambio di account si carica quella dell'account (o nessuna), mai copiata da un account all'altro. Chiave API: resta del dispositivo (è dell'app, non dell'account) oppure anch'essa per account: da decidere.
 - Da verificare anche: cartelle in memoria (`CC` in `18-google-drive.js`, 10 minuti) e `S.impost.drive` al cambio di account.
 - Test: due account simulati sullo stesso browser, nessuna scrittura della configurazione dell'uno nel Drive dell'altro.
+- **Risposte dell'utente (19/12/2026)**: chiave API del dispositivo, configurazione del portale per account («procedi»). Cartelle (`CC`, `18-google-drive.js`): svuotate all'uscita dall'account; nessun intervento.
 
 ## Specifica: filtri del portale esposti con le icone (in attesa, v0.92)
 
@@ -979,6 +980,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.91.1**: Portale per account: `P.acc`, `portAccVerifica` (configurazioni degli altri account messe da parte in `tesseract.portAcc`), `portAccOk` blocca le scritture su Drive finché la verifica non è fatta; configurazione su Drive con un file non raggiungibile ignorata e tolta (`portFileRaggiungibile`). Test: `chiaveportale.js`.
 
 **v0.91**: Serie: «Programma settimane…» (`serieSettimane`, `serSettData`, `serSettCalc` in `37-serie.js`; giorni saltati con `serGiornoNo` e `dsAttesa`, limite `SER_MAX`); modello per riga in «Pubblica la serie» (`mod` nel passo, in `serieDati`/`normSerie`/`serieDaDati`, i file precedenti hanno ''). Test: `serie.js`.
 

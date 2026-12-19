@@ -4331,7 +4331,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.91',
+const SW_VER = '0.91.1',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -27880,7 +27880,7 @@ function portSt() {
 }
 function portImp() {
   const P = S.impost.portale || (S.impost.portale = {});
-  ['fid', 'k', 'pin', 'url', 'imp', 'ora'].forEach(x => {
+  ['fid', 'k', 'pin', 'url', 'imp', 'ora', 'acc'].forEach(x => {
     if (typeof P[x] !== 'string') P[x] = '';
   });
   P.mo = portMo(P.mo);
@@ -28186,8 +28186,93 @@ const portCfgUguali = (a, b) =>
   (a.pin || '') === (b.pin || '') &&
   (a.url || '') === (b.url || '') &&
   JSON.stringify(portMo(a.mo)) === JSON.stringify(portMo(b.mo));
+/* ---- v0.91.1: configurazione del portale per account ----
+   Le impostazioni stanno nel browser, uguali per ogni account: la configurazione del portale (`P.acc` = account a cui
+   appartiene) non deve passare da un account all'altro. Al cambio di account quella corrente si mette da parte
+   (`tesseract.portAcc`, per email) e si carica quella del nuovo account, oppure nessuna. Una configurazione senza account
+   (versioni precedenti) resta solo se il suo file è raggiungibile dall'account attuale. Finché la verifica non è fatta,
+   nulla si scrive su Drive (`portAccOk`). La chiave API resta del dispositivo (è dell'app). */
+var PORT_ACC = '';
+function portEmail() {
+  return String(G.email || '').toLowerCase() || '(account)';
+}
+function portAccOk() {
+  return PORT_ACC === portEmail();
+}
+var PORT_CAMPI = ['fid', 'k', 'pin', 'url', 'imp', 'ora', 'mo'];
+function portAccMetti(P) {
+  if (!P.fid) return;
+  const m = LS.g('portAcc', {}) || {},
+    o = {};
+  PORT_CAMPI.forEach(x => {
+    o[x] = P[x];
+  });
+  m[P.acc || '?'] = o;
+  LS.s('portAcc', m);
+}
+function portAccPrendi(P, chi) {
+  const m = LS.g('portAcc', {}) || {},
+    o = m[chi] || null;
+  PORT_CAMPI.forEach(x => {
+    P[x] = o && o[x] != null ? o[x] : x === 'mo' ? P.mo : '';
+  });
+  P.mo = portMo(P.mo);
+  if (o) {
+    delete m[chi];
+    LS.s('portAcc', m);
+  }
+  return !!o;
+}
+async function portFileRaggiungibile(fid) {
+  try {
+    await api(`${DRV}/${encodeURIComponent(fid)}?fields=id`);
+    return true;
+  } catch (e) {
+    if (e.status === 404 || e.status === 403) return false;
+    throw e;
+  }
+}
+async function portAccVerifica() {
+  const em = portEmail(),
+    P = portImp();
+  if (PORT_ACC === em) return;
+  PORT_ACC = '';
+  let cambio = false;
+  if (P.acc && P.acc !== em) {
+    portAccMetti(P);
+    portAccPrendi(P, em);
+    cambio = true;
+  } else if (!P.acc && P.fid && !(await portFileRaggiungibile(P.fid))) {
+    portAccMetti(P);
+    portAccPrendi(P, em);
+    cambio = true;
+  }
+  if (!P.fid) {
+    /* una configurazione messa da parte senza account può essere di questo */
+    const m = LS.g('portAcc', {}) || {};
+    if (m['?'] && m['?'].fid && (await portFileRaggiungibile(m['?'].fid))) {
+      portAccPrendi(P, '?');
+      cambio = true;
+    }
+  }
+  P.acc = em;
+  PORT_ACC = em;
+  if (cambio) {
+    P.imp = '';
+    portSt().nuovo = false;
+    salvaImp(false);
+    registra(
+      'sistema',
+      "Portale: configurazione dell'account attuale" + (P.fid ? '' : ' (nessun portale)')
+    );
+    try {
+      rendiPortaleImp();
+    } catch (e) {}
+  } else salvaImp(false);
+}
 /* Scrive sul Drive lo stato del dispositivo (chiave API e configurazione del portale). */
 async function portCfgScrivi() {
+  if (!portAccOk()) return 'no';
   const l = await portChiaveTrova(),
     t = JSON.stringify({
       tesseract: 'chiave-portale',
@@ -28209,6 +28294,7 @@ function portCfgSalva() {
 async function portChiaveCarica() {
   if (!portScrivibile()) return 'no';
   try {
+    await portAccVerifica();
     const l = await portChiaveTrova(),
       loc = portApiLoc(),
       P = portImp(),
@@ -28216,7 +28302,10 @@ async function portChiaveCarica() {
     if (!l.length) return portChiaveOk(loc) || cl ? await portCfgScrivi() : 'nessuna';
     const j = (await driveLeggi(l[0].id)) || {},
       k = String(j.apiKey || '').trim(),
-      cf = portCfgOk(j.portale) ? j.portale : null;
+      cf0 = portCfgOk(j.portale) ? j.portale : null,
+      /* v0.91.1: una configurazione con un file che questo account non raggiunge (copiata da un altro account) non vale */
+      cfNo = !!cf0 && cf0.fid !== P.fid && !(await portFileRaggiungibile(cf0.fid)),
+      cf = cfNo ? null : cf0;
     let es = [];
     if (!loc && portChiaveOk(k)) {
       S.impost.google = Object.assign({}, S.impost.google, { apiKey: k });
@@ -28246,7 +28335,7 @@ async function portChiaveCarica() {
     }
     const ap = portApiLoc(),
       pr = portCfgLoc();
-    if ((!portChiaveOk(k) && portChiaveOk(ap)) || (!cf && pr))
+    if ((!portChiaveOk(k) && portChiaveOk(ap)) || (!cf && pr) || cfNo)
       await portCfgScrivi(); /* manca sul Drive qualcosa che il dispositivo ha */
     return es.includes('portale')
       ? 'portale'
@@ -28331,7 +28420,13 @@ async function portaleAggiorna(forza) {
   if (forza) usoConta('portale');
   const P = portImp(),
     st = portSt();
-  if (!P.fid || !portScrivibile() || st.inCorso) return 'no';
+  if (P.fid && portScrivibile() && !portAccOk())
+    try {
+      await portAccVerifica();
+    } catch (e) {
+      return 'no';
+    }
+  if (!P.fid || !portScrivibile() || st.inCorso || !portAccOk()) return 'no';
   const d = portaleDati();
   if (!forza && portImpronta(d) === P.imp && !st.err) return 'uguale';
   st.inCorso = true;
@@ -28655,6 +28750,8 @@ Object.assign(window.__tesseract, {
   portLuogo,
   portPagina,
   portChiaveCarica,
+  portAccVerifica,
+  portAccOk,
   portChiaveScrivi,
   portCfgScrivi,
   portCfgLoc,

@@ -7,13 +7,14 @@ const c = contatore(), ok = c.ok;
 const K1 = 'AIza' + 'x'.repeat(35), K2 = 'AIza' + 'y'.repeat(35);
 
 esegui(c, async browser => {
-  let file = null, rotto = false; const req = [];   // file: contenuto (testo JSON) del file della chiave su Drive, o null
+  let file = null, rotto = false; const req = [], invisibili = new Set();   // v0.91.1: file che l'account attuale non raggiunge   // file: contenuto (testo JSON) del file della chiave su Drive, o null
   const rete = r => {
     const u = r.request().url(), m = r.request().method(), b = r.request().postData() || '';
     if (!/googleapis\.com/.test(u)) return false;
     req.push({ u, m, b });
     const js = (o, st) => { r.fulfill({ status: st || 200, contentType: 'application/json', body: JSON.stringify(o) }); return true; };
     if (rotto) return js({ error: { message: 'Backend Error' } }, 500);
+    { const mm = /files\/([^/?]+)\?fields=id$/.exec(u); if (m === 'GET' && mm) return invisibili.has(decodeURIComponent(mm[1])) ? js({ error: { code: 404, message: 'File not found' } }, 404) : js({ id: mm[1] }); }
     if (m === 'GET' && /drive\/v3\/files\?q=/.test(decodeURIComponent(u))) return js({ files: /ChiavePortale/.test(decodeURIComponent(u)) ? (file != null ? [{ id: 'KFILE', name: 'TesserACT_ChiavePortale.json' }] : []) : [] });
     if (m === 'GET' && /files\/KFILE\?alt=media/.test(u)) { r.fulfill({ status: 200, contentType: 'application/json', body: file }); return true; }
     if (m === 'POST' && /uploadType=multipart/.test(u)) { if (/ChiavePortale/.test(b)) { file = b.split('\r\n\r\n').slice(-1)[0].split('\r\n--')[0]; return js({ id: 'KFILE', name: 'x', modifiedTime: new Date().toISOString() }); } return js({ id: 'PNUOVO', name: 'TesserACT_Portale.json', modifiedTime: new Date().toISOString() }); }
@@ -104,6 +105,27 @@ esegui(c, async browser => {
   await T(() => { window.__tesseract.portaleElimina(); });
   await page.waitForSelector('#cf-y'); await page.click('#cf-y'); await page.waitForTimeout(400);
   ok((await P()).fid === '' && JSON.parse(file).portale === null, 'eliminazione: portale tolto anche dal file');
+
+  // 10. v0.91.1: due account sullo stesso browser: la configurazione del portale non passa dall'uno all'altro
+  const acc = em => T(e => { const t = window.__tesseract; Object.assign(t.G, { stato: 'google', fitt: false, tok: 't', exp: Date.now() + 3600e3, email: e }); return true; }, em);
+  await reset(K1); await acc('a@esempio.test');
+  file = cfg({ fid: 'PFILEA', k: KC, pin: '', url: '' });
+  ok(await carica() === 'portale' && (await P()).fid === 'PFILEA', 'account A: portale letto dal suo Drive');
+  // account B: Drive vuoto, il file di A non è raggiungibile
+  file = null; invisibili.add('PFILEA'); req.length = 0; await acc('b@esempio.test');
+  const rb = await carica();
+  ok((await P()).fid === '' && (!file || !JSON.parse(file).portale), 'account B: nessun portale, la configurazione di A non è copiata nel suo Drive ' + rb + ' ' + file);
+  ok(!req.some(r => r.m === 'POST' && /uploadType=multipart/.test(r.u) && !/ChiavePortale/.test(r.b)) && await T(() => window.__tesseract.portaleAggiorna(true)) === 'no', 'account B: nessun file del portale creato o aggiornato');
+  ok(await chiave() === K1 && (!file || JSON.parse(file).apiKey === K1), 'account B: la chiave API del dispositivo resta (è dell\'app)');
+  // di nuovo A: la sua configurazione torna dal dispositivo
+  invisibili.clear(); file = cfg({ fid: 'PFILEA', k: KC, pin: '', url: '' }); await acc('a@esempio.test');
+  await carica();
+  ok((await P()).fid === 'PFILEA' && await T(() => window.__tesseract.portImp().acc) === 'a@esempio.test', 'di nuovo A: il suo portale');
+  // B con nel Drive una configurazione copiata da A (versioni precedenti): ignorata e tolta
+  invisibili.add('PFILEA'); file = cfg({ fid: 'PFILEA', k: KC, pin: '', url: '' }); await acc('b@esempio.test');
+  await carica();
+  ok((await P()).fid === '' && JSON.parse(file).portale === null, 'B con la configurazione di A nel Drive: ignorata e tolta dal file');
+  invisibili.clear(); await acc('');
 
   // 8. La chiave non è nel codice
   const src = await T(() => document.documentElement.outerHTML);
