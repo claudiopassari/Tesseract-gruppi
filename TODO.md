@@ -646,7 +646,7 @@ Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu de
 - **Risposte dell'utente (19/12/2026)**: proposte 1–4 accettate («procedi»).
 - Test: `tests/serie.js` e `tests/pause.js`.
 
-## Specifica: luogo per ogni sorteggio della serie (in coda, v0.88)
+## Specifica: luogo per ogni sorteggio della serie (v0.88, fatta)
 
 Richiesta dell'utente (19/12/2026), dopo la v0.87.2 (luogo per tipo nella finestra «Pubblica la serie»). Ogni sorteggio della serie ha, oltre a tipo e data, il **proprio luogo**, scelto nella programmazione quando si aggiunge la data: per la distribuzione è predefinito «Nelle case»; per il gruppo unico (Eucaristia) è **vuoto, da decidere**.
 - Programmazione: nella riga di ogni sorteggio (`serieRighe`, `#par-ser`) un menu del luogo: «Da decidere», i luoghi dell'elenco, «Altro luogo…» (testo libero).
@@ -654,7 +654,7 @@ Richiesta dell'utente (19/12/2026), dopo la v0.87.2 (luogo per tipo nella finest
 - Pubblicazione: l'elenco dei sorteggi della finestra mostra e permette di cambiare il luogo di ciascuno; il luogo per tipo della v0.87.2 si toglie.
 - Formato: nuovo campo `luogo` (testo) nel passo della serie (`serieDati`, `normSerie`, `serieDaDati`); file precedenti: «Nelle case» per la distribuzione e vuoto per il gruppo unico. Fusione: la serie resta un blocco unico (`unisciSerie`), nessuna modifica. Test: `serie.js`, `compatibilita.js`.
 - Risposte dell'utente (19/12/2026): il luogo **non è obbligatorio**; si pubblica anche senza. Predefiniti: distribuzione «Nelle case» (l'utente lo può togliere), gruppo unico vuoto. Prima voce del menu: «Nessun luogo» (non «Da decidere»), nessun avviso alla pubblicazione.
-- Ancora aperte: promemoria in «Da fare» (proposta: no, il luogo non è obbligatorio); campo casa nella serie (proposta: no); al telefono luogo su una seconda riga (proposta: sì).
+- Altre risposte: nessuna delle tre proposte (niente «Da fare», niente campo casa, nessuna disposizione apposita al telefono); solo un messaggio di promemoria per inserire i luoghi, se ci sono.
 
 ## Specifica: casa in cui il gruppo prepara (tolta dall'utente il 19/12/2026)
 
@@ -931,6 +931,7 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
 
+**v0.88**: luogo per ogni sorteggio della serie: campo `luogo` del passo (`serPasso`, `serLuogo0`: «Nelle case» per la distribuzione, vuoto per il gruppo unico; `serLuogoTipo` al cambio del tipo), menu nella riga `[data-sxl]` con «Nessun luogo» e «Altro luogo…» (`serLuogoAltro`), nella finestra di pubblicazione `[data-spl]` con campo in riga `[data-spa]` e promemoria `#sp-mem`; tolto il luogo per tipo della v0.87.2. Formato: `luogo` in `serieDati`/`normSerie`/`serieDaDati` (file precedenti: predefinito del tipo); fusione invariata (blocco unico). Test: `serie.js`, `compatibilita.js`.
 **v0.87.2**: «Pubblica la serie» con un luogo per tipo (`sp-sab-luogo`, `sp-mar-luogo`, con «Altro luogo…» e la casa), dal modello del tipo o dal primo luogo che non è «Nelle case» (`luoghiNonCasa`); il cambio di modello aggiorna il luogo. Verificato che il tipo dell'evento segue il tipo di ogni sorteggio dalla v0.67. Test: `serie.js`.
 **v0.87.1**: menu contestuale sulle celle della tabella dell'Elenco (`mcCella`: cella attivata salvo dentro la selezione, Modifica, Copia, Incolla con `navigator.clipboard`, Svuota o Elimina, Apri la scheda, Aggiungi, Tasti) e sulle card della scheda «Bozze» (`mcBozza`, stesse voci di «Altro» più Apri e Pubblica; serie: Apri ed Elimina). Test: `menu.js`.
 **v0.87**: contatori d'uso, opzione 1 (`55-uso.js`): solo sul dispositivo (LS `uso`, nessuna modifica del file dati, nessun invio), per giorno accessi, minuti attivi (azione negli ultimi 2 minuti), ore, tipo di dispositivo, schede (`mostra`) e comandi (`usoConta` in sorteggia, apriSostituisci, ribilancia, serieAvanti, pubblicaLista, portaleAggiorna a mano, pdfEsporta, salva a mano, menu contestuale, errori di `dg`); ultimi 90 giorni; riquadro «Uso del programma» in Impostazioni con interruttore, esportazione .json e «Azzera». L'opzione 3 (invio) resta esclusa: servirebbe un'eccezione scritta a `CLAUDE.md`. Test: `uso.js`.

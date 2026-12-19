@@ -882,6 +882,10 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 /* v0.85: frequenza media dei gruppi nei parametri */
 .par .fmb{margin-bottom:.4rem}
 .par .fmb-d{display:block;font-size:.76rem;line-height:1.45;margin-bottom:.4rem}
+.sxr .sxl{grid-column:2;min-width:0;max-width:100%}
+.sxpl > div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;justify-content:space-between}
+.sxpl > div select,.sxpl > div input{max-width:16rem;min-width:0;font-size:.8rem;padding:.25rem .4rem}
+.sp-mem{font-size:.8rem;margin-top:.5rem;line-height:1.45}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -4320,7 +4324,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.87.2',
+const SW_VER = '0.88',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -23511,7 +23515,65 @@ function serProssima(tipo, dopo) {
   return ymd(d);
 }
 function serPasso(tipo, data) {
-  return { tipo, data, board: null, hist: { u: [], r: [] }, lock: [], conf: false };
+  return {
+    tipo,
+    data,
+    luogo: serLuogo0(tipo),
+    board: null,
+    hist: { u: [], r: [] },
+    lock: [],
+    conf: false
+  };
+}
+/* v0.88: luogo di ogni sorteggio, facoltativo. Predefinito: «Nelle case» per la distribuzione, nessuno per
+   il gruppo unico. Cambiando il tipo cambia solo se era quello predefinito del tipo precedente. */
+function serLuogo0(tipo) {
+  if (tipo !== 'mar') return '';
+  const c = (S.luoghi || []).find(l => l.casa);
+  return c ? luogoTesto(c) : '';
+}
+function serLuogoTipo(p, t) {
+  if ((p.luogo || '') === serLuogo0(p.tipo)) p.luogo = serLuogo0(t);
+  p.tipo = t;
+}
+/* Opzioni del menu del luogo: «Nessun luogo», i luoghi dell'elenco, il luogo scritto a mano, «Altro luogo…». */
+function serLuogoOpz(v) {
+  v = v || '';
+  const fuori =
+    v && !luogoInElenco(v) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : '';
+  return `<option value=""${v ? '' : ' selected'}>Nessun luogo</option>${luoghiOpz(v)}${fuori}<option value="__alt">Altro luogo…</option>`;
+}
+function serLuogoAltro(prima) {
+  return new Promise(r => {
+    modale(
+      `<h2>Altro luogo</h2><div class="fld"><label for="sl-t">Nome e indirizzo</label><input type="text" id="sl-t" maxlength="200" value="${esc(prima && !luogoInElenco(prima) ? prima : '')}"></div><div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" id="sl-n" type="button">Annulla</button><button class="btn pri" id="sl-y" type="button">Usa questo luogo</button></div>`,
+      h => {
+        const i = $('#sl-t', h);
+        i.focus();
+        $('#sl-n', h).addEventListener('click', () => {
+          chiudiHost();
+          r(null);
+        });
+        const ok = () => {
+          chiudiHost();
+          r(i.value.trim().replace(/\s+/g, ' '));
+        };
+        $('#sl-y', h).addEventListener('click', ok);
+        i.addEventListener('keydown', e => {
+          if (e.key === 'Enter') ok();
+        });
+      }
+    );
+  });
+}
+async function serieLuogo(i, v) {
+  const p = S.serie.b[i];
+  if (!p) return;
+  if (v === '__alt') {
+    const t = await serLuogoAltro(p.luogo);
+    if (t != null) p.luogo = t;
+  } else p.luogo = v;
+  serieRendi();
 }
 /* Righe predefinite: tipi alternati (prima la distribuzione), date dal giorno impostato per ciascun tipo, poi in ordine di data. */
 /* v0.67.4: le righe nuove non hanno data; l'ordine è quello delle righe (trascinamento, «Ordina per data»). */
@@ -23972,7 +24034,7 @@ async function serieTipo(i, t) {
     }
   }
   const aveva = !!p.board;
-  p.tipo = t;
+  serLuogoTipo(p, t);
   p.board = null;
   p.conf = false;
   p.hist = { u: [], r: [] };
@@ -24073,7 +24135,7 @@ async function serieCalClick(k) {
     const T = SER_TIPI(),
       j2 = se.b.indexOf(q),
       cambia = q.tipo !== t;
-    q.tipo = t;
+    serLuogoTipo(q, t);
     q.data = k;
     serRiordina();
     serCarica(se.i);
@@ -24324,6 +24386,7 @@ function serieRighe() {
         return `<div class="sxr${p === se.sp ? ' sel' : ''}${bl ? ' bl' : ''}${p.data ? '' : ' nd'}${fo ? ' fo' : ''}" data-sx="${j}"><button class="sxn sc-${p.tipo}" type="button" data-sxs="${j}" title="Seleziona il sorteggio ${j + 1} nel calendario">${j + 1}</button>
       <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j + 1}"${bl ? ' disabled' : ''}>${['sab', 'mar'].map(t => `<option value="${t}"${p.tipo === t ? ' selected' : ''}>${esc(T[t])}</option>`).join('')}${p.data && !bl ? '<option value="no">Nessun incontro</option>' : ''}</select>
       <span class="sxd">${dpHtml(null, p.data, null, { single: true, attr: `data-sxd="${j}"`, label: 'Data del sorteggio ' + (j + 1) })}</span>
+      <select class="sxl" data-sxl="${j}" aria-label="Luogo del sorteggio ${j + 1}">${serLuogoOpz(p.luogo)}</select>
       <small class="sxs">${p.data ? '' : '<b class="w">senza data</b> · '}${fo ? '<b class="w">prima del precedente</b> · ' : ''}${serStatoTxt(p, j)}${a && a.r.chiude ? ' · fine ciclo' : ''}${nc ? ` · <b class="w">${nc} due volte</b>` : ''}</small>${bl ? '' : `<button class="btn gh sm sxx" type="button" data-sxx="${j}" title="Togli il sorteggio ${j + 1} dalla serie">Togli</button>`}</div>`;
       })
       .join('');
@@ -24487,9 +24550,6 @@ function serieVuoto() {
   return `<div class="card vuoto">${ic('shuffle')}Sorteggio ${S.serie.i + 1} di ${S.serie.b.length} non ancora estratto.<br><span style="font-size:.85rem">Premi «Sorteggia»: si usano i parametri della scheda «${p && p.tipo === 'mar' ? 'Distribuzione' : 'Gruppo unico'}».</span></div>`;
 }
 /* ---- Pubblicazione della serie: una sola operazione, con le conferme della v0.66 ---- */
-function luoghiNonCasa() {
-  return (S.luoghi || []).filter(l => !l.casa);
-}
 function pubblicaSerieX() {
   serSalva();
   const se = S.serie;
@@ -24503,16 +24563,7 @@ function pubblicaSerieX() {
   }
   const ha = { sab: se.b.some(p => p.tipo === 'sab'), mar: se.b.some(p => p.tipo === 'mar') },
     T = SER_TIPI(),
-    MP = { sab: modelloPred('sab'), mar: modelloPred('mar') } /* v0.84: modelli predefiniti */,
-    /* v0.87.2: un luogo per tipo di sorteggio, dal suo modello (prima uno solo per tutta la serie) */
-    l0 = t =>
-      MP[t] && MP[t].luogo && luogoInElenco(MP[t].luogo)
-        ? MP[t].luogo
-        : luoghiNonCasa()[0]
-          ? luogoTesto(luoghiNonCasa()[0])
-          : S.luoghi[0]
-            ? luogoTesto(S.luoghi[0])
-            : '';
+    MP = { sab: modelloPred('sab'), mar: modelloPred('mar') }; /* v0.84: modelli predefiniti */
   const fin = o => {
     const [h, mi] = String(o || '21:00')
       .split(':')
@@ -24531,9 +24582,7 @@ function pubblicaSerieX() {
       .join(
         ''
       )}</select></div><div class="fld"><label for="sp-tit-${t}">Titolo</label><input type="text" id="sp-tit-${t}" value="${esc(MP[t] ? MP[t].titolo : incNome(t))}"></div>
-    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${(MP[t] && MP[t].ora) || S.impost.orari[t] || '21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${(MP[t] && MP[t].fin) || fin(S.impost.orari[t])}"></div></div>
-    <div class="fld"><label for="sp-${t}-luogo">Luogo</label><select id="sp-${t}-luogo">${luoghiOpz(l0(t))}<option value="__alt">Altro luogo…</option></select></div>
-    <div class="fld" id="sp-${t}-alt-w" hidden><input type="text" id="sp-${t}-alt" placeholder="Nome e indirizzo"></div>${luogoCasaHtml('sp-' + t, l0(t))}</div>`;
+    <div class="inl"><div class="fld"><label for="sp-ini-${t}">Inizio</label><input type="time" id="sp-ini-${t}" value="${(MP[t] && MP[t].ora) || S.impost.orari[t] || '21:00'}"></div><div class="fld"><label for="sp-fin-${t}">Fine</label><input type="time" id="sp-fin-${t}" value="${(MP[t] && MP[t].fin) || fin(S.impost.orari[t])}"></div></div></div>`;
   modale(
     `<h2>Pubblica la serie</h2><div class="mut" style="font-size:.84rem;line-height:1.5;margin:.3rem 0 .8rem">${se.b.length} sorteggi in una sola pubblicazione. Gli eventi già inseriti sono aggiornati, non duplicati.</div>
     ${ha.sab ? blocco('sab') : ''}${ha.mar ? blocco('mar') : ''}
@@ -24546,9 +24595,10 @@ function pubblicaSerieX() {
               e.inizio.slice(0, 10) === p.data &&
               e.id !== p.board.eventoId
           );
-        return `<div><b>${j + 1}</b> ${esc(T[p.tipo])} · ${dataIt(p.data)}${ex ? ' <small class="mut">sarà aggiornato</small>' : ''}${gia ? ' <small class="w">esiste già un evento dello stesso tipo in questa data</small>' : ''}</div>`;
+        return `<div><span><b>${j + 1}</b> ${esc(T[p.tipo])} · ${dataIt(p.data)}${ex ? ' <small class="mut">sarà aggiornato</small>' : ''}${gia ? ' <small class="w">esiste già un evento dello stesso tipo in questa data</small>' : ''}</span><select data-spl="${j}" aria-label="Luogo del sorteggio ${j + 1}">${serLuogoOpz(p.luogo)}</select><input type="text" data-spa="${j}" maxlength="200" placeholder="Nome e indirizzo, poi Invio" aria-label="Altro luogo del sorteggio ${j + 1}" hidden></div>`;
       })
       .join('')}</div>
+    <div class="mut sp-mem" id="sp-mem"${se.b.some(p => !p.luogo) ? '' : ' hidden'}>Promemoria: inserisci i luoghi che già conosci. Si può pubblicare anche senza luogo e aggiungerlo dopo.</div>
     ${ha.sab ? '<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,
     h => {
@@ -24557,8 +24607,6 @@ function pubblicaSerieX() {
         const sm = $('#sp-mod-' + t, h);
         if (!sm) return;
         let ant = MP[t];
-        const sl = $('#sp-' + t + '-luogo', h);
-        sl.addEventListener('change', () => luogoSceltaAgg('sp-' + t, h));
         sm.addEventListener('change', () => {
           const m = modello(sm.value),
             ti = $('#sp-tit-' + t, h);
@@ -24566,19 +24614,43 @@ function pubblicaSerieX() {
           if (!ti.value.trim() || (ant && ti.value.trim() === ant.titolo)) ti.value = m.titolo;
           if (m.ora) $('#sp-ini-' + t, h).value = m.ora;
           if (m.fin) $('#sp-fin-' + t, h).value = m.fin;
-          if (m.luogo && luogoInElenco(m.luogo)) {
-            sl.value = m.luogo;
-            luogoSceltaAgg('sp-' + t, h);
-          }
           ant = m;
         });
       });
+      /* v0.88: il luogo di ogni sorteggio si può cambiare anche qui; resta nella serie */
+      const memo = () => {
+        $('#sp-mem', h).hidden = se.b.every(q => q.luogo);
+        serieRighe();
+      };
+      $('.sxpl', h).addEventListener('change', e => {
+        const sl = e.target.closest('[data-spl]'),
+          ia = e.target.closest('[data-spa]');
+        if (ia) {
+          const p = se.b[+ia.dataset.spa],
+            sel = $(`[data-spl="${ia.dataset.spa}"]`, h);
+          const v = ia.value.trim().replace(/\s+/g, ' ');
+          if (v) p.luogo = v;
+          sel.innerHTML = serLuogoOpz(p.luogo);
+          ia.hidden = true;
+          sel.hidden = false;
+          memo();
+          return;
+        }
+        if (!sl) return;
+        const p = se.b[+sl.dataset.spl];
+        if (sl.value === '__alt') {
+          const ia2 = $(`[data-spa="${sl.dataset.spl}"]`, h);
+          sl.hidden = true;
+          ia2.hidden = false;
+          ia2.value = p.luogo && !luogoInElenco(p.luogo) ? p.luogo : '';
+          ia2.focus();
+          return;
+        }
+        p.luogo = sl.value;
+        memo();
+      });
       $('#sp-ok', h).addEventListener('click', async () => {
-        const b = $('#sp-ok', h),
-          luogo = { sab: '', mar: '' };
-        ['sab', 'mar'].forEach(t => {
-          if (ha[t]) luogo[t] = luogoLeggi('sp-' + t, h);
-        });
+        const b = $('#sp-ok', h);
         b.disabled = true;
         const items = se.b.map((p, j) => {
           const tp = p.tipo === 'sab' ? 'sabato' : 'martedi';
@@ -24599,7 +24671,7 @@ function pubblicaSerieX() {
             titolo: $('#sp-tit-' + p.tipo, h).value.trim() || incNome(p.tipo),
             inizio: p.data + 'T' + ($('#sp-ini-' + p.tipo, h).value || '21:00'),
             fine: p.data + 'T' + ($('#sp-fin-' + p.tipo, h).value || '23:00'),
-            luogo: luogo[p.tipo],
+            luogo: p.luogo || '',
             descrizione:
               (mm && mm.desc ? mm.desc + '\n\n' : '') +
               testoStruttura(Object.assign({ tipo: tp }, st))
@@ -24658,6 +24730,7 @@ function pubblicaSerieX() {
     const t = e.target;
     if (t.dataset.sxt != null) serieTipo(+t.dataset.sxt, t.value);
     else if (t.dataset.sxd != null) serieData(+t.dataset.sxd, t.value);
+    else if (t.dataset.sxl != null) serieLuogo(+t.dataset.sxl, t.value);
   };
   if (pn) {
     pn.addEventListener('click', e => {
@@ -24733,6 +24806,7 @@ function serieDati(se, conT) {
     b: se.b.map(p => ({
       tipo: p.tipo,
       data: p.data,
+      luogo: p.luogo || '',
       board: p.board || null,
       lock: [...(p.lock || [])],
       conf: !!p.conf
@@ -24771,9 +24845,12 @@ function normSerie(x) {
     .map(p => {
       const dt = /^\d{4}-\d{2}-\d{2}$/.test(String(p.data)) ? String(p.data) : null,
         bd = dt && serBoardOk(p.board) ? JSON.parse(JSON.stringify(p.board)) : null;
+      const tp = p.tipo === 'mar' ? 'mar' : 'sab';
       return {
-        tipo: p.tipo === 'mar' ? 'mar' : 'sab',
+        tipo: tp,
         data: dt,
+        /* v0.88: i file precedenti non hanno il luogo: quello predefinito del tipo */
+        luogo: typeof p.luogo === 'string' ? p.luogo.trim().slice(0, 200) : serLuogo0(tp),
         board: bd,
         lock: bd && Array.isArray(p.lock) ? p.lock.filter(k => Number.isFinite(k)) : [],
         conf: !!(bd && p.conf)
@@ -24796,6 +24873,7 @@ function serieDaDati(d, ripresa) {
     b: d.b.map(p => ({
       tipo: p.tipo,
       data: p.data,
+      luogo: p.luogo || '',
       board: p.board ? JSON.parse(JSON.stringify(p.board)) : null,
       hist: { u: [], r: [] },
       lock: [...p.lock],

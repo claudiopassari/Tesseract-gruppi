@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.87.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.88** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.88
+
+Serie: un luogo per ogni sorteggio.
+- Nella programmazione ogni sorteggio ha, sotto tipo e data, il menu del luogo: «Nessun luogo», i luoghi dell'elenco, «Altro luogo…» (scritto a mano).
+- Il luogo non è obbligatorio. Distribuzione: «Nelle case», che si può togliere. Gruppo unico: nessun luogo. Cambiando il tipo cambia anche il luogo, se era quello predefinito; un luogo scelto a mano resta.
+- Nella finestra «Pubblica la serie» ogni sorteggio mostra il suo luogo, modificabile; un promemoria ricorda di inserire i luoghi già noti, ma si può pubblicare anche senza. Ogni evento riceve il luogo del suo sorteggio. Il luogo per tipo della v0.87.2 è stato tolto.
+- File dati: nuovo campo `luogo` nei sorteggi della serie. I file precedenti si aprono con «Nelle case» per le distribuzioni e nessun luogo per i gruppi unici.
 
 ## Novità della v0.87.2
 

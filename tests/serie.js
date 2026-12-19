@@ -133,7 +133,26 @@ esegui(c, async browser => {
   ok(JSON.stringify(s.date) === JSON.stringify(dd) && s.tipi.every(t => t === 'sab'), 'aggiunti in ordine inverso, elenco in ordine di data');
   await page.selectOption('#sx-righe [data-sxt="1"]', 'mar'); s = await serie();
   ok(s.tipi[1] === 'mar', 'tipo modificabile per riga');
+  // v0.88: luogo per riga: gruppo unico senza luogo, distribuzione «Nelle case»; cambio del tipo; luogo scelto a mano resta.
+  const luoghi = () => T(() => window.__tesseract.S.serie.b.map(p => p.luogo));
+  let lg = await luoghi();
+  ok(lg[0] === '' && lg[1] === 'Nelle case' && await T(() => document.querySelector('#sx-righe [data-sxl="0"]').value === '' && document.querySelector('#sx-righe [data-sxl="0"] option').textContent === 'Nessun luogo'), 'righe: gruppo unico «Nessun luogo», distribuzione «Nelle case» ' + JSON.stringify(lg));
+  await page.selectOption('#sx-righe [data-sxl="1"]', ''); lg = await luoghi();
+  ok(lg[1] === '', 'il luogo della distribuzione si può togliere');
+  await page.selectOption('#sx-righe [data-sxl="1"]', 'Nelle case');
+  const l1 = await T(() => [...document.querySelectorAll('#sx-righe [data-sxl="0"] option')].map(o => o.value).find(v => v && v !== 'Nelle case' && v !== '__alt'));
+  await page.selectOption('#sx-righe [data-sxl="0"]', l1);
+  await page.selectOption('#sx-righe [data-sxl="0"]', '__alt');
+  await page.waitForSelector('#sl-t'); await page.fill('#sl-t', 'Casa  Rossi '); await page.click('#sl-y'); await page.waitForTimeout(60);
+  lg = await luoghi();
+  ok(lg[0] === 'Casa Rossi' && await T(() => document.querySelector('#sx-righe [data-sxl="0"]').value === 'Casa Rossi'), '«Altro luogo…» scritto a mano');
+  await page.selectOption('#sx-righe [data-sxt="0"]', 'mar'); lg = await luoghi();
+  ok(lg[0] === 'Casa Rossi', 'cambio del tipo: il luogo scelto a mano resta');
+  await page.selectOption('#sx-righe [data-sxt="0"]', 'sab');
+  await page.selectOption('#sx-righe [data-sxl="0"]', '');
   await page.selectOption('#sx-righe [data-sxt="1"]', 'sab');
+  ok((await luoghi())[1] === '', 'cambio del tipo: il luogo predefinito segue il tipo');
+  ok(await T(() => window.__tesseract.datiFile().serie.b.every(p => typeof p.luogo === 'string')), 'luogo nel file dati');
 
   // ---- Avvio: esecuzione nella stessa scheda, primo sorteggio estratto subito, marcatura provvisoria invisibile ----
   const aperti = await T(preparaCiclo, 6), c0 = await ciclo();
@@ -274,10 +293,15 @@ esegui(c, async browser => {
   ok((await pri()).t === 'Pubblica la serie', 'ultimo sorteggio: «Pubblica la serie»');
   await page.click('#sx-pri'); await page.waitForSelector('#sp-ok');
   ok(await T(() => document.querySelector('#sp-marca').checked && document.querySelectorAll('.sxpl > div').length === 4), 'maschera della serie: interruttore attivo, quattro eventi');
-  // v0.87.2: un luogo per tipo di sorteggio; il gruppo unico non prende il luogo della distribuzione.
-  const lu = await T(() => ({ g: !document.querySelector('#sp-luogo'), sab: (document.querySelector('#sp-sab-luogo') || {}).value, mar: (document.querySelector('#sp-mar-luogo') || {}).value, tipi: window.__tesseract.S.serie.b.map(p => p.tipo) }));
-  ok(lu.g && (!lu.tipi.includes('sab') || (lu.sab && lu.sab !== 'Nelle case')) && (!lu.tipi.includes('mar') || lu.mar === 'Nelle case'), 'luogo per tipo: gruppo unico in un luogo, distribuzione nelle case ' + JSON.stringify(lu));
-  await T(() => { const s = document.querySelector('#sp-sab-luogo'); if (s) { s.value = '__alt'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#sp-sab-alt').value = 'Casa di prova'; } });
+  // v0.88: luogo di ogni sorteggio nella finestra: distribuzione «Nelle case», gruppo unico senza luogo, promemoria.
+  const lu = await T(() => ({ righe: [...document.querySelectorAll('.sxpl [data-spl]')].map(s => s.value), tipi: window.__tesseract.S.serie.b.map(p => p.tipo), mem: !document.querySelector('#sp-mem').hidden }));
+  ok(lu.righe.length === 4 && lu.righe.every((v, k) => (lu.tipi[k] === 'mar' ? v === 'Nelle case' : v === '')) && lu.mem, 'pubblicazione: luogo per sorteggio, predefiniti e promemoria ' + JSON.stringify(lu));
+  await T(() => { const s = document.querySelector('.sxpl [data-spl]'); s.value = '__alt'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  ok(await T(() => !document.querySelector('.sxpl [data-spa="0"]').hidden), '«Altro luogo…» apre il campo nella riga');
+  await page.fill('.sxpl [data-spa="0"]', 'Casa di prova'); await page.press('.sxpl [data-spa="0"]', 'Enter');
+  await T(() => { const ss = [...document.querySelectorAll('.sxpl [data-spl]')]; const t = window.__tesseract.S.serie.b.map(p => p.tipo); ss.forEach((s, k) => { if (k && t[k] === 'mar' && k === t.lastIndexOf('mar')) { s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); } }); });
+  const atteseL = await T(() => window.__tesseract.S.serie.b.map(p => p.luogo));
+  ok(atteseL[0] === 'Casa di prova' && atteseL.includes(''), 'luoghi cambiati nella finestra: scritto a mano e tolto ' + JSON.stringify(atteseL));
   await page.click('#sp-ok');
   await page.waitForSelector('#cnf .modal');
   const m1 = await T(() => ({ t: document.querySelector('#cnf h2').textContent, b: document.querySelector('#cnf .cnf-b').textContent }));
@@ -291,7 +315,7 @@ esegui(c, async browser => {
   const pub = await T(() => { const { S } = window.__tesseract, ids = S.serie.b.map(p => p.board.eventoId); return { ids, ev: S.eventi.length, tipi: S.serie.b.map(p => p.tipo), st: ids.map(id => { const v = S.storico.find(x => x.ev === id); return v ? v.marc : null; }) }; });
   ok(pub.ev === nEv0 + 4 && pub.ids.every(Boolean), 'quattro eventi pubblicati');
   const lp = await T(() => { const S = window.__tesseract.S; return S.serie.b.map(p => [p.tipo, (S.eventi.find(e => e.id === p.board.eventoId) || {}).luogo]); });
-  ok(lp.every(([t, l]) => (t === 'sab' ? l === 'Casa di prova' : l === 'Nelle case')), 'luogo scritto per tipo nella pubblicazione ' + JSON.stringify(lp));
+  ok(JSON.stringify(lp.map(x => x[1] || '')) === JSON.stringify(atteseL), 'ogni evento con il luogo del suo sorteggio, anche vuoto ' + JSON.stringify(lp));
   ok(pub.st.every((x, k) => x === (pub.tipi[k] === 'sab' ? 'si' : 'no')), 'storico: quattro voci, marcati i gruppi unici e non la distribuzione ' + JSON.stringify(pub));
   ok(JSON.stringify(await ciclo()) === JSON.stringify(atteso), 'marcature reali scritte alla pubblicazione, in ordine di data, uguali alla marcatura provvisoria');
   ok(await T(() => window.__tesseract.datiFile().serie === null), 'serie pubblicata: tolta dal file dati');
