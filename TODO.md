@@ -646,6 +646,15 @@ Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu de
 - **Risposte dell'utente (19/12/2026)**: proposte 1–4 accettate («procedi»).
 - Test: `tests/serie.js` e `tests/pause.js`.
 
+## Specifica: luogo per ogni sorteggio della serie (in coda, v0.88)
+
+Richiesta dell'utente (19/12/2026), dopo la v0.87.2 (luogo per tipo nella finestra «Pubblica la serie»). Ogni sorteggio della serie ha, oltre a tipo e data, il **proprio luogo**, scelto nella programmazione quando si aggiunge la data: per la distribuzione è predefinito «Nelle case»; per il gruppo unico (Eucaristia) è **vuoto, da decidere**.
+- Programmazione: nella riga di ogni sorteggio (`serieRighe`, `#par-ser`) un menu del luogo: «Da decidere», i luoghi dell'elenco, «Altro luogo…» (testo libero).
+- Cambio del tipo della riga: da distribuzione a gruppo unico il luogo torna «Da decidere», da gruppo unico a distribuzione «Nelle case», salvo un luogo scelto a mano.
+- Pubblicazione: l'elenco dei sorteggi della finestra mostra e permette di cambiare il luogo di ciascuno; il luogo per tipo della v0.87.2 si toglie.
+- Formato: nuovo campo `luogo` (testo) nel passo della serie (`serieDati`, `normSerie`, `serieDaDati`); file precedenti: «Nelle case» per la distribuzione e vuoto per il gruppo unico. Fusione: la serie resta un blocco unico (`unisciSerie`), nessuna modifica. Test: `serie.js`, `compatibilita.js`.
+- Domande aperte: vedi il briefing (pubblicazione con luogo vuoto, «Da fare», campo casa).
+
 ## Specifica: casa in cui il gruppo prepara (tolta dall'utente il 19/12/2026)
 
 Proposta del 14/12/2026 (strade A e B, la C sconsigliata). A: il responsabile segna per ogni gruppo il fratello o la coppia che ospita (menu nella lavagna o nell'evento); il portale mostra 🏠 accanto al nome, mai l'indirizzo; nuovo campo per gruppo nel file dati e nuovo formato del portale (la pagina legge i precedenti). B: nel portale «Comunica la casa» apre la condivisione di WhatsApp con un messaggio già scritto, senza numeri. C (scrittura dal portale) sconsigliata: servirebbe un servizio esterno o l'accesso Google di ogni fratello, e il nome nel portale non è verificato. In attesa di risposta.
