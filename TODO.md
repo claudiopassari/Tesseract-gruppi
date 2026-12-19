@@ -655,7 +655,7 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
-## Specifica: programmazione di più settimane nella serie (in attesa, v0.90)
+## Specifica: programmazione di più settimane nella serie (in coda, v0.90)
 
 Richiesta dell'utente (19/12/2026). Nella programmazione della serie, comando facoltativo che aggiunge in un colpo i sorteggi di N settimane: nei giorni d'incontro impostati (Eucaristia → gruppo unico, Parola → distribuzione), ciascuno con il luogo predefinito del tipo (v0.88). Serve a velocizzare la programmazione mensile; oggi si tocca un giorno per volta (v0.84.4).
 - Limite attuale: `SER_MAX` = 20 sorteggi per serie, cioè 10 settimane con due incontri.
@@ -664,6 +664,7 @@ Richiesta dell'utente (19/12/2026). Nella programmazione della serie, comando fa
   2. Da quando: dalla settimana dopo l'ultima data già nella serie; serie vuota: dal primo giorno d'incontro dopo oggi. Proposta: sì.
   3. Giorni non preparabili (passati, «Nessun incontro», con l'evento dello stesso incontro già in calendario): saltati, con un messaggio che li elenca; le settimane si contano come settimane di calendario, non come incontri. Proposta: sì.
   4. Oltre 20 sorteggi: si aggiunge fino a 20 con un messaggio, oppure si alza `SER_MAX`. Proposta: tenere 20.
+- **Risposte dell'utente (19/12/2026)**: 1. sì. 2. Nella finestra una casella con la data d'inizio (con calendario) e il numero di settimane; data predefinita: il primo giorno della Parola dopo l'ultima Parola programmata nel calendario. Precisazione proposta: si prende la più lontana tra l'ultima Parola del calendario e l'ultima data della serie (altrimenti si riproporrebbero i giorni già nella serie); senza Parole future, il primo giorno della Parola da oggi. Le settimane partono dalla data scelta (7 giorni ciascuna). 3. sì. 4. sì, limite 20.
 - Test: `tests/serie.js` (numero e tipi delle righe, giorni saltati, limite, luogo predefinito).
 
 ## Specifica: luogo per ogni sorteggio della serie (v0.88, fatta)
