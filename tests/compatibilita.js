@@ -124,7 +124,7 @@ esegui(c, async browser => {
     const g = JSON.parse(JSON.stringify(f)); g.versione = 4;
     g.serie = { t: '2026-12-10T09:00:00.000Z', fase: 'esec', i: 3, blocco: 1, campoFuturo: 1, b: [
       { tipo: 'mar', data: '2026-12-22', board: null, lock: [], conf: false },
-      { tipo: 'sab', data: '2026-12-19', board: bd([[1], [3, 4]]), lock: [1, 'x'], conf: true },
+      { tipo: 'sab', data: '2026-12-19', board: bd([[1], [3, 4]]), lock: [1, 'x'], conf: true, mod: 'm-par-case' },
       { tipo: 'sab', data: 'non è una data', board: bd([[2]]) },
       { tipo: 'altro', data: '2026-12-26', board: bd([[9]]), conf: true },
       { tipo: 'sab', data: '2027-01-02', board: bd([[77]]), conf: true },
@@ -137,6 +137,7 @@ esegui(c, async browser => {
   ok(sr.senza.mem === null && sr.senza.file === null && sr.senza.z === null, 'serie: file senza serie, nessuna serie in corso');
   ok(sr.letto.b.length === 6 && sr.letto.b.map(p => p.data).join(',') === '2026-12-22,2026-12-19,,2026-12-26,2027-01-02,2027-01-09' && sr.letto.b[2].board === null, 'serie: ordine delle righe conservato; riga senza data valida conservata senza data e senza sorteggio: ' + sr.letto.b.map(p => p.data).join(','));
   ok(sr.letto.b[0].luogo === 'Nelle case' && sr.letto.b[1].luogo === '', 'serie (v0.88): file senza luogo, distribuzione «Nelle case» e gruppo unico senza luogo');
+  ok(sr.letto.b[0].mod === '' && sr.letto.b[1].mod === 'm-par-case' && sr.dopo.b[1].mod === 'm-par-case', 'serie (v0.91): file senza modello per riga, modello del tipo; modello scelto conservato');
   ok(sr.letto.b[3].tipo === 'sab' && sr.letto.b[5].board === null && !sr.letto.b[5].conf && JSON.stringify(sr.letto.b[1].lock) === '[1]', 'serie: tipo, sorteggio e blocchi non validi corretti');
   ok(sr.letto.t === '2026-12-10T09:00:00.000Z' && sr.letto.fase === 'esec' && sr.letto.blocco === 1 && sr.letto.b[1].board.futuro === 'resta' && !('hist' in sr.letto.b[1]), 'serie: ora, fase, blocco e campi della lavagna conservati, senza cronologia');
   ok(JSON.stringify(sr.dopo.b[3].board.cont[0].unita) === '[[2]]', 'serie: fratello unito tradotto con l\'alias (9 → 2)');

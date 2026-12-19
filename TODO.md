@@ -662,13 +662,13 @@ Richiesta dell'utente (19/12/2026): «massima flessibilità, sempre». Oggi (`51
 - Domande aperte (proposte):
   1. Il modello scelto decide anche l'incontro per cui l'evento conta (Eucaristia, Parola, altro), non solo titolo, colore, orario e luogo. Proposta: sì; un evento «altro» con i gruppi conta negli abbinamenti («Entrambi») ma non copre giorni d'incontro.
   2. Marcatura del ciclo: la casella resta per ogni gruppo unico, accesa per impostazione solo se il modello è dell'Eucaristia. Cambiando il modello di un evento già marcato, si chiede se togliere la marcatura. Proposta: sì.
-  3. Serie: nella finestra «Pubblica la serie» il modello si sceglie per ogni riga, come il luogo, predefinito per tipo. Proposta: sì.
+  3. Serie: nella finestra «Pubblica la serie» il modello si sceglie per ogni riga, come il luogo, predefinito per tipo. Proposta: sì (fatto nella v0.91).
   4. Modelli «dal Sorteggio» e «manuali»: la distinzione resta solo per il predefinito; tutte le liste mostrano tutti i modelli (tranne i compleanni). Proposta: sì.
   5. Ordine: prima questa (v0.90), poi la programmazione di più settimane (v0.91), di seguito. Proposta: sì.
 - **Risposte dell'utente (19/12/2026)**: 1, 3, 4, 5 sì. 2: la marcatura resta come per l'Eucaristia (casella accesa per ogni gruppo unico, qualunque sia il modello); al massimo la toglie il responsabile. Nessuna domanda al cambio del modello. «Procedi»: v0.90 calendario (pubblicazioni e nuovi eventi), poi v0.91 serie (modello per riga e programmazione di più settimane).
 - Rischi: formato dei dati (`tipo` con struttura diversa da quella abituale) da verificare in `compatibilita.js`, `sincronizzazione.js`, storico, abbinamenti, «Sposta», «Modifica i gruppi nel sorteggio», portale.
 
-## Specifica: programmazione di più settimane nella serie (in coda, v0.91)
+## Specifica: programmazione di più settimane nella serie (v0.91, fatta)
 
 Richiesta dell'utente (19/12/2026). Nella programmazione della serie, comando facoltativo che aggiunge in un colpo i sorteggi di N settimane: nei giorni d'incontro impostati (Eucaristia → gruppo unico, Parola → distribuzione), ciascuno con il luogo predefinito del tipo (v0.88). Serve a velocizzare la programmazione mensile; oggi si tocca un giorno per volta (v0.84.4).
 - Limite attuale: `SER_MAX` = 20 sorteggi per serie, cioè 10 settimane con due incontri.
@@ -964,6 +964,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.91**: Serie: «Programma settimane…» (`serieSettimane`, `serSettData`, `serSettCalc` in `37-serie.js`; giorni saltati con `serGiornoNo` e `dsAttesa`, limite `SER_MAX`); modello per riga in «Pubblica la serie» (`mod` nel passo, in `serieDati`/`normSerie`/`serieDaDati`, i file precedenti hanno ''). Test: `serie.js`.
 
 **v0.90**: Tipo di evento libero nella pubblicazione: `modelliPer` (`51-modelli.js`) restituisce tutti i modelli tranne i compleanni, con prima quelli del caso; nella finestra dell'evento il modello decide il tipo anche con i gruppi (`22-calendario.js`); la forma (`unita` per un gruppo, `gruppi` per più gruppi) non dipende più dal tipo in `testoStruttura`, `gruppiEvento`, storico (`normStorico`, `stDaEvento`, marcatura sui gruppi unici), portale, mancanti, `caricaEvento`, «Sposta», lettura da Google (`daG`); il tipo `altro` con i gruppi entra nello storico e negli abbinamenti con «Entrambi». Test: `modelli.js`, `storico.js`, `abbinamenti.js`.
 

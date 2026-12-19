@@ -302,6 +302,11 @@ esegui(c, async browser => {
   await T(() => { const ss = [...document.querySelectorAll('.sxpl [data-spl]')]; const t = window.__tesseract.S.serie.b.map(p => p.tipo); ss.forEach((s, k) => { if (k && t[k] === 'mar' && k === t.lastIndexOf('mar')) { s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); } }); });
   const atteseL = await T(() => window.__tesseract.S.serie.b.map(p => p.luogo));
   ok(atteseL[0] === 'Casa di prova' && atteseL.includes(''), 'luoghi cambiati nella finestra: scritto a mano e tolto ' + JSON.stringify(atteseL));
+  // v0.91: modello per riga: il primo gruppo unico pubblicato come Parola; predefinito «Modello del tipo»
+  const sm0 = await T(() => { const ss = [...document.querySelectorAll('.sxpl [data-spm]')]; const v0 = ss.map(x => x.value);
+    const t = window.__tesseract.S.serie.b.map(p => p.tipo), j = t.indexOf('sab'); ss[j].value = 'm-par-case'; ss[j].dispatchEvent(new Event('change', { bubbles: true }));
+    return { v0, j, mod: window.__tesseract.S.serie.b[j].mod, file: window.__tesseract.datiFile().serie.b[j].mod }; });
+  ok(sm0.v0.length === 4 && sm0.v0.every(v => v === '') && sm0.mod === 'm-par-case' && sm0.file === 'm-par-case', 'v0.91: modello per riga, predefinito del tipo, salvato nella serie ' + JSON.stringify(sm0));
   await page.click('#sp-ok');
   await page.waitForSelector('#cnf .modal');
   const m1 = await T(() => ({ t: document.querySelector('#cnf h2').textContent, b: document.querySelector('#cnf .cnf-b').textContent }));
@@ -314,6 +319,9 @@ esegui(c, async browser => {
   await page.waitForFunction(() => !document.querySelector('#sp-ok'));
   const pub = await T(() => { const { S } = window.__tesseract, ids = S.serie.b.map(p => p.board.eventoId); return { ids, ev: S.eventi.length, tipi: S.serie.b.map(p => p.tipo), st: ids.map(id => { const v = S.storico.find(x => x.ev === id); return v ? v.marc : null; }) }; });
   ok(pub.ev === nEv0 + 4 && pub.ids.every(Boolean), 'quattro eventi pubblicati');
+  const pm = await T(j => { const S = window.__tesseract.S, e = S.eventi.find(x => x.id === S.serie.b[j].board.eventoId), o = S.eventi.find(x => x.id === S.serie.b[(j + 1) % 4].board.eventoId);
+    return { t: e.tipo, ti: e.titolo, u: !!e.unita, mod: e.mod, ot: o.mod }; }, sm0.j);
+  ok(pm.t === 'martedi' && pm.ti === 'Parola (nelle case)' && pm.u && pm.mod === 'm-par-case' && pm.ot !== 'm-par-case', 'v0.91: evento della riga con il suo modello e il suo tipo, gli altri invariati ' + JSON.stringify(pm));
   const lp = await T(() => { const S = window.__tesseract.S; return S.serie.b.map(p => [p.tipo, (S.eventi.find(e => e.id === p.board.eventoId) || {}).luogo]); });
   ok(JSON.stringify(lp.map(x => x[1] || '')) === JSON.stringify(atteseL), 'ogni evento con il luogo del suo sorteggio, anche vuoto ' + JSON.stringify(lp));
   ok(pub.st.every((x, k) => x === (pub.tipi[k] === 'sab' ? 'si' : 'no')), 'storico: quattro voci, marcati i gruppi unici e non la distribuzione ' + JSON.stringify(pub));
@@ -325,6 +333,35 @@ esegui(c, async browser => {
   ok(await T(() => /Ricominciare la serie/.test(document.querySelector('#host').textContent)), '«Ricomincia» con sorteggi estratti: conferma');
   await sceltaHost('no');
   ok((await serie()).board.every(Boolean), 'annullato: la serie resta');
+
+  // ---- v0.91: «Programma settimane…» ----
+  await T(() => { const t = window.__tesseract; window.__se0 = t.S.serie; t.S.serie = t.serieNuova(0); t.serieRendi(); });
+  const sw = await T(() => { const t = window.__tesseract, S = t.S, dm = S.impost.inc.mar.dow, ds = S.impost.inc.sab.dow;
+    const lm = S.eventi.filter(e => e.tipo === 'martedi').map(e => e.inizio.slice(0, 10)).sort().pop() || '';
+    const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'), add = (k, n) => { const x = new Date(k + 'T12:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+    const d = t.serSettData(), oggi = ymd(new Date()); window.__p0 = JSON.stringify(S.pause);
+    // un giorno dell'Eucaristia della seconda settimana segnato senza incontro: va saltato
+    let ks = d; for (let i = 0; i < 14; i++) { const k = add(d, i); if (k && new Date(k + 'T12:00:00').getDay() === ds && i >= 7) { ks = k; break; } }
+    t.pausaSalva({ t: 'sab', da: ks, a: ks, m: 'Prova' });
+    return { d, ok: new Date(d + 'T12:00:00').getDay() === dm && d >= oggi && d > lm, ks, ds, dm }; });
+  ok(sw.ok, 'v0.91: data proposta, il primo giorno della Parola dopo l\'ultima Parola in calendario ' + JSON.stringify(sw));
+  await page.click('#sx-sett');
+  await page.waitForSelector('#sw-y');
+  ok(await T(d => document.querySelector('#sw-d').value === d && document.querySelector('#sw-n').value === '4', sw.d), 'finestra: data proposta e 4 settimane');
+  await page.fill('#sw-n', '3');
+  const anteprima = await T(() => document.querySelector('#sw-p').textContent);
+  await page.click('#sw-y');
+  await page.waitForTimeout(150);
+  const swr = await T(ks => { const t = window.__tesseract, S = t.S, b = S.serie.b;
+    return { n: b.length, tipi: b.map(p => p.tipo + '@' + new Date(p.data + 'T12:00:00').getDay()), ord: b.every((p, i) => !i || b[i - 1].data < p.data),
+      luoghi: b.map(p => p.tipo + ':' + p.luogo), salt: !!document.querySelector('#host .sw-salt') && document.querySelector('#host .sw-salt').textContent.includes(ks.slice(8, 10) + '/' + ks.slice(5, 7)), noKs: !b.some(p => p.data === ks) }; }, sw.ks);
+  ok(swr.n >= 4 && swr.n <= 6 && swr.ord && swr.tipi.every(x => x === 'sab@' + sw.ds || x === 'mar@' + sw.dm), 'v0.91: sorteggi di 3 settimane nei giorni d\'incontro, in ordine ' + JSON.stringify(swr) + ' ' + anteprima);
+  ok(swr.noKs && swr.salt, 'v0.91: giorno senza incontro saltato ed elencato');
+  ok(swr.luoghi.every(x => x.startsWith('sab:') ? x === 'sab:' : x === 'mar:Nelle case'), 'v0.91: luogo predefinito del tipo ' + JSON.stringify(swr.luoghi));
+  await T(() => { const h = document.querySelector('#host [data-x]'); if (h) h.click(); });
+  const lim = await T(() => { const t = window.__tesseract, S = t.S; const n0 = S.serie.b.length, r = t.serSettCalc(t.serSettData(), 10, true, true); return { n0, add: r.add.length, lim: r.salt.some(x => /limite/.test(x.m)) }; });
+  ok(lim.n0 + lim.add <= 20 && lim.lim, 'v0.91: al massimo 20 sorteggi nella serie ' + JSON.stringify(lim));
+  await T(() => { const t = window.__tesseract; t.S.pause = JSON.parse(window.__p0); t.S.serie = window.__se0; t.serieRendi(); });
 
   // ---- Gruppo unico singolo: avviso esplicito di fine ciclo ----
   await page.click('#srt-mode [data-m="sab"]');

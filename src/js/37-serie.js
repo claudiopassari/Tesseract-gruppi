@@ -22,6 +22,7 @@ function serPasso(tipo, data) {
     tipo,
     data,
     luogo: serLuogo0(tipo),
+    mod: '' /* v0.91: modello dell'evento; '' = quello scelto per il tipo nella pubblicazione */,
     board: null,
     hist: { u: [], r: [] },
     lock: [],
@@ -597,6 +598,116 @@ function serieAggiungi(t, d) {
   toast(`Aggiunto il sorteggio ${se.b.indexOf(p) + 1}: ${T[t]}, ${dataIt(d)}.`);
   return p;
 }
+/* ---- v0.91: «Programma settimane…»: i sorteggi di più settimane in un colpo, nei giorni d'incontro (gruppo unico
+   nel giorno dell'Eucaristia, distribuzione in quello della Parola), con il luogo predefinito del tipo. Le settimane
+   contano 7 giorni dalla data d'inizio. Si saltano i giorni con un sorteggio della serie, quelli che non si preparano
+   (serGiornoNo) e le settimane senza Parola secondo il ritmo delle Impostazioni (dsAttesa); al massimo SER_MAX. ---- */
+var SER_SETT_MAX = 10;
+/* Data proposta: il primo giorno della Parola dopo la più lontana tra l'ultima Parola in calendario e l'ultima data
+   della serie; se sono passate (o mancano), il primo giorno della Parola da oggi. */
+function serSettData() {
+  const oggi = ymd(new Date());
+  let l = '';
+  (S.eventi || []).forEach(e => {
+    const k = String(e.inizio).slice(0, 10);
+    if (e.tipo === 'martedi' && k > l) l = k;
+  });
+  ((S.serie && S.serie.b) || []).forEach(p => {
+    if (p.data && p.data > l) l = p.data;
+  });
+  let k = l && l >= oggi ? dsAdd(l, 1) : oggi;
+  for (let i = 0; i < 7 && dsGiorno(k).getDay() !== incDow('mar'); i++) k = dsAdd(k, 1);
+  return k;
+}
+/* Sorteggi da aggiungere e giorni saltati, con il motivo. */
+function serSettCalc(d0, n, conS, conM) {
+  const se = S.serie,
+    add = [],
+    salt = [];
+  let posti = SER_MAX - se.b.length;
+  for (let i = 0; i < 7 * n; i++) {
+    const k = dsAdd(d0, i),
+      dw = dsGiorno(k).getDay();
+    const ts = [];
+    if (conS && dw === incDow('sab')) ts.push('sab');
+    if (conM && dw === incDow('mar')) ts.push('mar');
+    ts.forEach(t => {
+      let m = '';
+      if (se.b.some(p => p.data === k) || add.some(x => x.k === k))
+        m = "c'è già un sorteggio della serie";
+      else m = serGiornoNo(t, k);
+      if (!m && t === 'mar' && !dsAttesa('mar', k))
+        m = 'la Parola non è prevista (ritmo delle Impostazioni)';
+      if (!m && posti <= 0) m = `limite di ${SER_MAX} sorteggi raggiunto`;
+      if (m) salt.push({ t, k, m });
+      else {
+        add.push({ t, k });
+        posti--;
+      }
+    });
+  }
+  return { add, salt };
+}
+function serieSettimane() {
+  serSalva();
+  const se = S.serie,
+    T = SER_TIPI();
+  if (se.fase === 'esec') return;
+  modale(
+    `<h2>Programma settimane</h2>
+    <p class="mut" style="font-size:.84rem;line-height:1.5;margin:var(--sp1) 0 var(--sp3)">Aggiunge i sorteggi nei giorni d'incontro: ${esc(T.sab)} il giorno dell'${esc(incNome('sab'))}, ${esc(T.mar)} quello della ${esc(incNome('mar'))}, con il luogo predefinito. Si saltano i giorni passati, senza incontro o con l'incontro già in calendario.</p>
+    <div class="inl"><div class="fld"><label for="sw-d">Dal giorno</label><input type="date" id="sw-d" value="${serSettData()}"></div><div class="fld"><label for="sw-n">Settimane</label><input type="number" id="sw-n" min="1" max="${SER_SETT_MAX}" value="4"></div></div>
+    <label class="tg"><input type="checkbox" id="sw-s" checked><span>${esc(incNome('sab'))}<small>${esc(T.sab)}</small></span></label>
+    <label class="tg"><input type="checkbox" id="sw-m" checked><span>${esc(incNome('mar'))}<small>${esc(T.mar)}</small></span></label>
+    <div class="mut" id="sw-p" style="font-size:.82rem;margin-top:var(--sp2)"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn" type="button" data-x>Annulla</button><button class="btn pri" id="sw-y" type="button">Aggiungi</button></div>`,
+    h => {
+      const leggi = () => {
+        const d = $('#sw-d', h).value,
+          n = Math.max(1, Math.min(SER_SETT_MAX, Math.round(+$('#sw-n', h).value || 0)));
+        return /^\d{4}-\d{2}-\d{2}$/.test(d)
+          ? serSettCalc(d, n, $('#sw-s', h).checked, $('#sw-m', h).checked)
+          : null;
+      };
+      const prev = () => {
+        const r = leggi(),
+          p = $('#sw-p', h);
+        if (!r) {
+          p.textContent = "Indicare la data d'inizio.";
+          return;
+        }
+        p.textContent =
+          (r.add.length
+            ? `${r.add.length} ${r.add.length === 1 ? 'sorteggio' : 'sorteggi'}, dal ${dataIt(r.add[0].k)} al ${dataIt(r.add[r.add.length - 1].k)}`
+            : 'Nessun sorteggio da aggiungere') +
+          (r.salt.length
+            ? ` · ${r.salt.length} ${r.salt.length === 1 ? 'giorno saltato' : 'giorni saltati'}`
+            : '') +
+          '.';
+        $('#sw-y', h).disabled = !r.add.length;
+      };
+      ['input', 'change'].forEach(ev => h.addEventListener(ev, prev));
+      prev();
+      $('#sw-y', h).addEventListener('click', () => {
+        const r = leggi();
+        if (!r || !r.add.length) return;
+        r.add.forEach(x => se.b.push(serPasso(x.t, x.k)));
+        serRiordina();
+        serCarica(se.i);
+        chiudiHost();
+        serieRendi();
+        const msg = `Aggiunti ${r.add.length} sorteggi, dal ${dataIt(r.add[0].k)} al ${dataIt(r.add[r.add.length - 1].k)}.`;
+        if (!r.salt.length) {
+          toast(msg);
+          return;
+        }
+        modale(
+          `<h2>Settimane programmate</h2><p style="font-size:.88rem">${msg}</p><p class="mut" style="font-size:.84rem;margin:var(--sp2) 0">Giorni saltati:</p><ul class="sw-salt" style="font-size:.84rem;margin:0;padding-left:1.2rem">${r.salt.map(x => `<li>${dataIt(x.k)} (${esc(incNome(x.t))}): ${esc(x.m)}</li>`).join('')}</ul><div class="row" style="justify-content:flex-end;margin-top:var(--sp4)"><button class="btn pri" type="button" data-x>Chiudi</button></div>`
+        );
+      });
+    }
+  );
+}
 async function serieCalClick(k) {
   serSalva();
   const se = S.serie,
@@ -1098,7 +1209,17 @@ function pubblicaSerieX() {
               e.inizio.slice(0, 10) === p.data &&
               e.id !== p.board.eventoId
           );
-        return `<div><span><b>${j + 1}</b> ${esc(T[p.tipo])} · ${dataIt(p.data)}${ex ? ' <small class="mut">sarà aggiornato</small>' : ''}${gia ? ' <small class="w">esiste già un evento dello stesso tipo in questa data</small>' : ''}</span><select data-spl="${j}" aria-label="Luogo del sorteggio ${j + 1}">${serLuogoOpz(p.luogo)}</select><input type="text" data-spa="${j}" maxlength="200" placeholder="Nome e indirizzo, poi Invio" aria-label="Altro luogo del sorteggio ${j + 1}" hidden></div>`;
+        return `<div><span><b>${j + 1}</b> ${esc(T[p.tipo])} · ${dataIt(p.data)}${ex ? ' <small class="mut">sarà aggiornato</small>' : ''}${gia ? ' <small class="w">esiste già un evento dello stesso tipo in questa data</small>' : ''}</span><select data-spm="${j}" aria-label="Modello del sorteggio ${j + 1}"><option value="">Modello del tipo (sopra)</option>${modelliPer(
+          true,
+          p.tipo === 'sab' ? 'sabato' : 'martedi'
+        )
+          .map(
+            m =>
+              `<option value="${esc(m.id)}"${m.id === p.mod ? ' selected' : ''}>${esc((m.s ? m.s + ' ' : '') + m.titolo)}</option>`
+          )
+          .join(
+            ''
+          )}</select><select data-spl="${j}" aria-label="Luogo del sorteggio ${j + 1}">${serLuogoOpz(p.luogo)}</select><input type="text" data-spa="${j}" maxlength="200" placeholder="Nome e indirizzo, poi Invio" aria-label="Altro luogo del sorteggio ${j + 1}" hidden></div>`;
       })
       .join('')}</div>
     <div class="mut sp-mem" id="sp-mem"${se.b.some(p => !p.luogo) ? '' : ' hidden'}>Promemoria: inserisci i luoghi che già conosci. Si può pubblicare anche senza luogo e aggiungerlo dopo.</div>
@@ -1126,6 +1247,13 @@ function pubblicaSerieX() {
         serieRighe();
       };
       $('.sxpl', h).addEventListener('change', e => {
+        const smr = e.target.closest('[data-spm]');
+        if (smr) {
+          /* v0.91: modello del singolo sorteggio; resta nella serie */
+          se.b[+smr.dataset.spm].mod = modello(smr.value) ? smr.value : '';
+          serieRighe();
+          return;
+        }
         const sl = e.target.closest('[data-spl]'),
           ia = e.target.closest('[data-spa]');
         if (ia) {
@@ -1167,13 +1295,21 @@ function pubblicaSerieX() {
                     .map(c => ({ unita: c.unita.map(u => u.slice()), resp: c.resp }))
                 };
           const sm = $('#sp-mod-' + p.tipo, h),
-            mm = sm ? modello(sm.value) : null;
+            mt = sm ? modello(sm.value) : null,
+            mr = p.mod ? modello(p.mod) : null /* v0.91: modello scelto nella riga */,
+            mm = mr || mt,
+            pr = mr && (!mt || mr.id !== mt.id);
           const o = {
             tipo: mm ? mm.tipo : tp /* v0.90: il tipo segue il modello */,
             mod: mm ? mm.id : '',
-            titolo: $('#sp-tit-' + p.tipo, h).value.trim() || incNome(p.tipo),
-            inizio: p.data + 'T' + ($('#sp-ini-' + p.tipo, h).value || '21:00'),
-            fine: p.data + 'T' + ($('#sp-fin-' + p.tipo, h).value || '23:00'),
+            titolo: (pr ? mr.titolo : $('#sp-tit-' + p.tipo, h).value.trim()) || incNome(p.tipo),
+            inizio: p.data + 'T' + ((pr && mr.ora) || $('#sp-ini-' + p.tipo, h).value || '21:00'),
+            fine:
+              p.data +
+              'T' +
+              ((pr && (mr.fin || (mr.ora && fin(mr.ora)))) ||
+                $('#sp-fin-' + p.tipo, h).value ||
+                '23:00'),
             luogo: p.luogo || '',
             descrizione:
               (mm && mm.desc ? mm.desc + '\n\n' : '') +
@@ -1251,6 +1387,7 @@ function pubblicaSerieX() {
         return;
       }
       if (e.target.closest('#sx-reset')) serieRicomincia();
+      else if (e.target.closest('#sx-sett')) serieSettimane();
       else if (e.target.closest('#sx-avvia')) serieAvvia();
     });
     pn.addEventListener('change', cambio);
@@ -1289,7 +1426,7 @@ function pubblicaSerieX() {
   }
 }
 /* ---- v0.67.3: la serie in corso nel file dati (campo «serie») ----
-   Formato: {t, fase, i, blocco, b:[{tipo, data (null se non impostata), board, lock, conf}]}, nell'ordine delle righe; t = ultima modifica (ISO). Non si salvano la cronologia di
+   Formato: {t, fase, i, blocco, b:[{tipo, data (null se non impostata), luogo (v0.88), mod (v0.91), board, lock, conf}]}, nell'ordine delle righe; t = ultima modifica (ISO). Non si salvano la cronologia di
    annulla/ripeti né la selezione. Una serie interamente pubblicata, o mai modificata (t nullo), non si salva (campo null). Nella fusione tra utenti la serie
    è un blocco unico: vale la parte che l'ha modificata; se l'hanno modificata entrambe, la modifica più recente (una serie pubblicata
    prevale). Gli identificativi passano da unAlias; i sorteggi con fratelli non più nell'elenco si scartano. */
@@ -1310,6 +1447,7 @@ function serieDati(se, conT) {
       tipo: p.tipo,
       data: p.data,
       luogo: p.luogo || '',
+      mod: p.mod || '',
       board: p.board || null,
       lock: [...(p.lock || [])],
       conf: !!p.conf
@@ -1354,6 +1492,8 @@ function normSerie(x) {
         data: dt,
         /* v0.88: i file precedenti non hanno il luogo: quello predefinito del tipo */
         luogo: typeof p.luogo === 'string' ? p.luogo.trim().slice(0, 200) : serLuogo0(tp),
+        /* v0.91: i file precedenti non hanno il modello: quello del tipo */
+        mod: /^[a-z0-9-]{2,40}$/i.test(String(p.mod || '')) ? String(p.mod) : '',
         board: bd,
         lock: bd && Array.isArray(p.lock) ? p.lock.filter(k => Number.isFinite(k)) : [],
         conf: !!(bd && p.conf)
@@ -1377,6 +1517,7 @@ function serieDaDati(d, ripresa) {
       tipo: p.tipo,
       data: p.data,
       luogo: p.luogo || '',
+      mod: p.mod || '',
       board: p.board ? JSON.parse(JSON.stringify(p.board)) : null,
       hist: { u: [], r: [] },
       lock: [...p.lock],
@@ -1554,6 +1695,9 @@ Object.assign(window.__tesseract, {
   serieAvvia,
   serieProg,
   serieRicomincia,
+  serieSettimane,
+  serSettData,
+  serSettCalc,
   serieCalClick,
   serieAvanti,
   serieAggiungi
