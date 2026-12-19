@@ -135,7 +135,8 @@ esegui(c, async browser => {
   ok(await T(() => /dal 2026 in poi/.test(document.querySelector('#host .modal').textContent) && /rimettere la spunta su «Compleanni» tra «I miei calendari»/.test(document.querySelector('#host .modal').textContent)), 'Togli tutti: dal 2026 e promemoria per riattivare i compleanni di Contatti');
   await page.click('#cf-y');
   await page.waitForFunction(() => window.__tesseract.datiFile().impost.comp.pub === false, null, { timeout: 30000 });
-  await page.waitForTimeout(300);
+  // La pubblicazione si spegne prima delle cancellazioni: si attende il messaggio finale (macchine lente, CI).
+  await page.waitForFunction(() => [...document.querySelectorAll('#toasts > *')].some(e => /Tolti/.test(e.textContent)), null, { timeout: 30000 }).catch(() => null);
   ok([...cal.values()].filter(e => e.status !== 'cancelled' && /^tesscomp/.test(e.id)).length === 0, 'tolti tutti i compleanni dal calendario');
   ok(await T(() => !document.querySelector('#i-cpub').checked && /spenta/.test(document.querySelector('#i-cstato').textContent)), 'pubblicazione spenta');
   ok(cal.get('tesscomp2026f999').status === 'cancelled', 'Togli tutti: tolto anche il compleanno di un anno precedente');
