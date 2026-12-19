@@ -655,7 +655,19 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
-## Specifica: programmazione di più settimane nella serie (in coda, v0.90)
+## Specifica: tipo di evento libero nella pubblicazione (in attesa, v0.90, urgente)
+
+Richiesta dell'utente (19/12/2026): «massima flessibilità, sempre». Oggi (`51-modelli.js`, `modelliPer`) la pubblicazione del gruppo unico offre solo i modelli «dal Sorteggio» di tipo Eucaristia (`m-eu-prep`), la distribuzione solo quelli della Parola (`m-par-case`); «Nuovo evento» offre solo i modelli manuali, quindi non «Eucaristia (di preparazione)» né «Parola (nelle case)». Il tipo dell'evento (`sabato`, `martedi`, `altro`) decide i conteggi: giorni d'incontro coperti (Dashboard, Calendario, portale), ciclo, abbinamenti per incontro, peso del sorteggio; circa 40 punti del codice legano `sabato` a un gruppo (`unita`) e `martedi` a più gruppi (`gruppi`).
+- Richiesta: gruppo unico predefinito «Eucaristia (di preparazione)», distribuzione predefinita «Parola (nelle case)», ma si può scegliere qualsiasi modello (Parola, Eucaristia, altri). «Nuovo evento»: anche i modelli dell'Eucaristia di preparazione e della Parola nelle case.
+- Domande aperte (proposte):
+  1. Il modello scelto decide anche l'incontro per cui l'evento conta (Eucaristia, Parola, altro), non solo titolo, colore, orario e luogo. Proposta: sì; un evento «altro» con i gruppi conta negli abbinamenti («Entrambi») ma non copre giorni d'incontro.
+  2. Marcatura del ciclo: la casella resta per ogni gruppo unico, accesa per impostazione solo se il modello è dell'Eucaristia. Cambiando il modello di un evento già marcato, si chiede se togliere la marcatura. Proposta: sì.
+  3. Serie: nella finestra «Pubblica la serie» il modello si sceglie per ogni riga, come il luogo, predefinito per tipo. Proposta: sì.
+  4. Modelli «dal Sorteggio» e «manuali»: la distinzione resta solo per il predefinito; tutte le liste mostrano tutti i modelli (tranne i compleanni). Proposta: sì.
+  5. Ordine: prima questa (v0.90), poi la programmazione di più settimane (v0.91), di seguito. Proposta: sì.
+- Rischi: formato dei dati (`tipo` con struttura diversa da quella abituale) da verificare in `compatibilita.js`, `sincronizzazione.js`, storico, abbinamenti, «Sposta», «Modifica i gruppi nel sorteggio», portale.
+
+## Specifica: programmazione di più settimane nella serie (in coda, v0.91)
 
 Richiesta dell'utente (19/12/2026). Nella programmazione della serie, comando facoltativo che aggiunge in un colpo i sorteggi di N settimane: nei giorni d'incontro impostati (Eucaristia → gruppo unico, Parola → distribuzione), ciascuno con il luogo predefinito del tipo (v0.88). Serve a velocizzare la programmazione mensile; oggi si tocca un giorno per volta (v0.84.4).
 - Limite attuale: `SER_MAX` = 20 sorteggi per serie, cioè 10 settimane con due incontri.
