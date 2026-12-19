@@ -456,6 +456,7 @@ function serRiordina() {
   return se.b.some((p, j) => p !== prima[j]);
 }
 async function serieTipo(i, t) {
+  if (t === 'no') return serieNessuno(i);
   serSalva();
   const se = S.serie,
     p = se.b[i];
@@ -555,6 +556,7 @@ async function serieCalClick(k) {
     serGiornoOk('sab', k); /* giorno passato: rifiutato prima di chiedere il tipo */
     return;
   }
+  if (!se.sp && (await serieTogliPausa(k))) return;
   const dw = new Date(k + 'T12:00:00').getDay();
   let t = dw === incDow('sab') ? 'sab' : dw === incDow('mar') ? 'mar' : null;
   if (!t) {
@@ -603,6 +605,78 @@ function serGiornoOk(t, k) {
   const m = serGiornoNo(t, k);
   if (m) toast(`Il ${dataIt(k)} ${m}: non si può preparare un sorteggio.`);
   return !m;
+}
+/* v0.85.2: «Nessun incontro» nel menu del tipo della riga: il giorno diventa senza incontro (S.pause, v0.82) per l'incontro
+   della riga e la riga esce dalla serie. */
+async function serieNessuno(i) {
+  serSalva();
+  const se = S.serie,
+    p = se.b[i];
+  if (!p || !p.data || i <= se.blocco) {
+    serieRendi();
+    return;
+  }
+  if (p.board) {
+    const r = await chiediScelta(
+      'Nessun incontro?',
+      `Il sorteggio ${i + 1} è già estratto: segnando il giorno senza incontro, i suoi gruppi si perdono.`,
+      [
+        ['no', 'Annulla'],
+        ['si', 'Segna senza incontro', 'pri']
+      ]
+    );
+    if (r !== 'si') {
+      serieRendi();
+      return;
+    }
+  }
+  const cur = se.b[se.i];
+  se.b.splice(i, 1);
+  if (se.sp === p) se.sp = null;
+  se.i = Math.max(0, cur === p ? Math.min(i, se.b.length - 1) : se.b.indexOf(cur));
+  pausaSalva({ t: p.tipo, da: p.data, a: p.data, m: '' });
+  serCarica(se.i);
+  serieRendi();
+  toast(
+    `Il ${dataIt(p.data)} è segnato senza incontro (${incNome(p.tipo)}): sorteggio tolto dalla serie.`
+  );
+}
+/* v0.85.2: tocco su un giorno senza incontro nel calendario della serie: si chiede se togliere il segno (solo quel giorno). */
+async function serieTogliPausa(k) {
+  const pa = (S.pause || []).filter(x => x.da <= k && k <= x.a);
+  if (!pa.length) return false;
+  const nomi = [...new Set(pa.map(x => pausaTipoNome(x.t)))].join(', '),
+    mot = pa.map(x => x.m).filter(Boolean)[0];
+  const r = await chiediScelta(
+    'Giorno senza incontro',
+    `Il ${dataIt(k)} è segnato senza incontro (${esc(nomi)}${mot ? ': ' + esc(mot) : ''}). Togliere il segno da questo giorno per poter preparare un sorteggio?`,
+    [
+      ['no', 'Annulla'],
+      ['si', 'Togli il segno', 'pri']
+    ]
+  );
+  if (r !== 'si') return true;
+  const piu = (d, n) => {
+    const x = new Date(d + 'T12:00:00');
+    x.setDate(x.getDate() + n);
+    return ymd(x);
+  };
+  pa.forEach(x => {
+    if (x.da === x.a) {
+      pausaElimina(x.id);
+      return;
+    }
+    const dopo = k < x.a ? { t: x.t, da: piu(k, 1), a: x.a, m: x.m } : null;
+    if (x.da < k) pausaSalva(Object.assign({}, x, { a: piu(k, -1) }));
+    else if (dopo) {
+      pausaSalva(Object.assign({}, x, dopo));
+      return;
+    } else pausaElimina(x.id);
+    if (dopo) pausaSalva(dopo);
+  });
+  serieRendi();
+  toast(`Segno tolto dal ${dataIt(k)}: tocca di nuovo il giorno per aggiungere un sorteggio.`);
+  return true;
 }
 /* v0.84.4: toglie un sorteggio dalla serie (comando «Togli» della riga). */
 async function serieTogli(i) {
@@ -754,7 +828,7 @@ function serieRighe() {
           bl = j <= se.blocco;
         const fo = !!p.data && se.b.slice(0, j).some(q => q.data && q.data > p.data);
         return `<div class="sxr${p === se.sp ? ' sel' : ''}${bl ? ' bl' : ''}${p.data ? '' : ' nd'}${fo ? ' fo' : ''}" data-sx="${j}"><button class="sxn sc-${p.tipo}" type="button" data-sxs="${j}" title="Seleziona il sorteggio ${j + 1} nel calendario">${j + 1}</button>
-      <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j + 1}"${bl ? ' disabled' : ''}>${['sab', 'mar'].map(t => `<option value="${t}"${p.tipo === t ? ' selected' : ''}>${esc(T[t])}</option>`).join('')}</select>
+      <select data-sxt="${j}" aria-label="Tipo del sorteggio ${j + 1}"${bl ? ' disabled' : ''}>${['sab', 'mar'].map(t => `<option value="${t}"${p.tipo === t ? ' selected' : ''}>${esc(T[t])}</option>`).join('')}${p.data && !bl ? '<option value="no">Nessun incontro</option>' : ''}</select>
       <span class="sxd">${dpHtml(null, p.data, null, { single: true, attr: `data-sxd="${j}"`, label: 'Data del sorteggio ' + (j + 1) })}</span>
       <small class="sxs">${p.data ? '' : '<b class="w">senza data</b> · '}${fo ? '<b class="w">prima del precedente</b> · ' : ''}${serStatoTxt(p, j)}${a && a.r.chiude ? ' · fine ciclo' : ''}${nc ? ` · <b class="w">${nc} due volte</b>` : ''}</small>${bl ? '' : `<button class="btn gh sm sxx" type="button" data-sxx="${j}" title="Togli il sorteggio ${j + 1} dalla serie">Togli</button>`}</div>`;
       })
@@ -850,7 +924,10 @@ function serieCal() {
         ev = evD.get(k) || null,
         pass = k < oggi,
         pa = ['sab', 'mar'].filter(
-          m => incDow(m) === new Date(k + 'T12:00:00').getDay() && pausaDi(m, k)
+          m =>
+            pausaDi(m, k) &&
+            (incDow(m) === new Date(k + 'T12:00:00').getDay() ||
+              (S.pause || []).some(x => x.t === m && x.da === k && x.a === k))
         );
       const fs = festGiorno(k, fp),
         cv = compGiornoVis(k),
@@ -1346,6 +1423,8 @@ Object.assign(window.__tesseract, {
   serieRendi,
   serieOrdina,
   serieTogli,
+  serieNessuno,
+  serieTogliPausa,
   serGiornoNo,
   serInOrdine,
   serProssima,

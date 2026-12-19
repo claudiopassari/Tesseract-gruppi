@@ -78,7 +78,10 @@ esegui(c, async browser => {
   await T(k => { const T_ = window.__tesseract; T_.S.pause = [{ id: 'pa-prova', t: 'sab', da: k, a: k, m: 'Ritiro' }]; T_.serieRendi(); }, dPa);
   ok(await T(k => { const c = document.querySelector(`#b-ser [data-cd="${k}"]`); return c.classList.contains('scno') && /nessun incontro/.test(c.textContent); }, dPa), 'giorno senza incontro evidenziato nel calendario');
   await T(k => { window.__tesseract.serieCalClick(k); }, dPa); await page.waitForTimeout(80);
-  ok((await serie()).n === 4 && await toastHa('segnato senza incontro'), 'giorno senza incontro: rifiutato con avviso');
+  ok(await T(() => /Togliere il segno/.test(document.querySelector('#host').textContent)), 'giorno senza incontro: si chiede se togliere il segno'); await sceltaHost('no');
+  ok((await serie()).n === 4 && await T(d => window.__tesseract.S.pause.some(p => p.da <= d && d <= p.a), dPa), 'annullato: segno e serie invariati');
+  await T(k => { const t = window.__tesseract, b = t.S.serie.b, i = b.findIndex(p => p.tipo === 'sab'); t.serieData(i, k); }, dPa); await page.waitForTimeout(80);
+  ok((await serie()).n === 4 && await toastHa('segnato senza incontro'), 'spostamento su un giorno senza incontro: rifiutato con avviso');
   await T(() => { const T_ = window.__tesseract; T_.S.pause = []; T_.serieRendi(); });
   const dEv = await piu7(dMar, 14);
   await T(k => { const T_ = window.__tesseract; T_.S.eventi.push({ id: 'prova-mar', tipo: 'martedi', titolo: 'Parola di prova', inizio: k + 'T21:00' }); }, dEv);
@@ -102,6 +105,21 @@ esegui(c, async browser => {
   const prima0 = s.date[0];
   await page.click('#sx-righe [data-sxx="0"]'); s = await serie();
   ok(s.n === 3 && !s.date.includes(prima0) && await toastHa('Sorteggio 1 tolto'), '«Togli»: sorteggio tolto dalla riga');
+  // v0.85.2: «Nessun incontro» nel menu del tipo: il giorno diventa senza incontro, la riga esce dalla serie.
+  const dNo = s.date[0], tNo = s.tipi[0];
+  ok(await T(() => [...document.querySelectorAll('#sx-righe [data-sxt="0"] option')].map(o => o.value).join() === 'sab,mar,no'), 'menu del tipo: terza voce «Nessun incontro»');
+  await page.selectOption('#sx-righe [data-sxt="0"]', 'no'); await page.waitForTimeout(80); s = await serie();
+  ok(s.n === 2 && !s.date.includes(dNo) && await T(([d, t]) => window.__tesseract.S.pause.some(p => p.da === d && p.a === d && p.t === t), [dNo, tNo]) && await toastHa('segnato senza incontro'), '«Nessun incontro»: riga tolta, giorno segnato per quell\'incontro');
+  ok(await T(d => document.querySelector(`#b-ser [data-cd="${d}"]`).classList.contains('scno'), dNo), 'giorno tratteggiato nel calendario della serie');
+  await page.click(`#b-ser [data-cd="${dNo}"]`);
+  ok(await T(() => /Togliere il segno/.test(document.querySelector('#host').textContent)), 'tocco sul giorno senza incontro: si chiede se togliere il segno');
+  await sceltaHost('si');
+  ok(await T(d => !window.__tesseract.S.pause.some(p => p.da <= d && d <= p.a), dNo) && (await serie()).n === 2 && await toastHa('Segno tolto'), 'segno tolto, nessun sorteggio aggiunto');
+  // Periodo di più giorni: si toglie solo il giorno toccato.
+  const per = await T(d => { const x = new Date(d + 'T12:00:00'), f = n => { const y = new Date(x); y.setDate(y.getDate() + n); return y.toISOString().slice(0, 10); }; window.__tesseract.S.pause.push({ id: 'paprova1', t: 'ent', da: f(-1), a: f(1), m: 'Ritiro' }); window.__tesseract.serieRendi(); return [f(-1), f(1)]; }, dNo);
+  await page.click(`#b-ser [data-cd="${dNo}"]`); await sceltaHost('si');
+  ok(await T(([d, a, b]) => { const P = window.__tesseract.S.pause; return !P.some(p => p.da <= d && d <= p.a) && P.some(p => p.da === a && p.a === a && p.m === 'Ritiro') && P.some(p => p.da === b && p.a === b && p.m === 'Ritiro'); }, [dNo, per[0], per[1]]), 'periodo: tolto solo il giorno toccato, il resto resta');
+  await T(() => { const S = window.__tesseract.S; S.pause = []; window.__tesseract.serieRendi(); });
   await page.click('#sx-reset'); s = await serie();
   ok(s.n === 0 && !(await page.$('#host [data-r="si"]')) && await T(() => !!document.querySelector('#sx-righe .sxvuota')), '«Ricomincia»: serie vuota, senza conferma se nulla è estratto');
   await page.click('#sx-avvia').catch(() => {});

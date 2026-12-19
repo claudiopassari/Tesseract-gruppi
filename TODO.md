@@ -639,13 +639,14 @@ Richiesta dell'utente (14/12/2026, sessione 9), dopo la v0.84.9. Opzione nei par
 - Domande aperte: soglie; comportamento se nessun gruppo è nella fascia; «Ribilancia» con l'opzione attiva si ferma alla fascia (meno scambi) invece di ridurre lo scarto al minimo.
 - **Decisioni (14/12/2026)**: l'utente ha notato che una percentuale più bassa bilancia di più, contro l'intuito: il comando usa livelli (Spenta, Lieve 20%, Media 15%, Forte 10%), con una descrizione breve di cosa fa e dei rischi (fratelli che partecipano più assiduamente). Il resto come proposto. Misura sui dati dimostrativi: le stime iniziali erano ottimiste (gruppo unico di 7: scarto mediano 12%, con «Forte» oltre metà dei gruppi casuali scartati); coppie di assidui nello stesso gruppo della distribuzione da 5,9% a 4,7% con «Forte».
 
-## Specifica: «Nessun incontro» dalla programmazione della serie (in coda, da numerare)
+## Specifica: «Nessun incontro» dalla programmazione della serie (v0.85.2, fatta)
 
 Richiesta dell'utente (19/12/2026). Nella programmazione della serie, il menu del tipo di ogni riga (Gruppo unico, Distribuzione) ha una terza voce «Nessun incontro»: la riga esce dai sorteggi e quel giorno diventa un giorno senza incontro (`S.pause`, v0.82), così la serie programma anche i giorni in cui non si prepara.
 - Domande: 1. Il segno vale per l'incontro della riga (Eucaristia o Parola)? Proposta: sì, solo quello. 2. Il segno si scrive subito nei dati del calendario, come dal Calendario? Proposta: sì, con un messaggio; resta anche se la serie si ricomincia. 3. Tocco su un giorno tratteggiato del calendario della serie: si chiede se togliere il segno (oggi è rifiutato con un avviso). Proposta: sì. 4. Motivo del giorno senza incontro? Proposta: nessuno qui, si aggiunge dal Calendario.
+- **Risposte dell'utente (19/12/2026)**: proposte 1–4 accettate («procedi»).
 - Test: `tests/serie.js` e `tests/pause.js`.
 
-## Specifica: casa in cui il gruppo prepara (in coda, da numerare)
+## Specifica: casa in cui il gruppo prepara (tolta dall'utente il 19/12/2026)
 
 Proposta del 14/12/2026 (strade A e B, la C sconsigliata). A: il responsabile segna per ogni gruppo il fratello o la coppia che ospita (menu nella lavagna o nell'evento); il portale mostra 🏠 accanto al nome, mai l'indirizzo; nuovo campo per gruppo nel file dati e nuovo formato del portale (la pagina legge i precedenti). B: nel portale «Comunica la casa» apre la condivisione di WhatsApp con un messaggio già scritto, senza numeri. C (scrittura dal portale) sconsigliata: servirebbe un servizio esterno o l'accesso Google di ogni fratello, e il nome nel portale non è verificato. In attesa di risposta.
 
@@ -919,6 +920,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.85.2**: Serie, voce «Nessun incontro» nel menu del tipo delle righe (`serieNessuno`: `pausaSalva` per l'incontro della riga, riga tolta); tocco su un giorno tratteggiato `serieTogliPausa` (toglie solo quel giorno, divide i periodi); tratteggio anche nei giorni non d'incontro con un segno di quel giorno. Test: `serie.js`; `pause.js` reso indipendente dal giorno della settimana.
 
 **v0.85.1**: descrizione di «Frequenza media dei gruppi» con i vantaggi (gruppi più equilibrati, meno interventi del responsabile in caso di assenze), anche in «Come funziona». Richiesta dell'utente del 14/12/2026.
 

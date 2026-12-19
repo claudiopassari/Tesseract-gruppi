@@ -12,7 +12,11 @@ esegui(c, async browser => {
   const k = await page.evaluate(() => { const t = window.__tesseract, S = t.S, d = new Date(); d.setDate(d.getDate() + 3);
     while (d.getDay() !== S.impost.inc.sab.dow) d.setDate(d.getDate() + 1);
     const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    S.eventi = S.eventi.filter(e => e.inizio.slice(0, 10) !== k); S.bozze = []; if (S.serie) S.serie.b = []; S.pause = []; return k; });
+    S.eventi = S.eventi.filter(e => e.inizio.slice(0, 10) !== k); S.bozze = []; if (S.serie) S.serie.b = []; S.pause = [];
+    /* le date del Gruppo unico prima di k risultano coperte: k è la prima scoperta, qualunque sia il giorno di oggi */
+    const o = new Date(); o.setHours(12);
+    for (const x = new Date(o); ; x.setDate(x.getDate() + 1)) { const q = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (q >= k) break; if (x.getDay() === S.impost.inc.sab.dow && t.dsStato('sab', q) === 'no') S.eventi.push({ id: 'cop' + q.replace(/-/g, ''), tipo: 'sabato', titolo: 'Copertura di prova', inizio: q + 'T21:00' }); }
+    return k; });
   const st = () => page.evaluate(k => window.__tesseract.dsStato('sab', k), k);
   ok(await st() === 'no', 'data scoperta: da programmare');
   ok(await page.evaluate(k => window.__tesseract.dsScoperte().some(x => x.k === k), k), 'data scoperta nel «Da fare»');
