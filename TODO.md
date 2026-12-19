@@ -655,6 +655,14 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
+## Specifica: luogo degli incontri nel portale (v0.92, fatta)
+
+Segnalazione dell'utente (19/12/2026): nel portale manca il luogo dell'incontro. Oggi `portLuogo` (`44-portale.js`) scrive il luogo solo se il testo coincide con un luogo della comunità (nome, nome + indirizzo, indirizzo) o è «Nelle case» (regola del portale: mai indirizzi). Casi senza luogo: luogo vuoto (gruppo unico della serie, predefinito dalla v0.88); luogo scritto a mano («Altro luogo…»); luogo cambiato in Google Calendar, che riscrive l'indirizzo per esteso; portale non ancora aggiornato.
+- Proposte: riconoscere il luogo anche quando il testo comincia con il nome di un luogo della comunità o ne contiene l'indirizzo riscritto da Google (si mostra solo il nome); nella pubblicazione, avviso accanto al luogo scritto a mano: «non comparirà nel portale: aggiungilo ai luoghi» con il comando per aggiungerlo.
+- Domande: quale caso; se mostrare anche i luoghi scritti a mano (rischio: indirizzi di case private nel portale).
+- Precisazione dell'utente (19/12/2026): manca il luogo d'incontro che invece è pubblicato nel calendario; vuole il luogo e un link che apra Google Maps o il navigatore. Contrasta con la regola «mai indirizzi» del portale (`CLAUDE.md`): serve un'eccezione esplicita. Proposta: indirizzo e link (`https://www.google.com/maps/search/?api=1&query=…`, con le coordinate del luogo se georeferenziato) per i luoghi della comunità che non sono case private; per le case dei fratelli e i luoghi scritti a mano solo su scelta esplicita.
+- **Decisione dell'utente (19/12/2026)**: nessun filtro («qui vengono messi luoghi pubblici: chiese, oratori, parrocchie»). Fatto: `portLuogo` restituisce il testo (200 caratteri), `portMappa` la ricerca per Maps (coordinate del luogo della comunità, altrimenti nome + indirizzo o il testo; nulla per «Nelle case»), campi `l` e `q`; `portale.html` `luogoHtml` con i link `maps/search` e `maps/dir`. Eccezione annotata in `CLAUDE.md`.
+
 ## Specifica: impostazioni del portale legate all'account Google (v0.91.1, fatta)
 
 Segnalazione dell'utente (19/12/2026): portale trovato attivo nell'account della comunità senza ricordare di averlo configurato. Causa probabile: chiave API (`S.impost.google.apiKey`) e configurazione del portale (`S.impost.portale`: `fid`, chiave di cifratura, codice) stanno nelle impostazioni del browser (`localStorage`, `tesseract.impost`), uguali per ogni account. Accedendo con un secondo account sullo stesso browser, `portChiaveCarica` (`44-portale.js`) trova sul suo Drive nessun file di configurazione e vi scrive quella del dispositivo (`portCfgScrivi`); il primo aggiornamento non vede il file del portale dell'altro account (404 con `drive.file`) e ne crea uno nuovo (`portaleAggiorna`: «Il file del portale è stato ricreato»), con un link diverso.
@@ -663,12 +671,14 @@ Segnalazione dell'utente (19/12/2026): portale trovato attivo nell'account della
 - Test: due account simulati sullo stesso browser, nessuna scrittura della configurazione dell'uno nel Drive dell'altro.
 - **Risposte dell'utente (19/12/2026)**: chiave API del dispositivo, configurazione del portale per account («procedi»). Cartelle (`CC`, `18-google-drive.js`): svuotate all'uscita dall'account; nessun intervento.
 
-## Specifica: filtri del portale esposti con le icone (in attesa, v0.92)
+## Specifica: filtri del portale esposti con le icone (v0.92, fatta)
 
 Richiesta dell'utente (19/12/2026). Oggi (`portale.html`, `struttura`) la ricerca occupa tutta la riga e le opzioni (giorni senza preparazione, compleanni dei fratelli e dei figli, festività) sono nascoste nel pulsante «Mostra».
 - Ricerca più corta; le opzioni diventano pulsanti a icona sempre visibili accanto (acceso/spento), solo quelle attivabili: compleanni dei figli 🎈, dei fratelli 🎂 (o il simbolo del modello del compleanno, se cambiato), più icone per giorni senza preparazione e festività.
 - Scorrimento orizzontale (swipe) per passare dalla vista Attività alla vista Mese e viceversa (richiesta successiva, stesso giorno).
 - Separatori di settimana nella vista Attività («settimana dal …», `.sett`) nel colore dei mesi (`--acc`, rosso), più evidenti; linee tratteggiate nello stesso colore, più tenue.
+- Richiesta successiva (19/12/2026): il nome scelto resta nella casella di ricerca con una X a destra, che toglie la selezione; la riga «Ciao …, non sei tu? Cambia nome» non compare più. Sul calendario del mese lo scorrimento orizzontale cambia mese; fuori dal calendario cambia vista.
+- **Risposte dell'utente**: icone ⏸️ e ⭐ sì; filtri per tipo di evento non decisi (non fatti). Pulsanti a icona larghi 34 px (sotto i 44 px consigliati al tocco) per lasciare spazio al nome.
 - Domande aperte: icone di giorni senza preparazione e festività; filtri anche per tipo di evento (Eucaristia, Parola, altri) con il simbolo del modello; solo icona o icona con etichetta breve; posizione (stessa riga della ricerca o riga sotto).
 
 ## Specifica: tipo di evento libero nella pubblicazione (v0.90, fatta)
@@ -980,6 +990,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.92**: Portale dei fratelli (`portale.html`): filtri a icona `#fis .fi` (al posto di `#b-opz`/`#opz`), nome scelto nella ricerca con la X `#cx` (tolta la riga `.io-c`), scorrimento orizzontale su `#corpo` (sul calendario `#mg` cambia mese), `.sett` nel colore `--acc`; luogo dell'evento senza filtro con i link a Google Maps (`portLuogo`, `portMappa`, campo `q`, `luogoHtml`). Test: `portale.js`.
 
 **v0.91.1**: Portale per account: `P.acc`, `portAccVerifica` (configurazioni degli altri account messe da parte in `tesseract.portAcc`), `portAccOk` blocca le scritture su Drive finché la verifica non è fatta; configurazione su Drive con un file non raggiungibile ignorata e tolta (`portFileRaggiungibile`). Test: `chiaveportale.js`.
 

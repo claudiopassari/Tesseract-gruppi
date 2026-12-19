@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.91.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.92** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.92
+
+Portale dei fratelli (`portale.html`):
+- **Filtri sempre visibili, a icona**, sulla riga della ricerca e solo quelli attivabili: ⏸️ giorni senza preparazione, 🎂 compleanni dei fratelli, 🎈 compleanni dei figli (o il simbolo scelto dalla comunità), ⭐ festività. Toccati si spengono (grigi) o si riaccendono; il pulsante «Mostra» non c'è più.
+- **Ricerca più corta; il nome scelto resta nella casella**, con una X a destra: la X (o cancellare il testo) toglie il nome e torna a «Tutti». Tolta la riga «Ciao … Non sei tu? Cambia nome».
+- **Scorrimento orizzontale**: sul calendario del mese cambia mese; altrove passa da «Attività» a «Mese» e viceversa.
+- Le righe «settimana dal …» sono nel rosso dei mesi.
+- **Luogo dell'incontro** com'è scritto nell'evento, con il link che apre Google Maps e il pulsante «Indicazioni» per il navigatore (con le coordinate, se il luogo è georeferenziato nei luoghi della comunità). «Nelle case» resta senza link. Il portale va aggiornato una volta dall'app perché il luogo compaia.
 
 ## Novità della v0.91.1
 

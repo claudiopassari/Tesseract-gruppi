@@ -26,7 +26,7 @@ esegui(c, async browser => {
     return { a: !!t.luogoCasaDi('Nelle case') && !!t.luogoCasaDi('Case dei fratelli'), b: t.luogoCasaTesto('Case dei fratelli: Casa Bianchi'), b2: t.luogoCasaTesto('Nelle case: Casa Verdi'), c: !!t.luogoCasaDi('Nelle casette'),
       d: t.luogoTesto(t.S.luoghi[0]), e: t.portLuogo('Nelle case: Casa Bianchi'), f: t.portLuogo('Altro posto') }; });
   ok(r1.a && r1.b === 'Casa Bianchi' && r1.b2 === 'Casa Verdi' && !r1.c, 'testo del luogo riconosciuto ' + JSON.stringify(r1));
-  ok(r1.d === 'Nelle case' && r1.e === 'Nelle case: Casa Bianchi' && r1.f === '', 'portale: luogo nelle case mostrato con la casa');
+  ok(r1.d === 'Nelle case' && r1.e === 'Nelle case: Casa Bianchi' && r1.f === 'Altro posto', 'portale: luogo nelle case mostrato con la casa, altri luoghi com\'è scritto (v0.92)');
 
   // Evento: scelta del luogo, campo della casa, testo salvato e riaperto.
   await page.evaluate(() => window.__tesseract.apriEvento(null, { tipo: 'altro', titolo: 'Prova', data: '2027-01-10', luogo: 'Sala, Via di prova 1, Milano' }));

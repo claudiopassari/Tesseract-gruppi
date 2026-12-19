@@ -4331,7 +4331,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.91.1',
+const SW_VER = '0.92',
   SW_DATA = '19/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -27861,10 +27861,11 @@ if (window.__tesseract)
 /* ---- Portale dei fratelli (v0.71) ----
    Un file cifrato su Drive (`TesserACT_Portale.json`, cartella `DEF_CART.portale`) letto dalla pagina `portale.html`
    con il link unico: identificativo del file, chiave di cifratura e chiave API dopo il `#` (mai inviati a un server da Tesseract).
-   Contenuto: incontri da oggi a 6 mesi, gruppi con i soli nomi, referente, luogo solo se è tra i luoghi della comunità.
+   Contenuto: incontri da oggi a 6 mesi, gruppi con i soli nomi, referente, luogo com'è scritto nell'evento (v0.92) con
+   la ricerca per Google Maps (`q`).
    v0.83 (formato 2): colore e simbolo di ogni evento; se la comunità lo sceglie (`P.mo`), giorni d'incontro senza
    preparazione e compleanni (titolo breve e giorno, mai anno né età) dei fratelli e dei figli.
-   Mai telefoni, email, indirizzi, date di nascita. Impostazioni sul dispositivo (`S.impost.portale`) e nel file privato
+   Mai telefoni, email, indirizzi dei fratelli, date di nascita. Impostazioni sul dispositivo (`S.impost.portale`) e nel file privato
    su Drive (`portCfgScrivi`), non nel file dati.
    Il modulo può essere chiamato prima di essere eseguito (da `salvaEvento`, `caricaStorico`, `daFare`): solo `function` e `var`. */
 var PORT_FILE = 'TesserACT_Portale.json',
@@ -27913,14 +27914,23 @@ function portFino(oggi) {
   d.setMonth(d.getMonth() + PORT_MESI);
   return ymd(d);
 }
+/* v0.92: il luogo dell'evento com'è scritto nel calendario (decisione dell'utente, 19/12/2026: vi si mettono luoghi
+   pubblici, chiese, oratori, parrocchie; nessun filtro). Con `q` la ricerca per Google Maps: le coordinate del luogo
+   della comunità se georeferenziato, altrimenti il testo; nessuna per «Nelle case». */
 function portLuogo(t) {
+  t = String(t || '')
+    .trim()
+    .slice(0, 200);
+  return t;
+}
+function portMappa(t) {
   t = String(t || '').trim();
-  if (!t) return '';
-  if (luogoCasaDi(t)) return t;
+  if (!t || luogoCasaDi(t)) return '';
   const l = (S.luoghi || []).find(
     x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
   );
-  return l ? l.nome : '';
+  if (l && l.lat != null && l.lng != null) return (+l.lat).toFixed(6) + ',' + (+l.lng).toFixed(6);
+  return l && l.ind ? l.nome + ', ' + l.ind : t;
 }
 function portEventi(oggi, fino) {
   return S.eventi
@@ -27979,8 +27989,10 @@ function portaleDati(oggi) {
       c = evHexEv(e) || evColHex(st.c); /* v0.84: colore libero del modello */
     if (c) o.c = c;
     if (st.s) o.s = st.s;
-    const l = portLuogo(e.luogo);
+    const l = portLuogo(e.luogo),
+      q = portMappa(e.luogo);
     if (l) o.l = l;
+    if (q) o.q = q;
     if (e.unita) o.g = [gr(e.unita, null)];
     else if (e.gruppi) o.g = e.gruppi.map(g => gr(g.unita, g.resp));
     return o;

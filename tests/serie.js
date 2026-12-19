@@ -351,7 +351,8 @@ esegui(c, async browser => {
   await page.fill('#sw-n', '3');
   const anteprima = await T(() => document.querySelector('#sw-p').textContent);
   await page.click('#sw-y');
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => !document.querySelector('#sw-y'));
+  await page.waitForSelector('#host .sw-salt', { timeout: 3000 }).catch(() => null);
   const swr = await T(ks => { const t = window.__tesseract, S = t.S, b = S.serie.b;
     return { n: b.length, tipi: b.map(p => p.tipo + '@' + new Date(p.data + 'T12:00:00').getDay()), ord: b.every((p, i) => !i || b[i - 1].data < p.data),
       luoghi: b.map(p => p.tipo + ':' + p.luogo), salt: !!document.querySelector('#host .sw-salt') && document.querySelector('#host .sw-salt').textContent.includes(ks.slice(8, 10) + '/' + ks.slice(5, 7)), noKs: !b.some(p => p.data === ks) }; }, sw.ks);
@@ -359,6 +360,7 @@ esegui(c, async browser => {
   ok(swr.noKs && swr.salt, 'v0.91: giorno senza incontro saltato ed elencato');
   ok(swr.luoghi.every(x => x.startsWith('sab:') ? x === 'sab:' : x === 'mar:Nelle case'), 'v0.91: luogo predefinito del tipo ' + JSON.stringify(swr.luoghi));
   await T(() => { const h = document.querySelector('#host [data-x]'); if (h) h.click(); });
+  await page.waitForFunction(() => !document.querySelector('#host .sw-salt'));
   const lim = await T(() => { const t = window.__tesseract, S = t.S; const n0 = S.serie.b.length, r = t.serSettCalc(t.serSettData(), 10, true, true); return { n0, add: r.add.length, lim: r.salt.some(x => /limite/.test(x.m)) }; });
   ok(lim.n0 + lim.add <= 20 && lim.lim, 'v0.91: al massimo 20 sorteggi nella serie ' + JSON.stringify(lim));
   await T(() => { const t = window.__tesseract; t.S.pause = JSON.parse(window.__p0); t.S.serie = window.__se0; t.serieRendi(); });
