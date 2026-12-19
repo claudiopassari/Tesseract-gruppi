@@ -13,17 +13,42 @@ function hostClick(ev) {
   if (ev.target.closest('[data-x]') || (ev.target.id === 'scr' && hostGiu === ev.target))
     chiudiHost();
 }
+/* v0.88.1: #host è sempre lo stesso elemento. I gestori che una finestra gli aggancia (h.addEventListener nella
+   funzione passata a modale) si registrano e si staccano alla chiusura o all'apertura della finestra seguente:
+   prima restavano e si sommavano a ogni apertura (es. «Nuovi fratelli»: un fratello inserito due, tre, quattro volte). */
+let hostAsc = [];
+function hostStacca() {
+  const h = $('#host');
+  hostAsc.forEach(([t, f, o]) => h.removeEventListener(t, f, o));
+  hostAsc = [];
+}
 function chiudiHost() {
   const h = $('#host');
   h.removeEventListener('click', hostClick);
+  hostStacca();
   h.innerHTML = '';
 }
 function modale(html, fn, forzato) {
   const h = $('#host');
   h.removeEventListener('click', hostClick);
+  hostStacca();
   h.innerHTML = `<div class="scrim mod" id="scr"><div class="modal" role="dialog">${html}</div></div>`;
   if (!forzato) h.addEventListener('click', hostClick);
-  if (fn) fn(h);
+  if (fn) {
+    const prima = Object.prototype.hasOwnProperty.call(h, 'addEventListener')
+      ? h.addEventListener
+      : null;
+    h.addEventListener = function (t, f, o) {
+      hostAsc.push([t, f, o]);
+      return EventTarget.prototype.addEventListener.call(this, t, f, o);
+    };
+    try {
+      fn(h);
+    } finally {
+      if (prima) h.addEventListener = prima;
+      else delete h.addEventListener;
+    }
+  }
   const a = $('[autofocus]', h);
   if (a) a.focus();
 }

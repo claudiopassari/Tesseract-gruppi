@@ -165,5 +165,25 @@ esegui(c, async browser => {
   c.ok(dopo.v === 'Via Ignota 7, 20100 Milano' && dopo.g === null, 'completamento: il civico digitato resta nel testo; posizione non assegnata (solo via): ' + dopo.v);
   c.ok(JSON.stringify(dopo.p) === JSON.stringify(sel), 'completamento: la persona selezionata non è toccata');
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  // ---- v0.88.1: aperta più volte, ogni conferma inserisce una sola volta (prima i gestori si sommavano) ----
+  for (let k = 0; k < 3; k++) {
+    await page.click('#f-nuovo');
+    await page.waitForSelector('#ins-w');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('ins-w'));
+  }
+  await page.click('#f-nuovo');
+  await page.click('#ins-body [data-s="sing"]');
+  await riempi({ s_nome: 'Unico', s_cognome: 'Volta' });
+  await avanti(); await avanti();
+  await page.click('#ins-w [data-a="altro"]');
+  c.ok(await ev(() => window.__tesseract.S.persone.filter(x => x.cognome === 'Volta').length === 1), 'quarta apertura: il singolo è inserito una sola volta');
+  await page.click('#ins-body [data-s="fam"]');
+  await riempi({ fam_cognome: 'Doppietti' }); await avanti();
+  await riempi({ m_nome: 'Ugo' }); await avanti();
+  await riempi({ f_nome: 'Ada' }); await avanti(); await avanti();
+  await page.click('#ins-w [data-a="salva"]');
+  const cp = await ev(() => window.__tesseract.S.persone.filter(x => x.cognome === 'Doppietti').map(x => x.nome + ' ' + x.cognome));
+  c.ok(cp.length === 2, 'e la coppia una sola volta ' + JSON.stringify(cp));
   c.ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

@@ -82,6 +82,8 @@ aggInc();
   set(false);
 })();
 window.__tesseract = {
+  modale,
+  chiudiHost,
   dg,
   dgRapporto,
   dgPulisci,

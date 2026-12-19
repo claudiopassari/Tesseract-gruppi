@@ -698,6 +698,7 @@ function apriEvento(id, def, agg) {
     <div class="mut" style="font-size:.78rem;margin-top:.9rem">${G.stato === 'google' ? "L'evento sarà scritto nel calendario predefinito dell'account Google." : "Senza accesso Google l'evento resta in memoria e non viene pubblicato nel calendario."}</div>
   </div><footer>${nuovo ? '' : '<button class="btn dg" id="ev-del" type="button">' + ic('trash', 's') + 'Elimina</button>'}${!nuovo && !st && !e.tuttoGiorno ? '<button class="btn" id="ev-rip" type="button" title="Copia l\'evento in altre date: ogni data è un evento a sé">Ripeti…</button>' : ''}<span style="flex:1"></span><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="ev-ok" type="button">${nuovo ? 'Pubblica nel calendario' : 'Salva le modifiche'}</button></footer></aside></div>`;
   const host = $('#host');
+  hostStacca();
   host.innerHTML = dr;
   host.addEventListener('click', hostClick);
   iniDP(host);

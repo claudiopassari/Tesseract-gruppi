@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.88** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.88.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,13 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.88.1
+
+Correzione: fratelli inseriti più volte.
+- Con «+ Nuovo» un fratello o una coppia poteva essere inserito due, tre o più volte: tante quante le aperture della maschera nella stessa sessione. Ogni apertura aggiungeva un nuovo gestore dei pulsanti senza togliere il precedente.
+- Corretto in modo generale: i gestori agganciati da una finestra si staccano alla sua chiusura. Lo stesso difetto, con effetti minori, c'era nelle finestre del ciclo di preparazione, dello storico delle pubblicazioni, dei secondi nomi, della ricerca nel calendario e dei compleanni.
+- I doppioni già inseriti si trovano con Elenco → Altro → «Cerca schede che potrebbero essere lo stesso fratello» e si uniscono o si eliminano da lì.
 
 ## Novità della v0.88
 

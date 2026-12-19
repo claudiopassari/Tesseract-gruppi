@@ -36,5 +36,17 @@ esegui(c, async browser => {
   await apri();
   await page.click('#host [data-x]');
   ok(!(await aperta()), 'pulsante Chiudi: finestra chiusa');
+  // v0.88.1: i gestori agganciati a #host da una finestra non si sommano alle aperture seguenti.
+  const conta = await page.evaluate(() => {
+    const T = window.__tesseract;
+    let n = 0;
+    for (let k = 0; k < 3; k++) T.modale('<button id="fx-b" type="button">x</button>', h => h.addEventListener('click', () => n++));
+    document.querySelector('#fx-b').click();
+    const uno = n;
+    T.chiudiHost();
+    document.querySelector('#host').click();
+    return [uno, n];
+  });
+  ok(conta[0] === 1 && conta[1] === 1, 'finestra aperta tre volte: un solo gestore, staccato alla chiusura ' + JSON.stringify(conta));
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });
