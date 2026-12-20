@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.95** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.95.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,11 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.95.1
+
+- **Portale, link alla mappa e navigatore**: per un luogo della comunità si passa a Google il nome e l'indirizzo scritto (per esempio «Oratorio San Luigi, Via Tagliamento 12, 20139 Milano»), non più le coordinate dell'app. Google cerca l'indirizzo da sé e trova il civico anche dove la posizione sulla nostra mappa è imprecisa. Le coordinate restano solo come ripiego, per un indirizzo senza città né CAP. È un normale link a Google Maps: nessuna chiave, nessun costo.
+- **Portale, filtri all'apertura**: accesi festività e compleanni dei fratelli; spenti compleanni dei figli e giorni da programmare (i giorni liberi, «no celebrazione», si vedono sempre). Le scelte fatte da un fratello sul suo telefono restano.
 
 ## Novità della v0.95
 

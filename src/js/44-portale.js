@@ -70,10 +70,17 @@ function portLuogo(t) {
   const l = t && !luogoCasaDi(t) && portLuogoCom(t);
   return (l ? l.nome : t).slice(0, 200);
 }
+function portIndCompleto(ind) {
+  const C = geoCitta(geoParti(ind).resto);
+  return !!(C.cit || C.cap);
+}
 function portMappa(t) {
   t = String(t || '').trim();
   if (!t || luogoCasaDi(t)) return '';
   const l = portLuogoCom(t);
+  /* v0.95.1: con un indirizzo completo (città o CAP) si passa a Google il testo, che Google cerca da sé (trova i civici anche dove
+     la nostra posizione è imprecisa); le coordinate solo come ripiego, per un indirizzo senza città né CAP */
+  if (l && l.ind && portIndCompleto(l.ind)) return l.nome + ', ' + l.ind;
   if (l && l.lat != null && l.lng != null) return (+l.lat).toFixed(6) + ',' + (+l.lng).toFixed(6);
   return l && l.ind ? l.nome + ', ' + l.ind : t;
 }

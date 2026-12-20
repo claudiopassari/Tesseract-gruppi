@@ -126,7 +126,7 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 <script>
 (function(){'use strict';
 var FORMATI=[1,2],MESI_VISTI=2,app=document.getElementById('app'),sub=document.getElementById('sub'),tit=document.getElementById('tit');
-var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:true,c:true,f:true,e:true},APERTE=false;
+var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:false,c:true,f:false,e:true},APERTE=false;
 var COL0={sab:'#0b8043',mar:'#33b679',altro:'#616161',comp:'#039be5',compf:'#7986cb'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function z2(n){return (n<10?'0':'')+n}
@@ -178,7 +178,8 @@ function pronto(){
   if(D.comunita)tit.textContent='Incontri · '+D.comunita;
   var m=memo();ME=m.nome&&D.persone.some(function(p){return p.n===m.nome})?m.nome:null;
   VISTA=ME&&m.vista!=='tutti'?'miei':'tutti';MODO=m.modo==='mese'?'mese':'att';
-  if(m.opz)OPZ={v:m.opz.v!==false,c:m.opz.c!==false,f:m.opz.f!==false,e:m.opz.e!==false};
+  /* v0.95.1: predefiniti festività e compleanni dei fratelli accesi, compleanni dei figli e giorni da programmare spenti */
+  if(m.opz)OPZ={v:m.opz.v===true,c:m.opz.c!==false,f:m.opz.f===true,e:m.opz.e!==false};
   sub.textContent='';struttura();rendi()}
 /* ---- Barra fissa in alto: nome, «Solo io / Tutti», «Attività / Mese»; sotto i filtri ---- */
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
