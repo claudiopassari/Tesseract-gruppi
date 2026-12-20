@@ -12,7 +12,8 @@ esegui(c, async browser => {
   await T(() => { window.__tesseract.caricaDemo(true); window.__tesseract.mostra('sorteggio'); });
   await modoCiclo(page);
   // v0.98: il sorteggio evita già i gruppi rossi; qui si spegne l'opzione perché Ribilancia abbia gruppi da correggere.
-  await T(() => ['#s-fr', '#m-fr'].forEach(s => { const c = document.querySelector(s); if (c.checked) c.click(); }));
+  // v0.99.3: spenta anche la precedenza del ciclo, che senza i presenti attesi sceglierebbe sempre gli stessi fratelli.
+  await T(() => ['#s-fr', '#m-fr', '#s-prec'].forEach(s => { const c = document.querySelector(s); if (c.checked) c.click(); }));
   const toastHa = re => T(r => [...document.querySelectorAll('#toasts > *')].some(e => new RegExp(r).test(e.textContent)), re);
 
   // ---- Distribuzione: molte estrazioni, controlli sul calcolo ----

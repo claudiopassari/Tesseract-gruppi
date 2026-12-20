@@ -2412,8 +2412,9 @@ button.ds-li{cursor:pointer}
       <label class="tg"><input type="checkbox" id="s-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Nessun gruppo rosso: sotto il 50% o sotto 3 presenti attesi.</small></span></label>
       <details class="opz-x"><summary>Vantaggi e limiti</summary><small class="mut opz-d">Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio si scambiano i fratelli finché nessun gruppo è rosso. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></details>
       <h3>Turni di preparazione</h3>
-      <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="auto" class="on" type="button">Automatico</button><button data-v="ciclo" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
+      <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
       <div class="mut opz-d" id="s-ciclo-d"></div>
+      <label class="tg" id="s-prec-l"><input type="checkbox" id="s-prec" checked><span>Precedenza a chi non prepara da più tempo<small>Fra chi non ha ancora preparato nel ciclo entra prima chi aspetta da più tempo; a parità, chi ha preparato meno volte nel tempo di riferimento.</small></span></label>
       <button class="btn sm mnc-b" id="s-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo, con la data dell'ultima preparazione">Chi manca alla chiusura del ciclo…</button>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
@@ -4465,7 +4466,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.99.2',
+const SW_VER = '0.99.3',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -11923,9 +11924,11 @@ const parSab = () => ({
   flag: $('#s-flag').checked,
   rc: $('#s-rc').checked,
   idon: $('#s-idon').checked,
-  /* v0.98: turni (auto, ciclo, libero; preferenza del dispositivo), abbinamenti a livelli, presenti attesi */
+  /* v0.98: turni (preferenza del dispositivo), abbinamenti a livelli, presenti attesi.
+     v0.99.3: solo ciclo e libero; nel ciclo, precedenza a chi non prepara da più tempo. */
   turno: turnoEu(),
   ciclo: turnoEu() === 'ciclo',
+  prec: turnoEu() === 'ciclo' && !!($('#s-prec') && $('#s-prec').checked),
   abbL: segLiv('#s-abb'),
   abb: segLiv('#s-abb') > 0,
   fr: !!($('#s-fr') && $('#s-fr').checked),
@@ -11943,10 +11946,10 @@ const SEG0 = new Map(
 function segLiv(sel) {
   return +((($(sel + ' .on') || {}).dataset || {}).v || 0);
 }
-/* v0.98: turni dell'Eucaristia, preferenza del dispositivo: automatico (predefinito), ciclo, libero. */
+/* v0.98: turni dell'Eucaristia, preferenza del dispositivo. v0.99.3: ciclo (predefinito) o libero;
+   il valore «auto» delle versioni 0.98–0.99.2 vale come ciclo. */
 function turnoEu() {
-  const t = LS.g('turnoEu', 'auto');
-  return t === 'ciclo' || t === 'libero' ? t : 'auto';
+  return LS.g('turnoEu', 'ciclo') === 'libero' ? 'libero' : 'ciclo';
 }
 const parMar = () => ({
   modo: $('#m-modo .on').dataset.v,
@@ -12936,17 +12939,13 @@ function infoSorteggio() {
     ]);
     L.push([
       'Turni di preparazione',
-      o.turno === 'auto'
-        ? "Modalità «Automatico»: dopo l'estrazione il gruppo è corretto con scambi, così entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo (conta anche la prossima preparazione già programmata). I turni sono equi senza marcare nessuno; il sorteggio però è prevedibile. Alla pubblicazione le marcature del ciclo sono aggiornate in silenzio, per poter tornare in ogni momento alla modalità «Ciclo»."
-        : o.ciclo
-          ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati. Chi è idoneo o ospita prepara più spesso degli altri, perché serve ai vincoli.`
-          : 'Modalità «Libero»: nessun turno, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti. Qualcuno può aspettare a lungo.'
+      o.ciclo
+        ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati. ${o.prec ? " Con la precedenza attiva, dopo l'estrazione il gruppo è corretto con scambi fra chi non ha ancora preparato: entra prima chi aspetta da più tempo (conta anche la prossima preparazione già programmata) e, a parità, chi ha preparato meno volte nel tempo di riferimento. I vincoli e i presenti attesi prevalgono sulla precedenza; il sorteggio è più prevedibile." : ''} Chi è idoneo o ospita prepara più spesso degli altri, perché serve ai vincoli.`
+        : 'Modalità «Libero»: nessun turno, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti. Qualcuno può aspettare a lungo.'
     ]);
     L.push([
       'Quando si marcano i fratelli',
-      o.turno === 'auto'
-        ? 'Il sorteggio non marca nessuno. Alla pubblicazione nel calendario le marcature del ciclo sono aggiornate da sole, senza domande: in modalità «Automatico» non contano per il sorteggio, ma restano pronte se si torna al «Ciclo».'
-        : "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
+      "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
     ]);
   } else {
     L.push([
@@ -16400,9 +16399,8 @@ function apriEvento(id, def, agg) {
         ? (() => {
             const v = e ? stTrova(e.id) : null,
               gia = !!(v && v.marc === 'si'),
-              auto = turnoEu() === 'auto',
-              on = nuovo || gia || auto;
-            return `<label class="tg ev-marca" style="margin-top:.8rem"${auto ? ' hidden' : ''}><input type="checkbox" id="ev-marca"${on ? ' checked' : ''}${gia ? ' disabled' : ''}><span>Marca i fratelli alla pubblicazione<small>${gia ? "I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l'evento si può togliere." : 'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`;
+              on = nuovo || gia;
+            return `<label class="tg ev-marca" style="margin-top:.8rem"><input type="checkbox" id="ev-marca"${on ? ' checked' : ''}${gia ? ' disabled' : ''}><span>Marca i fratelli alla pubblicazione<small>${gia ? "I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l'evento si può togliere." : 'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`;
           })()
         : ''
     }
@@ -18907,11 +18905,10 @@ function aggInfo() {
   });
 }
 /* ---- v0.16: ciclo, registrazione, riepilogo ---- */
-/* v0.98: turni dell'Eucaristia (Automatico, Ciclo, Libero), preferenza del dispositivo. */
+/* v0.98: turni dell'Eucaristia, preferenza del dispositivo. v0.99.3: Ciclo e Libero. */
 const TURNO_D = {
-  auto: 'Automatico: entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo. Vantaggi: turni equi senza marcare nessuno. Limiti: il sorteggio è prevedibile, perché segue i turni. Le marcature del ciclo restano aggiornate in silenzio, per poter tornare al ciclo.',
   ciclo:
-    'Ciclo: si estrae solo fra chi non ha ancora preparato nel ciclo; quando tutti hanno preparato, il ciclo ricomincia. Vantaggi: nessuno è dimenticato e il ciclo si vede nell’Elenco. Limiti: chi è idoneo o ospita prepara più spesso degli altri.',
+    'Ciclo: si estrae solo fra chi non ha ancora preparato nel ciclo; quando tutti hanno preparato, il ciclo ricomincia. Con la precedenza attiva entra prima chi non prepara da più tempo. Vantaggi: nessuno è dimenticato, il ciclo si vede nell’Elenco e si può marcare a mano chi ha già preparato. Limiti: chi è idoneo o ospita prepara più spesso degli altri.',
   libero:
     'Libero: estrazione casuale fra tutti, senza turni. Vantaggi: il sorteggio più casuale. Limiti: qualcuno può aspettare molto a lungo e qualcun altro tornare spesso.'
 };
@@ -18932,6 +18929,8 @@ function aggTurno() {
   const t = turnoEu();
   $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x.dataset.v === t));
   descDett($('#s-ciclo-d'), TURNO_D[t]);
+  const pl = $('#s-prec-l');
+  if (pl) pl.hidden = t !== 'ciclo';
 }
 $('#s-ciclo').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -20300,7 +20299,6 @@ const TIP_MAPPA = [
   ['[data-mnone]', "Toglie dalla mappa tutte le famiglie dell'elenco"],
   ['#srt-mode [data-m="sab"]', "Sorteggio di un solo gruppo per l'incontro singolo"],
   ['#srt-mode [data-m="mar"]', 'Distribuzione di tutti in più gruppi, uno per casa'],
-  ['#s-ciclo [data-v="auto"]', 'Entra prima chi ha preparato meno e chi aspetta da più tempo'],
   [
     '#s-ciclo [data-v="ciclo"]',
     'Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'
@@ -24077,8 +24075,7 @@ function testoMarcatura(g) {
 /* Sequenza di conferma: (1) marcatura, se attiva; (2) pubblicazione. Restituisce true solo se entrambe sono confermate. */
 async function confermePubblicazione(o) {
   /* o: {marca, gruppi:[{ids,data,n}], n:eventi, agg:aggiorna, titolo, data} */
-  /* v0.98: con i turni automatici le marcature si aggiornano in silenzio, senza conferma. */
-  if (o.marca && o.gruppi.length && turnoEu() !== 'auto') {
+  if (o.marca && o.gruppi.length) {
     const r = await confermaSopra('Marcatura dei fratelli', testoMarcatura(o.gruppi), [
       ['no', 'Annulla'],
       ['si', 'Procedi', 'pri']
@@ -24095,7 +24092,7 @@ async function confermePubblicazione(o) {
   const nota =
     o.sab && !o.marca
       ? '<p class="cnf-w">I fratelli non verranno marcati.</p>'
-      : o.sab && o.marca && !o.gruppi.length && turnoEu() !== 'auto'
+      : o.sab && o.marca && !o.gruppi.length
         ? '<p class="mut">I fratelli risultano già marcati per questo evento.</p>'
         : '';
   const r = await confermaSopra(
@@ -25609,7 +25606,7 @@ function pubblicaSerieX() {
       })
       .join('')}</div>
     <div class="mut sp-mem" id="sp-mem"${se.b.some(p => !p.luogo) ? '' : ' hidden'}>Promemoria: inserisci i luoghi che già conosci. Si può pubblicare anche senza luogo e aggiungerlo dopo.</div>
-    ${ha.sab ? '<label class="tg" style="margin-top:.8rem"' + (turnoEu() === 'auto' ? ' hidden' : '') + '><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
+    ${ha.sab ? '<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,
     h => {
       h.querySelector('.modal').classList.add('sxm');
@@ -33070,7 +33067,7 @@ function rendiUsoImp() {
 usoAvvio();
 if (window.__tesseract)
   Object.assign(window.__tesseract, { usoConta, usoSomma, usoLeggi, usoMinuto, rendiUsoImp });
-/* ---- v0.98: tempo di riferimento, turni automatici e scambi di miglioramento del sorteggio ----
+/* ---- v0.98: tempo di riferimento, precedenza nei turni (v0.99.3) e scambi di miglioramento del sorteggio ----
    Tempo di riferimento: le preparazioni che servono perché ognuno possa preparare con tutti, (N − 1) ÷ (g − 1) con N fratelli
    attivi e g fratelli per gruppo (media degli ultimi 30 gruppi pubblicati, altrimenti 7), con un margine di una volta e mezza;
    in giorni è il tempo coperto dalle ultime K Parole pubblicate (una a settimana se lo storico è più corto). Cambia da solo
@@ -33078,12 +33075,12 @@ if (window.__tesseract)
    Scambi: dopo l'estrazione (che rispetta lucchetti, ciclo, disponibilità e vincoli) si provano scambi in ordine casuale, fra
    gruppi (Parola) o fra il gruppo e chi può entrare (Eucaristia), di unità della stessa dimensione: le dimensioni restano
    identiche e uno scambio si tiene solo se nessun vincolo resta scoperto e se il costo scende (a parità, a caso). Costo in
-   quest'ordine di importanza: turni (chi ha preparato meno nel tempo di riferimento), presenti attesi (nessun gruppo rosso),
-   attesa (prima chi aspetta da più tempo), abbinamenti (coppie di famiglie già insieme nel tempo di riferimento). Prima i primi
-   tre, poi gli abbinamenti con un numero di scambi che dipende dal livello (Normale, Forte).
+   quest'ordine di importanza: presenti attesi (nessun gruppo rosso), precedenza nel ciclo (v0.99.3: prima chi aspetta da
+   più tempo, a parità chi ha preparato meno nel tempo di riferimento), abbinamenti (coppie di famiglie già insieme nel tempo di riferimento). Prima i primi
+   due, poi gli abbinamenti con un numero di scambi che dipende dal livello (Normale, Forte).
    Simulazione di due anni su dati dimostrativi (58 fratelli, gruppi da 7, comunità con molti fratelli poco presenti): nella
-   Parola i gruppi rossi scendono da circa 1 su 3 a quasi nessuno; nell'Eucaristia «Automatico» dà da 5 a 10 preparazioni a
-   testa invece che da 6 a 13 del ciclo, con la stessa attesa massima. Solo function e var. */
+   Parola i gruppi rossi scendono da circa 1 su 3 a quasi nessuno. La modalità «Automatico» della v0.98 (turni senza ciclo)
+   è stata tolta nella v0.99.3: ignorava le marcature manuali del ciclo. Solo function e var. */
 var SC_ABB_MAR = [0, 300, 1500],
   SC_ABB_SAB = [0, 800, 3000],
   SC_BASE = 1500,
@@ -33242,7 +33239,7 @@ function scCostoAbb(us, W, ud) {
 function scContesto(m, o, opz) {
   const liv = o.abbL || (m === 'mar' && opz && opz.serie && opz.abb ? 1 : 0),
     fr = !!o.fr,
-    eq = m === 'sab' && o.turno === 'auto';
+    eq = m === 'sab' && !!o.prec;
   if (!liv && !fr && !eq) return null;
   const AFF = liv ? (opz && opz.abb) || abbConteggi(o.fonte || 'tutti') : null;
   return {
@@ -33331,13 +33328,14 @@ function scambiSab(gr, pool, o, ctx, fissi) {
           ctx.eq
             ? u.reduce((s, id) => {
                 const n = ctx.eq.n.get(id) || 0;
-                return s + n * n * 1e7 - attesa(id) * 100;
+                return s + n - attesa(id) * 1e3;
               }, 0)
             : 0
         );
       return UB.get(k);
     };
-  const base = us => us.reduce((s, u) => s + ub(u), 0) + (ctx.fr ? scCostoFr(us, ud) * 1e4 : 0);
+  /* v0.99.3: i presenti attesi prevalgono sulla precedenza (un gruppo rosso non prepara). */
+  const base = us => us.reduce((s, u) => s + ub(u), 0) + (ctx.fr ? scCostoFr(us, ud) * 1e8 : 0);
   const giro = (N, costo, stallo) => {
     let cc = costo(G),
       sd = scSoddisfa(G, crit, ud),

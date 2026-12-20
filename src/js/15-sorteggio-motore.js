@@ -42,9 +42,11 @@ const parSab = () => ({
   flag: $('#s-flag').checked,
   rc: $('#s-rc').checked,
   idon: $('#s-idon').checked,
-  /* v0.98: turni (auto, ciclo, libero; preferenza del dispositivo), abbinamenti a livelli, presenti attesi */
+  /* v0.98: turni (preferenza del dispositivo), abbinamenti a livelli, presenti attesi.
+     v0.99.3: solo ciclo e libero; nel ciclo, precedenza a chi non prepara da più tempo. */
   turno: turnoEu(),
   ciclo: turnoEu() === 'ciclo',
+  prec: turnoEu() === 'ciclo' && !!($('#s-prec') && $('#s-prec').checked),
   abbL: segLiv('#s-abb'),
   abb: segLiv('#s-abb') > 0,
   fr: !!($('#s-fr') && $('#s-fr').checked),
@@ -62,10 +64,10 @@ const SEG0 = new Map(
 function segLiv(sel) {
   return +((($(sel + ' .on') || {}).dataset || {}).v || 0);
 }
-/* v0.98: turni dell'Eucaristia, preferenza del dispositivo: automatico (predefinito), ciclo, libero. */
+/* v0.98: turni dell'Eucaristia, preferenza del dispositivo. v0.99.3: ciclo (predefinito) o libero;
+   il valore «auto» delle versioni 0.98–0.99.2 vale come ciclo. */
 function turnoEu() {
-  const t = LS.g('turnoEu', 'auto');
-  return t === 'ciclo' || t === 'libero' ? t : 'auto';
+  return LS.g('turnoEu', 'ciclo') === 'libero' ? 'libero' : 'ciclo';
 }
 const parMar = () => ({
   modo: $('#m-modo .on').dataset.v,

@@ -90,7 +90,6 @@ const TIP_MAPPA = [
   ['[data-mnone]', "Toglie dalla mappa tutte le famiglie dell'elenco"],
   ['#srt-mode [data-m="sab"]', "Sorteggio di un solo gruppo per l'incontro singolo"],
   ['#srt-mode [data-m="mar"]', 'Distribuzione di tutti in più gruppi, uno per casa'],
-  ['#s-ciclo [data-v="auto"]', 'Entra prima chi ha preparato meno e chi aspetta da più tempo'],
   [
     '#s-ciclo [data-v="ciclo"]',
     'Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'

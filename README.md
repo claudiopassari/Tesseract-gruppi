@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.99.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.99.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.99.3
+
+- **Turni dell'Eucaristia: tolta la modalità «Automatico»**, che ignorava le marcature fatte a mano e rendeva inutile il ciclo mostrato nella Dashboard e nell'Elenco. Restano «Ciclo» (predefinito) e «Libero»; chi aveva scelto «Automatico» passa da solo al Ciclo.
+- **Ciclo con precedenza**: nuova casella «Precedenza a chi non prepara da più tempo» (attiva di default, visibile solo nel Ciclo). Fra chi non ha ancora preparato nel ciclo entra prima chi aspetta da più tempo (conta anche la prossima preparazione già programmata); a parità, chi ha preparato meno volte nel tempo di riferimento. I vincoli e i presenti attesi restano prioritari: la precedenza non porta in un gruppo chi lo renderebbe rosso. Simulazione di 40 settimane sui dati dimostrativi: nessuno prepara due volte nello stesso ciclo e l'attesa massima fra due preparazioni scende da 15 a 11 settimane.
+- **Marcatura di nuovo con conferma**: alla pubblicazione tornano la casella «Marca i fratelli alla pubblicazione» e la finestra «Marcatura dei fratelli», anche nelle serie. Chi è segnato a mano «Preparato nel ciclo» non è estratto fino alla chiusura del ciclo.
 
 ## Novità della v0.99.2
 

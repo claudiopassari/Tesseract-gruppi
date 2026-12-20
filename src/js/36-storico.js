@@ -336,8 +336,7 @@ function testoMarcatura(g) {
 /* Sequenza di conferma: (1) marcatura, se attiva; (2) pubblicazione. Restituisce true solo se entrambe sono confermate. */
 async function confermePubblicazione(o) {
   /* o: {marca, gruppi:[{ids,data,n}], n:eventi, agg:aggiorna, titolo, data} */
-  /* v0.98: con i turni automatici le marcature si aggiornano in silenzio, senza conferma. */
-  if (o.marca && o.gruppi.length && turnoEu() !== 'auto') {
+  if (o.marca && o.gruppi.length) {
     const r = await confermaSopra('Marcatura dei fratelli', testoMarcatura(o.gruppi), [
       ['no', 'Annulla'],
       ['si', 'Procedi', 'pri']
@@ -354,7 +353,7 @@ async function confermePubblicazione(o) {
   const nota =
     o.sab && !o.marca
       ? '<p class="cnf-w">I fratelli non verranno marcati.</p>'
-      : o.sab && o.marca && !o.gruppi.length && turnoEu() !== 'auto'
+      : o.sab && o.marca && !o.gruppi.length
         ? '<p class="mut">I fratelli risultano già marcati per questo evento.</p>'
         : '';
   const r = await confermaSopra(

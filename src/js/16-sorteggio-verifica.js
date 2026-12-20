@@ -396,17 +396,13 @@ function infoSorteggio() {
     ]);
     L.push([
       'Turni di preparazione',
-      o.turno === 'auto'
-        ? "Modalità «Automatico»: dopo l'estrazione il gruppo è corretto con scambi, così entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo (conta anche la prossima preparazione già programmata). I turni sono equi senza marcare nessuno; il sorteggio però è prevedibile. Alla pubblicazione le marcature del ciclo sono aggiornate in silenzio, per poter tornare in ogni momento alla modalità «Ciclo»."
-        : o.ciclo
-          ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati. Chi è idoneo o ospita prepara più spesso degli altri, perché serve ai vincoli.`
-          : 'Modalità «Libero»: nessun turno, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti. Qualcuno può aspettare a lungo.'
+      o.ciclo
+        ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati. ${o.prec ? " Con la precedenza attiva, dopo l'estrazione il gruppo è corretto con scambi fra chi non ha ancora preparato: entra prima chi aspetta da più tempo (conta anche la prossima preparazione già programmata) e, a parità, chi ha preparato meno volte nel tempo di riferimento. I vincoli e i presenti attesi prevalgono sulla precedenza; il sorteggio è più prevedibile." : ''} Chi è idoneo o ospita prepara più spesso degli altri, perché serve ai vincoli.`
+        : 'Modalità «Libero»: nessun turno, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti. Qualcuno può aspettare a lungo.'
     ]);
     L.push([
       'Quando si marcano i fratelli',
-      o.turno === 'auto'
-        ? 'Il sorteggio non marca nessuno. Alla pubblicazione nel calendario le marcature del ciclo sono aggiornate da sole, senza domande: in modalità «Automatico» non contano per il sorteggio, ma restano pronte se si torna al «Ciclo».'
-        : "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
+      "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
     ]);
   } else {
     L.push([

@@ -689,9 +689,8 @@ function apriEvento(id, def, agg) {
         ? (() => {
             const v = e ? stTrova(e.id) : null,
               gia = !!(v && v.marc === 'si'),
-              auto = turnoEu() === 'auto',
-              on = nuovo || gia || auto;
-            return `<label class="tg ev-marca" style="margin-top:.8rem"${auto ? ' hidden' : ''}><input type="checkbox" id="ev-marca"${on ? ' checked' : ''}${gia ? ' disabled' : ''}><span>Marca i fratelli alla pubblicazione<small>${gia ? "I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l'evento si può togliere." : 'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`;
+              on = nuovo || gia;
+            return `<label class="tg ev-marca" style="margin-top:.8rem"><input type="checkbox" id="ev-marca"${on ? ' checked' : ''}${gia ? ' disabled' : ''}><span>Marca i fratelli alla pubblicazione<small>${gia ? "I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l'evento si può togliere." : 'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`;
           })()
         : ''
     }

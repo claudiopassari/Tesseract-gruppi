@@ -1,4 +1,4 @@
-/* ---- v0.98: tempo di riferimento, turni automatici e scambi di miglioramento del sorteggio ----
+/* ---- v0.98: tempo di riferimento, precedenza nei turni (v0.99.3) e scambi di miglioramento del sorteggio ----
    Tempo di riferimento: le preparazioni che servono perché ognuno possa preparare con tutti, (N − 1) ÷ (g − 1) con N fratelli
    attivi e g fratelli per gruppo (media degli ultimi 30 gruppi pubblicati, altrimenti 7), con un margine di una volta e mezza;
    in giorni è il tempo coperto dalle ultime K Parole pubblicate (una a settimana se lo storico è più corto). Cambia da solo
@@ -6,12 +6,12 @@
    Scambi: dopo l'estrazione (che rispetta lucchetti, ciclo, disponibilità e vincoli) si provano scambi in ordine casuale, fra
    gruppi (Parola) o fra il gruppo e chi può entrare (Eucaristia), di unità della stessa dimensione: le dimensioni restano
    identiche e uno scambio si tiene solo se nessun vincolo resta scoperto e se il costo scende (a parità, a caso). Costo in
-   quest'ordine di importanza: turni (chi ha preparato meno nel tempo di riferimento), presenti attesi (nessun gruppo rosso),
-   attesa (prima chi aspetta da più tempo), abbinamenti (coppie di famiglie già insieme nel tempo di riferimento). Prima i primi
-   tre, poi gli abbinamenti con un numero di scambi che dipende dal livello (Normale, Forte).
+   quest'ordine di importanza: presenti attesi (nessun gruppo rosso), precedenza nel ciclo (v0.99.3: prima chi aspetta da
+   più tempo, a parità chi ha preparato meno nel tempo di riferimento), abbinamenti (coppie di famiglie già insieme nel tempo di riferimento). Prima i primi
+   due, poi gli abbinamenti con un numero di scambi che dipende dal livello (Normale, Forte).
    Simulazione di due anni su dati dimostrativi (58 fratelli, gruppi da 7, comunità con molti fratelli poco presenti): nella
-   Parola i gruppi rossi scendono da circa 1 su 3 a quasi nessuno; nell'Eucaristia «Automatico» dà da 5 a 10 preparazioni a
-   testa invece che da 6 a 13 del ciclo, con la stessa attesa massima. Solo function e var. */
+   Parola i gruppi rossi scendono da circa 1 su 3 a quasi nessuno. La modalità «Automatico» della v0.98 (turni senza ciclo)
+   è stata tolta nella v0.99.3: ignorava le marcature manuali del ciclo. Solo function e var. */
 var SC_ABB_MAR = [0, 300, 1500],
   SC_ABB_SAB = [0, 800, 3000],
   SC_BASE = 1500,
@@ -170,7 +170,7 @@ function scCostoAbb(us, W, ud) {
 function scContesto(m, o, opz) {
   const liv = o.abbL || (m === 'mar' && opz && opz.serie && opz.abb ? 1 : 0),
     fr = !!o.fr,
-    eq = m === 'sab' && o.turno === 'auto';
+    eq = m === 'sab' && !!o.prec;
   if (!liv && !fr && !eq) return null;
   const AFF = liv ? (opz && opz.abb) || abbConteggi(o.fonte || 'tutti') : null;
   return {
@@ -259,13 +259,14 @@ function scambiSab(gr, pool, o, ctx, fissi) {
           ctx.eq
             ? u.reduce((s, id) => {
                 const n = ctx.eq.n.get(id) || 0;
-                return s + n * n * 1e7 - attesa(id) * 100;
+                return s + n - attesa(id) * 1e3;
               }, 0)
             : 0
         );
       return UB.get(k);
     };
-  const base = us => us.reduce((s, u) => s + ub(u), 0) + (ctx.fr ? scCostoFr(us, ud) * 1e4 : 0);
+  /* v0.99.3: i presenti attesi prevalgono sulla precedenza (un gruppo rosso non prepara). */
+  const base = us => us.reduce((s, u) => s + ub(u), 0) + (ctx.fr ? scCostoFr(us, ud) * 1e8 : 0);
   const giro = (N, costo, stallo) => {
     let cc = costo(G),
       sd = scSoddisfa(G, crit, ud),

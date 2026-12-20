@@ -60,7 +60,7 @@ esegui(c, async browser => {
   // 6. Simulazione di 3 anni: 120 Eucaristie con il ciclo, gruppi da 7; fratelli «mai insieme» a uno dato, a caso e con gli
   //    abbinamenti «Forte» (v0.98: scambi dopo l'estrazione).
   const sim = await T(() => { const t = window.__tesseract, S = t.S;
-    const giro = abb => { const o = Object.assign(t.parSab(), { dim: 7, ciclo: true, turno: 'ciclo', abb, abbL: abb ? 2 : 0, fr: false, fonte: 'sabato' }); let st = new Map(S.persone.map(p => [p.id, 0])); const ev = [];
+    const giro = abb => { const o = Object.assign(t.parSab(), { dim: 7, ciclo: true, turno: 'ciclo', prec: false, abb, abbL: abb ? 2 : 0, fr: false, fonte: 'sabato' }); let st = new Map(S.persone.map(p => [p.id, 0])); const ev = [];
       for (let i = 0; i < 120; i++) { const W = new Map(); if (abb) ev.forEach(e => e.membri.forEach(x => e.membri.forEach(y => { const h1 = t.hk(S.byId.get(x)), h2 = t.hk(S.byId.get(y)); if (h1 < h2) W.set(h1 + '|' + h2, (W.get(h1 + '|' + h2) || 0) + 1); })));
         const b = t.genSab(o, st, { wrap: 'si', abb: abb ? W : null }), g = b.cont[0].unita.flat();
         ev.push({ id: 's' + i, tipo: 'sabato', inizio: new Date(2023, 0, 7 + 7 * i, 21).toISOString(), membri: g, unita: b.cont[0].unita });
