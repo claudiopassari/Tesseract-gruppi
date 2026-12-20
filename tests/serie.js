@@ -378,6 +378,12 @@ esegui(c, async browser => {
   const dic = await T(() => { const ev = [...document.querySelectorAll('#b-ser .sce')]; ev.forEach(e => { e.hidden = true; }); const tx = document.querySelector('#p-sorteggio').innerText; ev.forEach(e => { e.hidden = false; }); const m = tx.match(/.{0,50}(Eucaristia|celebrazione).{0,30}/i); return m ? m[0] : (/Gruppo unico · Incontro A/.test(document.querySelector('#sx-righe').innerHTML) ? '' : 'righe senza il nome impostato'); });
   ok(dic === '', 'scheda Sorteggio senza nomi fissi (esclusi i titoli degli eventi già nel calendario); righe con il nome impostato ' + dic);
   await page.click('#sx-avvia'); await page.waitForTimeout(100);
+  // Una finestra rimasta aperta (lenta in CI) coprirebbe «Sorteggia»: si attende che si chiuda e, se resta, se ne stampa il testo.
+  await page.waitForFunction(() => !document.querySelector('#host #scr'), null, { timeout: 4000 }).catch(async () => {
+    console.log('  finestra aperta prima di «Sorteggia»: ' + (await T(() => document.querySelector('#host').innerText.replace(/\s+/g, ' ').slice(0, 300))));
+    const b = await page.$('#host [data-r="si"]'); if (b) await b.click(); else await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+  });
   await page.click('#sx-pri'); await page.waitForSelector('#sp-ok');
   ok(await T(() => document.querySelector('#sp-tit-sab').value === window.__tesseract.modelloPred('sab').titolo && document.querySelector('#sp-mod-sab').value === 'm-eu-prep'), 'maschera della serie: titolo predefinito dal modello (v0.84)');
   await page.click('#host [data-x="1"]');
