@@ -471,6 +471,8 @@ const Mappa = {
   mk: new Map(),
   pronto: false,
   sporca: false,
+  /* v0.95: chiave della famiglia o del luogo da posizionare a mano col prossimo tocco sulla mappa */
+  sposta: null,
   fam: [],
   lug: [],
   webgl() {
@@ -633,6 +635,8 @@ const Mappa = {
       box.innerHTML = '<div class="schema" id="schema"></div>';
     }
     this.eng = eng;
+    if (eng === 'gl') this.map.on('click', e => this.clic(e.lngLat.lat, e.lngLat.lng));
+    else if (eng === 'lf') this.map.on('click', e => this.clic(e.latlng.lat, e.latlng.lng));
     msg.textContent =
       {
         gl: 'Mappa vettoriale',
@@ -722,6 +726,45 @@ const Mappa = {
     }
     this.aggiorna();
   },
+  /* v0.95: «Sposta il punto»: il tocco sulla mappa fissa la posizione (l'indirizzo scritto non cambia). Si annulla con Ctrl+Z. */
+  inizioSposta(k) {
+    if (!this.map || this.eng === 'sch') return;
+    this.sposta = k;
+    $('#mapbox').classList.add('spo');
+    rendiMapLista();
+    toast('Tocca la mappa nel punto esatto. Esc per annullare.');
+  },
+  fineSposta() {
+    this.sposta = null;
+    $('#mapbox').classList.remove('spo');
+    rendiMapLista();
+  },
+  clic(lat, lng) {
+    const k = this.sposta;
+    if (!k || !isFinite(lat) || !isFinite(lng)) return;
+    const r = x => Math.round(x * 1e6) / 1e6;
+    let nome = '';
+    if (k[0] === 'L') {
+      const l = S.luoghi.find(x => 'L' + x.id === k);
+      if (!l) return this.fineSposta();
+      l.lat = r(lat);
+      l.lng = r(lng);
+      nome = l.nome || "luogo d'incontro";
+    } else {
+      const f = famiglie().find(x => x.key === k);
+      if (!f) return this.fineSposta();
+      f.ps.forEach(p => {
+        p.lat = r(lat);
+        p.lng = r(lng);
+      });
+      nome = unitLabelF(f);
+    }
+    this.fineSposta();
+    modificato(`Posizione sulla mappa scelta a mano: ${nome}`);
+    this.sporca = true;
+    renderSicuro();
+    if (S.tab === 'mappa') this.mostra();
+  },
   async mostra() {
     if (this.pronto && (this.sporca || this.sidUsato !== this.stileId())) this.reset();
     if (!this.pronto) await this.avvia();
@@ -803,7 +846,7 @@ function rendiMapLista() {
     const lu = S.luoghi.find(x => 'L' + x.id === S.mapSel);
     if (lu) {
       d.hidden = false;
-      d.innerHTML = `<h2>${esc(lu.nome || "Luogo d'incontro")}</h2><div class="ad">${lu.ind ? esc(lu.ind) : 'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}</div>`;
+      d.innerHTML = `<h2>${esc(lu.nome || "Luogo d'incontro")}</h2><div class="ad">${lu.ind ? esc(lu.ind) : 'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}${spostaBtn(S.mapSel, lu.lat)}</div>${spostaNota(S.mapSel)}`;
       return;
     }
   }
@@ -813,7 +856,19 @@ function rendiMapLista() {
     return;
   }
   d.hidden = false;
-  d.innerHTML = `<h2>${esc(unitLabelF(f))}</h2><div class="ad">${f.ind ? esc(f.ind) : 'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p => `<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button></div>`;
+  d.innerHTML = `<h2>${esc(unitLabelF(f))}</h2><div class="ad">${f.ind ? esc(f.ind) : 'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p => `<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button>${spostaBtn(f.key, f.lat)}</div>${spostaNota(f.key)}`;
+}
+/* v0.95: pulsante «Sposta il punto» («Posiziona sulla mappa» se manca la posizione); non con la mappa schematica */
+function spostaBtn(k, lat) {
+  if (Mappa.sposta === k)
+    return '<button class="btn sm" data-spoa="1" type="button">Annulla</button>';
+  const no = !Mappa.map || Mappa.eng === 'sch';
+  return `<button class="btn sm" data-spo="${esc(k)}" type="button"${no ? ' disabled title="Serve la mappa vera e propria, non quella schematica"' : ''}>${ic('map', 's')}${lat == null ? 'Posiziona sulla mappa' : 'Sposta il punto'}</button>`;
+}
+function spostaNota(k) {
+  return Mappa.sposta === k
+    ? '<div class="mut" style="font-size:.8rem;margin-top:.4rem">Tocca la mappa nel punto esatto. L\'indirizzo scritto non cambia; si annulla con Ctrl+Z.</div>'
+    : '';
 }
 function selFam(k, vola) {
   S.mapSel = k;
@@ -833,7 +888,13 @@ $('#m-lista').addEventListener('click', e => {
   const it = e.target.closest('.mapitem');
   if (it) selFam(it.dataset.k, true);
 });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && Mappa.sposta) Mappa.fineSposta();
+});
 $('#m-det').addEventListener('click', e => {
+  const sp = e.target.closest('[data-spo]');
+  if (sp) return Mappa.inizioSposta(sp.dataset.spo);
+  if (e.target.closest('[data-spoa]')) return Mappa.fineSposta();
   const b = e.target.closest('[data-sch]');
   if (b) {
     S.selId = +b.dataset.sch;

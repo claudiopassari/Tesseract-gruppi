@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.94** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.95** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.95
+
+- **Indirizzi di Milano**: OpenStreetMap non ha molti civici di Milano (per esempio trova «Via Tagliamento 12» solo a Rozzano, Segrate e Vimodrone). Per gli indirizzi del Comune di Milano (città «Milano» o CAP 201xx senza città) la georeferenziazione interroga prima lo stradario ufficiale del Comune ([«Numeri civici coordinate»](https://dati.comune.milano.it/dataset/ds634-numeri-civici-coordinate), licenza CC BY 2.5 IT), che ha tutti i civici con le coordinate. Si inviano solo il nome della via e il numero.
+  - Civico presente: posizione esatta. Civico assente (per esempio una numerazione che salta): stima tra i civici vicini dello stesso lato della via.
+  - Abbreviazioni («V.le», «C.so», «P.za»), preposizioni («Corso di Porta Romana») e apostrofi («Piazza Sant'Ambrogio») sono riconosciuti; il tipo scritto (Via, Viale…) si confronta per intero.
+  - Se la via non è nello stradario, o il nome è ambiguo, o il servizio del Comune non risponde, si prosegue come prima con OpenStreetMap (e per la sessione il Comune non si interroga più).
+- **Sposta il punto**: nella scheda Mappa, scelto un fratello o un luogo, «Sposta il punto» (oppure «Posiziona sulla mappa» se l'indirizzo non è stato trovato) e poi un tocco sulla mappa fissano la posizione di tutta la famiglia. L'indirizzo scritto non cambia; Esc annulla l'attesa, Ctrl+Z la modifica. Non disponibile con la mappa schematica.
+- **Portale**: per un luogo della comunità il link alla mappa mostra solo il nome del luogo, anche se nell'evento è scritto con l'indirizzo; il link porta comunque all'indirizzo giusto.
 
 ## Novità della v0.94
 

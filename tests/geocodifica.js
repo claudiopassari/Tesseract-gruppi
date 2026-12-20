@@ -1,5 +1,5 @@
 // v0.62: georeferenziazione automatica in sottofondo (src/js/14-luoghi-geocodifica.js).
-// Nominatim e Photon sono simulati intercettando le richieste; nessuna connessione reale. Indirizzi inventati.
+// Nominatim, Photon e (v0.95) lo stradario del Comune di Milano sono simulati intercettando le richieste; nessuna connessione reale. Indirizzi inventati.
 'use strict';
 const { contatore, apri, esegui, versoElenco } = require('./lib');
 const c = contatore();
@@ -22,13 +22,27 @@ const ESTERO = { 'rue gamma 3': { lat: 48.85, lon: 2.35, address: { house_number
 const pt = (h, lat, lon, via) => ({ geometry: { coordinates: [lon, lat] }, properties: { housenumber: h, street: via || 'Via Delta', city: 'Milano', countrycode: 'IT' } });
 const PHOTON_DELTA = [pt('11', 45.500, 9.200), pt('13', 45.501, 9.201), pt('19', 45.504, 9.204), pt('14', 45.510, 9.210), pt('17', 45.9, 9.9, 'Via Altra')];
 
+// v0.95: stradario del Comune di Milano (API CKAN): tabella dei civici simulata; «OMEGAMBANO» non deve uscire cercando «OMEGA».
+const MI_ID = '00000000-0000-0000-0000-0000000000c5';
+const mi = (tipo, via, n, civ, lat, lng) => ({ TIPO: tipo, DESCRITTIVO: via, NUMERO: n, NUMEROCOMPLETO: civ, LAT_WGS84: lat, LONG_WGS84: lng });
+const MI = [mi('Via', 'OMEGA', 12, '12', 45.47, 9.17), mi('Via', 'OMEGA', 14, '14', 45.471, 9.171), mi('Via', 'OMEGA', 18, '18', 45.473, 9.173),
+  mi('Via', 'OMEGA', 13, '13', 45.48, 9.18), mi('Viale', 'OMEGA', 2, '2', 45.46, 9.16), mi('Via', 'OMEGAMBANO', 12, '12', 45.9, 9.9)];
+let comuneGiu = false;
 let rete = true, lenta = 0;
 const richieste = [];
 const servizio = r => {
   const u = new URL(r.request().url());
-  if (!/nominatim\.openstreetmap\.org|photon\.komoot\.io/.test(u.host)) return false;
+  if (!/nominatim\.openstreetmap\.org|photon\.komoot\.io|dati\.comune\.milano\.it/.test(u.host)) return false;
   richieste.push(u.href);
   if (!rete) { r.abort(); return true; }
+  if (/dati\.comune\.milano\.it/.test(u.host)) {
+    if (comuneGiu) { r.abort(); return true; }
+    const js = b => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
+    if (/package_show/.test(u.pathname)) { js({ success: true, result: { resources: [{ id: '00000000-0000-0000-0000-0000000000a1', format: 'JSON', datastore_active: false }, { id: MI_ID, format: 'CSV', datastore_active: true }] } }); return true; }
+    const sql = u.searchParams.get('sql') || '', tok = [...sql.matchAll(/LIKE '%([A-Z0-9]+)%'/g)].map(m => m[1]), b = /BETWEEN (\d+) AND (\d+)/.exec(sql);
+    js({ success: true, result: { records: sql.includes('"' + MI_ID + '"') && b ? MI.filter(x => tok.every(t => x.DESCRITTIVO.includes(t)) && x.NUMERO >= +b[1] && x.NUMERO <= +b[2]) : [] } });
+    return true;
+  }
   const q = (u.searchParams.get('q') || '').toLowerCase(), json = b => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
   if (/photon/.test(u.host)) { json({ features: /via delta/.test(q) ? PHOTON_DELTA : /via eta/.test(q) ? PHOTON_DELTA.map(f => pt(f.properties.housenumber, f.geometry.coordinates[1], f.geometry.coordinates[0], f.properties.street === 'Via Delta' ? 'Via Eta' : f.properties.street)) : [] }); return true; }
   const st = u.searchParams.get('street');
@@ -102,6 +116,26 @@ esegui(c, async browser => {
   c.ok(g2.e && g2.e.prec === 'stima' && Math.abs(g2.e.lat - 45.502) < 1e-9, 'v0.92.2: civici vicini accettati anche se la città è scritta in un\'altra lingua («Milan») ' + JSON.stringify(g2.e));
   c.ok(g2.c1.cap === '20139' && g2.c1.cit === 'Milano' && g2.c2.cit === 'Milano' && g2.c2.cap === '' && g2.c3.cit === 'Milano MI', 'v0.92.2: CAP e città dal resto dell\'indirizzo ' + JSON.stringify([g2.c1, g2.c2, g2.c3]));
   c.ok(richieste.filter(u => /nominatim/.test(u)).every(u => /accept-language=it/.test(u)), 'v0.92.2: risultati chiesti in italiano');
+  // v0.95: Milano con lo stradario del Comune: civico esatto, stima sullo stesso lato, tipo abbreviato, fuori Milano niente Comune.
+  const nCom = () => richieste.filter(u => /dati\.comune\.milano\.it/.test(u)).length;
+  const g3 = await ev(async () => { const T = window.__tesseract; return { a: await T.geocodifica('Via Omega 12, 20139 Milano'), b: await T.geocodifica('Via Omega 16, Milano'),
+    c: await T.geocodifica('V.le Omega 2, Milano'), d: await T.geocodifica('Via Omega 12A, Milano'), e: await T.geocodifica('Via Omegone 5, Milano'),
+    v1: T.geoMiVia('P.za del Duomo'), v2: T.geoMiVia('V.le Monza'), v3: T.geoMiVia('Corso di Porta Romana'), v4: T.geoMiVia("Via S. Ambrogio; DROP'x"),
+    d1: T.geoMiDentro({ cit: 'Milano', cap: '' }), d2: T.geoMiDentro({ cit: 'Milano 2', cap: '20054' }), d3: T.geoMiDentro({ cit: '', cap: '20139' }), d4: T.geoMiDentro({ cit: 'Segrate', cap: '20054' }) }; });
+  c.ok(g3.a && g3.a.prec === 'civico' && g3.a.lat === 45.47 && !richieste.some(u => /nominatim/.test(u) && /omega 12/i.test(decodeURIComponent(u))), 'v0.95: civico di Milano dallo stradario del Comune, senza chiedere a OpenStreetMap ' + JSON.stringify(g3.a));
+  c.ok(g3.b && g3.b.prec === 'stima' && Math.abs(g3.b.lat - 45.472) < 1e-9 && g3.d && g3.d.prec === 'stima' && g3.d.lat === 45.47, 'v0.95: civico mancante stimato tra i vicini dello stesso lato (16 tra 14 e 18; 12A sul 12) ' + JSON.stringify([g3.b, g3.d]));
+  c.ok(g3.c && g3.c.lat === 45.46 && g3.e === null, 'v0.95: «V.le» trova il viale; via sconosciuta al Comune e a OpenStreetMap: nessuna posizione ' + JSON.stringify([g3.c, g3.e]));
+  c.ok(richieste.filter(u => /datastore_search_sql/.test(u)).every(u => !/omegambano|DROP|nome|cognome/i.test(decodeURIComponent(u).replace(/LIKE '%OMEGA%'/g, ''))) && richieste.filter(u => /package_show/.test(u)).length === 1, 'v0.95: al Comune solo via e numero; la tabella si cerca una volta per sessione');
+  c.ok(JSON.stringify([g3.v1, g3.v2, g3.v3, g3.v4]) === JSON.stringify([{ tipo: 'PIAZZA', parole: ['DUOMO'] }, { tipo: 'VIALE', parole: ['MONZA'] }, { tipo: 'CORSO', parole: ['PORTA', 'ROMANA'] }, { tipo: 'VIA', parole: ['AMBROGIO', 'DROP'] }]), 'v0.95: via scomposta per lo stradario (abbreviazioni, preposizioni, solo lettere e cifre) ' + JSON.stringify([g3.v1, g3.v2, g3.v3, g3.v4]));
+  c.ok(g3.d1 && !g3.d2 && g3.d3 && !g3.d4, 'v0.95: stradario solo per il Comune di Milano (città o CAP 201xx)');
+  const nc0 = nCom();
+  await ev(() => window.__tesseract.geocodifica('Via Omega 12, 20900 Monza'));
+  c.ok(nCom() === nc0, 'v0.95: fuori Milano nessuna richiesta al Comune');
+  comuneGiu = true;
+  const gk = await ev(() => window.__tesseract.geocodifica('Via Alfa 1, 20100 Milano'));
+  comuneGiu = false;
+  const nc1 = nCom(), gk2 = await ev(() => window.__tesseract.geocodifica('Via Omega 12, 20139 Milano'));
+  c.ok(gk && gk.lat === 45.40 && nCom() === nc1 && gk2 === null, 'v0.95: Comune non raggiungibile: si prosegue con OpenStreetMap e per la sessione non lo si interroga più ' + JSON.stringify([gk, gk2]));
   // Annullabile con Ctrl+Z come una modifica qualsiasi.
   await ev(() => window.__tesseract.annullaDati());
   c.ok((await pos(fam[0][0]))[0] == null, 'annullamento: coordinate tolte');
@@ -153,6 +187,27 @@ esegui(c, async browser => {
   c.ok((await pos(fam[7][0]))[0] === 45.41 && (await pos(fam[8][0]))[0] === 45.42, '«Riprova»: la coda riparte e completa');
   c.ok(await ev(() => !window.__tesseract.daFare().some(x => x.id === 'geo') && !document.querySelector('#ib-avv [data-avv="geo"]')), 'coda vuota: avviso e voce «Da fare» tolti');
 
+  // v0.95: «Sposta il punto» / «Posiziona sulla mappa». Motore della mappa simulato (le librerie della mappa vengono da internet).
+  {
+    const sp = await ev(async k => { const T = window.__tesseract, M = T.Mappa, S = T.S, f = T.famiglie().find(x => x.key === k), id = f.ps[0].id, prima = [f.ps[0].lat, f.ps[0].lng];
+      const m0 = M.map, e0 = M.eng; M.map = {}; M.eng = 'gl'; S.mapSel = k; T.rendiMapLista();
+      const btn = document.querySelector('#m-det [data-spo]'), testo = btn && btn.textContent;
+      btn.click(); const att = M.sposta === k && !!document.querySelector('#m-det [data-spoa]') && document.getElementById('mapbox').classList.contains('spo');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); const esc = M.sposta === null && !document.getElementById('mapbox').classList.contains('spo');
+      document.querySelector('#m-det [data-spo]').click(); const reg0 = S.registro.length;
+      M.clic(45.4612345678, 9.1912345678); const p = S.byId.get(id), dopo = T.famiglie().find(x => x.key === k).ps.map(q => [q.lat, q.lng]);
+      const voce = S.registro.slice(reg0).map(x => x.m).join('|'), ind = p.indirizzo;
+      T.annullaDati(); const ann = [S.byId.get(id).lat, S.byId.get(id).lng];
+      M.eng = 'sch'; T.rendiMapLista(); const dis = document.querySelector('#m-det [data-spo]').disabled;
+      M.map = m0; M.eng = e0; S.mapSel = null; T.rendiMapLista();
+      return { testo, att, esc, dopo, voce, ind, ann, prima, dis }; }, fam[2][0] && (await ev(id => window.__tesseract.famiglie().find(f => f.ps.some(p => p.id === id)).key, fam[2][0])));
+    c.ok(/Sposta il punto/.test(sp.testo) && sp.att && sp.esc, 'v0.95: «Sposta il punto» nel dettaglio della mappa; in attesa del tocco, Esc annulla ' + sp.testo);
+    c.ok(sp.dopo.every(x => x[0] === 45.461235 && x[1] === 9.191235) && /Posizione sulla mappa scelta a mano/.test(sp.voce) && sp.ind === IND[2], 'v0.95: il tocco fissa la posizione di tutta la famiglia, voce nel registro, indirizzo invariato ' + JSON.stringify(sp.dopo));
+    c.ok(sp.ann[0] === sp.prima[0] && sp.ann[1] === sp.prima[1] && sp.dis, 'v0.95: annullabile; con la mappa schematica il pulsante è disattivato');
+    const ps = await ev(id => { const T = window.__tesseract, M = T.Mappa, S = T.S, k = T.famiglie().find(f => f.ps.some(p => p.id === id)).key, m0 = M.map, e0 = M.eng;
+      M.map = {}; M.eng = 'lf'; S.mapSel = k; T.rendiMapLista(); const t = document.querySelector('#m-det [data-spo]').textContent; M.map = m0; M.eng = e0; S.mapSel = null; T.rendiMapLista(); return t; }, fam[5][0]);
+    c.ok(/Posiziona sulla mappa/.test(ps), 'v0.95: indirizzo non trovato: «Posiziona sulla mappa» ' + ps);
+  }
   // Interruttore spento: nessuna richiesta automatica.
   await ev(() => { const x = document.getElementById('i-geo'); x.checked = false; x.dispatchEvent(new Event('change')); });
   const nr = richieste.length;

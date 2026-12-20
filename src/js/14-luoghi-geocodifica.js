@@ -244,7 +244,167 @@ async function geoStima(r, P) {
   const v = lo || hi;
   return { lat: v.lat, lng: v.lng, prec: 'stima' };
 }
-/* Cascata: indirizzo completo in Italia; v0.92.2: se manca il civico, ricerca strutturata (via e civico, CAP, città);
+/* v0.95: Comune di Milano. OpenStreetMap non ha molti civici di Milano; lo stradario ufficiale del Comune (dataset ds634
+   «Numeri civici coordinate», licenza CC BY 2.5 IT) li ha tutti, con le coordinate. Si interroga per via e numero con l'API CKAN
+   del portale open data (lettura dal browser consentita). Si invia solo il nome della via e il numero. */
+const GEO_MI = 'https://dati.comune.milano.it/api/3/action/',
+  GEO_MI_DS = 'ds634-numeri-civici-coordinate',
+  GEO_MI_TIPI = {
+    via: 'VIA',
+    v: 'VIA',
+    viale: 'VIALE',
+    vle: 'VIALE',
+    corso: 'CORSO',
+    cso: 'CORSO',
+    piazza: 'PIAZZA',
+    pza: 'PIAZZA',
+    pzza: 'PIAZZA',
+    p: 'PIAZZA',
+    piazzale: 'PIAZZALE',
+    ple: 'PIAZZALE',
+    largo: 'LARGO',
+    lgo: 'LARGO',
+    vicolo: 'VICOLO',
+    vic: 'VICOLO',
+    strada: 'STRADA',
+    alzaia: 'ALZAIA',
+    bastioni: 'BASTIONI',
+    galleria: 'GALLERIA',
+    passaggio: 'PASSAGGIO',
+    piazzetta: 'PIAZZETTA',
+    foro: 'FORO',
+    ripa: 'RIPA',
+    cavalcavia: 'CAVALCAVIA',
+    sottopasso: 'SOTTOPASSO'
+  },
+  /* parole che lo stradario scrive in modo diverso o omette («Corso di Porta Romana» → «DI PORTA ROMANA», «Via privata …») */
+  GEO_MI_VUOTE = new Set([
+    'di',
+    'del',
+    'della',
+    'dello',
+    'dei',
+    'degli',
+    'delle',
+    'da',
+    'dal',
+    'dalla',
+    'de',
+    'd',
+    'l',
+    'la',
+    'il',
+    'lo',
+    'le',
+    'gli',
+    'i',
+    'e',
+    'privata'
+  ]);
+let GEO_MI_RIS = null,
+  GEO_MI_KO = false;
+/* L'indirizzo è nel Comune di Milano: città «Milano» (non «Milano 2», non un'altra città con CAP 201xx), oppure CAP 201xx senza città. */
+function geoMiDentro(C) {
+  const c = geoNorm(C.cit);
+  return c ? c === 'milano' || c === 'milan' : /^201\d\d$/.test(C.cap);
+}
+/* Via scomposta: tipo dello stradario (VIA, VIALE…) e parole del nome in maiuscolo, senza accenti né preposizioni. */
+function geoMiVia(via) {
+  /* abbreviazioni del tipo con il punto («P.za», «V.le», «C.so»): il punto si toglie solo nella prima parola */
+  const t = String(via || '').trim(),
+    i = t.search(/\s/),
+    a = i < 0 ? t : t.slice(0, i),
+    w = geoNorm(a.replace(/\./g, '') + ' ' + (i < 0 ? '' : t.slice(i)).replace(/[’'`.]/g, ' '))
+      .split(' ')
+      .filter(Boolean);
+  let tipo = '';
+  if (w.length > 1 && GEO_MI_TIPI[w[0]]) tipo = GEO_MI_TIPI[w.shift()];
+  if (w[0] === 'privata') w.shift();
+  /* lettere isolate («S. Ambrogio») non si cercano: restano le altre parole */
+  const parole = w.filter(x => x.length > 1 && !GEO_MI_VUOTE.has(x)).map(x => x.toUpperCase());
+  return { tipo, parole };
+}
+/* Identificativo della tabella dei civici: cambia a ogni aggiornamento del dataset, si legge dalla scheda e si tiene per la sessione. */
+async function geoMiRisorsa() {
+  if (GEO_MI_RIS) return GEO_MI_RIS;
+  const j = await geoGet(GEO_MI + 'package_show?id=' + GEO_MI_DS),
+    r =
+      j &&
+      j.success &&
+      j.result &&
+      (j.result.resources || []).find(x => x.datastore_active && /csv/i.test(x.format || ''));
+  if (!r || !/^[0-9a-f-]{36}$/i.test(r.id)) return null;
+  return (GEO_MI_RIS = r.id);
+}
+/* Posizione dallo stradario: civico esatto, altrimenti stima dai civici dello stesso lato (pari o dispari) della stessa via.
+   null se la via non è nello stradario o non ha civici vicini. */
+async function geoMilano(P) {
+  const n = parseInt(P.civ, 10),
+    V = geoMiVia(P.via);
+  if (!n || !V.parole.length || V.parole.some(x => !/^[A-Z0-9]+$/.test(x))) return null;
+  const id = await geoMiRisorsa();
+  if (!id) return null;
+  const q = c => `"${c}"`,
+    dove = [`${q('NUMERO')} BETWEEN ${Math.max(0, n - 60)} AND ${n + 60}`].concat(
+      V.parole.map(x => `${q('DESCRITTIVO')} LIKE '%${x}%'`)
+    ),
+    sql = `SELECT ${['TIPO', 'DESCRITTIVO', 'NUMERO', 'NUMEROCOMPLETO', 'LAT_WGS84', 'LONG_WGS84'].map(q).join(',')} FROM ${q(id)} WHERE ${dove.join(' AND ')} LIMIT 400`;
+  const j = await geoGet(GEO_MI + 'datastore_search_sql?sql=' + encodeURIComponent(sql)),
+    rs = ((j && j.result && j.result.records) || [])
+      .map(r => ({
+        via: String(r.DESCRITTIVO || ''),
+        tipo: String(r.TIPO || '')
+          .toUpperCase()
+          .split(' ')[0],
+        h: +r.NUMERO,
+        civ: String(r.NUMEROCOMPLETO || '').toUpperCase(),
+        lat: +r.LAT_WGS84,
+        lng: +r.LONG_WGS84
+      }))
+      /* parole intere: «MONZA» non deve trovare «MONZAMBANO» */
+      .filter(
+        r =>
+          r.h &&
+          isFinite(r.lat) &&
+          isFinite(r.lng) &&
+          r.lat &&
+          V.parole.every(x => r.via.split(/[^A-Z0-9]+/).includes(x))
+      );
+  /* tipo scritto (Via, Viale…) confrontato per intero; se nessuna via di quel tipo, si accetta il tipo dello stradario */
+  const rt = V.tipo ? rs.filter(r => r.tipo === V.tipo) : [],
+    rb = rt.length ? rt : rs;
+  if (!rb.length) return null;
+  /* più vie con le stesse parole («Via Monza», «Via Monzambano» già escluse; «Via Giovanni Rossi», «Via Rossi»): quella con meno
+     parole in più; se restano due vie diverse, nessuna risposta (si prosegue con OpenStreetMap) */
+  const extra = r =>
+      r.via
+        .split(/[^A-Z0-9]+/)
+        .filter(x => x && !V.parole.includes(x) && !GEO_MI_VUOTE.has(x.toLowerCase())).length,
+    nome = r => r.tipo + ' ' + r.via,
+    min = Math.min(...rb.map(extra)),
+    vie = new Set(rb.filter(r => extra(r) === min).map(nome));
+  if (vie.size > 1) return null;
+  const pts = rb.filter(r => vie.has(nome(r)));
+  const es =
+    pts.find(x => x.civ === P.civ) ||
+    pts.find(x => x.h === n && !/\D/.test(P.civ) && x.civ === String(n));
+  if (es) return { lat: es.lat, lng: es.lng, prec: 'civico' };
+  const lato = pts.filter(x => x.h % 2 === n % 2);
+  if (!lato.length) return null;
+  const lo = lato.filter(x => x.h <= n).sort((a, b) => b.h - a.h)[0],
+    hi = lato.filter(x => x.h > n).sort((a, b) => a.h - b.h)[0];
+  if (lo && hi && hi.h !== lo.h) {
+    const t = (n - lo.h) / (hi.h - lo.h);
+    return {
+      lat: lo.lat + (hi.lat - lo.lat) * t,
+      lng: lo.lng + (hi.lng - lo.lng) * t,
+      prec: 'stima'
+    };
+  }
+  const v = lo || hi;
+  return { lat: v.lat, lng: v.lng, prec: 'stima' };
+}
+/* Cascata (v0.95: a Milano prima lo stradario del Comune): indirizzo completo in Italia; v0.92.2: se manca il civico, ricerca strutturata (via e civico, CAP, città);
    poi ovunque; poi senza civico. att(): pausa tra due richieste allo stesso servizio.
    Risultato: {lat,lng,prec:'civico'|'stima'|'via'} oppure null. */
 async function geocodifica(ind, att) {
@@ -256,6 +416,16 @@ async function geocodifica(ind, att) {
       P.civ && P.via && (C.cit || C.cap) && !(m.chiave && m.fornitore !== 'osm')
         ? { via: P.via, civ: P.civ, cap: C.cap, cit: C.cit }
         : null;
+  /* v0.95: a Milano prima lo stradario del Comune; se non risponde o non trova la via, si prosegue con OpenStreetMap */
+  if (P.civ && P.via && !GEO_MI_KO && geoMiDentro(C)) {
+    try {
+      const mi = await geoMilano(P);
+      if (mi) return mi;
+    } catch (e) {
+      /* servizio del Comune non raggiungibile: per questa sessione solo OpenStreetMap (che segnala da sé la mancanza di rete) */
+      GEO_MI_KO = true;
+    }
+  }
   const tent = [[ind, 0]];
   if (P.civ && sc && geoNorm(sc) !== geoNorm(ind)) tent.push([sc, 1], [sc, 0]);
   let r = await geoCerca(ind, 1);

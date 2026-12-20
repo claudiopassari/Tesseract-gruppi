@@ -588,6 +588,17 @@ body.compatta .ft td{padding:.05rem .4rem}
 .impgrid>.card.coll>h2{margin-bottom:0}
 .impgrid>.card.coll>h2::after{transform:rotate(-45deg);margin-bottom:0}
 .impgrid>.card.coll>*:not(h2){display:none!important}
+
+/* v0.95: «Sposta il punto»: mirino sulla mappa in attesa del tocco */
+.mapbox.spo #mapa,
+.mapbox.spo .maplibregl-canvas-container.maplibregl-interactive,
+.mapbox.spo .leaflet-container {
+  cursor: crosshair;
+}
+.mapbox.spo {
+  outline: 3px solid var(--acc);
+  outline-offset: -3px;
+}
 /* Sorteggio */
 .srt{display:grid;grid-template-columns:clamp(20rem,38vw,40rem) minmax(0,1fr);gap:1rem;align-items:start}
 .srt .par{position:sticky;top:0;scrollbar-gutter:stable}
@@ -2437,7 +2448,7 @@ button.ds-li{cursor:pointer}
     <div class="card"><h2>Mappa</h2>
       <div class="mut" style="font-size:.84rem;line-height:1.5;margin-bottom:.6rem">La mappa usa OpenStreetMap: non servono chiavi né registrazioni. Lo stile (Standard, Sobrio, Scuro, Auto) e i luoghi degli incontri si impostano nella scheda Mappa; Sobrio e Scuro usano OpenFreeMap, gratuito e senza chiave.</div>
       <label class="tg"><input type="checkbox" id="i-geo" checked><span>Georeferenzia automaticamente i nuovi indirizzi<small>Gli indirizzi aggiunti o modificati su questo dispositivo sono posizionati sulla mappa in sottofondo. Il testo dell'indirizzo, civico compreso, non viene mai modificato. Impostazione salvata su questo dispositivo.</small></span></label>
-      <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati dei fratelli.</div>
+      <div class="mut" id="i-geo-d" style="font-size:.78rem;line-height:1.45">Riservatezza: per la georeferenziazione e per i suggerimenti mentre si scrive un indirizzo si invia al servizio esterno (Nominatim e Photon, dati OpenStreetMap) solo il testo dell'indirizzo, mai i nomi né altri dati dei fratelli. Per gli indirizzi del Comune di Milano si interroga prima lo stradario ufficiale del Comune (numeri civici con coordinate, dati del Comune di Milano, licenza CC BY 2.5 IT), inviando solo il nome della via e il numero. Se un punto non è preciso, nella scheda Mappa si sceglie il nome e si usa «Sposta il punto».</div>
     </div>
     <div class="card"><h2>Ciclo di preparazione</h2>
       <div class="mut" id="i-ciclo-d" style="font-size:.84rem;line-height:1.5">I fratelli di un sorteggio unico sono marcati come «Preparato nel ciclo» solo quando il gruppo è pubblicato nel calendario, mai al sorteggio. Nella finestra di pubblicazione l'interruttore «Marca i fratelli alla pubblicazione» è attivo di default; prima di pubblicare il programma chiede conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura.</div>
@@ -4343,7 +4354,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.94',
+const SW_VER = '0.95',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -10174,6 +10185,8 @@ const Mappa = {
   mk: new Map(),
   pronto: false,
   sporca: false,
+  /* v0.95: chiave della famiglia o del luogo da posizionare a mano col prossimo tocco sulla mappa */
+  sposta: null,
   fam: [],
   lug: [],
   webgl() {
@@ -10336,6 +10349,8 @@ const Mappa = {
       box.innerHTML = '<div class="schema" id="schema"></div>';
     }
     this.eng = eng;
+    if (eng === 'gl') this.map.on('click', e => this.clic(e.lngLat.lat, e.lngLat.lng));
+    else if (eng === 'lf') this.map.on('click', e => this.clic(e.latlng.lat, e.latlng.lng));
     msg.textContent =
       {
         gl: 'Mappa vettoriale',
@@ -10425,6 +10440,45 @@ const Mappa = {
     }
     this.aggiorna();
   },
+  /* v0.95: «Sposta il punto»: il tocco sulla mappa fissa la posizione (l'indirizzo scritto non cambia). Si annulla con Ctrl+Z. */
+  inizioSposta(k) {
+    if (!this.map || this.eng === 'sch') return;
+    this.sposta = k;
+    $('#mapbox').classList.add('spo');
+    rendiMapLista();
+    toast('Tocca la mappa nel punto esatto. Esc per annullare.');
+  },
+  fineSposta() {
+    this.sposta = null;
+    $('#mapbox').classList.remove('spo');
+    rendiMapLista();
+  },
+  clic(lat, lng) {
+    const k = this.sposta;
+    if (!k || !isFinite(lat) || !isFinite(lng)) return;
+    const r = x => Math.round(x * 1e6) / 1e6;
+    let nome = '';
+    if (k[0] === 'L') {
+      const l = S.luoghi.find(x => 'L' + x.id === k);
+      if (!l) return this.fineSposta();
+      l.lat = r(lat);
+      l.lng = r(lng);
+      nome = l.nome || "luogo d'incontro";
+    } else {
+      const f = famiglie().find(x => x.key === k);
+      if (!f) return this.fineSposta();
+      f.ps.forEach(p => {
+        p.lat = r(lat);
+        p.lng = r(lng);
+      });
+      nome = unitLabelF(f);
+    }
+    this.fineSposta();
+    modificato(`Posizione sulla mappa scelta a mano: ${nome}`);
+    this.sporca = true;
+    renderSicuro();
+    if (S.tab === 'mappa') this.mostra();
+  },
   async mostra() {
     if (this.pronto && (this.sporca || this.sidUsato !== this.stileId())) this.reset();
     if (!this.pronto) await this.avvia();
@@ -10506,7 +10560,7 @@ function rendiMapLista() {
     const lu = S.luoghi.find(x => 'L' + x.id === S.mapSel);
     if (lu) {
       d.hidden = false;
-      d.innerHTML = `<h2>${esc(lu.nome || "Luogo d'incontro")}</h2><div class="ad">${lu.ind ? esc(lu.ind) : 'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}</div>`;
+      d.innerHTML = `<h2>${esc(lu.nome || "Luogo d'incontro")}</h2><div class="ad">${lu.ind ? esc(lu.ind) : 'Indirizzo non indicato'}</div><div class="mut" style="font-size:.8rem;margin-bottom:.5rem">Luogo di celebrazione</div><div class="row">${lu.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lu.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}${spostaBtn(S.mapSel, lu.lat)}</div>${spostaNota(S.mapSel)}`;
       return;
     }
   }
@@ -10516,7 +10570,19 @@ function rendiMapLista() {
     return;
   }
   d.hidden = false;
-  d.innerHTML = `<h2>${esc(unitLabelF(f))}</h2><div class="ad">${f.ind ? esc(f.ind) : 'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p => `<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button></div>`;
+  d.innerHTML = `<h2>${esc(unitLabelF(f))}</h2><div class="ad">${f.ind ? esc(f.ind) : 'Indirizzo non indicato'}</div><div style="margin-bottom:.6rem">${f.ps.map(p => `<div style="margin:.15rem 0"><b style="font-size:.88rem">${esc(nomeC(p))}</b> ${badgeR(p)}</div>`).join('')}</div><div class="row">${f.ind ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.ind)}">${ic('ext', 's')}Apri su Google Maps</a>` : ''}<button class="btn sm" data-sch="${f.ps[0].id}" type="button">Scheda</button>${spostaBtn(f.key, f.lat)}</div>${spostaNota(f.key)}`;
+}
+/* v0.95: pulsante «Sposta il punto» («Posiziona sulla mappa» se manca la posizione); non con la mappa schematica */
+function spostaBtn(k, lat) {
+  if (Mappa.sposta === k)
+    return '<button class="btn sm" data-spoa="1" type="button">Annulla</button>';
+  const no = !Mappa.map || Mappa.eng === 'sch';
+  return `<button class="btn sm" data-spo="${esc(k)}" type="button"${no ? ' disabled title="Serve la mappa vera e propria, non quella schematica"' : ''}>${ic('map', 's')}${lat == null ? 'Posiziona sulla mappa' : 'Sposta il punto'}</button>`;
+}
+function spostaNota(k) {
+  return Mappa.sposta === k
+    ? '<div class="mut" style="font-size:.8rem;margin-top:.4rem">Tocca la mappa nel punto esatto. L\'indirizzo scritto non cambia; si annulla con Ctrl+Z.</div>'
+    : '';
 }
 function selFam(k, vola) {
   S.mapSel = k;
@@ -10536,7 +10602,13 @@ $('#m-lista').addEventListener('click', e => {
   const it = e.target.closest('.mapitem');
   if (it) selFam(it.dataset.k, true);
 });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && Mappa.sposta) Mappa.fineSposta();
+});
 $('#m-det').addEventListener('click', e => {
+  const sp = e.target.closest('[data-spo]');
+  if (sp) return Mappa.inizioSposta(sp.dataset.spo);
+  if (e.target.closest('[data-spoa]')) return Mappa.fineSposta();
   const b = e.target.closest('[data-sch]');
   if (b) {
     S.selId = +b.dataset.sch;
@@ -10811,7 +10883,167 @@ async function geoStima(r, P) {
   const v = lo || hi;
   return { lat: v.lat, lng: v.lng, prec: 'stima' };
 }
-/* Cascata: indirizzo completo in Italia; v0.92.2: se manca il civico, ricerca strutturata (via e civico, CAP, città);
+/* v0.95: Comune di Milano. OpenStreetMap non ha molti civici di Milano; lo stradario ufficiale del Comune (dataset ds634
+   «Numeri civici coordinate», licenza CC BY 2.5 IT) li ha tutti, con le coordinate. Si interroga per via e numero con l'API CKAN
+   del portale open data (lettura dal browser consentita). Si invia solo il nome della via e il numero. */
+const GEO_MI = 'https://dati.comune.milano.it/api/3/action/',
+  GEO_MI_DS = 'ds634-numeri-civici-coordinate',
+  GEO_MI_TIPI = {
+    via: 'VIA',
+    v: 'VIA',
+    viale: 'VIALE',
+    vle: 'VIALE',
+    corso: 'CORSO',
+    cso: 'CORSO',
+    piazza: 'PIAZZA',
+    pza: 'PIAZZA',
+    pzza: 'PIAZZA',
+    p: 'PIAZZA',
+    piazzale: 'PIAZZALE',
+    ple: 'PIAZZALE',
+    largo: 'LARGO',
+    lgo: 'LARGO',
+    vicolo: 'VICOLO',
+    vic: 'VICOLO',
+    strada: 'STRADA',
+    alzaia: 'ALZAIA',
+    bastioni: 'BASTIONI',
+    galleria: 'GALLERIA',
+    passaggio: 'PASSAGGIO',
+    piazzetta: 'PIAZZETTA',
+    foro: 'FORO',
+    ripa: 'RIPA',
+    cavalcavia: 'CAVALCAVIA',
+    sottopasso: 'SOTTOPASSO'
+  },
+  /* parole che lo stradario scrive in modo diverso o omette («Corso di Porta Romana» → «DI PORTA ROMANA», «Via privata …») */
+  GEO_MI_VUOTE = new Set([
+    'di',
+    'del',
+    'della',
+    'dello',
+    'dei',
+    'degli',
+    'delle',
+    'da',
+    'dal',
+    'dalla',
+    'de',
+    'd',
+    'l',
+    'la',
+    'il',
+    'lo',
+    'le',
+    'gli',
+    'i',
+    'e',
+    'privata'
+  ]);
+let GEO_MI_RIS = null,
+  GEO_MI_KO = false;
+/* L'indirizzo è nel Comune di Milano: città «Milano» (non «Milano 2», non un'altra città con CAP 201xx), oppure CAP 201xx senza città. */
+function geoMiDentro(C) {
+  const c = geoNorm(C.cit);
+  return c ? c === 'milano' || c === 'milan' : /^201\d\d$/.test(C.cap);
+}
+/* Via scomposta: tipo dello stradario (VIA, VIALE…) e parole del nome in maiuscolo, senza accenti né preposizioni. */
+function geoMiVia(via) {
+  /* abbreviazioni del tipo con il punto («P.za», «V.le», «C.so»): il punto si toglie solo nella prima parola */
+  const t = String(via || '').trim(),
+    i = t.search(/\s/),
+    a = i < 0 ? t : t.slice(0, i),
+    w = geoNorm(a.replace(/\./g, '') + ' ' + (i < 0 ? '' : t.slice(i)).replace(/[’'`.]/g, ' '))
+      .split(' ')
+      .filter(Boolean);
+  let tipo = '';
+  if (w.length > 1 && GEO_MI_TIPI[w[0]]) tipo = GEO_MI_TIPI[w.shift()];
+  if (w[0] === 'privata') w.shift();
+  /* lettere isolate («S. Ambrogio») non si cercano: restano le altre parole */
+  const parole = w.filter(x => x.length > 1 && !GEO_MI_VUOTE.has(x)).map(x => x.toUpperCase());
+  return { tipo, parole };
+}
+/* Identificativo della tabella dei civici: cambia a ogni aggiornamento del dataset, si legge dalla scheda e si tiene per la sessione. */
+async function geoMiRisorsa() {
+  if (GEO_MI_RIS) return GEO_MI_RIS;
+  const j = await geoGet(GEO_MI + 'package_show?id=' + GEO_MI_DS),
+    r =
+      j &&
+      j.success &&
+      j.result &&
+      (j.result.resources || []).find(x => x.datastore_active && /csv/i.test(x.format || ''));
+  if (!r || !/^[0-9a-f-]{36}$/i.test(r.id)) return null;
+  return (GEO_MI_RIS = r.id);
+}
+/* Posizione dallo stradario: civico esatto, altrimenti stima dai civici dello stesso lato (pari o dispari) della stessa via.
+   null se la via non è nello stradario o non ha civici vicini. */
+async function geoMilano(P) {
+  const n = parseInt(P.civ, 10),
+    V = geoMiVia(P.via);
+  if (!n || !V.parole.length || V.parole.some(x => !/^[A-Z0-9]+$/.test(x))) return null;
+  const id = await geoMiRisorsa();
+  if (!id) return null;
+  const q = c => `"${c}"`,
+    dove = [`${q('NUMERO')} BETWEEN ${Math.max(0, n - 60)} AND ${n + 60}`].concat(
+      V.parole.map(x => `${q('DESCRITTIVO')} LIKE '%${x}%'`)
+    ),
+    sql = `SELECT ${['TIPO', 'DESCRITTIVO', 'NUMERO', 'NUMEROCOMPLETO', 'LAT_WGS84', 'LONG_WGS84'].map(q).join(',')} FROM ${q(id)} WHERE ${dove.join(' AND ')} LIMIT 400`;
+  const j = await geoGet(GEO_MI + 'datastore_search_sql?sql=' + encodeURIComponent(sql)),
+    rs = ((j && j.result && j.result.records) || [])
+      .map(r => ({
+        via: String(r.DESCRITTIVO || ''),
+        tipo: String(r.TIPO || '')
+          .toUpperCase()
+          .split(' ')[0],
+        h: +r.NUMERO,
+        civ: String(r.NUMEROCOMPLETO || '').toUpperCase(),
+        lat: +r.LAT_WGS84,
+        lng: +r.LONG_WGS84
+      }))
+      /* parole intere: «MONZA» non deve trovare «MONZAMBANO» */
+      .filter(
+        r =>
+          r.h &&
+          isFinite(r.lat) &&
+          isFinite(r.lng) &&
+          r.lat &&
+          V.parole.every(x => r.via.split(/[^A-Z0-9]+/).includes(x))
+      );
+  /* tipo scritto (Via, Viale…) confrontato per intero; se nessuna via di quel tipo, si accetta il tipo dello stradario */
+  const rt = V.tipo ? rs.filter(r => r.tipo === V.tipo) : [],
+    rb = rt.length ? rt : rs;
+  if (!rb.length) return null;
+  /* più vie con le stesse parole («Via Monza», «Via Monzambano» già escluse; «Via Giovanni Rossi», «Via Rossi»): quella con meno
+     parole in più; se restano due vie diverse, nessuna risposta (si prosegue con OpenStreetMap) */
+  const extra = r =>
+      r.via
+        .split(/[^A-Z0-9]+/)
+        .filter(x => x && !V.parole.includes(x) && !GEO_MI_VUOTE.has(x.toLowerCase())).length,
+    nome = r => r.tipo + ' ' + r.via,
+    min = Math.min(...rb.map(extra)),
+    vie = new Set(rb.filter(r => extra(r) === min).map(nome));
+  if (vie.size > 1) return null;
+  const pts = rb.filter(r => vie.has(nome(r)));
+  const es =
+    pts.find(x => x.civ === P.civ) ||
+    pts.find(x => x.h === n && !/\D/.test(P.civ) && x.civ === String(n));
+  if (es) return { lat: es.lat, lng: es.lng, prec: 'civico' };
+  const lato = pts.filter(x => x.h % 2 === n % 2);
+  if (!lato.length) return null;
+  const lo = lato.filter(x => x.h <= n).sort((a, b) => b.h - a.h)[0],
+    hi = lato.filter(x => x.h > n).sort((a, b) => a.h - b.h)[0];
+  if (lo && hi && hi.h !== lo.h) {
+    const t = (n - lo.h) / (hi.h - lo.h);
+    return {
+      lat: lo.lat + (hi.lat - lo.lat) * t,
+      lng: lo.lng + (hi.lng - lo.lng) * t,
+      prec: 'stima'
+    };
+  }
+  const v = lo || hi;
+  return { lat: v.lat, lng: v.lng, prec: 'stima' };
+}
+/* Cascata (v0.95: a Milano prima lo stradario del Comune): indirizzo completo in Italia; v0.92.2: se manca il civico, ricerca strutturata (via e civico, CAP, città);
    poi ovunque; poi senza civico. att(): pausa tra due richieste allo stesso servizio.
    Risultato: {lat,lng,prec:'civico'|'stima'|'via'} oppure null. */
 async function geocodifica(ind, att) {
@@ -10823,6 +11055,16 @@ async function geocodifica(ind, att) {
       P.civ && P.via && (C.cit || C.cap) && !(m.chiave && m.fornitore !== 'osm')
         ? { via: P.via, civ: P.civ, cap: C.cap, cit: C.cit }
         : null;
+  /* v0.95: a Milano prima lo stradario del Comune; se non risponde o non trova la via, si prosegue con OpenStreetMap */
+  if (P.civ && P.via && !GEO_MI_KO && geoMiDentro(C)) {
+    try {
+      const mi = await geoMilano(P);
+      if (mi) return mi;
+    } catch (e) {
+      /* servizio del Comune non raggiungibile: per questa sessione solo OpenStreetMap (che segnala da sé la mancanza di rete) */
+      GEO_MI_KO = true;
+    }
+  }
   const tent = [[ind, 0]];
   if (P.civ && sc && geoNorm(sc) !== geoNorm(ind)) tent.push([sc, 1], [sc, 0]);
   let r = await geoCerca(ind, 1);
@@ -19390,6 +19632,9 @@ window.__tesseract = {
   geoScan,
   geoParti,
   geoCitta,
+  geoMilano,
+  geoMiVia,
+  geoMiDentro,
   geocodifica,
   geoRiprendi,
   geocodificaMancanti,
@@ -19495,6 +19740,7 @@ window.__tesseract = {
   salva,
   contenuto,
   famiglie,
+  rendiMapLista,
   annullaDati,
   ripetiDati,
   filt,
@@ -28196,18 +28442,23 @@ function portFino(oggi) {
 /* v0.92: il luogo dell'evento com'è scritto nel calendario (decisione dell'utente, 19/12/2026: vi si mettono luoghi
    pubblici, chiese, oratori, parrocchie; nessun filtro). Con `q` la ricerca per Google Maps: le coordinate del luogo
    della comunità se georeferenziato, altrimenti il testo; nessuna per «Nelle case». */
+/* v0.95: luogo della comunità scritto nell'evento come nome, «nome, indirizzo» o solo indirizzo */
+function portLuogoCom(t) {
+  return (S.luoghi || []).find(
+    x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
+  );
+}
+/* Testo del luogo nel portale: per un luogo della comunità solo il nome (più breve e parlante; il link porta comunque
+   all'indirizzo giusto), altrimenti com'è scritto nell'evento. */
 function portLuogo(t) {
-  t = String(t || '')
-    .trim()
-    .slice(0, 200);
-  return t;
+  t = String(t || '').trim();
+  const l = t && !luogoCasaDi(t) && portLuogoCom(t);
+  return (l ? l.nome : t).slice(0, 200);
 }
 function portMappa(t) {
   t = String(t || '').trim();
   if (!t || luogoCasaDi(t)) return '';
-  const l = (S.luoghi || []).find(
-    x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
-  );
+  const l = portLuogoCom(t);
   if (l && l.lat != null && l.lng != null) return (+l.lat).toFixed(6) + ',' + (+l.lng).toFixed(6);
   return l && l.ind ? l.nome + ', ' + l.ind : t;
 }

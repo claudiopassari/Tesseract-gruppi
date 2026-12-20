@@ -57,18 +57,23 @@ function portFino(oggi) {
 /* v0.92: il luogo dell'evento com'è scritto nel calendario (decisione dell'utente, 19/12/2026: vi si mettono luoghi
    pubblici, chiese, oratori, parrocchie; nessun filtro). Con `q` la ricerca per Google Maps: le coordinate del luogo
    della comunità se georeferenziato, altrimenti il testo; nessuna per «Nelle case». */
+/* v0.95: luogo della comunità scritto nell'evento come nome, «nome, indirizzo» o solo indirizzo */
+function portLuogoCom(t) {
+  return (S.luoghi || []).find(
+    x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
+  );
+}
+/* Testo del luogo nel portale: per un luogo della comunità solo il nome (più breve e parlante; il link porta comunque
+   all'indirizzo giusto), altrimenti com'è scritto nell'evento. */
 function portLuogo(t) {
-  t = String(t || '')
-    .trim()
-    .slice(0, 200);
-  return t;
+  t = String(t || '').trim();
+  const l = t && !luogoCasaDi(t) && portLuogoCom(t);
+  return (l ? l.nome : t).slice(0, 200);
 }
 function portMappa(t) {
   t = String(t || '').trim();
   if (!t || luogoCasaDi(t)) return '';
-  const l = (S.luoghi || []).find(
-    x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
-  );
+  const l = portLuogoCom(t);
   if (l && l.lat != null && l.lng != null) return (+l.lat).toFixed(6) + ',' + (+l.lng).toFixed(6);
   return l && l.ind ? l.nome + ', ' + l.ind : t;
 }

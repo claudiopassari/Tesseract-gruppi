@@ -60,7 +60,7 @@ esegui(c, async browser => {
   ok(tit.join('|') === 'Gruppi nelle case|Preparazione|Convivenza|Cena', 'contenuto: solo incontri futuri entro 6 mesi, niente compleanni, in ordine ' + tit.join('|'));
   ok(d.eventi.map(e => e.t).join(',') === 'mar,sab,altro,altro', 'contenuto: tipi');
   const luoghi = await T(() => window.__tesseract.S.luoghi.filter(l => !l.casa).map(l => ({ t: l.nome + ', ' + l.ind, n: l.nome, q: l.lat != null ? (+l.lat).toFixed(6) + ',' + (+l.lng).toFixed(6) : l.nome + ', ' + l.ind })));
-  ok(d.eventi[1].l === luoghi[0].t && d.eventi[2].l === luoghi[1].n && d.eventi[3].l === 'Via Privata 9, casa di un fratello' && !('l' in d.eventi[0]), 'v0.92: luogo com\'è scritto nell\'evento, senza filtro');
+  ok(d.eventi[1].l === luoghi[0].n && d.eventi[2].l === luoghi[1].n && d.eventi[3].l === 'Via Privata 9, casa di un fratello' && !('l' in d.eventi[0]), 'v0.95: luogo della comunità con il solo nome (anche se l\'evento riporta nome e indirizzo), gli altri com\'è scritto, senza filtro');
   ok(d.eventi[1].q === luoghi[0].q && d.eventi[2].q === luoghi[1].q && d.eventi[3].q === d.eventi[3].l, 'v0.92: ricerca per Maps con le coordinate del luogo della comunità, altrimenti il testo ' + JSON.stringify(d.eventi.map(e => e.q)));
   const qc = await T(() => { const t = window.__tesseract; t.S.eventi.find(e => e.id === 'pf-mar').luogo = 'Nelle case'; const x = t.portaleDati().eventi.find(e => e.t === 'mar'); t.S.eventi.find(e => e.id === 'pf-mar').luogo = ''; return x; });
   ok(qc.l === 'Nelle case' && !('q' in qc), 'v0.92: «Nelle case» senza link alla mappa');

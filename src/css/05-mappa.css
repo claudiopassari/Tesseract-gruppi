@@ -142,3 +142,14 @@
 .impgrid>.card.coll>h2{margin-bottom:0}
 .impgrid>.card.coll>h2::after{transform:rotate(-45deg);margin-bottom:0}
 .impgrid>.card.coll>*:not(h2){display:none!important}
+
+/* v0.95: «Sposta il punto»: mirino sulla mappa in attesa del tocco */
+.mapbox.spo #mapa,
+.mapbox.spo .maplibregl-canvas-container.maplibregl-interactive,
+.mapbox.spo .leaflet-container {
+  cursor: crosshair;
+}
+.mapbox.spo {
+  outline: 3px solid var(--acc);
+  outline-offset: -3px;
+}
