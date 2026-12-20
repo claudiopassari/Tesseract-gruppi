@@ -504,7 +504,7 @@ function bozzePagRendi() {
     ['tutte', 'Tutte'],
     ['sab', incNome('sab')],
     ['mar', incNome('mar')],
-    ['ser', 'Serie']
+    ['ser', 'Delle serie']
   ]
     .map(
       ([k, t]) =>

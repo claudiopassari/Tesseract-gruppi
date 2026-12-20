@@ -68,12 +68,23 @@ $('#f-ruoli').addEventListener('click', e => {
     true
   );
 })();
-$$('.par>h2').forEach(h =>
-  h.addEventListener('click', () => {
-    if (innerWidth <= 760) h.parentElement.classList.toggle('coll');
-  })
-);
-if (innerWidth <= 760) $$('.par').forEach(p => p.classList.add('coll'));
+/* v0.99.1: i Parametri si richiudono con un clic o con Invio sull'intestazione (al telefono in alto, sul computer in una striscia
+   verticale); i pulsanti dell'intestazione (Predefiniti, Casualità) non la richiudono. */
+$$('.par>h2').forEach(h => {
+  h.tabIndex = 0;
+  h.setAttribute('aria-expanded', 'true');
+  h.addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    parChiudi(!h.parentElement.classList.contains('coll'));
+  });
+  h.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === h) {
+      e.preventDefault();
+      h.click();
+    }
+  });
+});
+if (innerWidth <= 760) parChiudi(true, true);
 $('#f-tipo').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b) {

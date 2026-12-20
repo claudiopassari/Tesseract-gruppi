@@ -399,7 +399,7 @@ async function serieSorteggia() {
     'sorteggio',
     `Serie, ${serEtic(i)}: ${p.tipo === 'sab' ? 'gruppo unico di ' + p.board.cont[0].unita.flat().length + ' fratelli' : 'distribuzione in ' + (p.board.cont.length - 1) + ' gruppi'}`
   );
-  if (innerWidth <= 760) $$('.par').forEach(x => x.classList.add('coll'));
+  parAuto();
   serieRendi();
   toast(`Sorteggio ${i + 1} di ${se.b.length} estratto.`);
 }

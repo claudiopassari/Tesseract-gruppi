@@ -111,9 +111,27 @@ document.addEventListener('click', e => {
     $('#menu-file').hidden = true;
   }
 });
+/* v0.99.1: righe, scheda e barra laterale come selettori a due voci (C01, N06): la voce accesa segue lo stato reale. */
+function aggVista() {
+  const st = {
+    densita: document.body.classList.contains('compatta') ? '1' : '0',
+    dettaglio: $('#split-fr').classList.contains('coll') ? '1' : '0',
+    barra: $('#app').classList.contains('wide') ? '1' : '0'
+  };
+  $$('#menu-vista [data-v]').forEach(b => {
+    const on = st[b.dataset.cmd] === b.dataset.v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 $('#menu-vista').addEventListener('click', e => {
   const b = e.target.closest('[data-cmd]');
   if (!b) return;
+  if (b.dataset.v != null && b.classList.contains('on')) return;
+  vistaCmd(b);
+  aggVista();
+});
+function vistaCmd(b) {
   switch (b.dataset.cmd) {
     case 'zoom+':
       setZoom(zoom * 1.1);
@@ -140,26 +158,23 @@ $('#menu-vista').addEventListener('click', e => {
       break;
     }
     case 'densita': {
-      const c = document.body.classList.toggle('compatta');
-      $('#v-dens').textContent = c ? 'compatto' : 'comodo';
+      document.body.classList.toggle('compatta');
       requestAnimationFrame(updSB);
       break;
     }
     case 'dettaglio': {
       if (innerWidth <= 1000) pannelloOv(!$('#detail').classList.contains('ov'));
       else comprimi();
-      $('#v-det').textContent = $('#split-fr').classList.contains('coll') ? 'compressa' : 'espansa';
       break;
     }
     case 'barra': {
       const w = $('#app').classList.toggle('wide');
-      $('#v-barra').textContent = w ? 'estesa' : 'compatta';
       LS.s('barra', w);
       setTimeout(() => Mappa.ridim(), 200);
       break;
     }
   }
-});
+}
 $('#viewport').addEventListener(
   'wheel',
   e => {

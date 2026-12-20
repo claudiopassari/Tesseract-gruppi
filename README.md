@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.99** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.99.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.99.1
+
+- **Sorteggio sul portatile**: dopo il sorteggio il riquadro «Parametri» si riduce a una striscia verticale a sinistra (tra 1001 e 1599 pixel di larghezza; sugli schermi più grandi resta aperto). Si riapre con un clic sulla striscia, o con Invio, e si richiude allo stesso modo, a ogni larghezza. I gruppi della Distribuzione stanno in tre colonne e sono interi: scorre l'intera griglia, non più ogni gruppo.
+- **Parametri più brevi**: di Abbinamenti, Presenti attesi e Turni resta visibile una riga; vantaggi, limiti e funzionamento si aprono con «Vantaggi e limiti» e «Come funziona».
+- **Comandi del file in un solo posto**: «Salva ora», «Crea backup ora», «Ricarica da Drive», «Apri un backup», «Apri dal dispositivo», «Scarica una copia» e il rapporto per la segnalazione stanno solo nel menu ▾ accanto a «Salva». In Impostazioni → File e salvataggi restano il nome della comunità, lo stato del file e il pulsante «Apri il menu del file».
+- **Aspetto**: righe dell'elenco, scheda laterale e barra laterale si scelgono con selettori a due voci (Comode/Compatte, Espansa/Compressa, Estesa/Compatta) che mostrano la scelta attuale.
+- **Coerenza**: il filtro «Mostra» del Calendario con categorie nascoste non è più nero (il nero resta a «Pubblica») e dice «1 nascosta»; nelle Bozze il filtro delle serie si chiama «Delle serie»; nelle schede Serie e Bozze la barra in basso non mostra più i numeri dell'ultimo sorteggio.
 
 ## Novità della v0.99
 

@@ -53,7 +53,8 @@ esegui(c, async browser => {
   await T(() => { window.__tesseract.mostra('impostazioni'); window.__tesseract.rendiFileImp(); });
   const st = await T(() => document.getElementById('i-stato').textContent + ' ' + document.getElementById('i-file').textContent);
   ok(/Ultimo backup giornaliero/.test(st) && /Ultimo backup settimanale/.test(st) && /Ultimo backup mensile/.test(st) && /Ultimo backup manuale/.test(st), 'File e salvataggi: ultimo backup per tipo');
-  ok(/Ricarica da Drive/.test(st) && /Apri un backup/.test(st) && /Scarica una copia/.test(st) && !/Salva con nome/.test(st), 'comandi rinominati');
+  ok(/Ricarica da Drive/.test(st) && /Apri un backup/.test(st) && /Scarica una copia/.test(st) && !/Salva con nome/.test(st), 'rimando ai comandi del file (nel menu di «Salva» dalla v0.99.1)');
+  ok(await T(() => !document.querySelector('#i-file [data-fa="sov"],#i-file [data-fa="copia"]')), 'nessuna azione sul file nelle Impostazioni');
   ok(/ultimi 7/.test(st) && /cestino di Drive/.test(st) && /Bozza/.test(st), 'testo esplicativo su backup e bozza');
   ok(!errori.length, 'nessun errore: ' + errori.join(' | '));
 });

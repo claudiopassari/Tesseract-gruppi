@@ -456,3 +456,38 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #p-sorteggio .hix .pdef,#p-sorteggio .hix .ixb{min-height:var(--bh-m)}
 }
 @media (pointer:coarse){.uchip .ib{min-width:2.2rem;min-height:2.2rem}}
+/* v0.99.1: portatile (I04, C16). I Parametri si riducono a una striscia verticale (dopo il sorteggio da soli tra 1001 e 1599 px,
+   oppure con un clic sull'intestazione) e i gruppi della Distribuzione sono alti quanto il loro contenuto: scorre l'intera griglia,
+   non ogni gruppo. */
+@media (min-width:1001px){
+.par>h2{cursor:pointer}
+.par>h2::after{content:"\25C2";font-size:.85rem;color:var(--mut);margin-left:var(--sp2)}
+#p-sorteggio .srt:has(>.par.coll){grid-template-columns:2.6rem minmax(0,1fr)}
+#p-sorteggio .srt .par.coll{padding:var(--sp3) 0;overflow:hidden}
+.par.coll>*:not(h2){display:none!important}
+.par.coll>h2{writing-mode:vertical-rl;justify-content:flex-start;gap:var(--sp2);margin:0 auto;font-size:1rem}
+.par.coll>h2 .hix-c{display:none}
+.par.coll>h2::after{content:"\25B8";margin:0}
+.par>h2:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+}
+@media (min-width:1001px) and (max-width:1599px){
+.margrid{grid-auto-rows:auto;align-items:start}
+.margrid .col .cl{flex:none;overflow:visible}
+.margrid .col{min-height:auto}
+}
+@media (min-width:761px) and (max-width:1000px){
+.par>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.par>h2::after{content:"\25BE";font-size:.9rem;color:var(--mut)}
+.par.coll>h2::after{content:"\25B8"}
+.par.coll>*:not(h2){display:none!important}
+}
+/* v0.99.1: il nero resta a «Pubblica» (I01): il filtro «Mostra» del Calendario attivo ha il colore della selezione, non quello di un
+   comando definitivo. Selettori a due voci di «Dimensione e disposizione». */
+#p-calendario #c-filtro.on{background:var(--accs);color:var(--ink);border-color:var(--acc)}
+.vseg{display:flex;align-items:center;gap:var(--sp2);flex:1 1 100%;font-size:.84rem}
+.vseg>span{min-width:8.5rem;color:var(--mut)}
+/* v0.99.1 (I06): dettagli delle opzioni del sorteggio, chiusi per impostazione */
+.opz-x{margin:-.2rem 0 .5rem;font-size:.76rem;line-height:1.45;color:var(--mut)}
+.opz-x>summary{cursor:pointer;color:var(--acc);font-weight:600;width:max-content;padding:.1rem 0}
+.opz-x>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.opz-d .opz-x{margin:.2rem 0 0}

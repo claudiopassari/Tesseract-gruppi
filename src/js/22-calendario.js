@@ -196,7 +196,7 @@ function calFiltroAgg() {
   if (!b) return;
   const n = calFiltroVoci().filter(x => !x[2]).length;
   b.classList.toggle('on', n > 0);
-  b.innerHTML = `Mostra${n ? ` <span class="bd">${n} ${n === 1 ? 'nascosto' : 'nascosti'}</span>` : ''}`;
+  b.innerHTML = `Mostra${n ? ` <span class="bd">${n} ${n === 1 ? 'nascosta' : 'nascoste'}</span>` : ''}`;
   b.setAttribute(
     'aria-label',
     n ? `Mostra: ${n} ${n === 1 ? 'categoria nascosta' : 'categorie nascoste'}` : 'Mostra'

@@ -220,8 +220,7 @@ function rendiFileImp() {
   b.innerHTML = `<h2>File e salvataggi</h2>
     <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Salvato nel file dati e quindi comune a tutti i dispositivi. Il file della comunità ne prende il nome e si rinomina quando cambia: <code>${esc(nomeFile())}</code></div></div>
     ${statoFile()}
-    <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg ? '' : ' disabled'}>Crea backup ora</button><button class="btn" data-fa="diag" type="button" title="Diario tecnico per segnalare un problema: senza nomi né dati personali">Rapporto per la segnalazione…</button></div>
-    <div class="row"><button class="btn" data-fa="drive" type="button"${gg ? '' : ' disabled'} title="Rilegge il file della comunità da Drive; con una bozza aperta la scarta">Ricarica da Drive</button><button class="btn" data-fa="recupera" type="button"${gg ? '' : ' disabled'} title="Il backup si apre come bozza da consultare">Apri un backup…</button><button class="btn" data-fa="loc" type="button" title="${gg ? 'Il file si apre come bozza: il file della comunità non cambia' : 'Apre un file dati salvato sul dispositivo'}">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button" title="Scarica una copia del file sul dispositivo; il file della comunità non cambia">Scarica una copia…</button></div>
+    <div class="row fmenu" style="margin-bottom:.4rem"><span class="mut" style="font-size:.84rem;line-height:1.5;flex:1 1 16rem">I comandi del file (Salva ora, Crea backup ora, Ricarica da Drive, Apri un backup, Apri dal dispositivo, Scarica una copia, Rapporto per la segnalazione) sono nel menu ▾ accanto a «Salva», in alto a destra.</span><button class="btn" data-fa="menu" type="button" title="Apre il menu dei comandi del file">Apri il menu del file</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg ? ' disabled' : ''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg ? ' disabled' : ''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg ? "Non disponibili con l'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall'account per usarli." : "Elenco fittizio per provare l'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario."}</div>
     <h3>Cartelle su Drive</h3><div class="mut" style="font-size:.84rem;line-height:1.6" id="i-cart">Cartelle fisse, create dal programma: file della comunità in <b>${esc(DEF_CART.dati)}</b>, backup in <b>${esc(DEF_CART.backup)}</b>, esportazioni del calendario in <b>${esc(DEF_CART.export)}</b>, Portale dei fratelli in <b>${esc(DEF_CART.portale)}</b>.</div>
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem"><p style="margin:0 0 .4rem">Esiste un solo file dati per account, il <b>file della comunità</b>, nella cartella fissa ${esc(DEF_CART.dati)}, con il nome della comunità. Ogni modifica viene salvata subito; prima di ogni salvataggio si verifica che il file sia ancora al suo posto (non nel cestino, non spostato). L'indicatore in alto è <b>verde</b> quando tutto è salvato, <b>giallo</b> durante il salvataggio, <b>blu</b> per una bozza e <b>rosso</b> se c'è un problema (file non agganciato, errore, sessione scaduta).</p><p style="margin:0 0 .4rem">Più fratelli possono usare lo stesso account contemporaneamente: a ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio).</p><p style="margin:0 0 .4rem"><b>Bozza</b>: un'importazione CSV o Excel, un file aperto dal dispositivo o un backup aperto non cambiano il file della comunità; si lavora su una bozza (fascia blu) che si scarta, si scarica o sostituisce il file della comunità dopo due conferme e un backup di sicurezza.</p><p style="margin:0">I <b>backup</b> sono nella cartella ${esc(DEF_CART.backup)}, con nomi leggibili («${esc(comBk())} · giornaliero · ${ymd(new Date())}.json»): giornalieri (ultimi 7), settimanali (ultimi 8), mensili (ultimi 12), di sicurezza (ultimi 10, prima di ogni sostituzione) e manuali (mai eliminati). I più vecchi vanno nel cestino di Drive, che li conserva altri 30 giorni; Drive conserva anche le versioni precedenti del file. Una copia sul dispositivo («Scarica una copia») protegge se Google non fosse raggiungibile.${gg ? '' : ' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</p></div>`;
@@ -230,16 +229,15 @@ $('#i-file').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.fa) {
+    /* v0.99.1: le azioni sul file stanno solo nel menu ▾ di «Salva» (v0.75: Impostazioni solo preferenze) */
     const a = b.dataset.fa;
-    if (a === 'drive') apriDaDrive();
-    else if (a === 'recupera') apriRecupero();
-    else if (a === 'loc') $('#file-in').click();
-    else if (a === 'copia') scaricaCopia();
-    else if (a === 'demo') caricaDemo();
+    if (a === 'demo') caricaDemo();
     else if (a === 'demo20') caricaDemo(false, 20);
-    else if (a === 'bk') backupManuale();
-    else if (a === 'diag') apriDiagnostica();
-    else salva('sov');
+    else if (a === 'menu') {
+      e.stopPropagation();
+      $('#btn-file').click();
+      $('#btn-file').focus();
+    }
     return;
   }
 });

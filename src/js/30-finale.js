@@ -11,7 +11,7 @@
         const v = segLiv('#' + p + '-abb'),
           d = $('#' + p + '-abb-d');
         $('#' + p + '-abb-opz').hidden = !v;
-        if (d) d.textContent = ABB_D[v];
+        descDett(d, ABB_D[v]);
       };
     seg.addEventListener('click', e => {
       const b = e.target.closest('button');

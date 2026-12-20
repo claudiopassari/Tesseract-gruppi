@@ -653,7 +653,7 @@ async function sorteggia() {
     );
     aggiornaIndicatore();
   }
-  if (innerWidth <= 760) $$('.par').forEach(x => x.classList.add('coll'));
+  parAuto();
   rendiBoard(S.mode);
   toast(S.mode === 'sab' ? 'Gruppo estratto.' : 'Gruppi creati.');
 }

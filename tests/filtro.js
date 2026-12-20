@@ -18,7 +18,7 @@ esegui(c, async browser => {
   await page.waitForSelector('#c-corpo .agenda');
   const titoli = () => T(() => [...document.querySelectorAll('#c-corpo .agenda .it b')].map(x => x.textContent).filter(x => /^Prova /.test(x)).sort().join(','));
   ok(await titoli() === 'Prova due,Prova tre,Prova uno', 'Agenda: tutti i tipi visibili all\'inizio');
-  ok(await T(() => /^Mostra 1 nascosto$/.test(document.querySelector('#c-filtro').textContent.trim())), 'all\'inizio solo i compleanni dei figli (spenti per impostazione) risultano nascosti');
+  ok(await T(() => /^Mostra 1 nascosta$/.test(document.querySelector('#c-filtro').textContent.trim())), 'all\'inizio solo i compleanni dei figli (spenti per impostazione) risultano nascosti');
 
   await page.click('#c-filtro');
   const voci = await T(() => [...document.querySelectorAll('.pop.calf .cf-r')].map(l => l.textContent.trim() + ':' + l.querySelector('input').checked).join('|'));
@@ -27,10 +27,10 @@ esegui(c, async browser => {
 
   await page.uncheck('.pop.calf [data-cf="sab"]');
   ok(await titoli() === 'Prova due,Prova tre', 'nascosto il primo tipo: spariscono i suoi eventi dall\'Agenda');
-  ok(await T(() => /2 nascosti/.test(document.querySelector('#c-filtro').textContent) && document.querySelector('#c-filtro').classList.contains('on')), 'contatore «2 nascosti»');
+  ok(await T(() => /2 nascoste/.test(document.querySelector('#c-filtro').textContent) && document.querySelector('#c-filtro').classList.contains('on')), 'contatore «2 nascoste»');
   await page.uncheck('.pop.calf [data-cf="alt"]');
   await page.uncheck('.pop.calf [data-cf="mar"]');
-  ok(await titoli() === '' && await T(() => /4 nascosti/.test(document.querySelector('#c-filtro').textContent)), 'nascosti tutti e tre i tipi: contatore «4 nascosti»');
+  ok(await titoli() === '' && await T(() => /4 nascoste/.test(document.querySelector('#c-filtro').textContent)), 'nascosti tutti e tre i tipi: contatore «4 nascoste»');
   ok(await T(() => !!document.querySelector('.pop.calf')), 'il pannello resta aperto durante le scelte');
 
   // Il filtro vale anche per il Mese e per «Seleziona tutti»
@@ -51,7 +51,7 @@ esegui(c, async browser => {
   await page.uncheck('.pop.calf [data-cf="fciv"]');
   ok(await T(() => document.querySelector('#i-cfi').checked && !document.querySelector('#i-fciv').checked), 'compleanni dei figli e festività civili: Impostazioni allineate');
   ok(await T(() => JSON.parse(localStorage.getItem('tesseract.compleanniVista')).fi === true && JSON.parse(localStorage.getItem('tesseract.festivita')).civ === false), 'preferenze di compleanni e festività salvate');
-  ok(await T(() => /4 nascosti/.test(document.querySelector('#c-filtro').textContent)), 'contatore: 3 tipi + festività civili');
+  ok(await T(() => /4 nascoste/.test(document.querySelector('#c-filtro').textContent)), 'contatore: 3 tipi + festività civili');
 
   // «Mostra tutto»
   await page.click('.pop.calf [data-cf-tutti]');

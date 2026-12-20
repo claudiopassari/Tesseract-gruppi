@@ -2039,6 +2039,41 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 #p-sorteggio .hix .pdef,#p-sorteggio .hix .ixb{min-height:var(--bh-m)}
 }
 @media (pointer:coarse){.uchip .ib{min-width:2.2rem;min-height:2.2rem}}
+/* v0.99.1: portatile (I04, C16). I Parametri si riducono a una striscia verticale (dopo il sorteggio da soli tra 1001 e 1599 px,
+   oppure con un clic sull'intestazione) e i gruppi della Distribuzione sono alti quanto il loro contenuto: scorre l'intera griglia,
+   non ogni gruppo. */
+@media (min-width:1001px){
+.par>h2{cursor:pointer}
+.par>h2::after{content:"\25C2";font-size:.85rem;color:var(--mut);margin-left:var(--sp2)}
+#p-sorteggio .srt:has(>.par.coll){grid-template-columns:2.6rem minmax(0,1fr)}
+#p-sorteggio .srt .par.coll{padding:var(--sp3) 0;overflow:hidden}
+.par.coll>*:not(h2){display:none!important}
+.par.coll>h2{writing-mode:vertical-rl;justify-content:flex-start;gap:var(--sp2);margin:0 auto;font-size:1rem}
+.par.coll>h2 .hix-c{display:none}
+.par.coll>h2::after{content:"\25B8";margin:0}
+.par>h2:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+}
+@media (min-width:1001px) and (max-width:1599px){
+.margrid{grid-auto-rows:auto;align-items:start}
+.margrid .col .cl{flex:none;overflow:visible}
+.margrid .col{min-height:auto}
+}
+@media (min-width:761px) and (max-width:1000px){
+.par>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.par>h2::after{content:"\25BE";font-size:.9rem;color:var(--mut)}
+.par.coll>h2::after{content:"\25B8"}
+.par.coll>*:not(h2){display:none!important}
+}
+/* v0.99.1: il nero resta a «Pubblica» (I01): il filtro «Mostra» del Calendario attivo ha il colore della selezione, non quello di un
+   comando definitivo. Selettori a due voci di «Dimensione e disposizione». */
+#p-calendario #c-filtro.on{background:var(--accs);color:var(--ink);border-color:var(--acc)}
+.vseg{display:flex;align-items:center;gap:var(--sp2);flex:1 1 100%;font-size:.84rem}
+.vseg>span{min-width:8.5rem;color:var(--mut)}
+/* v0.99.1 (I06): dettagli delle opzioni del sorteggio, chiusi per impostazione */
+.opz-x{margin:-.2rem 0 .5rem;font-size:.76rem;line-height:1.45;color:var(--mut)}
+.opz-x>summary{cursor:pointer;color:var(--acc);font-weight:600;width:max-content;padding:.1rem 0}
+.opz-x>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.opz-d .opz-x{margin:.2rem 0 0}
 /* ================= Dashboard (v0.69) =================
    Solo selettori .ds-* e #p-dashboard: nessuna sovrascrittura di regole di altri file. La disposizione dipende dalla larghezza
    della scheda (container query su .ds-wrap): sotto 1600 px ordine «A»; da 1600 px Programmazione e Ciclo affiancati;
@@ -2355,14 +2390,16 @@ button.ds-li{cursor:pointer}
       <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
       <div class="seg sm" id="s-abb" role="group" aria-label="Favorisci chi ha preparato meno insieme"><button data-v="0" type="button" class="on">Spento</button><button data-v="1" type="button">Normale</button><button data-v="2" type="button">Forte</button></div>
-      <small class="mut opz-d">Favorisce chi ha preparato meno insieme nel tempo di riferimento (il tempo perché ognuno possa preparare con tutti, calcolato dal numero dei fratelli). Dopo il sorteggio scambia i fratelli solo se lo scambio fa incontrare famiglie nuove; vincoli e lucchetti restano rispettati. Nell&#39;Eucaristia l&#39;effetto è piccolo: gli incontri avvengono soprattutto nella Parola.</small>
-      <small class="mut opz-d" id="s-abb-d"></small>
+      <small class="mut opz-d">Favorisce chi ha preparato meno insieme nel tempo di riferimento.</small>
+      <div class="mut opz-d" id="s-abb-d"></div>
+      <details class="opz-x"><summary>Come funziona</summary><small class="mut opz-d">È il tempo perché ognuno possa preparare con tutti, calcolato dal numero dei fratelli. Dopo il sorteggio si scambiano i fratelli solo se lo scambio fa incontrare famiglie nuove; vincoli e lucchetti restano rispettati. Nell&#39;Eucaristia l&#39;effetto è piccolo: gli incontri avvengono soprattutto nella Parola.</small></details>
       <div id="s-abb-opz" hidden><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select></div></div>
       <h3>Presenti attesi</h3>
-      <label class="tg"><input type="checkbox" id="s-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio scambia i fratelli finché nessun gruppo è rosso: sotto il 50% o sotto 3 presenti attesi. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></span></label>
+      <label class="tg"><input type="checkbox" id="s-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Nessun gruppo rosso: sotto il 50% o sotto 3 presenti attesi.</small></span></label>
+      <details class="opz-x"><summary>Vantaggi e limiti</summary><small class="mut opz-d">Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio si scambiano i fratelli finché nessun gruppo è rosso. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></details>
       <h3>Turni di preparazione</h3>
       <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="auto" class="on" type="button">Automatico</button><button data-v="ciclo" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
-      <small class="mut opz-d" id="s-ciclo-d"></small>
+      <div class="mut opz-d" id="s-ciclo-d"></div>
       <button class="btn sm mnc-b" id="s-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo, con la data dell'ultima preparazione">Chi manca alla chiusura del ciclo…</button>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
@@ -2388,11 +2425,13 @@ button.ds-li{cursor:pointer}
       <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
       <div class="seg sm" id="m-abb" role="group" aria-label="Favorisci chi ha preparato meno insieme"><button data-v="0" type="button">Spento</button><button data-v="1" type="button" class="on">Normale</button><button data-v="2" type="button">Forte</button></div>
-      <small class="mut opz-d">Favorisce chi ha preparato meno insieme nel tempo di riferimento (il tempo perché ognuno possa preparare con tutti, calcolato dal numero dei fratelli). Dopo il sorteggio scambia i fratelli solo se lo scambio fa incontrare famiglie nuove; vincoli e lucchetti restano rispettati.</small>
-      <small class="mut opz-d" id="m-abb-d"></small>
+      <small class="mut opz-d">Favorisce chi ha preparato meno insieme nel tempo di riferimento.</small>
+      <div class="mut opz-d" id="m-abb-d"></div>
+      <details class="opz-x"><summary>Come funziona</summary><small class="mut opz-d">È il tempo perché ognuno possa preparare con tutti, calcolato dal numero dei fratelli. Dopo il sorteggio si scambiano i fratelli solo se lo scambio fa incontrare famiglie nuove; vincoli e lucchetti restano rispettati.</small></details>
       <div id="m-abb-opz"><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select></div></div>
       <h3>Presenti attesi</h3>
-      <label class="tg"><input type="checkbox" id="m-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio scambia i fratelli finché nessun gruppo è rosso: sotto il 50% o sotto 3 presenti attesi. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></span></label>
+      <label class="tg"><input type="checkbox" id="m-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Nessun gruppo rosso: sotto il 50% o sotto 3 presenti attesi.</small></span></label>
+      <details class="opz-x"><summary>Vantaggi e limiti</summary><small class="mut opz-d">Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio si scambiano i fratelli finché nessun gruppo è rosso. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></details>
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
@@ -2496,9 +2535,9 @@ button.ds-li{cursor:pointer}
       <div class="fld"><label>Dimensione e disposizione</label>
         <div class="vlist" id="menu-vista">
           <button class="btn sm" data-cmd="zoom-" type="button" title="Riduci (Ctrl + rotella)">Riduci</button><button class="btn sm" data-cmd="zoom0" type="button">Zoom 100%</button><button class="btn sm" data-cmd="zoom+" type="button" title="Ingrandisci (Ctrl + rotella)">Ingrandisci</button>
-          <button class="btn sm" data-cmd="densita" type="button">Righe dell'elenco: <b id="v-dens">comode</b></button>
-          <button class="btn sm" data-cmd="dettaglio" type="button">Scheda laterale: <b id="v-det">espansa</b></button>
-          <button class="btn sm" data-cmd="barra" type="button">Barra laterale: <b id="v-barra">estesa</b></button>
+          <div class="vseg"><span>Righe dell'elenco</span><div class="seg sm" role="group" aria-label="Righe dell'elenco"><button data-cmd="densita" data-v="0" type="button">Comode</button><button data-cmd="densita" data-v="1" type="button">Compatte</button></div></div>
+          <div class="vseg"><span>Scheda laterale</span><div class="seg sm" role="group" aria-label="Scheda laterale"><button data-cmd="dettaglio" data-v="0" type="button">Espansa</button><button data-cmd="dettaglio" data-v="1" type="button">Compressa</button></div></div>
+          <div class="vseg"><span>Barra laterale</span><div class="seg sm" role="group" aria-label="Barra laterale"><button data-cmd="barra" data-v="1" type="button">Estesa</button><button data-cmd="barra" data-v="0" type="button">Compatta</button></div></div>
         </div>
       </div>
       <div class="mut" style="font-size:.8rem;line-height:1.5">Tutti i caratteri sono scalati in modo da avere la stessa grandezza apparente: scegliendone un altro la dimensione del testo non cambia. Sono elencati solo quelli presenti su questo dispositivo. Pergamena è chiaro (pergamena, verde scuro, porpora, oro); Scriptorium è scuro con le stesse tinte.</div>
@@ -4412,7 +4451,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.99',
+const SW_VER = '0.99.1',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -6406,6 +6445,7 @@ function comprimi(v) {
   }
   $('#split-fr').classList.toggle('coll', c);
   LS.s('pannelloCompresso', c);
+  aggVista();
   $('#d-coll').title = c ? 'Espandi la scheda' : 'Comprimi la scheda';
   requestAnimationFrame(() => {
     updSB();
@@ -6880,12 +6920,23 @@ $('#f-ruoli').addEventListener('click', e => {
     true
   );
 })();
-$$('.par>h2').forEach(h =>
-  h.addEventListener('click', () => {
-    if (innerWidth <= 760) h.parentElement.classList.toggle('coll');
-  })
-);
-if (innerWidth <= 760) $$('.par').forEach(p => p.classList.add('coll'));
+/* v0.99.1: i Parametri si richiudono con un clic o con Invio sull'intestazione (al telefono in alto, sul computer in una striscia
+   verticale); i pulsanti dell'intestazione (Predefiniti, Casualità) non la richiudono. */
+$$('.par>h2').forEach(h => {
+  h.tabIndex = 0;
+  h.setAttribute('aria-expanded', 'true');
+  h.addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    parChiudi(!h.parentElement.classList.contains('coll'));
+  });
+  h.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === h) {
+      e.preventDefault();
+      h.click();
+    }
+  });
+});
+if (innerWidth <= 760) parChiudi(true, true);
 $('#f-tipo').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b) {
@@ -12469,7 +12520,7 @@ async function sorteggia() {
     );
     aggiornaIndicatore();
   }
-  if (innerWidth <= 760) $$('.par').forEach(x => x.classList.add('coll'));
+  parAuto();
   rendiBoard(S.mode);
   toast(S.mode === 'sab' ? 'Gruppo estratto.' : 'Gruppi creati.');
 }
@@ -12933,6 +12984,25 @@ function infoSorteggio() {
 }
 /* ---- Lavagna: rendering ---- */
 const bEl = m => $(m === 'sab' ? '#b-sab' : '#b-mar');
+/* v0.99.1: chiude o apre i Parametri di tutte le schede del Sorteggio; senza «quieto» ridisegna i gruppi, che occupano lo spazio
+   liberato. parAuto: dopo un sorteggio si chiudono al telefono e sul portatile (1001-1599 px), dove i gruppi non stanno interi. */
+function parChiudi(c, quieto) {
+  $$('.par').forEach(p => {
+    p.classList.toggle('coll', c);
+    const h = p.querySelector(':scope>h2');
+    if (h) {
+      h.setAttribute('aria-expanded', c ? 'false' : 'true');
+      h.title = c ? 'Apri i parametri' : 'Riduci i parametri';
+    }
+  });
+  if (quieto) return;
+  if (S.tab === 'sorteggio' && (S.mode === 'sab' || S.mode === 'mar') && S.board[S.mode])
+    rendiBoard(S.mode);
+}
+function parAuto() {
+  const w = innerWidth;
+  if (w <= 760 || (w > 1000 && w < 1600)) parChiudi(true, true);
+}
 function colsMar(el, n) {
   const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 15,
     w = el.clientWidth || 0;
@@ -15823,7 +15893,7 @@ function calFiltroAgg() {
   if (!b) return;
   const n = calFiltroVoci().filter(x => !x[2]).length;
   b.classList.toggle('on', n > 0);
-  b.innerHTML = `Mostra${n ? ` <span class="bd">${n} ${n === 1 ? 'nascosto' : 'nascosti'}</span>` : ''}`;
+  b.innerHTML = `Mostra${n ? ` <span class="bd">${n} ${n === 1 ? 'nascosta' : 'nascoste'}</span>` : ''}`;
   b.setAttribute(
     'aria-label',
     n ? `Mostra: ${n} ${n === 1 ? 'categoria nascosta' : 'categorie nascoste'}` : 'Mostra'
@@ -17225,8 +17295,7 @@ function rendiFileImp() {
   b.innerHTML = `<h2>File e salvataggi</h2>
     <div class="fld"><label for="i-com">Nome della comunità</label><input type="text" id="i-com" value="${esc(S.impost.comunita)}" placeholder="Es. 8a.comunita" autocomplete="off"><div class="mut" style="font-size:.78rem">Salvato nel file dati e quindi comune a tutti i dispositivi. Il file della comunità ne prende il nome e si rinomina quando cambia: <code>${esc(nomeFile())}</code></div></div>
     ${statoFile()}
-    <div class="row" style="margin-bottom:.4rem"><button class="btn pri" data-fa="sov" type="button">Salva ora <kbd class="k">Ctrl+S</kbd></button><button class="btn" data-fa="bk" type="button"${gg ? '' : ' disabled'}>Crea backup ora</button><button class="btn" data-fa="diag" type="button" title="Diario tecnico per segnalare un problema: senza nomi né dati personali">Rapporto per la segnalazione…</button></div>
-    <div class="row"><button class="btn" data-fa="drive" type="button"${gg ? '' : ' disabled'} title="Rilegge il file della comunità da Drive; con una bozza aperta la scarta">Ricarica da Drive</button><button class="btn" data-fa="recupera" type="button"${gg ? '' : ' disabled'} title="Il backup si apre come bozza da consultare">Apri un backup…</button><button class="btn" data-fa="loc" type="button" title="${gg ? 'Il file si apre come bozza: il file della comunità non cambia' : 'Apre un file dati salvato sul dispositivo'}">Apri dal dispositivo…</button><button class="btn" data-fa="copia" type="button" title="Scarica una copia del file sul dispositivo; il file della comunità non cambia">Scarica una copia…</button></div>
+    <div class="row fmenu" style="margin-bottom:.4rem"><span class="mut" style="font-size:.84rem;line-height:1.5;flex:1 1 16rem">I comandi del file (Salva ora, Crea backup ora, Ricarica da Drive, Apri un backup, Apri dal dispositivo, Scarica una copia, Rapporto per la segnalazione) sono nel menu ▾ accanto a «Salva», in alto a destra.</span><button class="btn" data-fa="menu" type="button" title="Apre il menu dei comandi del file">Apri il menu del file</button></div>
     <h3>Dati dimostrativi</h3><div class="row"><button class="btn" data-fa="demo" type="button"${gg ? ' disabled' : ''}>Carica dati dimostrativi</button><button class="btn" data-fa="demo20" type="button"${gg ? ' disabled' : ''}>Versione ridotta con 20 fratelli</button></div><div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.4rem">${gg ? "Non disponibili con l'account Google collegato, per evitare qualsiasi sovrascrittura del file reale su Drive. Uscire dall'account per usarli." : "Elenco fittizio per provare l'applicazione. Sostituisce i dati in memoria, non viene mai salvato e non viene pubblicato nel calendario."}</div>
     <h3>Cartelle su Drive</h3><div class="mut" style="font-size:.84rem;line-height:1.6" id="i-cart">Cartelle fisse, create dal programma: file della comunità in <b>${esc(DEF_CART.dati)}</b>, backup in <b>${esc(DEF_CART.backup)}</b>, esportazioni del calendario in <b>${esc(DEF_CART.export)}</b>, Portale dei fratelli in <b>${esc(DEF_CART.portale)}</b>.</div>
     <div class="mut" style="font-size:.8rem;line-height:1.5;margin-top:.7rem"><p style="margin:0 0 .4rem">Esiste un solo file dati per account, il <b>file della comunità</b>, nella cartella fissa ${esc(DEF_CART.dati)}, con il nome della comunità. Ogni modifica viene salvata subito; prima di ogni salvataggio si verifica che il file sia ancora al suo posto (non nel cestino, non spostato). L'indicatore in alto è <b>verde</b> quando tutto è salvato, <b>giallo</b> durante il salvataggio, <b>blu</b> per una bozza e <b>rosso</b> se c'è un problema (file non agganciato, errore, sessione scaduta).</p><p style="margin:0 0 .4rem">Più fratelli possono usare lo stesso account contemporaneamente: a ogni salvataggio e ogni 30 secondi le modifiche degli altri vengono integrate con le tue (se due fratelli cambiano lo stesso campo prevale l'ultimo salvataggio).</p><p style="margin:0 0 .4rem"><b>Bozza</b>: un'importazione CSV o Excel, un file aperto dal dispositivo o un backup aperto non cambiano il file della comunità; si lavora su una bozza (fascia blu) che si scarta, si scarica o sostituisce il file della comunità dopo due conferme e un backup di sicurezza.</p><p style="margin:0">I <b>backup</b> sono nella cartella ${esc(DEF_CART.backup)}, con nomi leggibili («${esc(comBk())} · giornaliero · ${ymd(new Date())}.json»): giornalieri (ultimi 7), settimanali (ultimi 8), mensili (ultimi 12), di sicurezza (ultimi 10, prima di ogni sostituzione) e manuali (mai eliminati). I più vecchi vanno nel cestino di Drive, che li conserva altri 30 giorni; Drive conserva anche le versioni precedenti del file. Una copia sul dispositivo («Scarica una copia») protegge se Google non fosse raggiungibile.${gg ? '' : ' Senza accesso Google i salvataggi sono scaricati sul dispositivo.'}</p></div>`;
@@ -17235,16 +17304,15 @@ $('#i-file').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.fa) {
+    /* v0.99.1: le azioni sul file stanno solo nel menu ▾ di «Salva» (v0.75: Impostazioni solo preferenze) */
     const a = b.dataset.fa;
-    if (a === 'drive') apriDaDrive();
-    else if (a === 'recupera') apriRecupero();
-    else if (a === 'loc') $('#file-in').click();
-    else if (a === 'copia') scaricaCopia();
-    else if (a === 'demo') caricaDemo();
+    if (a === 'demo') caricaDemo();
     else if (a === 'demo20') caricaDemo(false, 20);
-    else if (a === 'bk') backupManuale();
-    else if (a === 'diag') apriDiagnostica();
-    else salva('sov');
+    else if (a === 'menu') {
+      e.stopPropagation();
+      $('#btn-file').click();
+      $('#btn-file').focus();
+    }
     return;
   }
 });
@@ -18323,9 +18391,27 @@ document.addEventListener('click', e => {
     $('#menu-file').hidden = true;
   }
 });
+/* v0.99.1: righe, scheda e barra laterale come selettori a due voci (C01, N06): la voce accesa segue lo stato reale. */
+function aggVista() {
+  const st = {
+    densita: document.body.classList.contains('compatta') ? '1' : '0',
+    dettaglio: $('#split-fr').classList.contains('coll') ? '1' : '0',
+    barra: $('#app').classList.contains('wide') ? '1' : '0'
+  };
+  $$('#menu-vista [data-v]').forEach(b => {
+    const on = st[b.dataset.cmd] === b.dataset.v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 $('#menu-vista').addEventListener('click', e => {
   const b = e.target.closest('[data-cmd]');
   if (!b) return;
+  if (b.dataset.v != null && b.classList.contains('on')) return;
+  vistaCmd(b);
+  aggVista();
+});
+function vistaCmd(b) {
   switch (b.dataset.cmd) {
     case 'zoom+':
       setZoom(zoom * 1.1);
@@ -18352,26 +18438,23 @@ $('#menu-vista').addEventListener('click', e => {
       break;
     }
     case 'densita': {
-      const c = document.body.classList.toggle('compatta');
-      $('#v-dens').textContent = c ? 'compatto' : 'comodo';
+      document.body.classList.toggle('compatta');
       requestAnimationFrame(updSB);
       break;
     }
     case 'dettaglio': {
       if (innerWidth <= 1000) pannelloOv(!$('#detail').classList.contains('ov'));
       else comprimi();
-      $('#v-det').textContent = $('#split-fr').classList.contains('coll') ? 'compressa' : 'espansa';
       break;
     }
     case 'barra': {
       const w = $('#app').classList.toggle('wide');
-      $('#v-barra').textContent = w ? 'estesa' : 'compatta';
       LS.s('barra', w);
       setTimeout(() => Mappa.ridim(), 200);
       break;
     }
   }
-});
+}
 $('#viewport').addEventListener(
   'wheel',
   e => {
@@ -18729,6 +18812,8 @@ function aggInfo() {
         h = '<span class="sp"></span>' + iNota(NOTA_LAV);
         break;
       }
+      /* v0.99.1: nelle Bozze e nella programmazione della serie i numeri del sorteggio non riguardano ciò che si vede (N06) */
+      if (S.bzVista || (serAttiva() && S.serie.fase === 'prog')) break;
       const s = bEl(S.mode).querySelector('.bsum');
       h =
         (s ? s.innerHTML : 'Nessun sorteggio effettuato.') +
@@ -18816,10 +18901,23 @@ const TURNO_D = {
   libero:
     'Libero: estrazione casuale fra tutti, senza turni. Vantaggi: il sorteggio più casuale. Limiti: qualcuno può aspettare molto a lungo e qualcun altro tornare spesso.'
 };
+/* v0.99.1 (I06): descrizione di un livello; la prima parte resta visibile, «Vantaggi … Limiti …» si apre con «Vantaggi e limiti».
+   Il testo completo resta nel textContent dell'elemento. */
+function descDett(el, txt) {
+  if (!el) return;
+  const i = txt.indexOf(' Vantaggi:'),
+    x = el.querySelector('details'),
+    ap = !!(x && x.open);
+  if (i < 0) {
+    el.textContent = txt;
+    return;
+  }
+  el.innerHTML = `${esc(txt.slice(0, i))}<details class="opz-x"${ap ? ' open' : ''}><summary>Vantaggi e limiti</summary>${esc(txt.slice(i + 1))}</details>`;
+}
 function aggTurno() {
   const t = turnoEu();
   $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x.dataset.v === t));
-  $('#s-ciclo-d').textContent = TURNO_D[t];
+  descDett($('#s-ciclo-d'), TURNO_D[t]);
 }
 $('#s-ciclo').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -19065,11 +19163,10 @@ costruisciAspetto();
 applicaAspetto();
 const largo = LS.g('barra', innerWidth >= 1100);
 if (largo) $('#app').classList.add('wide');
-$('#v-barra').textContent = largo ? 'estesa' : 'compatta';
 if (LS.g('pannelloCompresso', innerWidth < 1600) && innerWidth > 1000) {
   $('#split-fr').classList.add('coll');
-  $('#v-det').textContent = 'compressa';
 }
+aggVista();
 $('#b-copia').addEventListener('click', () => {
   const m = S.mode;
   if (!S.board[m]) return;
@@ -19788,7 +19885,7 @@ const AVVIO_DEMO = (() => {
         const v = segLiv('#' + p + '-abb'),
           d = $('#' + p + '-abb-d');
         $('#' + p + '-abb-opz').hidden = !v;
-        if (d) d.textContent = ABB_D[v];
+        descDett(d, ABB_D[v]);
       };
     seg.addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -20257,9 +20354,12 @@ const TIP_MAPPA = [
   ['#i-tema', 'Colori del programma'],
   ['#i-font', 'Carattere del testo'],
   ['[data-cmd="zoom0"]', 'Riporta lo zoom al 100%'],
-  ['[data-cmd="densita"]', "Alterna righe dell'elenco comode e compatte"],
-  ['[data-cmd="dettaglio"]', 'Alterna la scheda laterale espansa e compressa'],
-  ['[data-cmd="barra"]', 'Alterna la barra di navigazione estesa e ridotta'],
+  ['[data-cmd="densita"][data-v="0"]', "Righe dell'elenco comode, più facili da leggere"],
+  ['[data-cmd="densita"][data-v="1"]', "Righe dell'elenco compatte: più righe sullo schermo"],
+  ['[data-cmd="dettaglio"][data-v="0"]', "Scheda del fratello espansa accanto all'elenco"],
+  ['[data-cmd="dettaglio"][data-v="1"]', "Scheda del fratello compressa, più spazio all'elenco"],
+  ['[data-cmd="barra"][data-v="1"]', 'Barra di navigazione estesa, con i nomi delle pagine'],
+  ['[data-cmd="barra"][data-v="0"]', 'Barra di navigazione compatta, con le sole icone'],
   ['#i-ns', "Nome dell'incontro con sorteggio unico"],
   ['#i-nmar', "Nome dell'incontro con distribuzione"],
   ['#i-ds', "Giorno della settimana dell'incontro singolo"],
@@ -24671,7 +24771,7 @@ async function serieSorteggia() {
     'sorteggio',
     `Serie, ${serEtic(i)}: ${p.tipo === 'sab' ? 'gruppo unico di ' + p.board.cont[0].unita.flat().length + ' fratelli' : 'distribuzione in ' + (p.board.cont.length - 1) + ' gruppi'}`
   );
-  if (innerWidth <= 760) $$('.par').forEach(x => x.classList.add('coll'));
+  parAuto();
   serieRendi();
   toast(`Sorteggio ${i + 1} di ${se.b.length} estratto.`);
 }
@@ -30596,7 +30696,7 @@ function bozzePagRendi() {
     ['tutte', 'Tutte'],
     ['sab', incNome('sab')],
     ['mar', incNome('mar')],
-    ['ser', 'Serie']
+    ['ser', 'Delle serie']
   ]
     .map(
       ([k, t]) =>

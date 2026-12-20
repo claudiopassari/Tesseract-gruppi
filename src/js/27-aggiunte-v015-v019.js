@@ -44,6 +44,8 @@ function aggInfo() {
         h = '<span class="sp"></span>' + iNota(NOTA_LAV);
         break;
       }
+      /* v0.99.1: nelle Bozze e nella programmazione della serie i numeri del sorteggio non riguardano ciò che si vede (N06) */
+      if (S.bzVista || (serAttiva() && S.serie.fase === 'prog')) break;
       const s = bEl(S.mode).querySelector('.bsum');
       h =
         (s ? s.innerHTML : 'Nessun sorteggio effettuato.') +
@@ -131,10 +133,23 @@ const TURNO_D = {
   libero:
     'Libero: estrazione casuale fra tutti, senza turni. Vantaggi: il sorteggio più casuale. Limiti: qualcuno può aspettare molto a lungo e qualcun altro tornare spesso.'
 };
+/* v0.99.1 (I06): descrizione di un livello; la prima parte resta visibile, «Vantaggi … Limiti …» si apre con «Vantaggi e limiti».
+   Il testo completo resta nel textContent dell'elemento. */
+function descDett(el, txt) {
+  if (!el) return;
+  const i = txt.indexOf(' Vantaggi:'),
+    x = el.querySelector('details'),
+    ap = !!(x && x.open);
+  if (i < 0) {
+    el.textContent = txt;
+    return;
+  }
+  el.innerHTML = `${esc(txt.slice(0, i))}<details class="opz-x"${ap ? ' open' : ''}><summary>Vantaggi e limiti</summary>${esc(txt.slice(i + 1))}</details>`;
+}
 function aggTurno() {
   const t = turnoEu();
   $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x.dataset.v === t));
-  $('#s-ciclo-d').textContent = TURNO_D[t];
+  descDett($('#s-ciclo-d'), TURNO_D[t]);
 }
 $('#s-ciclo').addEventListener('click', e => {
   const b = e.target.closest('button');

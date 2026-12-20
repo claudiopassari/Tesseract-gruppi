@@ -182,6 +182,7 @@ function comprimi(v) {
   }
   $('#split-fr').classList.toggle('coll', c);
   LS.s('pannelloCompresso', c);
+  aggVista();
   $('#d-coll').title = c ? 'Espandi la scheda' : 'Comprimi la scheda';
   requestAnimationFrame(() => {
     updSB();

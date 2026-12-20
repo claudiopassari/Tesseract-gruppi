@@ -1,5 +1,24 @@
 /* ---- Lavagna: rendering ---- */
 const bEl = m => $(m === 'sab' ? '#b-sab' : '#b-mar');
+/* v0.99.1: chiude o apre i Parametri di tutte le schede del Sorteggio; senza «quieto» ridisegna i gruppi, che occupano lo spazio
+   liberato. parAuto: dopo un sorteggio si chiudono al telefono e sul portatile (1001-1599 px), dove i gruppi non stanno interi. */
+function parChiudi(c, quieto) {
+  $$('.par').forEach(p => {
+    p.classList.toggle('coll', c);
+    const h = p.querySelector(':scope>h2');
+    if (h) {
+      h.setAttribute('aria-expanded', c ? 'false' : 'true');
+      h.title = c ? 'Apri i parametri' : 'Riduci i parametri';
+    }
+  });
+  if (quieto) return;
+  if (S.tab === 'sorteggio' && (S.mode === 'sab' || S.mode === 'mar') && S.board[S.mode])
+    rendiBoard(S.mode);
+}
+function parAuto() {
+  const w = innerWidth;
+  if (w <= 760 || (w > 1000 && w < 1600)) parChiudi(true, true);
+}
 function colsMar(el, n) {
   const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 15,
     w = el.clientWidth || 0;

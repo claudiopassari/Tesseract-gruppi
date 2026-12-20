@@ -8,11 +8,10 @@ costruisciAspetto();
 applicaAspetto();
 const largo = LS.g('barra', innerWidth >= 1100);
 if (largo) $('#app').classList.add('wide');
-$('#v-barra').textContent = largo ? 'estesa' : 'compatta';
 if (LS.g('pannelloCompresso', innerWidth < 1600) && innerWidth > 1000) {
   $('#split-fr').classList.add('coll');
-  $('#v-det').textContent = 'compressa';
 }
+aggVista();
 $('#b-copia').addEventListener('click', () => {
   const m = S.mode;
   if (!S.board[m]) return;
