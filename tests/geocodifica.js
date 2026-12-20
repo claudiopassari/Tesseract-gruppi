@@ -13,7 +13,11 @@ const NOM = {
   'via lenta 1': { lat: 45.30, lon: 9.30, address: { house_number: '1', road: 'Via Lenta', city: 'Milano' } },
   'via rete 2': { lat: 45.41, lon: 9.11, address: { house_number: '2', road: 'Via Rete', city: 'Milano' } },
   'via rete 4': { lat: 45.42, lon: 9.12, address: { house_number: '4', road: 'Via Rete', city: 'Milano' } },
+  // v0.92.2: a testo libero solo la via; il civico con la ricerca strutturata. «Milan» dal primo servizio, «Milano» da Photon.
+  'via zeta 3': { lat: 45.44, lon: 9.20, address: { road: 'Via Zeta', city: 'Milano' } },
+  'via eta 15': { lat: 45.50, lon: 9.20, address: { road: 'Via Eta', city: 'Milan' } },
 };
+const STRUTT = { 'via zeta 3': { lat: 45.45, lon: 9.21, address: { house_number: '3', road: 'Via Zeta', city: 'Milano' } } };
 const ESTERO = { 'rue gamma 3': { lat: 48.85, lon: 2.35, address: { house_number: '3', road: 'Rue Gamma', city: 'Paris' } } };
 const pt = (h, lat, lon, via) => ({ geometry: { coordinates: [lon, lat] }, properties: { housenumber: h, street: via || 'Via Delta', city: 'Milano', countrycode: 'IT' } });
 const PHOTON_DELTA = [pt('11', 45.500, 9.200), pt('13', 45.501, 9.201), pt('19', 45.504, 9.204), pt('14', 45.510, 9.210), pt('17', 45.9, 9.9, 'Via Altra')];
@@ -26,7 +30,9 @@ const servizio = r => {
   richieste.push(u.href);
   if (!rete) { r.abort(); return true; }
   const q = (u.searchParams.get('q') || '').toLowerCase(), json = b => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
-  if (/photon/.test(u.host)) { json({ features: /via delta/.test(q) ? PHOTON_DELTA : [] }); return true; }
+  if (/photon/.test(u.host)) { json({ features: /via delta/.test(q) ? PHOTON_DELTA : /via eta/.test(q) ? PHOTON_DELTA.map(f => pt(f.properties.housenumber, f.geometry.coordinates[1], f.geometry.coordinates[0], f.properties.street === 'Via Delta' ? 'Via Eta' : f.properties.street)) : [] }); return true; }
+  const st = u.searchParams.get('street');
+  if (st) { const kk = st.toLowerCase().replace(/^(\S+) (.*)$/, '$2 $1'); json(STRUTT[kk] && u.searchParams.get('city') === 'Milano' && u.searchParams.get('postalcode') === '20139' ? [STRUTT[kk]] : []); return true; }
   const k = Object.keys(NOM).find(x => q.startsWith(x)) , e = Object.keys(ESTERO).find(x => q.startsWith(x));
   const ris = k ? [NOM[k]] : (e && !u.searchParams.get('countrycodes')) ? [ESTERO[e]] : [];
   if (k === 'via lenta 1' && lenta) setTimeout(() => json(ris), lenta); else json(ris);
@@ -89,6 +95,13 @@ esegui(c, async browser => {
   c.ok(reg.length === 1 && /5 posizioni trovate \(1 stimata dai civici vicini, 1 solo sulla via\)/.test(reg[0]), 'una sola voce nel registro: ' + reg.join(' | '));
   c.ok(await ev(() => !document.querySelector('#ib-avv [data-avv="geo"]')), 'avviso tolto a coda vuota');
   c.ok(!richieste.some(u => /Nome|Cognome/.test(decodeURIComponent(u))) && await ev(urls => { const S = window.__tesseract.S; return !urls.some(u => S.persone.some(p => p.nome.length > 2 && decodeURIComponent(u).includes(p.nome))); }, richieste), 'nelle richieste solo l\'indirizzo, mai i nomi');
+  // v0.92.2: ricerca strutturata quando il testo libero trova solo la via; città diversa tra i servizi; italiano chiesto.
+  const g2 = await ev(async () => { const T = window.__tesseract; return { z: await T.geocodifica('Via Zeta 3, 20139 Milano'), e: await T.geocodifica('Via Eta 15, 20139 Milano'),
+    c1: T.geoCitta('20139 Milano'), c2: T.geoCitta('Milano (MI)'), c3: T.geoCitta('20100 Milano MI, Italia') }; });
+  c.ok(g2.z && g2.z.prec === 'civico' && g2.z.lat === 45.45, 'v0.92.2: civico trovato con la ricerca strutturata (via e civico, CAP, città) ' + JSON.stringify(g2.z));
+  c.ok(g2.e && g2.e.prec === 'stima' && Math.abs(g2.e.lat - 45.502) < 1e-9, 'v0.92.2: civici vicini accettati anche se la città è scritta in un\'altra lingua («Milan») ' + JSON.stringify(g2.e));
+  c.ok(g2.c1.cap === '20139' && g2.c1.cit === 'Milano' && g2.c2.cit === 'Milano' && g2.c2.cap === '' && g2.c3.cit === 'Milano MI', 'v0.92.2: CAP e città dal resto dell\'indirizzo ' + JSON.stringify([g2.c1, g2.c2, g2.c3]));
+  c.ok(richieste.filter(u => /nominatim/.test(u)).every(u => /accept-language=it/.test(u)), 'v0.92.2: risultati chiesti in italiano');
   // Annullabile con Ctrl+Z come una modifica qualsiasi.
   await ev(() => window.__tesseract.annullaDati());
   c.ok((await pos(fam[0][0]))[0] == null, 'annullamento: coordinate tolte');
@@ -101,7 +114,7 @@ esegui(c, async browser => {
   await page.waitForTimeout(800); await fine();
   const nIn = () => richieste.filter(u => /Inesistente/.test(decodeURIComponent(u))).length;
   const n1 = nIn();
-  c.ok(n1 === 4 && (await pos(fam[5][0]))[0] == null, 'non trovato: quattro tentativi della cascata, nessuna posizione (' + n1 + ')');
+  c.ok(n1 === 5 && (await pos(fam[5][0]))[0] == null, 'non trovato: cinque tentativi della cascata (con la ricerca strutturata), nessuna posizione (' + n1 + ')');
   await ev(id => { const T = window.__tesseract; T.S.byId.get(id).tel = '3330000000'; T.modificato('Telefono'); }, fam[5][0]);
   await page.waitForTimeout(900); await fine();
   c.ok(nIn() === n1, 'non trovato: non riprovato dopo un\'altra modifica della scheda');

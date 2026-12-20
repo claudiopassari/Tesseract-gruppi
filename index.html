@@ -4331,7 +4331,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.92.1',
+const SW_VER = '0.92.2',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -10655,11 +10655,30 @@ function geoParti(ind) {
   }
   return { via: a, civ: civ.replace(/[\s\/-]/g, '').toUpperCase(), resto: resto.join(', ') };
 }
-/* Una ricerca presso il servizio scelto: {lat,lng,civ,via,cit} oppure null. it: solo Italia. */
+/* v0.92.2: città e CAP dal resto dell'indirizzo («20139 Milano», «Milano (MI)»), per la ricerca strutturata. */
+function geoCitta(resto) {
+  const s = String(resto || ''),
+    cap = (/\b(\d{5})\b/.exec(s) || [])[1] || '',
+    cit =
+      s
+        .split(',')
+        .map(x =>
+          x
+            .replace(/\b\d{5}\b/, '')
+            .replace(/\(\s*[a-z]{2}\s*\)/i, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        )
+        .find(x => /[a-zà-ÿ]/i.test(x)) || '';
+  return { cap, cit };
+}
+/* Una ricerca presso il servizio scelto: {lat,lng,civ,via,cit} oppure null. it: solo Italia.
+   q testo libero, oppure (v0.92.2) {via, civ, cap, cit}: ricerca strutturata di Nominatim, più affidabile sui civici. */
 async function geoCerca(q, it) {
   const m = S.impost.mappa,
     k = encodeURIComponent(m.chiave || ''),
-    e = encodeURIComponent(q);
+    so = q && typeof q === 'object',
+    e = encodeURIComponent(so ? [q.via + ' ' + q.civ, q.cap + ' ' + q.cit].join(', ') : q);
   if (m.fornitore === 'geoapify' && m.chiave) {
     const j = await geoGet(
       `https://api.geoapify.com/v1/geocode/search?text=${e}${it ? '&filter=countrycode:it' : ''}&limit=1&format=json&apiKey=${k}`
@@ -10684,8 +10703,12 @@ async function geoCerca(q, it) {
       ? { lat: x.center[1], lng: x.center[0], civ: x.address || '', via: x.text || '', cit: '' }
       : null;
   }
+  /* v0.92.2: risultati in italiano («Milano», non «Milan»), qualunque sia la lingua del browser */
+  const par = so
+    ? `street=${encodeURIComponent(q.civ + ' ' + q.via)}${q.cit ? '&city=' + encodeURIComponent(q.cit) : ''}${q.cap ? '&postalcode=' + q.cap : ''}`
+    : `q=${e}`;
   const j = await geoGet(
-    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1${it ? '&countrycodes=it' : ''}&q=${e}`
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=it${it ? '&countrycodes=it' : ''}&${par}`
   );
   const x = Array.isArray(j) && j[0];
   if (!x) return null;
@@ -10707,15 +10730,15 @@ async function geoStima(r, P) {
   if (!n || !r.via) return null;
   const q = encodeURIComponent([r.via, P.civ, r.cit].filter(Boolean).join(' '));
   const j = await geoGet(`https://photon.komoot.io/api/?q=${q}&limit=30&lat=${r.lat}&lon=${r.lng}`),
-    nv = geoNorm(r.via),
-    nc = geoNorm(r.cit);
+    nv = geoNorm(r.via);
   const pts = (j.features || [])
     .map(f => {
       const p = f.properties || {},
         h = parseInt(p.housenumber, 10),
         c = f.geometry && f.geometry.coordinates;
-      if (!h || !c || geoNorm(p.street) !== nv || (nc && p.city && geoNorm(p.city) !== nc))
-        return null;
+      /* v0.92.2: la città non si confronta più (un servizio può scrivere «Milan», l'altro «Milano»):
+         bastano la stessa via e la distanza entro 3 km */
+      if (!h || !c || geoNorm(p.street) !== nv) return null;
       return {
         h,
         civ: String(p.housenumber)
@@ -10744,20 +10767,28 @@ async function geoStima(r, P) {
   const v = lo || hi;
   return { lat: v.lat, lng: v.lng, prec: 'stima' };
 }
-/* Cascata: indirizzo completo in Italia, poi ovunque; poi senza civico. att(): pausa tra due richieste allo stesso servizio.
+/* Cascata: indirizzo completo in Italia; v0.92.2: se manca il civico, ricerca strutturata (via e civico, CAP, città);
+   poi ovunque; poi senza civico. att(): pausa tra due richieste allo stesso servizio.
    Risultato: {lat,lng,prec:'civico'|'stima'|'via'} oppure null. */
 async function geocodifica(ind, att) {
   const P = geoParti(ind),
-    sc = [P.via, P.resto].filter(Boolean).join(', ');
-  const tent = [
-    [ind, 1],
-    [ind, 0]
-  ];
+    sc = [P.via, P.resto].filter(Boolean).join(', '),
+    C = geoCitta(P.resto),
+    m = S.impost.mappa,
+    str =
+      P.civ && P.via && (C.cit || C.cap) && !(m.chiave && m.fornitore !== 'osm')
+        ? { via: P.via, civ: P.civ, cap: C.cap, cit: C.cit }
+        : null;
+  const tent = [[ind, 0]];
   if (P.civ && sc && geoNorm(sc) !== geoNorm(ind)) tent.push([sc, 1], [sc, 0]);
-  let r = null,
-    n = 0;
-  for (const [q, it] of tent) {
-    if (n++ && att) await att();
+  let r = await geoCerca(ind, 1);
+  if (str && (!r || !r.civ)) {
+    if (att) await att();
+    const s = await geoCerca(str, 1);
+    if (s && (s.civ || !r)) r = s;
+  }
+  for (const [q, it] of r ? [] : tent) {
+    if (att) await att();
     r = await geoCerca(q, it);
     if (r) break;
   }
@@ -19289,6 +19320,7 @@ window.__tesseract = {
   GQ,
   geoScan,
   geoParti,
+  geoCitta,
   geocodifica,
   geoRiprendi,
   geocodificaMancanti,

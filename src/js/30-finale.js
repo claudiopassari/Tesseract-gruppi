@@ -108,6 +108,7 @@ window.__tesseract = {
   GQ,
   geoScan,
   geoParti,
+  geoCitta,
   geocodifica,
   geoRiprendi,
   geocodificaMancanti,
