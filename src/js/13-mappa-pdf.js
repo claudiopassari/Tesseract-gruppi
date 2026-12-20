@@ -356,11 +356,11 @@ function modElenco(o) {
   let np = 0;
   const body = F.map(({ f, ps }, i) => {
     np += ps.length;
-    const lab = ps
-      .map(
-        (p, k) => (k > 0 && p.cognome === ps[0].cognome ? p.nome : `${p.cognome} ${p.nome}`) + st(p)
-      )
-      .join(' e ');
+    /* v0.92.1: prima il nome; coppia con lo stesso cognome «Mario e Anna Rossi» */
+    const lab =
+      ps.length > 1 && ps.every(p => p.cognome === ps[0].cognome)
+        ? ps.map(p => p.nome + st(p)).join(' e ') + ' ' + ps[0].cognome
+        : ps.map(p => `${p.nome} ${p.cognome}` + st(p)).join(' e ');
     return [String(i + 1), lab, ...att.map(c => CELLA[c[0]](f, ps))];
   });
   const com = String(S.impost.comunita || '').trim();

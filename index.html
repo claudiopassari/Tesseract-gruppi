@@ -4331,8 +4331,8 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.92',
-  SW_DATA = '19/12/2026';
+const SW_VER = '0.92.1',
+  SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
   {
@@ -4753,7 +4753,7 @@ const COLD = {
 const colTip = k =>
   (k === 'dispS' || k === 'dispM' ? COLT[k] : COLD[k] || COLM[k][1]) +
   '. Clic per ordinare; trascina per spostare la colonna.';
-const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
+const PR_BASE = ['nome', 'cognome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
   /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente; v0.88.2: prima il nome, poi
      il cognome; il sesso prima di nascita ed età; «Altri nomi» nascosta (resta al suo posto se la si mostra) */
   PR_EST = [
@@ -4858,6 +4858,12 @@ if (
   salvaVista();
 }
 LS.s('estesa0882', true);
+/* v0.92.1: una volta sola, la vista «Base» salvata prende il nuovo ordine (prima il nome, poi il cognome). */
+if (LS.g('colonne5', null) !== null && !LS.g('base0921', false) && presetCorr() === 'base') {
+  vista.ord = ordPreset(PR_BASE);
+  salvaVista();
+}
+LS.s('base0921', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -5298,7 +5304,7 @@ function cardHtml(l, comp) {
         v = valCol(f, 'livello');
       if (comp)
         return `<tr data-id="${ps[0].id}" class="${f.key === sk ? 'sel' : ''}${vistaEl === 'per' && f.fam.ps.length > 1 ? ' cpr c' + colH(f.key) : ''}${v <= 0 ? ' off' : ''}"><td class="cm cpt">${cptRiga(f)}</td></tr>${cf && ult.get((f.fam || f).key) === ri ? cardFigli(f.fam || f) : ''}`;
-      return `<tr data-id="${ps[0].id}" class="${f.key === sk ? 'sel' : ''}${vistaEl === 'per' && f.fam.ps.length > 1 ? ' cpr c' + colH(f.key) : ''}${v <= 0 ? ' off' : ''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f, 'nome')}</span>${modTab ? cella(f, 'livello') : ''}</div><div class="cm2">${modTab ? '' : fqCard(f)}<span class="cm-ro">${celleSola(f, 'ruoli')}</span><span class="cm-ic">${[
+      return `<tr data-id="${ps[0].id}" class="${f.key === sk ? 'sel' : ''}${vistaEl === 'per' && f.fam.ps.length > 1 ? ' cpr c' + colH(f.key) : ''}${v <= 0 ? ' off' : ''}"><td class="cm"><div class="cm1"><span class="cmn">${celleSola(f, 'nome')} <b>${esc(ps[0].cognome)}</b></span>${modTab ? cella(f, 'livello') : ''}</div><div class="cm2">${modTab ? '' : fqCard(f)}<span class="cm-ro">${celleSola(f, 'ruoli')}</span><span class="cm-ic">${[
         'casa',
         'auto'
       ]
@@ -5384,24 +5390,24 @@ function figliHtml(l) {
   const fl = figliDi(l),
     sk = S.byId.has(S.selId) ? hk(S.byId.get(S.selId)) : null;
   const et = [
-      'Cognome della famiglia',
       'Nome del figlio',
+      'Cognome della famiglia',
       'Data di nascita',
       'Età calcolata dalla data di nascita',
       'Genitori'
     ],
-    dc = ['cognome', 'fnome', 'nasc', 'eta', 'genitori'],
-    W = [10, 12, 9.8, 6.2, 18],
+    dc = ['fnome', 'cognome', 'nasc', 'eta', 'genitori'],
+    W = [12, 10, 9.8, 6.2, 18],
     tp = ' Sola lettura: i figli si modificano nella scheda dei genitori (Invio la apre).';
   const td = (ri, i, h, c) =>
     `<td class="${c || ''}" role="gridcell" id="gc${ri}-${i}" data-c="${dc[i]}" data-tip="${et[i] + '.' + tp}">${h}</td>`;
   const rows = fl
     .map(
       (x, ri) =>
-        `<tr data-id="${x.f.ps[0].id}" data-r="x${x.f.key}-${x.i}" role="row" aria-selected="${x.f.key === sk}" class="${x.f.key === sk ? 'sel' : ''}">${td(ri, 0, esc(x.f.ps[0].cognome), 'stk')}${td(ri, 1, `<b>${esc(x.nome)}</b>`)}${td(ri, 2, x.d ? esc(dtFiglio(x.d)) : '<span class="mut">data mancante</span>')}${td(ri, 3, x.e == null ? '' : x.e, 'num')}${td(ri, 4, esc(genitoriTxt(x.f.ps)))}</tr>`
+        `<tr data-id="${x.f.ps[0].id}" data-r="x${x.f.key}-${x.i}" role="row" aria-selected="${x.f.key === sk}" class="${x.f.key === sk ? 'sel' : ''}">${td(ri, 0, `<b>${esc(x.nome)}</b>`, 'stk')}${td(ri, 1, esc(x.f.ps[0].cognome))}${td(ri, 2, x.d ? esc(dtFiglio(x.d)) : '<span class="mut">data mancante</span>')}${td(ri, 3, x.e == null ? '' : x.e, 'num')}${td(ri, 4, esc(genitoriTxt(x.f.ps)))}</tr>`
     )
     .join('');
-  return `<table class="ft fig gr" role="grid" tabindex="0" aria-label="Figli (sola lettura)" aria-readonly="true" style="width:${W.reduce((s, x) => s + x, 0)}rem"><colgroup>${W.map(w => `<col style="width:${w}rem">`).join('')}</colgroup><thead><tr role="row">${['Cognome', 'Nome', 'Nascita', 'Età', 'Genitori'].map((h, i) => `<th role="columnheader"${i === 0 ? ' class="stk"' : ''}><span data-tip="${et[i]}">${h}</span></th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5"><div class="vuoto">${S.persone.length ? 'Nessun figlio nelle famiglie mostrate.' : 'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
+  return `<table class="ft fig gr" role="grid" tabindex="0" aria-label="Figli (sola lettura)" aria-readonly="true" style="width:${W.reduce((s, x) => s + x, 0)}rem"><colgroup>${W.map(w => `<col style="width:${w}rem">`).join('')}</colgroup><thead><tr role="row">${['Nome', 'Cognome', 'Nascita', 'Età', 'Genitori'].map((h, i) => `<th role="columnheader"${i === 0 ? ' class="stk"' : ''}><span data-tip="${et[i]}">${h}</span></th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5"><div class="vuoto">${S.persone.length ? 'Nessun figlio nelle famiglie mostrate.' : 'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
 }
 function rendiFratelli() {
   const l = listaF(),
@@ -8313,7 +8319,7 @@ function dlgFamiglia(p0) {
     modale(
       `<div class="fam-w"><h2>Unisci come famiglia</h2><p class="mut" style="font-size:.86rem;margin:.2rem 0 .6rem">Scegli con chi forma una famiglia <b>${esc(nomeC(p0))}</b>. Sono elencati i fratelli non ancora in una famiglia, di sesso opposto o non indicato.</p>
   <input type="text" id="fm-q" placeholder="Cerca per nome, cognome o indirizzo" autocomplete="off" aria-label="Cerca" style="width:100%;margin-bottom:.5rem">
-  <div id="fm-l" class="fm-l" role="listbox" aria-label="Fratelli">${cand.map(q => `<button type="button" class="fm-r" role="option" aria-selected="false" data-id="${q.id}" data-s="${esc(norm([q.nome, q.cognome, q.indirizzo].join(' ')))}"><b>${esc(q.cognome)}</b> ${esc(q.nome)}${q.sesso ? ` <span class="mut">${q.sesso === 'F' ? '♀' : '♂'}</span>` : ''}<small class="mut">${esc(q.indirizzo || '')}</small></button>`).join('') || '<div class="vuoto">Nessun fratello disponibile.</div>'}</div>
+  <div id="fm-l" class="fm-l" role="listbox" aria-label="Fratelli">${cand.map(q => `<button type="button" class="fm-r" role="option" aria-selected="false" data-id="${q.id}" data-s="${esc(norm([q.nome, q.cognome, q.indirizzo].join(' ')))}"><b>${esc(q.nome)}</b> ${esc(q.cognome)}${q.sesso ? ` <span class="mut">${q.sesso === 'F' ? '♀' : '♂'}</span>` : ''}<small class="mut">${esc(q.indirizzo || '')}</small></button>`).join('') || '<div class="vuoto">Nessun fratello disponibile.</div>'}</div>
   <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" id="fm-x" type="button">Annulla</button><button class="btn pri" id="fm-ok" type="button" disabled>Unisci come famiglia</button></div></div>`,
       h => {
         const l = $('#fm-l', h),
@@ -8502,10 +8508,10 @@ function cgRiga(e, v) {
   if (e.t === 'f') {
     const p = e.p,
       tel = String(p.tel || '').trim();
-    nome = `<b>${esc(p.cognome)}</b> ${esc(p.nome)}<span class="cg-t">Fratello</span>`;
+    nome = `<b>${esc(p.nome)}</b> ${esc(p.cognome)}<span class="cg-t">Fratello</span>`;
     sub = `${symS(p)}${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${fqHtml(p.livello, livNome(p.livello))}<span>${esc(livNome(p.livello))}</span>${badgeR(p)}`;
   } else {
-    nome = `<b>${esc(e.cog)}</b> ${esc(e.nome)}<span class="cg-t">Figlio</span>`;
+    nome = `<b>${esc(e.nome)}</b> ${esc(e.cog)}<span class="cg-t">Figlio</span>`;
     sub = `<span>figlio di ${esc(e.genit)}</span>`;
   }
   return `<div class="cg-r${e.diff === 0 ? ' oggi' : ''}">${dl}<div class="cg-n">${nome}<div class="cg-s">${sub}</div></div><div class="cg-a"><b>${eta}</b><small>${quando}</small></div></div>`;
@@ -10009,11 +10015,11 @@ function modElenco(o) {
   let np = 0;
   const body = F.map(({ f, ps }, i) => {
     np += ps.length;
-    const lab = ps
-      .map(
-        (p, k) => (k > 0 && p.cognome === ps[0].cognome ? p.nome : `${p.cognome} ${p.nome}`) + st(p)
-      )
-      .join(' e ');
+    /* v0.92.1: prima il nome; coppia con lo stesso cognome «Mario e Anna Rossi» */
+    const lab =
+      ps.length > 1 && ps.every(p => p.cognome === ps[0].cognome)
+        ? ps.map(p => p.nome + st(p)).join(' e ') + ' ' + ps[0].cognome
+        : ps.map(p => `${p.nome} ${p.cognome}` + st(p)).join(' e ');
     return [String(i + 1), lab, ...att.map(c => CELLA[c[0]](f, ps))];
   });
   const com = String(S.impost.comunita || '').trim();
@@ -17278,7 +17284,7 @@ async function importaPassati() {
         S.persone
           .slice()
           .sort((a, b) => (a.cognome + a.nome).localeCompare(b.cognome + b.nome, 'it'))
-          .map(p => `<option value="${p.id}">${esc(p.cognome + ' ' + p.nome)}</option>`)
+          .map(p => `<option value="${p.id}">${esc(p.nome + ' ' + p.cognome)}</option>`)
           .join('');
       $('#ip-cerca', h).addEventListener('click', async () => {
         const b = $('#ip-cerca', h);
@@ -18575,7 +18581,9 @@ const AVVIO_DEMO = (() => {
   const perDef = t => (t === 'sabato' ? 0 : 12);
   const MS = 30.44 * 864e5;
   const fmtD = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
-  const ini = p => ((p.nome || '?')[0] || '?').toUpperCase() + '.';
+  /* v0.92.1: prima il nome, poi l'iniziale del cognome («Mario R.») */
+  const inC = p =>
+    ((p.cognome || '').trim()[0] || '').toUpperCase() + ((p.cognome || '').trim() ? '.' : '');
   const NM = {
     get sabato() {
       return incNome('sab');
@@ -18599,7 +18607,7 @@ const AVVIO_DEMO = (() => {
         )
       );
     if (o.modo === 'per')
-      return base.map(p => ({ k: 'p' + p.id, l: nomeC(p), c: `${p.cognome} ${ini(p)}` }));
+      return base.map(p => ({ k: 'p' + p.id, l: nomeC(p), c: `${p.nome} ${inC(p)}`.trim() }));
     const m = new Map();
     base.forEach(p => {
       const k = hk(p);
@@ -18611,8 +18619,8 @@ const AVVIO_DEMO = (() => {
       l: unitLabel(ps.map(p => p.id)),
       c:
         ps.length === 2 && ps[0].cognome === ps[1].cognome
-          ? `${ps[0].cognome} ${ps.map(ini).join('')}`
-          : ps.map(p => `${p.cognome} ${ini(p)}`).join(' / ')
+          ? `${ps[0].nome} e ${ps[1].nome} ${inC(ps[0])}`.trim()
+          : ps.map(p => `${p.nome} ${inC(p)}`.trim()).join(' / ')
     }));
   }
   function calcola(o) {
@@ -26974,7 +26982,7 @@ function compCsvMostra(w, L, nr) {
     x => x.stato === 'manca' || x.stato === 'anno' || x.stato === 'diversa'
   );
   const n = s => L.filter(x => x.stato === s).length,
-    fr = x => `<b>${esc(x.p.cognome)}</b> ${esc(x.p.nome)}`;
+    fr = x => `<b>${esc(x.p.nome)}</b> ${esc(x.p.cognome)}`;
   const riga = x =>
     `<label class="cc-r"><input type="checkbox" data-i="${x.i}"${x.stato !== 'diversa' ? ' checked' : ''}><span>${fr(x)} · ${esc(x.nuova)}<small class="mut">${x.stato === 'manca' ? 'data mancante' : x.stato === 'anno' ? "si aggiunge l'anno a " + esc(x.p.nasc) : 'diversa: in Tesseract ' + esc(x.p.nasc) + '; scegliere per sostituirla'}</small></span></label>`;
   w.innerHTML = `<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">${nr} contatti con il compleanno: ${da.length} da applicare, ${n('uguale')} già uguali, ${n('nessuno') + n('ambiguo') + n('doppia')} non abbinati${n('ambiguo') ? ` (${n('ambiguo')} con più fratelli possibili)` : ''}.</div>

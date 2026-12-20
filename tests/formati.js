@@ -17,7 +17,7 @@ esegui(c, async browser => {
   const righe = await ev(() => document.querySelectorAll('table.ft.fig tbody tr').length);
   c.ok(righe > 0, 'vista Figli: tabella presente (' + righe + ' righe)');
   c.ok(righe === attesi, 'vista Figli: una riga per figlio (' + righe + ' / ' + attesi + ')');
-  c.ok(await ev(() => [...document.querySelectorAll('table.ft.fig thead th')].map(t => t.textContent.trim()).join(',') === 'Cognome,Nome,Nascita,Età,Genitori'), 'vista Figli: colonne (Cognome prima di Nome)');
+  c.ok(await ev(() => [...document.querySelectorAll('table.ft.fig thead th')].map(t => t.textContent.trim()).join(',') === 'Nome,Cognome,Nascita,Età,Genitori'), 'vista Figli: colonne (Nome prima di Cognome, v0.92.1)');
   // Correzioni della vista Figli (v0.64): genitori con il cognome, «data mancante», comandi inutili nascosti, legenda dei ruoli nascosta, colonne con larghezze proprie.
   c.ok(await ev(() => { const r = [...document.querySelectorAll('table.ft.fig tbody tr')].map(t => t.cells[4].textContent); return r.length > 0 && r.every(x => /\S+ e \S+ \S+|\S+ \S+ e \S+ \S+/.test(x) || /^\S+ \S+$/.test(x)) && r.some(x => /^Paolo e Chiara Colombo$/.test(x)); }), 'vista Figli: genitori con il cognome');
   c.ok(await ev(() => [...document.querySelectorAll('table.ft.fig tbody tr')].some(t => t.cells[2].textContent === 'data mancante') && ![...document.querySelectorAll('table.ft.fig tbody tr')].some(t => t.cells[2].textContent === '—' || t.cells[3].textContent === '—')), 'vista Figli: «data mancante» al posto di «—»');

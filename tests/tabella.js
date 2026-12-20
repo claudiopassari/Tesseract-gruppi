@@ -205,7 +205,7 @@ esegui(c, async browser => {
   await page.click('#f-tab tbody tr[data-r] td[data-c="fnome"]');
   const dF = await ev(() => JSON.stringify(window.__tesseract.S.persone));
   await tasto('ArrowDown', 'ArrowRight'); x = await cur();
-  ok(x && x.k === 'nasc', 'vista Figli: frecce');
+  ok(x && x.k === 'cognome', 'vista Figli: frecce (Nome, poi Cognome)');
   await tasto('F2'); await page.keyboard.press('a');
   ok(!(await inModifica()) && await ev(() => JSON.stringify(window.__tesseract.S.persone)) === dF, 'vista Figli: nessuna modifica');
   await ev(() => document.querySelector('#f-vis [data-v="fam"]').click());

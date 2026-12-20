@@ -102,7 +102,7 @@ const COLD = {
 const colTip = k =>
   (k === 'dispS' || k === 'dispM' ? COLT[k] : COLD[k] || COLM[k][1]) +
   '. Clic per ordinare; trascina per spostare la colonna.';
-const PR_BASE = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
+const PR_BASE = ['nome', 'cognome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
   /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente; v0.88.2: prima il nome, poi
      il cognome; il sesso prima di nascita ed età; «Altri nomi» nascosta (resta al suo posto se la si mostra) */
   PR_EST = [
@@ -207,6 +207,12 @@ if (
   salvaVista();
 }
 LS.s('estesa0882', true);
+/* v0.92.1: una volta sola, la vista «Base» salvata prende il nuovo ordine (prima il nome, poi il cognome). */
+if (LS.g('colonne5', null) !== null && !LS.g('base0921', false) && presetCorr() === 'base') {
+  vista.ord = ordPreset(PR_BASE);
+  salvaVista();
+}
+LS.s('base0921', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -647,7 +653,7 @@ function cardHtml(l, comp) {
         v = valCol(f, 'livello');
       if (comp)
         return `<tr data-id="${ps[0].id}" class="${f.key === sk ? 'sel' : ''}${vistaEl === 'per' && f.fam.ps.length > 1 ? ' cpr c' + colH(f.key) : ''}${v <= 0 ? ' off' : ''}"><td class="cm cpt">${cptRiga(f)}</td></tr>${cf && ult.get((f.fam || f).key) === ri ? cardFigli(f.fam || f) : ''}`;
-      return `<tr data-id="${ps[0].id}" class="${f.key === sk ? 'sel' : ''}${vistaEl === 'per' && f.fam.ps.length > 1 ? ' cpr c' + colH(f.key) : ''}${v <= 0 ? ' off' : ''}"><td class="cm"><div class="cm1"><span class="cmn"><b>${esc(ps[0].cognome)}</b> ${celleSola(f, 'nome')}</span>${modTab ? cella(f, 'livello') : ''}</div><div class="cm2">${modTab ? '' : fqCard(f)}<span class="cm-ro">${celleSola(f, 'ruoli')}</span><span class="cm-ic">${[
+      return `<tr data-id="${ps[0].id}" class="${f.key === sk ? 'sel' : ''}${vistaEl === 'per' && f.fam.ps.length > 1 ? ' cpr c' + colH(f.key) : ''}${v <= 0 ? ' off' : ''}"><td class="cm"><div class="cm1"><span class="cmn">${celleSola(f, 'nome')} <b>${esc(ps[0].cognome)}</b></span>${modTab ? cella(f, 'livello') : ''}</div><div class="cm2">${modTab ? '' : fqCard(f)}<span class="cm-ro">${celleSola(f, 'ruoli')}</span><span class="cm-ic">${[
         'casa',
         'auto'
       ]
@@ -733,24 +739,24 @@ function figliHtml(l) {
   const fl = figliDi(l),
     sk = S.byId.has(S.selId) ? hk(S.byId.get(S.selId)) : null;
   const et = [
-      'Cognome della famiglia',
       'Nome del figlio',
+      'Cognome della famiglia',
       'Data di nascita',
       'Età calcolata dalla data di nascita',
       'Genitori'
     ],
-    dc = ['cognome', 'fnome', 'nasc', 'eta', 'genitori'],
-    W = [10, 12, 9.8, 6.2, 18],
+    dc = ['fnome', 'cognome', 'nasc', 'eta', 'genitori'],
+    W = [12, 10, 9.8, 6.2, 18],
     tp = ' Sola lettura: i figli si modificano nella scheda dei genitori (Invio la apre).';
   const td = (ri, i, h, c) =>
     `<td class="${c || ''}" role="gridcell" id="gc${ri}-${i}" data-c="${dc[i]}" data-tip="${et[i] + '.' + tp}">${h}</td>`;
   const rows = fl
     .map(
       (x, ri) =>
-        `<tr data-id="${x.f.ps[0].id}" data-r="x${x.f.key}-${x.i}" role="row" aria-selected="${x.f.key === sk}" class="${x.f.key === sk ? 'sel' : ''}">${td(ri, 0, esc(x.f.ps[0].cognome), 'stk')}${td(ri, 1, `<b>${esc(x.nome)}</b>`)}${td(ri, 2, x.d ? esc(dtFiglio(x.d)) : '<span class="mut">data mancante</span>')}${td(ri, 3, x.e == null ? '' : x.e, 'num')}${td(ri, 4, esc(genitoriTxt(x.f.ps)))}</tr>`
+        `<tr data-id="${x.f.ps[0].id}" data-r="x${x.f.key}-${x.i}" role="row" aria-selected="${x.f.key === sk}" class="${x.f.key === sk ? 'sel' : ''}">${td(ri, 0, `<b>${esc(x.nome)}</b>`, 'stk')}${td(ri, 1, esc(x.f.ps[0].cognome))}${td(ri, 2, x.d ? esc(dtFiglio(x.d)) : '<span class="mut">data mancante</span>')}${td(ri, 3, x.e == null ? '' : x.e, 'num')}${td(ri, 4, esc(genitoriTxt(x.f.ps)))}</tr>`
     )
     .join('');
-  return `<table class="ft fig gr" role="grid" tabindex="0" aria-label="Figli (sola lettura)" aria-readonly="true" style="width:${W.reduce((s, x) => s + x, 0)}rem"><colgroup>${W.map(w => `<col style="width:${w}rem">`).join('')}</colgroup><thead><tr role="row">${['Cognome', 'Nome', 'Nascita', 'Età', 'Genitori'].map((h, i) => `<th role="columnheader"${i === 0 ? ' class="stk"' : ''}><span data-tip="${et[i]}">${h}</span></th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5"><div class="vuoto">${S.persone.length ? 'Nessun figlio nelle famiglie mostrate.' : 'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
+  return `<table class="ft fig gr" role="grid" tabindex="0" aria-label="Figli (sola lettura)" aria-readonly="true" style="width:${W.reduce((s, x) => s + x, 0)}rem"><colgroup>${W.map(w => `<col style="width:${w}rem">`).join('')}</colgroup><thead><tr role="row">${['Nome', 'Cognome', 'Nascita', 'Età', 'Genitori'].map((h, i) => `<th role="columnheader"${i === 0 ? ' class="stk"' : ''}><span data-tip="${et[i]}">${h}</span></th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5"><div class="vuoto">${S.persone.length ? 'Nessun figlio nelle famiglie mostrate.' : 'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
 }
 function rendiFratelli() {
   const l = listaF(),

@@ -16,7 +16,9 @@
   const perDef = t => (t === 'sabato' ? 0 : 12);
   const MS = 30.44 * 864e5;
   const fmtD = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
-  const ini = p => ((p.nome || '?')[0] || '?').toUpperCase() + '.';
+  /* v0.92.1: prima il nome, poi l'iniziale del cognome («Mario R.») */
+  const inC = p =>
+    ((p.cognome || '').trim()[0] || '').toUpperCase() + ((p.cognome || '').trim() ? '.' : '');
   const NM = {
     get sabato() {
       return incNome('sab');
@@ -40,7 +42,7 @@
         )
       );
     if (o.modo === 'per')
-      return base.map(p => ({ k: 'p' + p.id, l: nomeC(p), c: `${p.cognome} ${ini(p)}` }));
+      return base.map(p => ({ k: 'p' + p.id, l: nomeC(p), c: `${p.nome} ${inC(p)}`.trim() }));
     const m = new Map();
     base.forEach(p => {
       const k = hk(p);
@@ -52,8 +54,8 @@
       l: unitLabel(ps.map(p => p.id)),
       c:
         ps.length === 2 && ps[0].cognome === ps[1].cognome
-          ? `${ps[0].cognome} ${ps.map(ini).join('')}`
-          : ps.map(p => `${p.cognome} ${ini(p)}`).join(' / ')
+          ? `${ps[0].nome} e ${ps[1].nome} ${inC(ps[0])}`.trim()
+          : ps.map(p => `${p.nome} ${inC(p)}`.trim()).join(' / ')
     }));
   }
   function calcola(o) {

@@ -555,7 +555,7 @@ async function importaPassati() {
         S.persone
           .slice()
           .sort((a, b) => (a.cognome + a.nome).localeCompare(b.cognome + b.nome, 'it'))
-          .map(p => `<option value="${p.id}">${esc(p.cognome + ' ' + p.nome)}</option>`)
+          .map(p => `<option value="${p.id}">${esc(p.nome + ' ' + p.cognome)}</option>`)
           .join('');
       $('#ip-cerca', h).addEventListener('click', async () => {
         const b = $('#ip-cerca', h);

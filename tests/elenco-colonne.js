@@ -50,6 +50,16 @@ esegui(c, async browser => {
   const v2 = await T(() => { const s = JSON.parse(localStorage.getItem('tesseract.colonne5')); return { ord: s.ord.slice(0, 6), vis: s.vis.length, n2: s.vis.includes('nome2'), w: s.w.tel }; });
   ok(v2.ord.join() === 'tipo,nome,cognome,nome2,sesso,nasc' && v2.vis === ORD.length && !v2.n2 && v2.w === 11, 'Estesa salvata: nuovo ordine una volta, larghezze conservate ' + JSON.stringify(v2));
 
+  // v0.92.1: «Base» con il nome prima del cognome; una vista «Base» salvata con l'ordine precedente si riordina una volta.
+  const VB = ['cognome', 'nome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'];
+  await T(v => { localStorage.removeItem('tesseract.base0921'); localStorage.setItem('tesseract.colonne5', JSON.stringify({ ord: v, vis: v, sort: { k: 'cognome', d: 1 }, w: { nome: 9 } })); }, VB);
+  await page.reload(); await page.waitForFunction(() => window.__tesseract);
+  const vb = await T(() => { const s = JSON.parse(localStorage.getItem('tesseract.colonne5')); return { ord: s.ord.slice(0, 3).join(), vis: s.vis.length, w: s.w.nome, so: s.sort.k }; });
+  ok(vb.ord === 'nome,cognome,livello' && vb.vis === 8 && vb.w === 9 && vb.so === 'cognome', 'Base salvata: prima il nome, larghezze e ordinamento per cognome conservati ' + JSON.stringify(vb));
+  await T(() => { const s = JSON.parse(localStorage.getItem('tesseract.colonne5')); s.ord = ['cognome', 'nome'].concat(s.ord.filter(k => k !== 'nome' && k !== 'cognome')); localStorage.setItem('tesseract.colonne5', JSON.stringify(s)); });
+  await page.reload(); await page.waitForFunction(() => window.__tesseract);
+  ok(await T(() => JSON.parse(localStorage.getItem('tesseract.colonne5')).ord[0] === 'cognome'), 'Base: riordino una volta sola (lo spostamento fatto dopo resta)');
+
   // PDF: colonne «Altri nomi» ed «Email» facoltative, spente.
   await T(() => { const t = window.__tesseract; t.caricaDemo(true); t.apriPdfElenco(); });
   await page.waitForSelector('#pe-alt');

@@ -655,11 +655,12 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
-## Specifica: prima il nome, poi il cognome (in attesa, v0.92.1)
+## Specifica: prima il nome, poi il cognome (v0.92.1, fatta)
 
 Richiesta dell'utente (20/12/2026): nell'Elenco, vista «Base» e scheda Fratelli, prima il nome poi il cognome; in generale sempre prima il nome.
 - Punti trovati: Elenco «Base» (colonne `PR_BASE`: cognome, nome) e card su telefono (`<b>cognome</b> nome`, `04-elenco.js`); Figli (colonna «Cognome della famiglia» prima del nome); scelta del fratello (`10-date.js`, `fm-r`); compleanni (`10-date.js`, `41-compleanni.js`); PDF della mappa (`13-mappa-pdf.js`); menu di importazione dal calendario (`24-calendario-scambio.js`); etichette delle tabelle degli abbinamenti (`29-abbinamenti.js`, «Rossi M.»).
 - Proposta: ordinamento predefinito invariato (per cognome); «Compatta» invariata (una riga per famiglia con il cognome in testa); vista «Base» già salvata riordinata una volta.
+- **Risposte dell'utente (20/12/2026)**: «Mario R.» negli abbinamenti sì; «Compatta» con il cognome della famiglia in testa sì («procedi»). Coppie: «Mario e Anna R.» con lo stesso cognome, altrimenti «Mario R. / Anna B.».
 
 ## Specifica: luogo degli incontri nel portale (v0.92, fatta)
 
@@ -996,6 +997,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.92.1**: prima il nome, poi il cognome: `PR_BASE` (nome, cognome) con riordino una volta (`base0921`), card `.cmn`, Figli (colonne Nome, Cognome), `fm-r`, compleanni (`10-date.js`, `41-compleanni.js`), PDF (`13-mappa-pdf.js`), opzioni dell'importazione (`24`), intestazioni degli abbinamenti (`inC`, `29`). Test: `elenco-colonne.js`, `abbinamenti.js`, `formati.js`.
 
 **v0.92**: Portale dei fratelli (`portale.html`): filtri a icona `#fis .fi` (al posto di `#b-opz`/`#opz`), nome scelto nella ricerca con la X `#cx` (tolta la riga `.io-c`), scorrimento orizzontale su `#corpo` (sul calendario `#mg` cambia mese), `.sett` nel colore `--acc`; luogo dell'evento senza filtro con i link a Google Maps (`portLuogo`, `portMappa`, campo `q`, `luogoHtml`). Test: `portale.js`.
 

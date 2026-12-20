@@ -439,7 +439,7 @@ function dlgFamiglia(p0) {
     modale(
       `<div class="fam-w"><h2>Unisci come famiglia</h2><p class="mut" style="font-size:.86rem;margin:.2rem 0 .6rem">Scegli con chi forma una famiglia <b>${esc(nomeC(p0))}</b>. Sono elencati i fratelli non ancora in una famiglia, di sesso opposto o non indicato.</p>
   <input type="text" id="fm-q" placeholder="Cerca per nome, cognome o indirizzo" autocomplete="off" aria-label="Cerca" style="width:100%;margin-bottom:.5rem">
-  <div id="fm-l" class="fm-l" role="listbox" aria-label="Fratelli">${cand.map(q => `<button type="button" class="fm-r" role="option" aria-selected="false" data-id="${q.id}" data-s="${esc(norm([q.nome, q.cognome, q.indirizzo].join(' ')))}"><b>${esc(q.cognome)}</b> ${esc(q.nome)}${q.sesso ? ` <span class="mut">${q.sesso === 'F' ? '♀' : '♂'}</span>` : ''}<small class="mut">${esc(q.indirizzo || '')}</small></button>`).join('') || '<div class="vuoto">Nessun fratello disponibile.</div>'}</div>
+  <div id="fm-l" class="fm-l" role="listbox" aria-label="Fratelli">${cand.map(q => `<button type="button" class="fm-r" role="option" aria-selected="false" data-id="${q.id}" data-s="${esc(norm([q.nome, q.cognome, q.indirizzo].join(' ')))}"><b>${esc(q.nome)}</b> ${esc(q.cognome)}${q.sesso ? ` <span class="mut">${q.sesso === 'F' ? '♀' : '♂'}</span>` : ''}<small class="mut">${esc(q.indirizzo || '')}</small></button>`).join('') || '<div class="vuoto">Nessun fratello disponibile.</div>'}</div>
   <div class="row" style="justify-content:flex-end;margin-top:.8rem"><button class="btn" id="fm-x" type="button">Annulla</button><button class="btn pri" id="fm-ok" type="button" disabled>Unisci come famiglia</button></div></div>`,
       h => {
         const l = $('#fm-l', h),
@@ -628,10 +628,10 @@ function cgRiga(e, v) {
   if (e.t === 'f') {
     const p = e.p,
       tel = String(p.tel || '').trim();
-    nome = `<b>${esc(p.cognome)}</b> ${esc(p.nome)}<span class="cg-t">Fratello</span>`;
+    nome = `<b>${esc(p.nome)}</b> ${esc(p.cognome)}<span class="cg-t">Fratello</span>`;
     sub = `${symS(p)}${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${fqHtml(p.livello, livNome(p.livello))}<span>${esc(livNome(p.livello))}</span>${badgeR(p)}`;
   } else {
-    nome = `<b>${esc(e.cog)}</b> ${esc(e.nome)}<span class="cg-t">Figlio</span>`;
+    nome = `<b>${esc(e.nome)}</b> ${esc(e.cog)}<span class="cg-t">Figlio</span>`;
     sub = `<span>figlio di ${esc(e.genit)}</span>`;
   }
   return `<div class="cg-r${e.diff === 0 ? ' oggi' : ''}">${dl}<div class="cg-n">${nome}<div class="cg-s">${sub}</div></div><div class="cg-a"><b>${eta}</b><small>${quando}</small></div></div>`;

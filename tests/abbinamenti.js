@@ -29,6 +29,7 @@ esegui(c, async browser => {
   await T(() => window.__tesseract.mostra('abbinamenti'));
   await page.waitForTimeout(200);
   ok(await T(() => !!document.querySelector('#ab-corpo .abt') && /tutti i valori sono 0/.test(document.querySelector('#ab-info').textContent)), 'scheda Abbinamenti senza incontri: matrice visibile, valori a 0');
+  ok(await T(() => { const S = window.__tesseract.S, h = [...document.querySelectorAll('#ab-corpo .abt th.ab-h span')].map(x => x.textContent); return h.length > 0 && h.every(t => S.persone.some(p => t.startsWith(p.nome + ' ') || t.startsWith(p.nome + ' e '))) && h.every(t => /[A-Z]\.$/.test(t)); }), 'v0.92.1: intestazioni con il nome prima dell\'iniziale del cognome («Mario R.»)');
 
   // ---- Un incontro programmato (data futura) ----
   const fut = await T(ids => {

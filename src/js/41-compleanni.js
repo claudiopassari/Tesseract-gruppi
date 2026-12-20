@@ -809,7 +809,7 @@ function compCsvMostra(w, L, nr) {
     x => x.stato === 'manca' || x.stato === 'anno' || x.stato === 'diversa'
   );
   const n = s => L.filter(x => x.stato === s).length,
-    fr = x => `<b>${esc(x.p.cognome)}</b> ${esc(x.p.nome)}`;
+    fr = x => `<b>${esc(x.p.nome)}</b> ${esc(x.p.cognome)}`;
   const riga = x =>
     `<label class="cc-r"><input type="checkbox" data-i="${x.i}"${x.stato !== 'diversa' ? ' checked' : ''}><span>${fr(x)} · ${esc(x.nuova)}<small class="mut">${x.stato === 'manca' ? 'data mancante' : x.stato === 'anno' ? "si aggiunge l'anno a " + esc(x.p.nasc) : 'diversa: in Tesseract ' + esc(x.p.nasc) + '; scegliere per sostituirla'}</small></span></label>`;
   w.innerHTML = `<div class="mut" style="font-size:.84rem;margin-bottom:.4rem">${nr} contatti con il compleanno: ${da.length} da applicare, ${n('uguale')} già uguali, ${n('nessuno') + n('ambiguo') + n('doppia')} non abbinati${n('ambiguo') ? ` (${n('ambiguo')} con più fratelli possibili)` : ''}.</div>
