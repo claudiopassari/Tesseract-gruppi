@@ -20,7 +20,8 @@ function tbTab() {
   return $('#f-tab table.gr');
 }
 function tbModificabile(k) {
-  return modTab && vistaEl !== 'fig' && !!tbTipo(k);
+  /* v0.96: nella «Base» indirizzo e telefono sono icone (link): si modificano nella scheda o nell'«Estesa» */
+  return modTab && vistaEl !== 'fig' && !!tbTipo(k) && !(COLB[k] && modoBase());
 }
 /* Nella riga nuova (non ancora creata) si scrivono solo cognome e nome. */
 function tbModCella(c) {
@@ -227,7 +228,9 @@ function tbPerche(k) {
       ? 'I figli si modificano nella scheda dei genitori.'
       : !modTab
         ? 'Tabella in sola lettura: per cambiare i dati passa a «Modifica».'
-        : `${COLM[k] ? COLM[k][1] : 'Questa colonna'}: valore calcolato, non si modifica.`,
+        : COLB[k] && modoBase()
+          ? `${COLM[k][1]}: nella vista «Base» si modifica dalla scheda o nella vista «Estesa».`
+          : `${COLM[k] ? COLM[k][1] : 'Questa colonna'}: valore calcolato, non si modifica.`,
     "Tasti dell'elenco: menu «Altri comandi»."
   );
 }
@@ -1040,7 +1043,8 @@ function tbTestoCella(f, k, s, td) {
     return RUOLI.filter(r => f.ps.some(q => q.ruoli[r[0]]))
       .map(r => r[2])
       .join(', ');
-  return td ? (td.textContent || '').replace(/\s+/g, ' ').trim() : String(valCol(f, k));
+  /* v0.96: le celle a icona della «Base» non hanno testo: si copia il valore */
+  return (td ? (td.textContent || '').replace(/\s+/g, ' ').trim() : '') || String(valCol(f, k));
 }
 function tbCopiaTesto() {
   if (!TB.cur) return '';
@@ -1367,7 +1371,9 @@ async function tbCreaNuova(modo, noF) {
     if (TB.ed) tbChiudiEd('resta', true, true);
     if (tbMouseSel(e, c)) return false;
     tbAttiva(c, { apri: vistaEl === 'fig' || !modTab, clic: true });
-    if (!modTab && innerWidth > 1000 && $('#split-fr').classList.contains('coll')) comprimi();
+    /* v0.96: nella «Base» la scheda resta chiusa al clic (si apre col pulsante o con Invio) */
+    if (!modTab && innerWidth > 1000 && !modoBase() && $('#split-fr').classList.contains('coll'))
+      comprimi();
     return gia;
   };
   box.addEventListener('mousedown', e => {

@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.95.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.96** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,15 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.96
+
+- **Elenco, ordine definitivo delle colonne («Estesa»)**: tipo, nome, cognome; poi la preparazione (ruoli, frequenza, idoneo, casa, auto, ciclo, Eucaristia, Parola, ultima preparazione); poi i dati della persona (sesso, nascita, età, indirizzo, telefono, email, numero e nomi dei figli, nota del carisma). Nascoste, al loro posto se le si mostra: altri nomi, nome breve e di coppia subito dopo il cognome; «Sempre incluso» e «Sempre escluso» dopo la preparazione.
+- **Nuova colonna «Ultima prep.»**: la data dell'ultima Eucaristia (E) e dell'ultima Parola (P) già avvenute, dagli eventi pubblicati; con l'anno se risale a più di un anno fa. Ordinabile; il passaggio del mouse mostra le date intere.
+- **Vista «Base» per i sorteggi**: tutte le informazioni utili in una schermata da 20-21 pollici. Tipo, indirizzo, telefono e nota del carisma sono icone: al passaggio del mouse compare il testo; un clic sull'indirizzo apre Google Maps, sul telefono avvia la chiamata. Ci sono anche ultima preparazione, età e numero dei figli. In questa vista indirizzo e telefono si modificano nella scheda o nell'«Estesa».
+- **Scheda chiusa nella «Base»**: scegliendo la «Base» la scheda laterale si chiude per dare spazio alle colonne, e un clic su una riga non la riapre; si apre con il pulsante della scheda o con Invio. Tornando a un'altra vista la scheda torna com'era. Sotto i 1000 px non cambia nulla.
+- **«Sempre incluso» e «Sempre escluso»**: nascoste in tutte le viste, si cambiano nella scheda (Opzioni). Quando sono attive, accanto al nome compare «incluso» o «escluso».
+- Le viste «Estesa» e «Base» salvate sul dispositivo prendono una volta il nuovo ordine; quelle personalizzate restano come sono.
 
 ## Novità della v0.95.1
 

@@ -246,7 +246,7 @@ $('#m-lista').addEventListener('click', e => {
     'pointerdown',
     e => {
       const z = e.target.closest('.rz');
-      if (!z || e.button > 0) return;
+      if (!z || e.button > 0 || (COLB[z.dataset.rz] && modoBase())) return;
       e.preventDefault();
       e.stopPropagation();
       const th = z.closest('th'),

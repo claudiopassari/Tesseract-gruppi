@@ -117,9 +117,9 @@ esegui(c, async browser => {
   const rc = await T(() => { const cs = [...document.querySelectorAll('#f-tab td[data-c="ruoli"] .rcb')];
     const spezzati = cs.filter(c => [...c.querySelectorAll('.rgp')].some(g => new Set([...g.children].map(x => Math.round(x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2))).size > 1)).length;
     return { n: cs.length, spezzati, r2: cs.filter(c => c.classList.contains('r2')).length,
-      esc: document.querySelector('#f-tab th[data-k="escludi"] .ht').scrollWidth <= document.querySelector('#f-tab th[data-k="escludi"] .ht').clientWidth + 1 }; });
+      esc: document.querySelector('#f-tab th[data-k="ultima"] .ht').scrollWidth <= document.querySelector('#f-tab th[data-k="ultima"] .ht').clientWidth + 1 }; });
   ok(rc.n > 20 && rc.spezzati === 0 && rc.r2 > 0, 'Ruoli: simbolo e targhette di ogni fratello sempre insieme; coppie con molti ruoli su due righe ' + JSON.stringify(rc));
-  ok(rc.esc, 'intestazione «Escluso» intera');
+  ok(rc.esc, 'intestazione «Ultima prep.» intera');
   await T(() => { document.getElementById('f-figli').click(); document.querySelector('#f-vis [data-v="fig"]').click(); });
   await page.waitForTimeout(150);
   const fg = await T(() => { const b = document.querySelector('#f-tab'), t = b.querySelector('table.fig'), e = [...t.querySelectorAll('td[data-c="eta"]')];

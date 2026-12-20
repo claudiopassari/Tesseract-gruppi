@@ -51,6 +51,8 @@ const COLS = [
   ['idoneo', 'Idoneo', '4rem', 'bool'],
   ['dispS', 'Euca.', '3.4rem', 'bool'],
   ['dispM', 'Paro.', '3.4rem', 'bool'],
+  /* v0.96: data dell'ultima Eucaristia e dell'ultima Parola preparate (dagli eventi pubblicati) */
+  ['ultima', 'Ultima prep.', '5.8rem', 'ro'],
   ['ciclo', 'Ciclo', '3.4rem', 'bool'],
   ['figli', 'Figli', '11.5rem', 'txt'],
   ['nfigli', 'N. figli', '4.4rem', 'ro'],
@@ -60,7 +62,12 @@ const COLS = [
 const COLM = Object.fromEntries(COLS.map(c => [c[0], c]));
 /* v0.88.2: colonne strette (sì/no e numeri brevi): l'icona del filtro sta sopra l'intestazione e compare al
    passaggio o quando il filtro è attivo, così la colonna non si allarga per farle posto. */
-const colStretta = k => COLM[k][3] === 'bool' || k === 'nfigli' || k === 'prec' || k === 'cont';
+const colStretta = k =>
+  COLM[k][3] === 'bool' ||
+  k === 'nfigli' ||
+  k === 'prec' ||
+  k === 'cont' ||
+  (COLB[k] && modoBase());
 /* v0.69.3: intestazioni brevi dove il nome intero non sta nella colonna (il significato resta nella descrizione). */
 const COLH = { escludi: 'Escluso', forza: 'Incluso', idoneo: 'Idoneo' };
 /* v0.69.3: ruoli nella cella: un gruppo indivisibile per persona (simbolo e targhette); nella coppia con tre o più ruoli
@@ -98,6 +105,8 @@ const COLD = {
   escludi: 'Sempre escluso: mai sorteggiato',
   forza: 'Sempre incluso: entra in ogni sorteggio',
   idoneo: 'Idoneo a fare da referente di un gruppo',
+  ultima:
+    "Ultima preparazione: data dell'ultima Eucaristia (E) e dell'ultima Parola (P) negli eventi pubblicati",
   ciclo: 'Ha già preparato nel ciclo corrente',
   figli: 'Figli con la data di nascita',
   nfigli: 'Numero dei figli',
@@ -107,32 +116,61 @@ const COLD = {
 const colTip = k =>
   (k === 'dispS' || k === 'dispM' ? COLT[k] : COLD[k] || COLM[k][1]) +
   '. Clic per ordinare; trascina per spostare la colonna.';
-const PR_BASE = ['nome', 'cognome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'],
-  /* v0.84.3: «Estesa» con tutte le colonne, nell'ordine indicato dall'utente; v0.88.2: prima il nome, poi
-     il cognome; il sesso prima di nascita ed età; «Altri nomi» nascosta (resta al suo posto se la si mostra) */
-  PR_EST = [
+/* v0.96: ordine definitivo dell'«Estesa» (deciso dall'utente): nome, poi le colonne della preparazione, poi i dati
+   del fratello. Nascoste: altri nomi, nome breve e di coppia, sempre incluso ed escluso (si cambiano nella scheda),
+   preparazioni precedenti e contatore. */
+const ORD_EST = [
     'tipo',
     'nome',
     'cognome',
+    'nome2',
+    'nb',
+    'nc',
+    'ruoli',
+    'livello',
+    'idoneo',
+    'casa',
+    'auto',
+    'ciclo',
+    'dispS',
+    'dispM',
+    'ultima',
+    'forza',
+    'escludi',
     'sesso',
     'nasc',
     'eta',
-    'livello',
-    'ruoli',
+    'indirizzo',
     'tel',
     'email',
-    'indirizzo',
+    'nfigli',
+    'figli',
+    'carismaNota',
+    'prec',
+    'cont'
+  ],
+  EST_NASC = ['nome2', 'nb', 'nc', 'forza', 'escludi', 'prec', 'cont'],
+  PR_EST = ORD_EST.filter(k => !EST_NASC.includes(k)),
+  /* v0.96: «Base» compressa per i sorteggi: tutto in una schermata da 20-21 pollici; tipo, indirizzo, telefono e
+     nota del carisma come icone (il testo al passaggio del mouse). */
+  PR_BASE = [
+    'tipo',
+    'nome',
+    'cognome',
+    'ruoli',
+    'livello',
+    'idoneo',
     'casa',
     'auto',
-    'forza',
-    'escludi',
-    'idoneo',
+    'ciclo',
     'dispS',
     'dispM',
-    'nfigli',
-    'ciclo',
-    'figli',
-    'carismaNota'
+    'ultima',
+    'eta',
+    'indirizzo',
+    'tel',
+    'carismaNota',
+    'nfigli'
   ];
 /* v0.65.2: «Compatta» (una riga di tabella = una famiglia su due righe di testo). Le colonne servono solo a riconoscere la scelta. */
 const PR_COMP = [
@@ -150,8 +188,7 @@ const PR_COMP = [
   'dispM',
   'ciclo'
 ];
-const COLV0 = PR_EST.slice(),
-  ORD_EST = ['tipo', 'nome', 'cognome', 'nome2'].concat(PR_EST.slice(3));
+const COLV0 = PR_EST.slice();
 const vista = Object.assign(
   {
     ord: ORD_EST.concat(COLS.map(c => c[0]).filter(k => !ORD_EST.includes(k))),
@@ -169,7 +206,11 @@ vista.vis = vista.vis.filter(k => COLM[k]);
 if (!vista.vis.length) vista.vis = COLV0.slice();
 if (!vista.sort || !COLM[vista.sort.k]) vista.sort = { k: 'cognome', d: 1 };
 const salvaVista = () => LS.s('colonne5', vista);
-const larg = k => (vista.w[k] ? vista.w[k] + 'rem' : COLM[k][2]);
+/* v0.96: nella «Base» le colonne a icona hanno una larghezza fissa e stretta */
+const COLB = { tipo: 2.4, indirizzo: 2.4, tel: 2.4, carismaNota: 2.6 };
+const modoBase = () => presetCorr() === 'base' && !modoCard();
+const larg = k =>
+  COLB[k] && modoBase() ? COLB[k] + 'rem' : vista.w[k] ? vista.w[k] + 'rem' : COLM[k][2];
 const _eqS = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const presetCorr = () =>
   _eqS(vista.vis, PR_BASE)
@@ -184,10 +225,23 @@ const ordPreset = l => {
   return o.concat(COLS.map(c => c[0]).filter(k => !o.includes(k)));
 };
 const applicaPreset = n => {
-  const l = n === 'base' ? PR_BASE : n === 'comp' ? PR_COMP : PR_EST;
+  const l = n === 'base' ? PR_BASE : n === 'comp' ? PR_COMP : PR_EST,
+    pr = presetCorr();
   vista.vis = l.slice();
   vista.ord = ordPreset(l);
   salvaVista();
+  /* v0.96: la «Base» chiude la scheda per dare spazio alle colonne; uscendo torna com'era (sopra i 1000 px: sotto
+     la scheda è già un pannello sovrapposto) */
+  if (innerWidth > 1000 && n !== pr) {
+    const co = $('#split-fr').classList.contains('coll');
+    if (n === 'base') {
+      LS.s('pannelloPrimaBase', co);
+      if (!co) comprimi(true);
+    } else if (pr === 'base') {
+      const v = LS.g('pannelloPrimaBase', null);
+      if (v !== null && v !== co) comprimi(v);
+    }
+  }
   rendiFratelli();
 };
 /* v0.84.3: una volta sola, le viste salvate su questo dispositivo (tranne «Base» e «Compatta») passano alla nuova
@@ -218,6 +272,47 @@ if (LS.g('colonne5', null) !== null && !LS.g('base0921', false) && presetCorr() 
   salvaVista();
 }
 LS.s('base0921', true);
+/* v0.96: una volta sola, «Estesa» e «Base» salvate prendono il nuovo ordine e le nuove colonne; le viste
+   personalizzate restano come sono. */
+if (LS.g('colonne5', null) !== null && !LS.g('colonne096', false)) {
+  const vE = [
+      'tipo',
+      'nome',
+      'cognome',
+      'sesso',
+      'nasc',
+      'eta',
+      'livello',
+      'ruoli',
+      'tel',
+      'email',
+      'indirizzo',
+      'casa',
+      'auto',
+      'forza',
+      'escludi',
+      'idoneo',
+      'dispS',
+      'dispM',
+      'nfigli',
+      'ciclo',
+      'figli',
+      'carismaNota'
+    ],
+    vB = ['nome', 'cognome', 'livello', 'ruoli', 'casa', 'auto', 'forza', 'escludi'];
+  const nl =
+    _eqS(vista.vis, vE) || _eqS(vista.vis, vE.concat('nome2'))
+      ? PR_EST
+      : _eqS(vista.vis, vB)
+        ? PR_BASE
+        : null;
+  if (nl) {
+    vista.vis = nl.slice();
+    vista.ord = ordPreset(nl);
+    salvaVista();
+  }
+}
+LS.s('colonne096', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -313,6 +408,11 @@ function valCol(f, k) {
       return ps[0].figli;
     case 'nfigli':
       return nFigli(ps[0].figli);
+    case 'ultima': {
+      const u = ultimePrep(),
+        d = ps.flatMap(p => [(u.get(p.id) || {}).s || '', (u.get(p.id) || {}).m || '']).sort();
+      return d[d.length - 1] || '';
+    }
     case 'prec':
       return Math.max(...ps.map(p => p.prec));
     case 'cont':
@@ -482,11 +582,13 @@ function celleSola(f, k) {
     t = COLM[k][3],
     v = valCol(f, k);
   if (k === 'nb' || k === 'nc') return cellaNomeBreve(f, k, false);
+  if (k === 'ultima') return cellaUltima(f);
+  if (COLB[k] && modoBase()) return cellaIcona(f, k);
   switch (t) {
     case 'txt':
       return `<span class="rd">${esc(a[k])}</span>`;
     case 'nm':
-      return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.nome))).join(' <span class="mut">e</span> ') : esc(a.nome)}</span>`;
+      return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.nome))).join(' <span class="mut">e</span> ') : esc(a.nome)}${segnoIE(f)}</span>`;
     case 'nasc':
       return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, esc(p.nasc), 1)).join('') : esc(a.nasc)}</span>`;
     case 'tel':
@@ -515,6 +617,83 @@ function celleSola(f, k) {
     default:
       return `<span class="${k === 'tipo' || k === 'carismaNota' ? 'mut' : ''}" data-v="${k}">${esc(v)}</span>`;
   }
+}
+/* v0.96: «Sempre incluso» ed «Sempre escluso» sono nascoste: un segno accanto al nome dice quando sono attive. */
+function segnoIE(f) {
+  const ps = f.ps,
+    ex = ps.some(p => p.escludi),
+    fz = ps.some(p => p.forza);
+  return (
+    (ex
+      ? ' <span class="ie ex" data-tip="Sempre escluso: mai sorteggiato (si cambia nella scheda)">escluso</span>'
+      : '') +
+    (fz
+      ? ' <span class="ie fz" data-tip="Sempre incluso: entra in ogni sorteggio (si cambia nella scheda)">incluso</span>'
+      : '')
+  );
+}
+/* v0.96: ultima Eucaristia (sabato) e ultima Parola (martedì) già avvenute, dagli eventi pubblicati; per fratello. */
+var ULTC = null;
+function ultimePrep() {
+  const l = pubblicazioni(),
+    g = ymd(new Date());
+  if (ULTC && ULTC.l === l && ULTC.g === g) return ULTC.m;
+  const m = new Map();
+  l.forEach(e => {
+    const d = String(e.inizio || '').slice(0, 10),
+      c = e.tipo === 'sabato' ? 's' : e.tipo === 'martedi' ? 'm' : '';
+    if (!c || !d || d > g) return;
+    (e.membri || []).forEach(id => {
+      const o = m.get(id) || {};
+      if (!o[c] || o[c] < d) o[c] = d;
+      m.set(id, o);
+    });
+  });
+  ULTC = { l, g, m };
+  return m;
+}
+const dataUlt = d => {
+  const [y, mm, dd] = d.split('-');
+  return d < ymd(new Date(Date.now() - 365 * 864e5)) ? `${dd}/${mm}/${y.slice(2)}` : `${dd}/${mm}`;
+};
+function cellaUltima(f) {
+  const u = ultimePrep(),
+    rec = c =>
+      f.ps
+        .map(p => (u.get(p.id) || {})[c] || '')
+        .sort()
+        .pop() || '',
+    s = rec('s'),
+    m = rec('m');
+  if (!s && !m) return '<span class="rd"><span class="mut">—</span></span>';
+  const it = d => d.split('-').reverse().join('/'),
+    tip = `Ultima Eucaristia: ${s ? it(s) : 'nessuna'} · ultima Parola: ${m ? it(m) : 'nessuna'}`;
+  return `<span class="rd ult" data-tip="${tip}"><span><i>E</i> ${s ? dataUlt(s) : '—'}</span> <span><i>P</i> ${m ? dataUlt(m) : '—'}</span></span>`;
+}
+/* v0.96: celle a icona della «Base»: il testo compare al passaggio; l'indirizzo apre Google Maps, il telefono chiama. */
+function cellaIcona(f, k) {
+  const ps = f.ps,
+    a = ps[0];
+  if (k === 'tipo') {
+    const cp = (f.fam || f).ps.length > 1;
+    return `<span class="ico mut" data-tip="${cp ? 'Coppia' : 'Singolo'}" aria-label="${cp ? 'Coppia' : 'Singolo'}">${ic(cp ? 'users' : 'user')}</span>`;
+  }
+  if (k === 'indirizzo') {
+    const ind = (a.indirizzo || '').trim();
+    if (!ind) return '';
+    return `<a class="ico lk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ind)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(ind)}. Clic: apri su Google Maps" aria-label="Indirizzo: ${esc(ind)}">${ic('map')}</a>`;
+  }
+  if (k === 'tel') {
+    const ts = ps.filter(p => (p.tel || '').trim());
+    if (!ts.length) return '';
+    const num = t => t.replace(/[^\d+]/g, ''),
+      tip = ts.map(p => (ps.length > 1 ? p.nome + ': ' : '') + p.tel.trim()).join(' · ');
+    return `<a class="ico lk" href="tel:${esc(num(ts[0].tel))}" data-tip="${esc(tip)}. Clic: chiama${ts.length > 1 ? ' ' + esc(ts[0].nome) : ''}" aria-label="Telefono: ${esc(tip)}">${ic('tel')}</a>`;
+  }
+  const n = valCol(f, 'carismaNota');
+  return n
+    ? `<span class="ico" data-tip="${esc(n)}" aria-label="Nota carisma: ${esc(n)}">${ic('nota')}</span>`
+    : '';
 }
 /* v0.93: «Nome breve» (uno per coniuge) e «Nome di coppia» (uno per famiglia): il valore scritto a mano, altrimenti quello
    automatico in grigio; per i singoli il nome di coppia non c'è. */
@@ -788,6 +967,11 @@ function figliHtml(l) {
     .join('');
   return `<table class="ft fig gr" role="grid" tabindex="0" aria-label="Figli (sola lettura)" aria-readonly="true" style="width:${W.reduce((s, x) => s + x, 0)}rem"><colgroup>${W.map(w => `<col style="width:${w}rem">`).join('')}</colgroup><thead><tr role="row">${['Nome', 'Cognome', 'Nascita', 'Età', 'Genitori'].map((h, i) => `<th role="columnheader"${i === 0 ? ' class="stk"' : ''}><span data-tip="${et[i]}">${h}</span></th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5"><div class="vuoto">${S.persone.length ? 'Nessun figlio nelle famiglie mostrate.' : 'Elenco vuoto. Aggiungi un fratello oppure importa un file CSV.'}</div></td></tr>`}</tbody></table>`;
 }
+const COLBI = { tipo: 'users', indirizzo: 'map', tel: 'tel', carismaNota: 'nota' };
+const thTesto = k =>
+  COLB[k] && modoBase()
+    ? `${ic(COLBI[k], 's')}<span class="sr">${COLM[k][1]}</span>`
+    : COLH[k] || COLM[k][1];
 function rendiFratelli() {
   const l = listaF(),
     cols = colVis(),
@@ -796,7 +980,7 @@ function rendiFratelli() {
   const th = cols
     .map((k, i) => {
       const so = vista.sort.k === k;
-      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${COLH[k] || COLM[k][1]}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
+      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${thTesto(k)}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
     })
     .join('');
   const tips = Object.fromEntries(cols.map(k => [k, esc(tbTip(k))])),
