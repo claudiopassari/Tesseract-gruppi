@@ -655,6 +655,14 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
+## Specifica: nome breve e nome di coppia (in attesa, v0.93)
+
+Richiesta dell'utente (20/12/2026): nomi abbreviati senza omonimi, ricalcolati a ogni inserimento, modifica o cancellazione, usati nei testi del calendario; per le coppie il nome di coppia («Massimo e Francesca») senza lettere del cognome se nessun'altra coppia ha gli stessi due nomi.
+- Oggi: `sigleMappa` (`38-frequenza.js`) già ricalcolata sui fratelli attivi; `siglaU` unisce le sigle singole («Massimo e Francesca T.»).
+- Risposte (20/12/2026): marito poi moglie (come oggi); coppia omonima: lettere del cognome sul nome omonimo, su uno o su entrambi; colonne «Nome breve» e «Nome di coppia» nascoste per impostazione e **modificabili** (valore scritto a mano conservato nel file, vuoto = automatico); solo fratelli attivi; nome di coppia anche nel portale.
+- Opzione nelle Impostazioni (aggiunta dell'utente): nome breve e nome di coppia in calendario, portale e bigliettini; spenta = nomi estesi. Predefinito da confermare (il messaggio dice sia «attivata di default» sia «non l'attiviamo per default»).
+- Da fare insieme: riconoscimento dei nomi di coppia e dei nomi scritti a mano nella rilettura dal calendario (`analizzaTesto`); avviso se un nome scritto a mano coincide con un altro.
+
 ## Specifica: prima il nome, poi il cognome (v0.92.1, fatta)
 
 Richiesta dell'utente (20/12/2026): nell'Elenco, vista «Base» e scheda Fratelli, prima il nome poi il cognome; in generale sempre prima il nome.
