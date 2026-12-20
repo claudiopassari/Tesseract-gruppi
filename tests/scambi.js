@@ -26,6 +26,21 @@ esegui(c, async browser => {
   ok(await T(() => window.__tesseract.parSab().turno === 'libero' && document.querySelector('#s-ciclo .on').dataset.v === 'libero' && !window.__tesseract.datiFile().impost.turno), 'turni: preferenza del dispositivo conservata, non nel file dati');
   await page.click('#s-ciclo [data-v="auto"]');
 
+  // ---- v0.98.1: «Predefiniti» riporta le opzioni dei due sorteggi ai valori del primo avvio ----
+  const opz0 = await T(() => JSON.stringify([window.__tesseract.parSab(), window.__tesseract.parMar()]));
+  await T(() => {
+    const q = s => document.querySelector(s);
+    ['#s-casa', '#s-fr', '#m-fr', '#s-ruo', '#s-unite'].forEach(s => q(s).click());
+    q('#s-abb [data-v="2"]').click(); q('#m-abb [data-v="0"]').click(); q('#s-ciclo [data-v="libero"]').click(); q('#m-modo [data-v="dim"]').click();
+    q('#s-dim').value = 5; q('#m-n').value = 3; q('#s-fonte').value = 'sabato';
+  });
+  const cambiate = await T(() => JSON.stringify([window.__tesseract.parSab(), window.__tesseract.parMar()]));
+  ok(cambiate !== opz0, 'opzioni cambiate per la prova');
+  await page.click('#par-sab:not([hidden]) [data-pdef], #par-mar:not([hidden]) [data-pdef]');
+  const dopo = await T(() => ({ o: JSON.stringify([window.__tesseract.parSab(), window.__tesseract.parMar()]), t: localStorage.getItem('tesseract.turnoEu'), ruo: document.getElementById('s-ruo-opz').hidden, opz: document.getElementById('s-abb-opz').hidden, toast: [...document.querySelectorAll('#toasts > *')].some(e => /valori predefiniti/.test(e.textContent)) }));
+  ok(dopo.o === opz0 && /auto/.test(dopo.t || '') && dopo.ruo && dopo.opz, '«Predefiniti»: Eucaristia e Parola come al primo avvio, turni su Automatico ' + (dopo.o === opz0 ? '' : dopo.o));
+  ok(dopo.toast, '«Predefiniti»: messaggio di conferma, nessuna finestra');
+
   // ---- Tempo di riferimento ----
   const tr = await T(() => { const t = window.__tesseract, r = t.tempoRif(); return { r, att: Math.ceil((r.N - 1) / (r.g - 1) * 1.5), N: t.S.persone.filter(t.attiva).length }; });
   ok(tr.r.K === tr.att && tr.r.N === tr.N && tr.r.g > 2 && tr.r.giorni >= 7, 'tempo di riferimento: (N − 1) ÷ (g − 1) × 1,5 Parole ' + JSON.stringify(tr));

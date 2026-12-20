@@ -55,7 +55,7 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
-## Specifica: «Predefiniti» delle opzioni del sorteggio (v0.98.1)
+## Specifica: «Predefiniti» delle opzioni del sorteggio (v0.98.1, fatta)
 
 Un pulsante «Predefiniti» nel riquadro «Parametri» del Sorteggio riporta le opzioni di creazione del gruppo unico (Eucaristia) e della distribuzione (Parola), tutte e due insieme, ai valori del primo avvio del programma: composizione, vincoli, abbinamenti (Eucaristia Spento, Parola Normale), eventi considerati, presenti attesi accesi, turni Automatico, fratelli per gruppo e modo della Parola come nel modello. Non tocca i gruppi già estratti; l'indice di casualità si ricalcola. Nessuna conferma; un messaggio breve. Valori presi dal modello HTML, non scritti due volte. Test in `scambi.js`.
 
@@ -1009,6 +1009,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.98.1**: pulsante «Predefiniti» (`predefinitiSorteggio` in `30-finale.js`): caselle e campi ai valori del modello HTML (`defaultChecked`, `defaultValue`, `defaultSelected`), selettori a pulsanti a `SEG0` (letto in `15` prima dell'avvio), con gli eventi dei gestori esistenti (turni salvati su Automatico). Test: `scambi.js`.
 
 **v0.98**: sorteggio con gli scambi di miglioramento (nuovo modulo `56-scambi.js`): presenti attesi (`presP`, `presCls`, `presSoglia` in `38`) al posto della frequenza media e della fascia (`fmScarto`, `genFascia`, `fmb` tolti), abbinamenti a livelli `abbL` con i conteggi del tempo di riferimento (`tempoRif`, `abbConteggi`; estrazione pesata e «migliore tra K» tolti), turni dell'Eucaristia `turno` auto/ciclo/libero come preferenza del dispositivo (LS `turnoEu`, non nel file dati), marcatura silenziosa in automatico, valori predefiniti per tipo senza sincronia, descrizioni con vantaggi e limiti, colonna «Prossima prep.» (migrazione `colonne098`), tempo di riferimento e copertura nella Dashboard. Test: nuovo `scambi.js` (al posto di `fascia.js`), `frequenza.js`, `peso.js`, `ribilancia.js`, `elenco-colonne.js`; `modoCiclo` in `lib.js` per i test del ciclo.
 

@@ -908,6 +908,11 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 .sxpl > div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;justify-content:space-between}
 .sxpl > div select,.sxpl > div input{max-width:16rem;min-width:0;font-size:.8rem;padding:.25rem .4rem}
 .sp-mem{font-size:.8rem;margin-top:.5rem;line-height:1.45}
+
+/* v0.98.1: pulsante «Predefiniti» accanto all'indice di casualità */
+.hix-c{display:inline-flex;align-items:center;gap:var(--sp2)}
+.pdef{border:1px solid var(--bd);background:transparent;border-radius:999px;padding:.18rem .65rem;font-size:.74rem;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.pdef:hover{border-color:var(--acc);color:var(--ink)}
 #p-abbinamenti .abh select{width:auto}
 #ab-info{font-size:.82rem;flex:1 0 100%;line-height:1.45}
 .abt th,.abt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:0;text-align:center}
@@ -2302,7 +2307,7 @@ button.ds-li{cursor:pointer}
   <div class="note bz-fas" id="bz-fas" hidden></div>
   <div class="srt">
     <aside class="card par" id="par-sab">
-      <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
+      <h2 class="hix">Parametri<span class="hix-c"><button type="button" class="pdef" data-pdef title="Riporta le opzioni del gruppo unico e della distribuzione ai valori iniziali del programma">Predefiniti</button><button type="button" class="ixb" id="ix-sab" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></span></h2>
       <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="s-unite" checked><span>Coppie unite<small>Una coppia conta come due fratelli e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="s-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, ruoli).</small></span></label>
@@ -2335,7 +2340,7 @@ button.ds-li{cursor:pointer}
       <div id="s-riep"></div>
     </aside>
     <aside class="card par" id="par-mar" hidden>
-      <h2 class="hix">Parametri<button type="button" class="ixb" id="ix-mar" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></h2>
+      <h2 class="hix">Parametri<span class="hix-c"><button type="button" class="pdef" data-pdef title="Riporta le opzioni del gruppo unico e della distribuzione ai valori iniziali del programma">Predefiniti</button><button type="button" class="ixb" id="ix-mar" title="Casualità del sorteggio: tocca per il dettaglio" aria-label="Casualità del sorteggio">Casualità <b>…</b></button></span></h2>
       <h3>Composizione</h3>
       <label class="tg"><input type="checkbox" id="m-unite" checked><span>Coppie unite<small>Una coppia conta come due fratelli e non viene divisa.</small></span></label>
       <label class="tg adv"><input type="checkbox" id="m-rari" checked><span>Occasionali a riempimento<small>Sono inseriti per ultimi e non servono a soddisfare i vincoli (casa, auto, ruoli).</small></span></label>
@@ -4373,7 +4378,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.98',
+const SW_VER = '0.98.1',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -11827,6 +11832,14 @@ const parSab = () => ({
   fr: !!($('#s-fr') && $('#s-fr').checked),
   fonte: ($('#s-fonte') || {}).value || 'tutti'
 });
+/* v0.98.1: pulsante premuto di ogni selettore delle opzioni come nel modello HTML, letto prima che l'avvio lo cambi
+   (i turni sono una preferenza del dispositivo): serve a «Predefiniti». */
+const SEG0 = new Map(
+  $$('#par-sab .seg, #par-mar .seg').map(g => [
+    g.id,
+    ((g.querySelector('.on') || {}).dataset || {}).v
+  ])
+);
 /* Livello di un selettore a pulsanti (0 se manca). */
 function segLiv(sel) {
   return +((($(sel + ' .on') || {}).dataset || {}).v || 0);
@@ -19759,6 +19772,40 @@ const AVVIO_DEMO = (() => {
     agg();
   });
 })();
+/* ---- v0.98.1: «Predefiniti»: opzioni del gruppo unico e della distribuzione come al primo avvio ---- */
+function predefinitiSorteggio() {
+  const ev = (x, t) => x.dispatchEvent(new Event(t, { bubbles: true }));
+  ['#par-sab', '#par-mar'].forEach(p => {
+    $$(p + ' input').forEach(x => {
+      if (x.type === 'checkbox' || x.type === 'radio') {
+        if (x.checked === x.defaultChecked) return;
+        x.checked = x.defaultChecked;
+        ev(x, 'change');
+      } else if (x.value !== x.defaultValue) {
+        x.value = x.defaultValue;
+        ev(x, 'input');
+        ev(x, 'change');
+      }
+    });
+    $$(p + ' select').forEach(x => {
+      const i = Math.max(
+        0,
+        [...x.options].findIndex(o => o.defaultSelected)
+      );
+      if (x.selectedIndex === i) return;
+      x.selectedIndex = i;
+      ev(x, 'change');
+    });
+  });
+  SEG0.forEach((v, id) => {
+    const b = $('#' + id + ' [data-v="' + v + '"]');
+    if (b && !b.classList.contains('on')) b.click();
+  });
+  aggIxD();
+  aggMar();
+  toast('Opzioni del sorteggio riportate ai valori predefiniti.');
+}
+$$('[data-pdef]').forEach(b => b.addEventListener('click', predefinitiSorteggio));
 /* ---- v0.68.1: «Almeno un ruolo per gruppo», ruoli condivisi fra Gruppo unico e Distribuzione (come le altre opzioni dei vincoli) ---- */
 (function () {
   const P = ['s', 'm'];

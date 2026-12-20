@@ -50,6 +50,14 @@ const parSab = () => ({
   fr: !!($('#s-fr') && $('#s-fr').checked),
   fonte: ($('#s-fonte') || {}).value || 'tutti'
 });
+/* v0.98.1: pulsante premuto di ogni selettore delle opzioni come nel modello HTML, letto prima che l'avvio lo cambi
+   (i turni sono una preferenza del dispositivo): serve a «Predefiniti». */
+const SEG0 = new Map(
+  $$('#par-sab .seg, #par-mar .seg').map(g => [
+    g.id,
+    ((g.querySelector('.on') || {}).dataset || {}).v
+  ])
+);
 /* Livello di un selettore a pulsanti (0 se manca). */
 function segLiv(sel) {
   return +((($(sel + ' .on') || {}).dataset || {}).v || 0);

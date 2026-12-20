@@ -30,6 +30,40 @@
     agg();
   });
 })();
+/* ---- v0.98.1: «Predefiniti»: opzioni del gruppo unico e della distribuzione come al primo avvio ---- */
+function predefinitiSorteggio() {
+  const ev = (x, t) => x.dispatchEvent(new Event(t, { bubbles: true }));
+  ['#par-sab', '#par-mar'].forEach(p => {
+    $$(p + ' input').forEach(x => {
+      if (x.type === 'checkbox' || x.type === 'radio') {
+        if (x.checked === x.defaultChecked) return;
+        x.checked = x.defaultChecked;
+        ev(x, 'change');
+      } else if (x.value !== x.defaultValue) {
+        x.value = x.defaultValue;
+        ev(x, 'input');
+        ev(x, 'change');
+      }
+    });
+    $$(p + ' select').forEach(x => {
+      const i = Math.max(
+        0,
+        [...x.options].findIndex(o => o.defaultSelected)
+      );
+      if (x.selectedIndex === i) return;
+      x.selectedIndex = i;
+      ev(x, 'change');
+    });
+  });
+  SEG0.forEach((v, id) => {
+    const b = $('#' + id + ' [data-v="' + v + '"]');
+    if (b && !b.classList.contains('on')) b.click();
+  });
+  aggIxD();
+  aggMar();
+  toast('Opzioni del sorteggio riportate ai valori predefiniti.');
+}
+$$('[data-pdef]').forEach(b => b.addEventListener('click', predefinitiSorteggio));
 /* ---- v0.68.1: «Almeno un ruolo per gruppo», ruoli condivisi fra Gruppo unico e Distribuzione (come le altre opzioni dei vincoli) ---- */
 (function () {
   const P = ['s', 'm'];
