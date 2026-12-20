@@ -655,6 +655,12 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
+## Specifica: prima il nome, poi il cognome (in attesa, v0.92.1)
+
+Richiesta dell'utente (20/12/2026): nell'Elenco, vista «Base» e scheda Fratelli, prima il nome poi il cognome; in generale sempre prima il nome.
+- Punti trovati: Elenco «Base» (colonne `PR_BASE`: cognome, nome) e card su telefono (`<b>cognome</b> nome`, `04-elenco.js`); Figli (colonna «Cognome della famiglia» prima del nome); scelta del fratello (`10-date.js`, `fm-r`); compleanni (`10-date.js`, `41-compleanni.js`); PDF della mappa (`13-mappa-pdf.js`); menu di importazione dal calendario (`24-calendario-scambio.js`); etichette delle tabelle degli abbinamenti (`29-abbinamenti.js`, «Rossi M.»).
+- Proposta: ordinamento predefinito invariato (per cognome); «Compatta» invariata (una riga per famiglia con il cognome in testa); vista «Base» già salvata riordinata una volta.
+
 ## Specifica: luogo degli incontri nel portale (v0.92, fatta)
 
 Segnalazione dell'utente (19/12/2026): nel portale manca il luogo dell'incontro. Oggi `portLuogo` (`44-portale.js`) scrive il luogo solo se il testo coincide con un luogo della comunità (nome, nome + indirizzo, indirizzo) o è «Nelle case» (regola del portale: mai indirizzi). Casi senza luogo: luogo vuoto (gruppo unico della serie, predefinito dalla v0.88); luogo scritto a mano («Altro luogo…»); luogo cambiato in Google Calendar, che riscrive l'indirizzo per esteso; portale non ancora aggiornato.
