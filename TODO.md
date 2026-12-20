@@ -55,6 +55,10 @@ Si lavora un lotto per comando, il primo non completato (sezione «Lotti»), nel
 
 Prova manuale prima di ogni versione stabile: 3 persone (una con iPhone), poi circa 60.
 
+## Specifica: «Predefiniti» delle opzioni del sorteggio (v0.98.1)
+
+Un pulsante «Predefiniti» nel riquadro «Parametri» del Sorteggio riporta le opzioni di creazione del gruppo unico (Eucaristia) e della distribuzione (Parola), tutte e due insieme, ai valori del primo avvio del programma: composizione, vincoli, abbinamenti (Eucaristia Spento, Parola Normale), eventi considerati, presenti attesi accesi, turni Automatico, fratelli per gruppo e modo della Parola come nel modello. Non tocca i gruppi già estratti; l'indice di casualità si ricalcola. Nessuna conferma; un messaggio breve. Valori presi dal modello HTML, non scritti due volte. Test in `scambi.js`.
+
 ## Specifica: descrizioni al passaggio (v0.53, fatta)
 
 Modello: VALICO, `src/js/37-appearance.js` (riquadro `#tip`, attributo `data-tip`, comparsa dopo 0,6 s, scorciatoia in `kbd`, interruttore nelle preferenze).
