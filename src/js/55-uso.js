@@ -135,7 +135,7 @@ function usoHtml() {
   const ore = a.h
     .map(
       (x, i) =>
-        `<span class="uso-b" style="height:${Math.round((x / mx) * 100)}%" title="${z2(i)}:00 · ${usoOre(x)}"></span>`
+        `<span class="uso-b" role="img" style="height:${Math.round((x / mx) * 100)}%" title="${z2(i)}:00 · ${usoOre(x)}"></span>`
     )
     .join('');
   const disp = [

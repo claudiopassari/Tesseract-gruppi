@@ -491,3 +491,17 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .opz-x>summary{cursor:pointer;color:var(--acc);font-weight:600;width:max-content;padding:.1rem 0}
 .opz-x>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 .opz-d .opz-x{margin:.2rem 0 0}
+/* v0.99.2: sistema grafico (lotto 25). Testo dorato e rosso delle festività e avvisi gialli con contrasto AA (--orot, --civ:
+   oro scuro sui temi chiari, oro chiaro sugli scuri; C07 contrasto, I04), almeno 11 px; tasti F1-F8 leggibili (C10);
+   punti della programmazione della Dashboard da 24 px (WCAG 2.5.8). L'oro di --oro resta per icone, bordi e decorazioni. */
+.cal .dd .fest{color:var(--orot);font-size:.74rem}
+.cal .dd .fest.civ,.agenda .it.fest.fciv b{color:var(--civ)}
+.nv kbd{opacity:1;color:var(--railink);font-size:.72rem}
+.ds-go[role=button]{cursor:pointer;border-radius:6px}
+.ds-go[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* v0.99.2: accento usato come colore del testo (--acct): uguale a --acc, più chiaro nel tema Scuro, dove il bordeaux sul fondo
+   scuro non arriva a 3:1. Festività civili in --civ. Contatore del filtro «Mostra» leggibile sul fondo della selezione. */
+.infobar .w,.lk,.why,.evc.dst-no{color:var(--acct)}
+.cal .dd.fciv:not(.oggi) .n{color:var(--civ)}
+.agenda .it.fest.fciv{border-left-color:var(--civ)}
+#p-calendario #c-filtro.on .bd{color:var(--acct);background:transparent;padding-inline:0}

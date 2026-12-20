@@ -1,6 +1,6 @@
 html[data-tema="scuro"]{
   --bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;
-  --acc:#a03545;--acc2:#b84758;--accs:#3a2226;--accink:#fff;--oro:#d4af37;--ok:#6fae80;--respc:#e0c25a;
+  --acc:#a03545;--acc2:#b84758;--accs:#3a2226;--accink:#fff;--oro:#d4af37;--orot:#d4af37;--civ:#ff7a6b;--acct:#e8848f;--ok:#6fae80;--respc:#e0c25a;
   --g0:#3f7a55;--g1:#5f6fc0;--g2:#a03545;--g3:#b8962c;--g4:#80838c;--g5:#4a5a6c;--g6:#7e5aa3;--g7:#6e6446;
   --rail:#34373e;--railink:#cfcbbd;--railhov:#40434b;--railhi:#f2eedd;--raila:#d4af37;--railai:#1b1c1f;--railbd:#4a4d55;--bar-bd:#d4af37;
   --on:#a03545;--onink:#f4efe0;
@@ -9,14 +9,14 @@ html[data-tema="scuro"]{
 html[data-tema="scuro"],html[data-tema="scriptorium"]{color-scheme:dark}
 html[data-tema="pergamena"]{
   --bg:#e0cfa5;--surf:#efe4c1;--surf2:#e3d3a8;--ink:#2b2416;--mut:#554727;--bd:#bda46a;
-  --acc:#6f1d2b;--acc2:#873040;--accs:#e2c9b6;--oro:#a8821f;--ok:#2d5a3a;
+  --acc:#6f1d2b;--acc2:#873040;--accs:#e2c9b6;--oro:#a8821f;--orot:#5e470c;--civ:#9a2a22;--ok:#2d5a3a;
   --g0:#2d5a3a;--g1:#3d3a7a;--g2:#6f1d2b;--g3:#8a7414;--g4:#6a5c3c;--g5:#2b2416;--g6:#6a3d8a;--g7:#7a6a3a;
   --rail:var(--vb2);--railink:#d9cfa8;--railhov:var(--vh2);--railhi:#f5ecd2;--raila:#c9a43a;--railai:#1f2a1c;--railbd:#b8912b;
   --on:var(--vb1);--onink:#f5ecd2;--bar-bd:#b8912b;--respc:#6f1d2b;
   --sh:0 1px 2px rgba(60,40,10,.10),0 10px 30px rgba(60,40,10,.10)}
 html[data-tema="scriptorium"]{
   --bg:#0c110e;--surf:#161e19;--surf2:#1c2620;--ink:#ece1c0;--mut:#b3aa88;--bd:#33433a;
-  --acc:#d4af37;--acc2:#e3c45a;--accink:#12150f;--accs:#2b2a17;--oro:#d4af37;--ok:#7bbf8a;--respc:#e8c85c;
+  --acc:#d4af37;--acc2:#e3c45a;--accink:#12150f;--accs:#2b2a17;--oro:#d4af37;--orot:#d4af37;--civ:#ff7a6b;--ok:#7bbf8a;--respc:#e8c85c;
   --g0:#5fae78;--g1:#8a86d8;--g2:#b04a56;--g3:#d4af37;--g4:#9a9578;--g5:#d9d0b0;--g6:#b58ad0;--g7:#8d7d4a;
   --rail:#173225;--railink:#c9c09a;--railhov:#2a5239;--railhi:#ece1c0;--raila:#d4af37;--railai:#14170f;--railbd:#d4af37;
   --on:#7d2535;--onink:#f3e7c4;--bar-bd:#d4af37;

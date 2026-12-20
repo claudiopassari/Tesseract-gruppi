@@ -156,7 +156,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .mt.fmg{font-weight:750;color:#fff;border-color:transparent}
 .mt.fmg small{font-weight:500;opacity:.85}
 .mt.fmg-r{background:#c62828}
-.mt.fmg-g{background:#b58900}
+.mt.fmg-g{background:#8a6a00}   /* v0.99.2: giallo più scuro, testo bianco a 5:1 */
 .mt.fmg-v{background:#2e7d32}
 #p-sorteggio .uchip .ups{flex:1 0 auto}
 #p-sorteggio .uchip .upr .fq{margin-left:auto;padding-left:.3rem}

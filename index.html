@@ -8,7 +8,7 @@
 :root{
   --zoom:1;
   --bg:#f4f2ec;--surf:#ffffff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#6c6859;--bd:#e5e1d4;
-  --acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--oro:#c9a64b;--ok:#3f7a3a;
+  --acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--oro:#c9a64b;--orot:#7d5f12;--acct:var(--acc);--civ:#b8392f;--ok:#3f7a3a;
   --g0:#4b6b3a;--g1:#3a4fb0;--g2:#8f2b35;--g3:#b8962c;--g4:#6f7080;--g5:#2b2b33;--g6:#7d4e9e;--g7:#8a6a45;
   --rail:var(--surf);--railink:var(--mut);--railhov:var(--surf2);--railhi:var(--ink);--raila:var(--accs);--railai:var(--acc);--railbd:var(--bd);--on:var(--ink);--onink:var(--bg);--sgok:#2e8b3d;--sgko:#d02b2b;
   --sh:0 1px 2px rgba(30,28,23,.06),0 10px 30px rgba(30,28,23,.06);--r:14px;
@@ -768,7 +768,7 @@ body.dragging-on .col{outline:2px dashed var(--bd);outline-offset:-3px}
 .mt.fmg{font-weight:750;color:#fff;border-color:transparent}
 .mt.fmg small{font-weight:500;opacity:.85}
 .mt.fmg-r{background:#c62828}
-.mt.fmg-g{background:#b58900}
+.mt.fmg-g{background:#8a6a00}   /* v0.99.2: giallo più scuro, testo bianco a 5:1 */
 .mt.fmg-v{background:#2e7d32}
 #p-sorteggio .uchip .ups{flex:1 0 auto}
 #p-sorteggio .uchip .upr .fq{margin-left:auto;padding-left:.3rem}
@@ -1475,7 +1475,7 @@ code{font-size:.82em;background:var(--surf2);border:1px solid var(--bd);border-r
 .uso-l li{display:flex;justify-content:space-between;padding:.2rem 0;border-bottom:1px solid var(--bd)}
 html[data-tema="scuro"]{
   --bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#e8e4d8;--mut:#a6a395;--bd:#3a3d44;
-  --acc:#a03545;--acc2:#b84758;--accs:#3a2226;--accink:#fff;--oro:#d4af37;--ok:#6fae80;--respc:#e0c25a;
+  --acc:#a03545;--acc2:#b84758;--accs:#3a2226;--accink:#fff;--oro:#d4af37;--orot:#d4af37;--civ:#ff7a6b;--acct:#e8848f;--ok:#6fae80;--respc:#e0c25a;
   --g0:#3f7a55;--g1:#5f6fc0;--g2:#a03545;--g3:#b8962c;--g4:#80838c;--g5:#4a5a6c;--g6:#7e5aa3;--g7:#6e6446;
   --rail:#34373e;--railink:#cfcbbd;--railhov:#40434b;--railhi:#f2eedd;--raila:#d4af37;--railai:#1b1c1f;--railbd:#4a4d55;--bar-bd:#d4af37;
   --on:#a03545;--onink:#f4efe0;
@@ -1484,14 +1484,14 @@ html[data-tema="scuro"]{
 html[data-tema="scuro"],html[data-tema="scriptorium"]{color-scheme:dark}
 html[data-tema="pergamena"]{
   --bg:#e0cfa5;--surf:#efe4c1;--surf2:#e3d3a8;--ink:#2b2416;--mut:#554727;--bd:#bda46a;
-  --acc:#6f1d2b;--acc2:#873040;--accs:#e2c9b6;--oro:#a8821f;--ok:#2d5a3a;
+  --acc:#6f1d2b;--acc2:#873040;--accs:#e2c9b6;--oro:#a8821f;--orot:#5e470c;--civ:#9a2a22;--ok:#2d5a3a;
   --g0:#2d5a3a;--g1:#3d3a7a;--g2:#6f1d2b;--g3:#8a7414;--g4:#6a5c3c;--g5:#2b2416;--g6:#6a3d8a;--g7:#7a6a3a;
   --rail:var(--vb2);--railink:#d9cfa8;--railhov:var(--vh2);--railhi:#f5ecd2;--raila:#c9a43a;--railai:#1f2a1c;--railbd:#b8912b;
   --on:var(--vb1);--onink:#f5ecd2;--bar-bd:#b8912b;--respc:#6f1d2b;
   --sh:0 1px 2px rgba(60,40,10,.10),0 10px 30px rgba(60,40,10,.10)}
 html[data-tema="scriptorium"]{
   --bg:#0c110e;--surf:#161e19;--surf2:#1c2620;--ink:#ece1c0;--mut:#b3aa88;--bd:#33433a;
-  --acc:#d4af37;--acc2:#e3c45a;--accink:#12150f;--accs:#2b2a17;--oro:#d4af37;--ok:#7bbf8a;--respc:#e8c85c;
+  --acc:#d4af37;--acc2:#e3c45a;--accink:#12150f;--accs:#2b2a17;--oro:#d4af37;--orot:#d4af37;--civ:#ff7a6b;--ok:#7bbf8a;--respc:#e8c85c;
   --g0:#5fae78;--g1:#8a86d8;--g2:#b04a56;--g3:#d4af37;--g4:#9a9578;--g5:#d9d0b0;--g6:#b58ad0;--g7:#8d7d4a;
   --rail:#173225;--railink:#c9c09a;--railhov:#2a5239;--railhi:#ece1c0;--raila:#d4af37;--railai:#14170f;--railbd:#d4af37;
   --on:#7d2535;--onink:#f3e7c4;--bar-bd:#d4af37;
@@ -2074,6 +2074,20 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .opz-x>summary{cursor:pointer;color:var(--acc);font-weight:600;width:max-content;padding:.1rem 0}
 .opz-x>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 .opz-d .opz-x{margin:.2rem 0 0}
+/* v0.99.2: sistema grafico (lotto 25). Testo dorato e rosso delle festività e avvisi gialli con contrasto AA (--orot, --civ:
+   oro scuro sui temi chiari, oro chiaro sugli scuri; C07 contrasto, I04), almeno 11 px; tasti F1-F8 leggibili (C10);
+   punti della programmazione della Dashboard da 24 px (WCAG 2.5.8). L'oro di --oro resta per icone, bordi e decorazioni. */
+.cal .dd .fest{color:var(--orot);font-size:.74rem}
+.cal .dd .fest.civ,.agenda .it.fest.fciv b{color:var(--civ)}
+.nv kbd{opacity:1;color:var(--railink);font-size:.72rem}
+.ds-go[role=button]{cursor:pointer;border-radius:6px}
+.ds-go[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* v0.99.2: accento usato come colore del testo (--acct): uguale a --acc, più chiaro nel tema Scuro, dove il bordeaux sul fondo
+   scuro non arriva a 3:1. Festività civili in --civ. Contatore del filtro «Mostra» leggibile sul fondo della selezione. */
+.infobar .w,.lk,.why,.evc.dst-no{color:var(--acct)}
+.cal .dd.fciv:not(.oggi) .n{color:var(--civ)}
+.agenda .it.fest.fciv{border-left-color:var(--civ)}
+#p-calendario #c-filtro.on .bd{color:var(--acct);background:transparent;padding-inline:0}
 /* ================= Dashboard (v0.69) =================
    Solo selettori .ds-* e #p-dashboard: nessuna sovrascrittura di regole di altri file. La disposizione dipende dalla larghezza
    della scheda (container query su .ds-wrap): sotto 1600 px ordine «A»; da 1600 px Programmazione e Ciclo affiancati;
@@ -2105,7 +2119,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .ds-big{display:block;font-size:2rem;line-height:1;letter-spacing:-.02em}
 .ds-kpi small{display:block;color:var(--mut);font-size:.8rem;margin-top:3px}
 .ds-band{display:none}
-.ds-mut{color:var(--mut)}.ds-warn{color:var(--g3)}
+.ds-mut{color:var(--mut)}.ds-warn{color:var(--orot)}
 .ds-nums{display:flex;flex-wrap:wrap;gap:var(--sp2) var(--sp4);align-items:baseline;font-size:.85rem;margin-bottom:var(--sp3)}
 .ds-nums b{font-size:1.5rem}.ds-nums .ds-mut b{font-size:inherit}
 .ds-tl{display:grid;grid-template-columns:6.5rem repeat(13,minmax(0,1fr));gap:4px 3px;align-items:center;font-size:.74rem}
@@ -2115,7 +2129,7 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .ds-cl.ds-wk{color:var(--mut)}
 .ds-tl .ds-a{display:none}
 @container (max-width:1500px){.ds-tl .ds-x{display:none}.ds-tl .ds-a{display:grid}.ds-tl .ds-rl.ds-a{display:block}}
-.ds-dk{all:unset;cursor:pointer;display:grid;place-items:center;width:22px;height:22px;border-radius:6px}
+.ds-dk{all:unset;cursor:pointer;display:grid;place-items:center;width:24px;height:24px;border-radius:6px}
 .ds-dk:hover,.ds-dk:focus-visible{background:var(--surf2);outline:1px solid var(--bd)}
 .ds-dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;box-sizing:border-box}
 .ds-pub{background:var(--g0)}.ds-sor{background:var(--g1)}.ds-pro{border:2px dashed var(--g4)}.ds-ni{border:2px dotted var(--g3)}.ds-no{border:2px solid var(--acc);background:var(--accs)}
@@ -2576,7 +2590,7 @@ button.ds-li{cursor:pointer}
 
 
     </div></div>
-    <div class="sb" id="sb" title="Trascina il corpo per scorrere; trascina le estremità rosse per ingrandire o ridurre"><div class="thumb" id="thumb"><span class="h t"></span><span class="h b"></span></div></div>
+    <div class="sb" id="sb" aria-hidden="true" title="Trascina il corpo per scorrere; trascina le estremità rosse per ingrandire o ridurre"><div class="thumb" id="thumb"><span class="h t"></span><span class="h b"></span></div></div>
   </div>
   <div class="infobar" id="infobar"><span class="ib-pag" id="ib-pag" role="status" aria-live="polite"></span><span class="ib-avv" id="ib-avv" aria-live="polite"></span></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -4451,7 +4465,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.99.1',
+const SW_VER = '0.99.2',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -5794,7 +5808,7 @@ function rendiFratelli() {
   const th = cols
     .map((k, i) => {
       const so = vista.sort.k === k;
-      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${thTesto(k)}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
+      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${thTesto(k)}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" aria-hidden="true" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
     })
     .join('');
   const tips = Object.fromEntries(cols.map(k => [k, esc(tbTip(k))])),
@@ -13081,7 +13095,7 @@ function chipHTML(m, ci, ui, u, c, pool) {
     isR = c.resp === key,
     n = m === 'sab' && mostraCont && AVANZ ? cont(ps[0]) : null,
     sg = m === 'sab' && ci === 0 && !pool && SEGNI ? SEGNI.M.get(key) : null;
-  return `<div class="uchip${S.sel && S.sel.mode === m && S.sel.key === key ? ' selc' : ''}${MULTI.has(key) ? ' msel' : ''}${isR && !pool ? ' isr' : ''}${SOST && SOST.m === m && SOST.key === key ? ' sost-da' : ''}${sg ? ' ' + sg.cls.join(' ') : ''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u) + (sg ? ' · ' + sg.t.join(' · ') : ''))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><span class="ups">${chipPers(u, isR && !pool, n)}</span><small>${sg ? `<span class="ctag"><span class="ctl">${esc(sg.t.join(' · '))}</span><span class="cts">${esc(sg.cls.map(x => CTAG[x]).join(' · '))}</span></span>` : ''}${pool && motivoPool(u, m) ? `<span class="why">${esc(motivoPool(u, m))}</span>` : ''}</small></span><span class="acts" style="display:flex">${!pool && (m === 'mar' || c.resp != null) ? `<button class="ib${isR ? ' on' : ''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>` : ''}${pool ? '' : `<button class="ib${lock ? ' on' : ''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`;
+  return `<div class="uchip${S.sel && S.sel.mode === m && S.sel.key === key ? ' selc' : ''}${MULTI.has(key) ? ' msel' : ''}${isR && !pool ? ' isr' : ''}${SOST && SOST.m === m && SOST.key === key ? ' sost-da' : ''}${sg ? ' ' + sg.cls.join(' ') : ''}" data-mode="${m}" data-ci="${ci}" data-ui="${ui}" data-key="${key}" title="${esc(unitLabel(u) + (sg ? ' · ' + sg.t.join(' · ') : ''))}" data-t="${esc(unitLabel(u).toLowerCase())}"><span class="grip" title="Trascina" aria-hidden="true">${ic('grip')}</span><span class="av c${colH(hk(ps[0]))}">${iniz(ps[0])}</span><span class="un"><span class="ups">${chipPers(u, isR && !pool, n)}</span><small>${sg ? `<span class="ctag"><span class="ctl">${esc(sg.t.join(' · '))}</span><span class="cts">${esc(sg.cls.map(x => CTAG[x]).join(' · '))}</span></span>` : ''}${pool && motivoPool(u, m) ? `<span class="why">${esc(motivoPool(u, m))}</span>` : ''}</small></span><span class="acts" style="display:flex">${!pool && (m === 'mar' || c.resp != null) ? `<button class="ib${isR ? ' on' : ''}" data-act="resp" title="Referente del gruppo">${ic('star')}</button>` : ''}${pool ? '' : `<button class="ib${lock ? ' on' : ''}" data-act="lock" title="Blocca nel gruppo">${ic('lock')}</button>`}</span></div>`;
 }
 function colHTML(m, b, ci) {
   const c = b.cont[ci],
@@ -28396,8 +28410,10 @@ function dsTempoRif() {
     mesi = Math.max(1, Math.round(t.giorni / 30.4));
   return `<div class="ds-nota ds-tr" data-tip="Le Parole che servono perché ognuno possa preparare con tutti: (fratelli − 1) ÷ (fratelli per gruppo − 1), con un margine di una volta e mezza. Cambia con il numero dei fratelli. Gli abbinamenti e i turni automatici contano solo questo periodo.">Tempo di riferimento: <b>${t.K} Parole</b>, circa ${mesi} ${mesi === 1 ? 'mese' : 'mesi'} <span class="ds-mut">(${t.N} fratelli, gruppi da ${String(Math.round(t.g * 10) / 10).replace('.', ',')})</span>${c.F > 1 ? `<br>In questo tempo ogni famiglia ha preparato con il <b>${c.med}%</b> delle altre in media, <b>${c.min}%</b> la meno abbinata` : ''}</div>`;
 }
-function dsTesta(t, i, go) {
-  return `<h2 class="ds-h">${i ? ic(i, 's') : ''}<span>${t}</span>${go ? `<span class="ds-go">${esc(go)} ${ic('cr', 's')}</span>` : ''}</h2>`;
+/* v0.99.2: con «ds» il collegamento dell'intestazione è il comando da tastiera del riquadro, che contiene altri pulsanti */
+function dsTesta(t, i, go, ds) {
+  const a = ds ? ` data-ds="${ds}" role="button" tabindex="0"` : '';
+  return `<h2 class="ds-h">${i ? ic(i, 's') : ''}<span>${t}</span>${go ? `<span class="ds-go"${a}>${esc(go)} ${ic('cr', 's')}</span>` : ''}</h2>`;
 }
 function dsDonut(p, sz, col) {
   const r = sz / 2 - 6,
@@ -28504,7 +28520,7 @@ var DS_RIQ = [
             `<button type="button" class="ds-li" data-dk="${x.k}">${dsPunto(x.s)}<span>${esc(dsGg(x.k))} · ${esc(incNome(m))}</span><small class="ds-st ds-st-${x.s}">${esc(DS_STATO[x.s])}</small></button>`
         )
         .join('');
-      return `<div class="card ds-c ds-pr" data-ds="calendario" role="button" tabindex="0">${dsTesta('Programmazione · prossimi 3 mesi', 'cal', 'Calendario')}
+      return `<div class="card ds-c ds-pr" data-ds="calendario">${dsTesta('Programmazione · prossimi 3 mesi', 'cal', 'Calendario', 'calendario')}
       <div class="ds-nums"><span><b>${nE}</b> ${esc(incNome('sab'))} su 13</span><span><b>${nP}</b> ${esc(incNome('mar'))} su ${attP}</span><span class="ds-mut">${prima ? `Prima data senza programmazione: <b class="ds-warn">${esc(dsGg(prima))}</b>` : 'Tutte le date dei prossimi 3 mesi hanno una programmazione'}</span></div>
       <div class="ds-strip">${strip}</div><div class="ds-lista">${lista || '<span class="ds-mut">Nessun incontro nei prossimi 3 mesi.</span>'}</div></div>`;
     }
@@ -28537,7 +28553,7 @@ var DS_RIQ = [
             ? a.mesi / 12 + ' ' + (a.mesi === 12 ? 'anno' : 'anni')
             : a.mesi + ' mesi'
           : 'sempre';
-      return `<div class="card ds-c ds-as" data-ds="abbinamenti" role="button" tabindex="0">${dsTesta('Abbinamenti', 'grid', 'Tabella completa')}
+      return `<div class="card ds-c ds-as" data-ds="abbinamenti">${dsTesta('Abbinamenti', 'grid', 'Tabella completa', 'abbinamenti')}
       <div class="ds-ast"><span class="seg" role="group" aria-label="Incontro">${['sabato', 'martedi'].map(x => `<button type="button" data-ast="${x}" class="${x === t ? 'on' : ''}">${esc(incTipoNome(x))}</button>`).join('')}</span><span class="ds-mut">periodo: ${per}${a.n ? ` · ${a.n} ${dsPl(a.n, 'incontro', 'incontri')} dal ${esc(mncData(a.d0))}${a.nf ? `, ${a.nf} ${dsPl(a.nf, 'programmato', 'programmati')}` : ''}` : ''}</span></div>
       ${
         /* v0.89: sempre visibile, anche senza incontri (valori a 0) */
@@ -32983,7 +32999,7 @@ function usoHtml() {
   const ore = a.h
     .map(
       (x, i) =>
-        `<span class="uso-b" style="height:${Math.round((x / mx) * 100)}%" title="${z2(i)}:00 · ${usoOre(x)}"></span>`
+        `<span class="uso-b" role="img" style="height:${Math.round((x / mx) * 100)}%" title="${z2(i)}:00 · ${usoOre(x)}"></span>`
     )
     .join('');
   const disp = [

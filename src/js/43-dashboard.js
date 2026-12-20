@@ -309,8 +309,10 @@ function dsTempoRif() {
     mesi = Math.max(1, Math.round(t.giorni / 30.4));
   return `<div class="ds-nota ds-tr" data-tip="Le Parole che servono perché ognuno possa preparare con tutti: (fratelli − 1) ÷ (fratelli per gruppo − 1), con un margine di una volta e mezza. Cambia con il numero dei fratelli. Gli abbinamenti e i turni automatici contano solo questo periodo.">Tempo di riferimento: <b>${t.K} Parole</b>, circa ${mesi} ${mesi === 1 ? 'mese' : 'mesi'} <span class="ds-mut">(${t.N} fratelli, gruppi da ${String(Math.round(t.g * 10) / 10).replace('.', ',')})</span>${c.F > 1 ? `<br>In questo tempo ogni famiglia ha preparato con il <b>${c.med}%</b> delle altre in media, <b>${c.min}%</b> la meno abbinata` : ''}</div>`;
 }
-function dsTesta(t, i, go) {
-  return `<h2 class="ds-h">${i ? ic(i, 's') : ''}<span>${t}</span>${go ? `<span class="ds-go">${esc(go)} ${ic('cr', 's')}</span>` : ''}</h2>`;
+/* v0.99.2: con «ds» il collegamento dell'intestazione è il comando da tastiera del riquadro, che contiene altri pulsanti */
+function dsTesta(t, i, go, ds) {
+  const a = ds ? ` data-ds="${ds}" role="button" tabindex="0"` : '';
+  return `<h2 class="ds-h">${i ? ic(i, 's') : ''}<span>${t}</span>${go ? `<span class="ds-go"${a}>${esc(go)} ${ic('cr', 's')}</span>` : ''}</h2>`;
 }
 function dsDonut(p, sz, col) {
   const r = sz / 2 - 6,
@@ -417,7 +419,7 @@ var DS_RIQ = [
             `<button type="button" class="ds-li" data-dk="${x.k}">${dsPunto(x.s)}<span>${esc(dsGg(x.k))} · ${esc(incNome(m))}</span><small class="ds-st ds-st-${x.s}">${esc(DS_STATO[x.s])}</small></button>`
         )
         .join('');
-      return `<div class="card ds-c ds-pr" data-ds="calendario" role="button" tabindex="0">${dsTesta('Programmazione · prossimi 3 mesi', 'cal', 'Calendario')}
+      return `<div class="card ds-c ds-pr" data-ds="calendario">${dsTesta('Programmazione · prossimi 3 mesi', 'cal', 'Calendario', 'calendario')}
       <div class="ds-nums"><span><b>${nE}</b> ${esc(incNome('sab'))} su 13</span><span><b>${nP}</b> ${esc(incNome('mar'))} su ${attP}</span><span class="ds-mut">${prima ? `Prima data senza programmazione: <b class="ds-warn">${esc(dsGg(prima))}</b>` : 'Tutte le date dei prossimi 3 mesi hanno una programmazione'}</span></div>
       <div class="ds-strip">${strip}</div><div class="ds-lista">${lista || '<span class="ds-mut">Nessun incontro nei prossimi 3 mesi.</span>'}</div></div>`;
     }
@@ -450,7 +452,7 @@ var DS_RIQ = [
             ? a.mesi / 12 + ' ' + (a.mesi === 12 ? 'anno' : 'anni')
             : a.mesi + ' mesi'
           : 'sempre';
-      return `<div class="card ds-c ds-as" data-ds="abbinamenti" role="button" tabindex="0">${dsTesta('Abbinamenti', 'grid', 'Tabella completa')}
+      return `<div class="card ds-c ds-as" data-ds="abbinamenti">${dsTesta('Abbinamenti', 'grid', 'Tabella completa', 'abbinamenti')}
       <div class="ds-ast"><span class="seg" role="group" aria-label="Incontro">${['sabato', 'martedi'].map(x => `<button type="button" data-ast="${x}" class="${x === t ? 'on' : ''}">${esc(incTipoNome(x))}</button>`).join('')}</span><span class="ds-mut">periodo: ${per}${a.n ? ` · ${a.n} ${dsPl(a.n, 'incontro', 'incontri')} dal ${esc(mncData(a.d0))}${a.nf ? `, ${a.nf} ${dsPl(a.nf, 'programmato', 'programmati')}` : ''}` : ''}</span></div>
       ${
         /* v0.89: sempre visibile, anche senza incontri (valori a 0) */

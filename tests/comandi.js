@@ -77,5 +77,23 @@ esegui(c, async browser => {
   const d = await ev(() => { const x = document.querySelector('#m-abb-d details'); return { c: x && !x.open, t: document.getElementById('m-abb-d').textContent, n: document.querySelectorAll('#par-mar details.opz-x').length }; });
   c.ok(d.c && /Vantaggi/.test(d.t) && d.n >= 3, 'Parametri: vantaggi e limiti dietro «Dettagli», chiusi: ' + JSON.stringify(d));
 
+  // v0.99.2: sistema grafico. Contrasto calcolato dei testi dorati e rossi, bersagli, elementi decorativi nascosti.
+  const lum = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(x => +x / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  for (const tema of ['chiaro', 'scuro', 'pergamena', 'scriptorium']) {
+    await page.evaluate(t => { document.documentElement.dataset.tema = t; }, tema);
+    await vista('calendario');
+    const f = await ev(() => { const e = document.querySelector('.cal .dd .fest:not(.civ)'); if (!e) return null; const s = getComputedStyle(e); let b = e.parentElement; while (b && getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)') b = b.parentElement; return { c: s.color, b: b ? getComputedStyle(b).backgroundColor : 'rgb(255,255,255)', fs: parseFloat(s.fontSize) }; });
+    if (f) c.ok(ctr(f.c, f.b) >= 4.5 && f.fs >= 10.5, `${tema}: festività con contrasto ${ctr(f.c, f.b).toFixed(2)} e ${f.fs} px`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.tema = 'chiaro'; });
+  await vista('dashboard');
+  const ds = await ev(() => ({ dk: document.querySelector('.ds-dk') && document.querySelector('.ds-dk').getBoundingClientRect().width, pr: document.querySelector('.ds-pr') && document.querySelector('.ds-pr').getAttribute('role'), go: document.querySelector('.ds-pr .ds-go') && document.querySelector('.ds-pr .ds-go').getAttribute('role') }));
+  c.ok(ds.dk >= 24 && ds.pr === null && ds.go === 'button', 'Dashboard: punti da 24 px; riquadro con pulsanti interni non è un pulsante, lo è «Calendario ›»: ' + JSON.stringify(ds));
+  await page.focus('.ds-pr .ds-go'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  c.ok(await ev(() => window.__tesseract.S.tab === 'calendario'), 'Dashboard: Invio su «Calendario ›» apre il Calendario');
+  await vista('sorteggio');
+  c.ok(await ev(() => [...document.querySelectorAll('.grip')].every(g => g.getAttribute('aria-hidden') === 'true') && document.getElementById('sb').getAttribute('aria-hidden') === 'true'), 'maniglie e barra di scorrimento nascoste al lettore di schermo');
+
   c.ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));
 });

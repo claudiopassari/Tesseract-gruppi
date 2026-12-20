@@ -1021,7 +1021,7 @@ function rendiFratelli() {
   const th = cols
     .map((k, i) => {
       const so = vista.sort.k === k;
-      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${thTesto(k)}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
+      return `<th class="${i === 0 ? 'stk' : ''}${colStretta(k) ? ' hb' : ''}" data-k="${k}" role="columnheader" draggable="true"><span class="ht" data-sort="${k}" data-tip="${esc(colTip(k))}">${thTesto(k)}${so ? `<i class="sa">${vista.sort.d > 0 ? '▲' : '▼'}</i>` : ''}</span><button type="button" class="hf${filtroAttivo(k) ? ' on' : ''}" data-filt="${k}" aria-label="Filtro: ${COLM[k][1]}" data-tip="Filtra l'elenco per ${esc(COLM[k][1].toLowerCase())}">${ic('filter', 's')}</button><i class="rz" data-rz="${k}" aria-hidden="true" title="Trascina per ridimensionare; doppio clic per adattare al contenuto"></i></th>`;
     })
     .join('');
   const tips = Object.fromEntries(cols.map(k => [k, esc(tbTip(k))])),
