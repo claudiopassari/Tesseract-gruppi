@@ -174,8 +174,8 @@ function portPersona(p, i) {
   }
   return o;
 }
-/* v0.83: giorni d'incontro senza alcun evento dell'incontro e senza programmazione (serie, bozza); m = motivo se segnati
-   «nessun incontro». */
+/* v0.83: giorni d'incontro senza alcun evento dell'incontro e senza programmazione (serie, bozza); m presente (vuoto) se segnati
+   «nessun incontro» (v0.94: il motivo non si invia). */
 function portVuoti(oggi, fino) {
   const out = [];
   for (let k = oggi; k <= fino; k = dsAdd(k, 1)) {
@@ -190,7 +190,7 @@ function portVuoti(oggi, fino) {
         c = mm ? mm.hex : evColHex(tipoStile(t).c),
         p = pausaDi(m, k);
       if (c) o.c = c;
-      if (p) o.m = p.m || '';
+      if (p) o.m = ''; // v0.94: il portale mostra «no celebrazione» senza il motivo, che non si invia
       out.push(o);
     });
   }
@@ -775,7 +775,7 @@ function rendiPortaleImp() {
         : `<div class="row"><button class="btn pri" id="po-crea" type="button"${gg ? '' : ' disabled'}>Crea il portale</button></div>${gg ? '' : nota("Disponibile con l'account Google collegato (non con i dati dimostrativi).")}`
     }
     <h3>Cosa mostra il portale</h3>
-    <label class="tg"><input type="checkbox" id="po-mv"${P.mo.v ? ' checked' : ''}><span>Giorni d'incontro senza preparazione<small>Una riga sottile nei giorni di ${esc(incNome('sab'))} e ${esc(incNome('mar'))} senza evento, con il motivo se sono segnati «nessun incontro».</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-mv"${P.mo.v ? ' checked' : ''}><span>Giorni d'incontro senza preparazione<small>Una riga nei giorni di ${esc(incNome('sab'))} e ${esc(incNome('mar'))} senza evento: «da programmare», oppure «no celebrazione» con l'indicazione LIBERO se sono segnati «nessun incontro» (il motivo non compare).</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mc"${P.mo.c ? ' checked' : ''}><span>Compleanni dei fratelli<small>Nome, iniziale del cognome e giorno; mai l'anno né l'età.</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mf"${P.mo.f ? ' checked' : ''}><span>Compleanni dei figli<small>Come sopra.</small></span></label>
     <label class="tg"><input type="checkbox" id="po-me"${P.mo.e ? ' checked' : ''}><span>Festività civili e cristiane<small>Una riga sottile con il nome della festa. Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>

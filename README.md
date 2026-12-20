@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.93** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.94** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,14 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.94
+
+- **Portale più compatto**: ogni incontro è una scheda con la data in un riquadro a sinistra, il titolo, ora e luogo su una riga e, in alto a destra, il pulsante rotondo del navigatore (indicazioni stradali con Google Maps) al posto di «Indicazioni». I gruppi sono scritti di seguito, il proprio evidenziato.
+- Mesi e settimane come separatori centrati tra due linee, scritti nello stesso colore.
+- Compleanni, festività e giorni d'incontro senza evento occupano una riga sola. Il giorno dichiarato libero (segnato «nessun incontro») è evidenziato: «Parola: no celebrazione» con l'indicazione LIBERO, senza il motivo, che non si invia più al portale. Il giorno non ancora programmato resta attenuato («da programmare»); il filtro ⏸️ nasconde solo questi.
+- In alto due pulsanti a scambio: «Solo io / Tutti» e «Attività / Mese»; l'etichetta dice cosa si sta vedendo. Filtri a icona centrati sulla seconda riga.
+- Toccando la casella del nome si apre l'elenco di tutti i fratelli a tutto schermo, per iniziale, con la ricerca in alto e l'indice A-Z a destra (tocco o scorrimento del dito); la tastiera si apre solo toccando la ricerca.
 
 ## Novità della v0.93
 
