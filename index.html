@@ -1027,6 +1027,9 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 .agenda .it.fest{border-left-color:var(--oro);background:transparent;border-style:dashed}
 .agenda .it.fest.fciv{border-left-color:#d0463b}
 .agenda .it.fest b{font-weight:600;font-style:italic}
+/* v0.97: festività civili distinte dalle cristiane (rosso dei giorni festivi civili) */
+.cal .dd .fest.civ{color:#d0463b}
+.agenda .it.fest.fciv b{color:#d0463b}
 /* v0.67.6: colore dell'evento (colorId di Google) e compleanni calcolati */
 .evc.ecol{background:var(--ec)}
 .evc.ecol.ecl{color:#2b2400}
@@ -4368,7 +4371,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.96.1',
+const SW_VER = '0.97',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4789,7 +4792,8 @@ const COLD = {
   tipo: 'Coppia o singolo',
   ruoli: 'Ruoli nella comunità',
   carismaNota: 'Nota sul carisma (monastero, missione…)',
-  livello: 'Frequenza agli incontri: decide la priorità nel sorteggio',
+  livello:
+    "Frequenza agli incontri: chi non è attivo non viene sorteggiato; non dà precedenza nell'estrazione, serve alla frequenza media dei gruppi e a «Ribilancia»",
   casa: 'Mette a disposizione la casa per preparare',
   auto: "Ha l'auto",
   escludi: 'Sempre escluso: mai sorteggiato',
@@ -15656,7 +15660,7 @@ function calMeseHtml(d) {
             `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
         )
       ];
-    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${psCls(c, k)}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
+    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${psCls(c, k)}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest${fs.cr.length ? '' : ' civ'}" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
   }
   return `<div class="cal${S.cal.sel ? ' selm' : ''}${S.cal.ps ? ' psm' : ''}">${h}</div>`;
 }
@@ -15719,7 +15723,7 @@ function rendiCal() {
       gs
         .map(
           ([k, l]) =>
-            `<div class="g"><h3>${esc(fmtData(new Date(k + 'T12:00:00')))}</h3>${(fs => (fs ? `<div class="it fest${fs.civ ? ' fciv' : ''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>` : ''))(festGiorno(k))}${compGiornoVis(
+            `<div class="g"><h3>${esc(fmtData(new Date(k + 'T12:00:00')))}</h3>${(fs => (fs ? (fs.cr.length ? `<div class="it fest"><span class="h">festività</span><div><b>${esc(fs.cr.join(' · '))}</b></div></div>` : '') + (fs.cv ? `<div class="it fest fciv"><span class="h">festa civile</span><div><b>${esc(fs.cv)}</b></div></div>` : '') : ''))(festGiorno(k))}${compGiornoVis(
               k
             )
               .map(
@@ -26375,6 +26379,9 @@ function festGiorno(k, pref) {
   return {
     nome: cr[0] || cv,
     civ: !!cv,
+    /* v0.97: nomi separati, per distinguere cristiane e civili */
+    cr: cr.slice(),
+    cv: cv || '',
     righe: [
       ...cr,
       ...(cv ? [cr.length ? 'Festività civile: ' + cv : cv + ' (festività civile)'] : [])
@@ -28625,12 +28632,28 @@ function portMo(o) {
   o = o && typeof o === 'object' ? o : {};
   return { v: o.v !== false, c: o.c === true, f: o.f === true, e: o.e === true };
 }
-/* v0.84.2: festività nel periodo, una voce per giorno (nome principale, come nel Calendario dell'app). */
+/* v0.84.2: festività nel periodo, una voce per giorno; v0.97: nomi cristiani e civili separati. */
+const festStesso = (cr, cv) => {
+  const n = t =>
+    String(t)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  return (' ' + n(cr) + ' ').includes(' ' + n(cv) + ' ');
+};
 function portFeste(oggi, fino) {
   const out = [];
   for (let k = oggi; k <= fino; k = dsAdd(k, 1)) {
     const f = festGiorno(k, { civ: true, cri: true });
-    if (f) out.push({ d: k, n: f.nome });
+    if (!f) continue;
+    /* v0.97: cristiane (r) e civili (v) separate, filtrabili nel portale; s = 1 se il nome civile è già nel cristiano
+       (Natale, Epifania…). n resta per i portali precedenti. */
+    const r = f.cr.join(' · '),
+      o = { d: k, n: f.nome, r, v: f.cv };
+    if (r && f.cv && festStesso(f.cr[0], f.cv)) o.s = 1;
+    out.push(o);
   }
   return out;
 }
@@ -29406,7 +29429,7 @@ function rendiPortaleImp() {
     <label class="tg"><input type="checkbox" id="po-mv"${P.mo.v ? ' checked' : ''}><span>Giorni d'incontro senza preparazione<small>Una riga nei giorni di ${esc(incNome('sab'))} e ${esc(incNome('mar'))} senza evento: «da programmare», oppure «no celebrazione» con l'indicazione LIBERO se sono segnati «nessun incontro» (il motivo non compare).</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mc"${P.mo.c ? ' checked' : ''}><span>Compleanni dei fratelli<small>Nome, iniziale del cognome e giorno; mai l'anno né l'età.</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mf"${P.mo.f ? ' checked' : ''}><span>Compleanni dei figli<small>Come sopra.</small></span></label>
-    <label class="tg"><input type="checkbox" id="po-me"${P.mo.e ? ' checked' : ''}><span>Festività civili e cristiane<small>Una riga sottile con il nome della festa. Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-me"${P.mo.e ? ' checked' : ''}><span>Festività civili e cristiane<small>Una riga sottile con il nome della festa: cristiane e civili distinte, ognuna con il suo filtro (all'apertura le cristiane accese, le civili spente). Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
     <h3>Lettura dalla pagina</h3>
     <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Si incolla una volta sola: l'app la salva in un file privato nel Drive dell'account e gli altri dispositivi la trovano da soli all'accesso. Entra nel link.</small></div>
     <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>

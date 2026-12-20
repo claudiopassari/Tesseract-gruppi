@@ -33,12 +33,28 @@ function portMo(o) {
   o = o && typeof o === 'object' ? o : {};
   return { v: o.v !== false, c: o.c === true, f: o.f === true, e: o.e === true };
 }
-/* v0.84.2: festività nel periodo, una voce per giorno (nome principale, come nel Calendario dell'app). */
+/* v0.84.2: festività nel periodo, una voce per giorno; v0.97: nomi cristiani e civili separati. */
+const festStesso = (cr, cv) => {
+  const n = t =>
+    String(t)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  return (' ' + n(cr) + ' ').includes(' ' + n(cv) + ' ');
+};
 function portFeste(oggi, fino) {
   const out = [];
   for (let k = oggi; k <= fino; k = dsAdd(k, 1)) {
     const f = festGiorno(k, { civ: true, cri: true });
-    if (f) out.push({ d: k, n: f.nome });
+    if (!f) continue;
+    /* v0.97: cristiane (r) e civili (v) separate, filtrabili nel portale; s = 1 se il nome civile è già nel cristiano
+       (Natale, Epifania…). n resta per i portali precedenti. */
+    const r = f.cr.join(' · '),
+      o = { d: k, n: f.nome, r, v: f.cv };
+    if (r && f.cv && festStesso(f.cr[0], f.cv)) o.s = 1;
+    out.push(o);
   }
   return out;
 }
@@ -814,7 +830,7 @@ function rendiPortaleImp() {
     <label class="tg"><input type="checkbox" id="po-mv"${P.mo.v ? ' checked' : ''}><span>Giorni d'incontro senza preparazione<small>Una riga nei giorni di ${esc(incNome('sab'))} e ${esc(incNome('mar'))} senza evento: «da programmare», oppure «no celebrazione» con l'indicazione LIBERO se sono segnati «nessun incontro» (il motivo non compare).</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mc"${P.mo.c ? ' checked' : ''}><span>Compleanni dei fratelli<small>Nome, iniziale del cognome e giorno; mai l'anno né l'età.</small></span></label>
     <label class="tg"><input type="checkbox" id="po-mf"${P.mo.f ? ' checked' : ''}><span>Compleanni dei figli<small>Come sopra.</small></span></label>
-    <label class="tg"><input type="checkbox" id="po-me"${P.mo.e ? ' checked' : ''}><span>Festività civili e cristiane<small>Una riga sottile con il nome della festa. Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
+    <label class="tg"><input type="checkbox" id="po-me"${P.mo.e ? ' checked' : ''}><span>Festività civili e cristiane<small>Una riga sottile con il nome della festa: cristiane e civili distinte, ognuna con il suo filtro (all'apertura le cristiane accese, le civili spente). Ogni fratello sceglie poi sul suo telefono cosa vedere tra queste voci.</small></span></label>
     <h3>Lettura dalla pagina</h3>
     <div class="fld"><label for="po-api">Chiave API di Google</label><input type="text" id="po-api" value="${esc(api0)}" placeholder="AIza…" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Serve alla pagina per leggere il file da Drive. Si crea nel progetto Google di Tesseract (Credenziali → Chiave API), limitata all'API Google Drive e all'indirizzo della pagina. Si incolla una volta sola: l'app la salva in un file privato nel Drive dell'account e gli altri dispositivi la trovano da soli all'accesso. Entra nel link.</small></div>
     <div class="fld"><label for="po-url">Indirizzo della pagina</label><input type="text" inputmode="url" id="po-url" value="${esc(P.url)}" placeholder="${esc(portPagina())}" autocomplete="off" spellcheck="false"><small class="mut" style="font-size:.76rem">Vuoto: la pagina ufficiale. Da cambiare solo se ne ospiti una copia.</small></div>

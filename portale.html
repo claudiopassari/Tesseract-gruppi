@@ -8,10 +8,10 @@
 <title>I miei incontri</title>
 <!-- Portale dei fratelli (Tesseract, v0.71.1; calendario attività e mensile v0.83; eventi compatti v0.94). Pagina statica senza dati: legge il file cifrato indicato nel link
      (dopo il «#»: f = file su Drive, k = chiave di cifratura, a = chiave API) e lo decifra sul telefono.
-     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1, 2 (v0.83: colori e simboli, giorni senza preparazione, compleanni; v0.84.2: festività `fe`, facoltative). -->
+     Nessuna risorsa esterna oltre alla lettura del file da Drive. Formati del file letti: 1, 2 (v0.83: colori e simboli, giorni senza preparazione, compleanni; v0.84.2: festività `fe`, facoltative; v0.97: in `fe` anche `r` cristiane, `v` civili, `s` stesso nome). -->
 <style>
-:root{--fes:#7a5d00;--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#5f5b4e;--bd:#d9d4c4;--acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--ok:#2f6a2a;--err:#b3261e}
-@media (prefers-color-scheme:dark){:root{--fes:#e9c860;--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#ece8dc;--mut:#b0ad9f;--bd:#3a3d44;--acc:#c04a5b;--acc2:#d05a6b;--accs:#3a2226;--ok:#7fc08f;--err:#ff8a80}}
+:root{--fes:#7a5d00;--civ:#2f5d8a;--bg:#f4f2ec;--surf:#fff;--surf2:#faf8f2;--ink:#1e1c17;--mut:#5f5b4e;--bd:#d9d4c4;--acc:#7a1f2b;--acc2:#8f2c3a;--accs:#f3e4e2;--ok:#2f6a2a;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--fes:#e9c860;--civ:#8fb6dc;--bg:#17181b;--surf:#222428;--surf2:#292b30;--ink:#ece8dc;--mut:#b0ad9f;--bd:#3a3d44;--acc:#c04a5b;--acc2:#d05a6b;--accs:#3a2226;--ok:#7fc08f;--err:#ff8a80}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -94,6 +94,9 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 .vuoto .lbl{flex:none;font-size:.62rem;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:.1rem .4rem}
 .fes .rd{border-right-color:var(--bd)}
 .fes .rt{font-style:italic;color:var(--fes)}
+.fes.civ .rt{color:var(--civ)}
+.xf.civ{color:var(--civ)}
+.fes .lc{flex:none;font-size:.62rem;font-weight:700;font-style:normal;letter-spacing:.03em;color:var(--civ);border:1px solid currentColor;border-radius:6px;padding:.05rem .35rem;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .xf{display:block;font-size:.6rem;font-style:italic;color:var(--mut);line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .piede{color:var(--mut);font-size:.85rem;margin-top:1.4rem}
 .altro{width:100%;margin:.4rem 0 0}
@@ -126,7 +129,7 @@ button.lk{border:none;background:none;color:var(--acc);text-decoration:underline
 <script>
 (function(){'use strict';
 var FORMATI=[1,2],MESI_VISTI=2,app=document.getElementById('app'),sub=document.getElementById('sub'),tit=document.getElementById('tit');
-var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:false,c:true,f:false,e:true},APERTE=false;
+var D=null,FID='',ME=null,VISTA='tutti',MODO='att',TUTTO=false,MESE='',SEL='',OPZ={v:false,c:true,f:false,e:true,k:false},APERTE=false;
 var COL0={sab:'#0b8043',mar:'#33b679',altro:'#616161',comp:'#039be5',compf:'#7986cb'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function z2(n){return (n<10?'0':'')+n}
@@ -179,7 +182,8 @@ function pronto(){
   var m=memo();ME=m.nome&&D.persone.some(function(p){return p.n===m.nome})?m.nome:null;
   VISTA=ME&&m.vista!=='tutti'?'miei':'tutti';MODO=m.modo==='mese'?'mese':'att';
   /* v0.95.1: predefiniti festività e compleanni dei fratelli accesi, compleanni dei figli e giorni da programmare spenti */
-  if(m.opz)OPZ={v:m.opz.v===true,c:m.opz.c!==false,f:m.opz.f===true,e:m.opz.e!==false};
+  /* v0.97: festività cristiane (e) accese, civili (k) spente; la scelta salvata per la vecchia «Festività» vale per le cristiane */
+  if(m.opz)OPZ={v:m.opz.v===true,c:m.opz.c!==false,f:m.opz.f===true,e:m.opz.e!==false,k:m.opz.k===true};
   sub.textContent='';struttura();rendi()}
 /* ---- Barra fissa in alto: nome, «Solo io / Tutti», «Attività / Mese»; sotto i filtri ---- */
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
@@ -199,7 +203,7 @@ var IC={io:'<svg'+SV+'><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-
 function struttura(){
   var fb=function(k,ic,t){return '<button type="button" class="fi" data-o="'+k+'" aria-pressed="'+(OPZ[k]?'true':'false')+'" aria-label="'+t+'" title="'+t+'">'+esc(ic)+'</button>'};
   var op=(haVuoti()?fb('v','⏸️','Giorni da programmare'):'')+(haComp(false)?fb('c',icona(false),'Compleanni dei fratelli'):'')+
-    (haComp(true)?fb('f',icona(true),'Compleanni dei figli'):'')+(D.fe.length?fb('e','⭐','Festività'):'');
+    (haComp(true)?fb('f',icona(true),'Compleanni dei figli'):'')+(feCr().length?fb('e','⛪','Festività cristiane'):'')+(feCv().length?fb('k','🇮🇹','Festività civili'):'');
   app.innerHTML='<div class="barra"><div class="cw"><div class="ci"><button type="button" id="nome" aria-haspopup="dialog"></button><button type="button" class="cx" id="cx" aria-label="Togli il nome" title="Togli il nome" hidden>×</button></div>'+
     '<button type="button" class="tg" id="t-vis"></button><button type="button" class="tg" id="t-modo"></button></div>'+(op?'<div class="fis" id="fis" role="group" aria-label="Mostra">'+op+'</div>':'')+'</div><div id="corpo"></div>';
   document.getElementById('nome').addEventListener('click',elencoNomi);
@@ -274,7 +278,7 @@ function voci(a,b){var io=idDi(ME),tutti=VISTA==='tutti'||!ME,l=[];
   D.eventi.forEach(function(e){if(e.d<a||e.d>b)return;var j=mioGruppo(e,io);l.push({k:'e',d:e.d,o:e.h||'99',e:e,j:j})});
   D.vuoti.forEach(function(v){if(v.d>=a&&v.d<=b&&(OPZ.v||v.m!=null))l.push({k:'v',d:v.d,o:'98',v:v})});
   D.comp.forEach(function(c){if(c.d>=a&&c.d<=b&&(c.f?OPZ.f:OPZ.c))l.push({k:'c',d:c.d,o:'00',c:c})});
-  if(OPZ.e)D.fe.forEach(function(f){if(f.d>=a&&f.d<=b)l.push({k:'f',d:f.d,o:'0',f:f})});
+  D.fe.forEach(function(f){if(f.d>=a&&f.d<=b&&((OPZ.e&&feR(f))||(OPZ.k&&f.v)))l.push({k:'f',d:f.d,o:'0',f:f})});
   return l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.o<y.o?-1:x.o>y.o?1:0})}
 function titoloEv(e){var tn=tipoNome(e.t);return esc((e.s?e.s+' ':'')+(tn&&e.ti&&e.ti.indexOf(tn)<0?tn+' · '+e.ti:(e.ti||tn)))}
 /* v0.94: data breve (riquadro degli eventi, righe delle altre voci) */
@@ -298,7 +302,14 @@ function vuotoHtml(v){var tn=tipoNome(v.t),c=v.c||COL0[v.t]||COL0.altro,lib=v.m!
     lib?'<span class="lbl" style="background:'+esc(c)+';color:'+testoSu(c)+'">LIBERO</span>':'')}
 function compHtml(c){var n=String(c.n||''),m=/^Compleanno (.+)$/.exec(n);
   return rigaHtml('cmp','data-c="'+esc(c.d)+'"',c.d,c.c||(c.f?COL0.compf:COL0.comp),'<span aria-hidden="true">'+esc(c.s||(c.f?'🎈':'🎂'))+'</span> '+(m?'Compleanno <b>'+esc(m[1])+'</b>':esc(n)))}
-function festaHtml(f){return rigaHtml('fes','data-f="'+esc(f.d)+'"',f.d,'',esc(f.n))}
+/* v0.97: cristiane e civili distinte. Un file precedente ha solo n: festività cristiana. Con entrambe accese, una riga con il nome
+   cristiano e il segno del civile (il suo nome, o «civile» se è lo stesso giorno di festa con lo stesso nome). */
+function feR(f){return 'r' in f||'v' in f?String(f.r||''):String(f.n||'')}
+function feCr(){return D.fe.filter(feR)}
+function feCv(){return D.fe.filter(function(f){return f.v})}
+function festaHtml(f){var r=OPZ.e?feR(f):'',v=OPZ.k?String(f.v||''):'';
+  if(!r)return rigaHtml('fes civ','data-f="'+esc(f.d)+'"',f.d,'',esc(v)+'<span class="sr"> (festività civile)</span>');
+  return rigaHtml('fes','data-f="'+esc(f.d)+'"',f.d,'',esc(r),v?'<span class="lc" title="Festività civile'+(f.s?'':': '+esc(v))+'">'+(f.s?'civile':esc(v))+'</span>':'')}
 function vocHtml(x){return x.k==='e'?evHtml(x):x.k==='v'?vuotoHtml(x.v):x.k==='f'?festaHtml(x.f):compHtml(x.c)}
 function piede(){return '<p class="piede">'+(D.agg?'Aggiornato il '+esc(new Date(D.agg).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'. ':'')+'In caso di dubbio vale il calendario della comunità.</p>'}
 function rendi(){barraAgg();var c=document.getElementById('corpo');c.innerHTML=MODO==='mese'?meseHtml():attivita();
@@ -330,7 +341,7 @@ function meseHtml(){var og=oggi(),m0=og.slice(0,7),m1=(D.fino||piuMesi(og,6)).sl
     h+='<button type="button" class="gg'+(d.slice(0,7)!==MESE?' fuori':'')+(d===og?' oggi':'')+(d===SEL?' sel':'')+'" data-g="'+d+'" aria-label="'+esc(dataLettere(d))+'"><span class="n">'+(+d.slice(8))+'</span>'+
       xs.map(function(x){if(x.k==='e'){var c=colEv(x.e);return '<span class="x'+(x.j>=0?' mio':'')+'" style="background:'+esc(c)+';color:'+testoSu(c)+'">'+esc((x.e.s?x.e.s+' ':'')+(x.e.ti||tipoNome(x.e.t)))+'</span>'}
         if(x.k==='v')return '<span class="xv'+(x.v.m!=null?' lib':'')+'" style="border-top-color:'+esc(x.v.c||COL0[x.v.t]||COL0.altro)+'"></span>';
-        if(x.k==='f')return '<span class="xf">'+esc(x.f.n)+'</span>';
+        if(x.k==='f'){var fr=OPZ.e?feR(x.f):'';return '<span class="xf'+(fr?'':' civ')+'">'+esc(fr||x.f.v)+'</span>'}
         return '<span class="xc">'+esc(x.c.s||(x.c.f?'🎈':'🎂'))+'</span>'}).join('')+'</button>'}
   h+='</div><div class="giorno" id="giorno">'+((per[SEL]||[]).map(vocHtml).join('')||'<div class="card msg">'+esc(dataLettere(SEL))+': niente in programma.</div>')+'</div>';
   return h+piede()}
@@ -345,7 +356,7 @@ function datiProva(){var g=function(n){var d=new Date();d.setDate(d.getDate()+n)
       {d:g(75),h:'21:00',t:'sab',ti:'Preparazione dell\'Eucaristia',l:'Luogo A',c:'#f6bf26',s:'✝️',g:[{u:[[5],[6],[1,2]]}]}],
     vuoti:[{d:g(9),t:'mar',c:'#0b8043'},{d:g(16),t:'mar',c:'#0b8043',m:'vacanze'}],
     comp:[{d:g(3),n:'Compleanno Anna E.'},{d:g(8),n:'Compleanno Luca E.',f:1}],
-    fe:[{d:g(4),n:'Natale del Signore'},{d:g(11),n:'Epifania del Signore'}]}}
+    fe:[{d:g(4),n:'Natale del Signore',r:'Natale del Signore',v:'Natale',s:1},{d:g(11),n:'Epifania del Signore'},{d:g(15),n:'Tutti i Santi',r:'Tutti i Santi',v:'Ognissanti'},{d:g(19),n:'Festa della Repubblica',r:'',v:'Festa della Repubblica'}]}}
 window.addEventListener('hashchange',function(){location.reload()});
 avvia()})();
 </script>

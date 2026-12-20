@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.96.1** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.97** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,12 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.97
+
+- **Portale, festività cristiane e civili distinte**: due filtri, ⛪ «Festività cristiane» (accese all'apertura) e 🇮🇹 «Festività civili» (spente). Le cristiane in corsivo oro, le civili in blu. Nei giorni con entrambe resta una sola riga con il nome cristiano e accanto il segno della festa civile: il suo nome se è diverso («Tutti i Santi» con «Ognissanti»), altrimenti «civile» (Natale, Epifania, Pasqua, Santo Stefano). La scelta già fatta da un fratello per la vecchia «Festività» vale per le cristiane. Il portale si aggiorna alla prossima pubblicazione dall'app.
+- **Calendario dell'app**: nella griglia del mese il nome di una festa solo civile è in rosso, come il numero del giorno; nell'agenda festività cristiane e «festa civile» sono due voci distinte.
+- **Elenco, descrizione della Frequenza corretta**: non dà precedenza nell'estrazione; esclude chi non è attivo e serve alla frequenza media dei gruppi e a «Ribilancia».
 
 ## Novità della v0.96.1
 

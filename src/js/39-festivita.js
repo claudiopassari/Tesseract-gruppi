@@ -138,6 +138,9 @@ function festGiorno(k, pref) {
   return {
     nome: cr[0] || cv,
     civ: !!cv,
+    /* v0.97: nomi separati, per distinguere cristiane e civili */
+    cr: cr.slice(),
+    cv: cv || '',
     righe: [
       ...cr,
       ...(cv ? [cr.length ? 'Festività civile: ' + cv : cv + ' (festività civile)'] : [])

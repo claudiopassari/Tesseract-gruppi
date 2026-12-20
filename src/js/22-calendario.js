@@ -69,7 +69,7 @@ function calMeseHtml(d) {
             `<button type="button" class="evc bzc" data-bz="${esc(k)}" title="${esc('Bozza da pubblicare: ' + z.titolo)}">Bozza · ${esc(z.titolo)}</button>`
         )
       ];
-    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${psCls(c, k)}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
+    h += `<div class="dd${c.getMonth() !== d.getMonth() ? ' fuori' : ''}${k === oggi ? ' oggi' : ''}${psCls(c, k)}${fs && fs.civ ? ' fciv' : ''}" data-d="${k}"><span class="n">${c.getDate()}</span>${fs ? `<div class="fest${fs.cr.length ? '' : ' civ'}" title="${esc(fs.righe.join('\n'))}">${esc(fs.nome)}</div>` : ''}${it.slice(0, 3).join('')}${it.length > 3 ? `<div class="more">+${it.length - 3} altri</div>` : ''}</div>`;
   }
   return `<div class="cal${S.cal.sel ? ' selm' : ''}${S.cal.ps ? ' psm' : ''}">${h}</div>`;
 }
@@ -132,7 +132,7 @@ function rendiCal() {
       gs
         .map(
           ([k, l]) =>
-            `<div class="g"><h3>${esc(fmtData(new Date(k + 'T12:00:00')))}</h3>${(fs => (fs ? `<div class="it fest${fs.civ ? ' fciv' : ''}"><span class="h">festività</span><div><b>${esc(fs.righe.join(' · '))}</b></div></div>` : ''))(festGiorno(k))}${compGiornoVis(
+            `<div class="g"><h3>${esc(fmtData(new Date(k + 'T12:00:00')))}</h3>${(fs => (fs ? (fs.cr.length ? `<div class="it fest"><span class="h">festività</span><div><b>${esc(fs.cr.join(' · '))}</b></div></div>` : '') + (fs.cv ? `<div class="it fest fciv"><span class="h">festa civile</span><div><b>${esc(fs.cv)}</b></div></div>` : '') : ''))(festGiorno(k))}${compGiornoVis(
               k
             )
               .map(

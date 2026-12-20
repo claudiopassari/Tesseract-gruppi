@@ -73,6 +73,9 @@
 .agenda .it.fest{border-left-color:var(--oro);background:transparent;border-style:dashed}
 .agenda .it.fest.fciv{border-left-color:#d0463b}
 .agenda .it.fest b{font-weight:600;font-style:italic}
+/* v0.97: festività civili distinte dalle cristiane (rosso dei giorni festivi civili) */
+.cal .dd .fest.civ{color:#d0463b}
+.agenda .it.fest.fciv b{color:#d0463b}
 /* v0.67.6: colore dell'evento (colorId di Google) e compleanni calcolati */
 .evc.ecol{background:var(--ec)}
 .evc.ecol.ecl{color:#2b2400}

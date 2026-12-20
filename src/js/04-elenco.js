@@ -99,7 +99,8 @@ const COLD = {
   tipo: 'Coppia o singolo',
   ruoli: 'Ruoli nella comunità',
   carismaNota: 'Nota sul carisma (monastero, missione…)',
-  livello: 'Frequenza agli incontri: decide la priorità nel sorteggio',
+  livello:
+    "Frequenza agli incontri: chi non è attivo non viene sorteggiato; non dà precedenza nell'estrazione, serve alla frequenza media dei gruppi e a «Ribilancia»",
   casa: 'Mette a disposizione la casa per preparare',
   auto: "Ha l'auto",
   escludi: 'Sempre escluso: mai sorteggiato',

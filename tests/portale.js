@@ -55,7 +55,11 @@ esegui(c, async browser => {
   const dc = await T(() => { const t = window.__tesseract, P = t.portImp(); P.mo = t.portMo({ v: false, c: true, f: true }); const x = t.portaleDati(); P.mo = t.portMo({}); return x; });
   // v0.84.2: festività, solo se scelte dalla comunità (spente per impostazione).
   const df = await T(() => { const t = window.__tesseract, P = t.portImp(); const a = 'fe' in t.portaleDati(); P.mo = t.portMo({ e: true }); const x = t.portaleDati(); P.mo = t.portMo({}); return { a, fe: x.fe, mo: t.portMo({}).e }; });
-  ok(!df.a && df.mo === false && Array.isArray(df.fe) && df.fe.length > 3 && df.fe.every(f => /^\d{4}-\d{2}-\d{2}$/.test(f.d) && f.n && Object.keys(f).length === 2), 'contenuto: festività solo se scelte, giorno e nome');
+  ok(!df.a && df.mo === false && Array.isArray(df.fe) && df.fe.length > 3 && df.fe.every(f => /^\d{4}-\d{2}-\d{2}$/.test(f.d) && f.n && 'r' in f && 'v' in f && (f.r || f.v) && (f.r ? f.r.startsWith(f.n) : f.n === f.v)), 'contenuto: festività solo se scelte, giorno e nome ' + JSON.stringify(df.fe.slice(0, 3)));
+  // v0.97: cristiane e civili separate; «s» quando il nome civile è già nel cristiano
+  const fx = k => df.fe.find(f => f.d.slice(5) === k);
+  { const na = fx('12-25'), ca = fx('01-01'), re = fx('06-02') || fx('05-01') || fx('04-25');
+    ok((!na || (na.r === 'Natale del Signore' && na.v === 'Natale' && na.s === 1)) && (!ca || (ca.r === 'Maria Santissima Madre di Dio' && ca.v === 'Capodanno' && !ca.s)) && (!re || (re.r === '' && re.v && !re.s)) && (na || ca || re), 'v0.97: festività cristiane e civili distinte ' + JSON.stringify([na, ca, re])); }
   ok(!('vuoti' in dc) && dc.comp.length > 0 && dc.comp.some(c => c.f) && dc.comp.every(c => /^Compleanno /.test(c.n) && !/\d/.test(c.n) && c.d >= dc.dal && c.d <= dc.fino), 'contenuto: compleanni scelti, solo titolo breve e giorno, senza anno né età');
   ok(tit.join('|') === 'Gruppi nelle case|Preparazione|Convivenza|Cena', 'contenuto: solo incontri futuri entro 6 mesi, niente compleanni, in ordine ' + tit.join('|'));
   ok(d.eventi.map(e => e.t).join(',') === 'mar,sab,altro,altro', 'contenuto: tipi');
@@ -305,7 +309,7 @@ esegui(c, async browser => {
   ok(await pg.$eval('.barra', b => getComputedStyle(b).position === 'sticky' && !!b.querySelector('.cw #nome') && !!b.querySelector('.cw #t-vis') && !!b.querySelector('.cw #t-modo') && !b.querySelector('.cw #fis') && getComputedStyle(b.querySelector('#fis')).justifyContent === 'center' && !b.querySelector('#b-elenco, #s-vis, #s-modo, #b-opz')), 'v0.94: barra fissa; nome e due pulsanti a scambio sulla prima riga, filtri centrati sotto');
   ok(await pg.$$eval('.cmp, .fes, .vuoto', l => l.every(x => x.classList.contains('rw') && /^\S+ \d+$/.test(x.querySelector('.rd span').textContent + ' ' + x.querySelector('.rd b').textContent))), 'v0.94: compleanni, festività e giorni senza incontro su una riga, con giorno della settimana e numero');
   const ic = await pg.$$eval('#fis .fi', l => l.map(b => b.dataset.o + b.textContent + b.getAttribute('aria-pressed')).join(','));
-  ok(ic === 'v⏸️true,c🎂true,f🎈false,e⭐true', 'v0.95.1: filtri esposti con le icone; compleanni dei figli spenti all\'inizio ' + ic);
+  ok(ic === 'v⏸️true,c🎂true,f🎈false,e⛪true,k🇮🇹false', 'v0.95.1: filtri esposti con le icone; compleanni dei figli spenti all\'inizio ' + ic);
   ok(await pg.$eval('.sett', x => getComputedStyle(x).color) === await pg.$eval('.mese', x => getComputedStyle(x).color), 'v0.94: settimane scritte nel colore dei mesi');
   await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   ok(await pg.$eval('.barra', b => Math.abs(b.getBoundingClientRect().top) < 1), 'pagina: la barra resta in alto scorrendo');
@@ -316,8 +320,14 @@ esegui(c, async browser => {
   ok(await pg.$$eval('.cmp', l => l.length) === 1, 'pagina: compleanni dei figli di nuovo nascosti');
   await pg.click('[data-o=v]');
   ok(await pg.$$eval('.vuoto', l => l.length === 1 && l[0].classList.contains('lib')), 'v0.94: il filtro nasconde i giorni da programmare, non quelli liberi');
-  ok(await pg.$$eval('.fes', l => l.length) === 2 && await pg.$$eval('.fes', l => l.some(x => /Natale del Signore/.test(x.textContent))), 'pagina: festività come riga');
+  ok(await pg.$$eval('.fes', l => l.length === 3 && !l.some(x => x.classList.contains('civ') || x.querySelector('.lc'))) && await pg.$$eval('.fes', l => l.some(x => /Natale del Signore/.test(x.textContent))), 'v0.97: all\'inizio solo le festività cristiane (anche dal file precedente)');
+  await pg.click('[data-o=k]');
+  const fc = await pg.$$eval('.fes', l => l.map(x => (x.classList.contains('civ') ? 'C:' : 'R:') + x.querySelector('.rt').textContent + (x.querySelector('.lc') ? '|' + x.querySelector('.lc').textContent : '')).join(','));
+  ok(fc === 'R:Natale del Signore|civile,R:Epifania del Signore,R:Tutti i Santi|Ognissanti,C:Festa della Repubblica (festività civile)', 'v0.97: civili accese: segno accanto alla cristiana, riga propria se sola ' + fc);
+  ok(await pg.$eval('.fes.civ .rt', x => getComputedStyle(x).color) !== await pg.$eval('.fes:not(.civ) .rt', x => getComputedStyle(x).color), 'v0.97: civili in un colore diverso');
   await pg.click('[data-o=e]');
+  ok(await pg.$$eval('.fes', l => l.length === 3 && l.every(x => x.classList.contains('civ') && !x.querySelector('.lc'))), 'v0.97: solo civili');
+  await pg.click('[data-o=k]');
   ok(await pg.$$eval('.fes', l => l.length) === 0, 'pagina: festività nascoste dal fratello');
   await pg.click('[data-o=e]');
   const swipe = (dx, sel) => pg.evaluate(([dx, sel]) => { const c = sel ? document.querySelector(sel) : document.getElementById('corpo'), t = (x, y) => new Touch({ identifier: 1, target: c, clientX: x, clientY: y });
