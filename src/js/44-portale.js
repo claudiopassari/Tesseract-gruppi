@@ -58,17 +58,41 @@ function portFino(oggi) {
    pubblici, chiese, oratori, parrocchie; nessun filtro). Con `q` la ricerca per Google Maps: le coordinate del luogo
    della comunità se georeferenziato, altrimenti il testo; nessuna per «Nelle case». */
 /* v0.95: luogo della comunità scritto nell'evento come nome, «nome, indirizzo» o solo indirizzo */
+/* v0.96.1: anche quando il testo dell'evento non coincide alla lettera (il calendario lo riscrive: virgole tolte, «, Italia»
+   aggiunta, maiuscole, apostrofi): il nome del luogo contenuto nel testo, altrimenti la via con il civico. */
+const lgNorm = t =>
+  ' ' +
+  String(t || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/ (italia|italy)(?= |$)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim() +
+  ' ';
 function portLuogoCom(t) {
-  return (S.luoghi || []).find(
-    x => x.nome && (t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind))
-  );
+  const L = (S.luoghi || []).filter(x => x.nome),
+    es = L.find(x => t === x.nome || t === x.nome + ', ' + x.ind || (x.ind && t === x.ind));
+  if (es) return es;
+  const n = lgNorm(t);
+  if (n.trim().length < 4) return undefined;
+  const pn = L.filter(x => {
+    const nn = lgNorm(x.nome);
+    return nn.trim().length >= 4 && n.includes(nn);
+  });
+  if (pn.length) return pn.sort((a, b) => b.nome.length - a.nome.length)[0];
+  return L.find(x => {
+    const v = lgNorm(String(x.ind || '').split(',')[0]);
+    return /\d/.test(v) && v.trim().length >= 6 && n.includes(v);
+  });
 }
 /* Testo del luogo nel portale: per un luogo della comunità solo il nome (più breve e parlante; il link porta comunque
    all'indirizzo giusto), altrimenti com'è scritto nell'evento. */
 function portLuogo(t) {
   t = String(t || '').trim();
   const l = t && !luogoCasaDi(t) && portLuogoCom(t);
-  return (l ? l.nome : t).slice(0, 200);
+  return (l ? l.nome : t.replace(/,\s*(Italia|Italy)\s*$/i, '')).slice(0, 200);
 }
 function portIndCompleto(ind) {
   const C = geoCitta(geoParti(ind).resto);

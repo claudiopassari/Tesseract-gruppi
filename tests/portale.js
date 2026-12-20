@@ -67,6 +67,15 @@ esegui(c, async browser => {
     l.ind = 'Via Senza Citta 3'; l.lat = 45.1; l.lng = 9.1; const e = t.S.eventi.find(x => x.id === 'pf-alt'), e0 = e.luogo; e.luogo = l.nome;
     const x = t.portaleDati().eventi.find(y => y.ti === 'Convivenza'); l.ind = i0; l.lat = a0; l.lng = b0; e.luogo = e0; return x.q; });
   ok(qs === '45.100000,9.100000', 'v0.95.1: indirizzo senza città né CAP: coordinate come ripiego ' + qs);
+  // v0.96.1: testo del luogo riscritto dal calendario (senza virgola, maiuscole, apostrofo, «, Italia»): resta il solo nome.
+  const rw = await T(() => { const t = window.__tesseract, l = t.S.luoghi[0], e = t.S.eventi.find(x => x.id === 'pf-alt'), e0 = e.luogo, n0 = l.nome, i0 = l.ind;
+    l.nome = "Casa Dell'Accoglienza Prova"; l.ind = 'Via Esempio 12, 20139 Milano';
+    const r = [];
+    e.luogo = "CASA DELL'ACCOGLIENZA PROVA Via Esempio 12, 20139 Milano, Italia"; r.push(t.portaleDati().eventi.find(y => y.ti === 'Convivenza').l);
+    e.luogo = 'Centro di prova, Via Esempio 12, 20139 Milano MI, Italia'; r.push(t.portaleDati().eventi.find(y => y.ti === 'Convivenza').l);
+    e.luogo = 'Teatro Inventato, Piazza Finta 3, Milano, Italia'; r.push(t.portaleDati().eventi.find(y => y.ti === 'Convivenza').l);
+    l.nome = n0; l.ind = i0; e.luogo = e0; return r; });
+  ok(rw[0] === "Casa Dell'Accoglienza Prova" && rw[1] === "Casa Dell'Accoglienza Prova" && rw[2] === 'Teatro Inventato, Piazza Finta 3, Milano', 'v0.96.1: luogo riscritto dal calendario riconosciuto per nome o per via e civico; altrimenti senza «, Italia» ' + JSON.stringify(rw));
   const qc = await T(() => { const t = window.__tesseract; t.S.eventi.find(e => e.id === 'pf-mar').luogo = 'Nelle case'; const x = t.portaleDati().eventi.find(e => e.t === 'mar'); t.S.eventi.find(e => e.id === 'pf-mar').luogo = ''; return x; });
   ok(qc.l === 'Nelle case' && !('q' in qc), 'v0.92: «Nelle case» senza link alla mappa');
   const pri = await T(() => { const S = window.__tesseract.S; return S.persone.flatMap(p => [p.tel, p.email, p.indirizzo, p.nasc, p.figli]).filter(x => x && String(x).length > 4); });
