@@ -447,6 +447,7 @@ function infoSorteggio() {
     'Casualità',
     'Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.'
   ]);
+  L.push(['Spostare i nomi', NOTA_LAV]);
   L.push([
     'Controlli',
     'Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni fratello compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.'

@@ -44,7 +44,11 @@ esegui(c, async browser => {
       c.ok(await ev(() => document.getElementById('avv-pan').hidden), '390: tocco fuori chiude il riquadro');
       // Note della lavagna: icona «i» nella barra dei comandi del sorteggio.
       await vista('sorteggio');
-      c.ok(await ev(() => { const b = document.querySelector('.ib-i.solo-tel'); return !!b && b.getClientRects().length > 0 && /Trascina i nomi/.test(b.getAttribute('data-tip')); }), '390: nota della lavagna nella descrizione dell\'icona «i»');
+      // v0.99: al telefono in verticale l'icona «i» lascia posto a Sorteggia e Pubblica; la nota è in «Come funziona il sorteggio».
+      c.ok(await ev(() => { const b = document.querySelector('.ib-i.solo-tel'); return !!b && b.getClientRects().length === 0 && /Trascina i nomi/.test(b.getAttribute('data-tip')); }), '390: icona «i» nascosta nella barra');
+      await ev(() => document.getElementById('b-info').click());
+      c.ok(await ev(() => /Spostare i nomi[\s\S]*Trascina i nomi/.test(document.body.textContent)), '390: nota della lavagna in «Come funziona il sorteggio»');
+      await page.keyboard.press('Escape');
       await vista('fratelli');
     }
   }

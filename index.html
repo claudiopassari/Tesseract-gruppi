@@ -2005,6 +2005,40 @@ tr.fgl.cmf td.cm{padding:.15rem .7rem .15rem 1.6rem;font-size:.88rem;color:var(-
 .ft th.hb{padding-left:.35rem;padding-right:.35rem}
 .ft th.hb .hf{position:absolute;right:.15rem;top:50%;transform:translateY(-50%);margin:0;opacity:0;background:var(--surf);z-index:5}
 .ft th.hb:hover .hf,.ft th.hb .hf:focus-visible,.ft th.hb .hf.on{opacity:1}
+/* v0.99: telefono in verticale, barra del Sorteggio. Sorteggia e Pubblica tengono l'etichetta intera (prima si riducevano a 44 px
+   con il testo che usciva); Ribilancia passa nel menu «Altro», come Sostituisci; la nota sullo spostamento dei nomi è in «Come
+   funziona il sorteggio». Regole C16, I02, N04 del lotto 25. */
+@media (max-width:760px){
+#p-sorteggio>.bar2[role=toolbar]{gap:var(--sp1)}
+#p-sorteggio>.bar2[role=toolbar] #b-bil,#p-sorteggio>.bar2[role=toolbar]>.sp,#p-sorteggio>.bar2[role=toolbar] .btn.ib-i.solo-tel{display:none}
+#p-sorteggio>.bar2[role=toolbar] #b-go,#p-sorteggio>.bar2[role=toolbar] #b-cal{min-width:max-content;padding-inline:var(--sp3)}
+}
+/* v0.99: telefono in orizzontale (C15, C16). La navigazione diventa una colonna di icone a sinistra; nel Sorteggio i comandi stanno
+   in una colonna a destra che resta ferma mentre scorrono i gruppi; la descrizione del tipo e la riga del ciclo (che è anche nel menu
+   «Altro») lasciano spazio ai gruppi. */
+@media (max-width:760px) and (orientation:landscape){
+#app{grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr}
+#app .rail{order:0;flex-direction:column;justify-content:flex-start;width:3.4rem!important;border-top:0;border-right:1px solid var(--railbd);padding:.3rem .2rem;gap:var(--sp1);overflow-y:auto}
+#app .rail .nv{flex:none;min-height:var(--bh-t);justify-content:center;padding:.3rem}
+#app .rail .nv span{display:none!important}
+#content.psrt #p-sorteggio:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 7rem;column-gap:var(--sp2);align-items:start}
+#content.psrt #p-sorteggio.bzv:not([hidden]),#content.psrt #p-sorteggio:has(>.bar2[role=toolbar][hidden]):not([hidden]){grid-template-columns:minmax(0,1fr)}
+#p-sorteggio>*{grid-column:1}
+#p-sorteggio>.bar2[role=toolbar]{grid-column:2;grid-row:1/span 9;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp1);position:sticky;top:0;margin:0;padding:0;border-top:0;box-shadow:none;background:none}
+#p-sorteggio>.bar2[role=toolbar] #b-go,#p-sorteggio>.bar2[role=toolbar] #b-cal{grid-column:1/-1;min-width:0;padding-inline:var(--sp1)}
+#p-sorteggio>.bar2[role=toolbar] .btn{min-width:0}
+#p-sorteggio>.bar2[role=toolbar] .btn.ib-i.solo-tel{display:inline-grid;place-items:center;padding:0}
+#p-sorteggio #srt-desc,#p-sorteggio #srt-manca{display:none}
+#srt-mode button{min-height:var(--bh-m)}
+.main.con-fab>.viewport:has(#content.psrt){padding-bottom:0}
+}
+/* v0.99: bersagli al tocco (I07, WCAG 2.5.8). Al telefono le icone dell'intestazione e l'indicatore del file sono quadrati da 44 px;
+   al tocco stella e lucchetto dei nomi hanno la stessa area della maniglia (2,2 rem); Predefiniti e Casualità sono alti 32 px. */
+@media (max-width:760px){
+.hdr .ib,.hdr .ind{min-width:var(--bh-t);min-height:var(--bh-t);justify-content:center}
+#p-sorteggio .hix .pdef,#p-sorteggio .hix .ixb{min-height:var(--bh-m)}
+}
+@media (pointer:coarse){.uchip .ib{min-width:2.2rem;min-height:2.2rem}}
 /* ================= Dashboard (v0.69) =================
    Solo selettori .ds-* e #p-dashboard: nessuna sovrascrittura di regole di altri file. La disposizione dipende dalla larghezza
    della scheda (container query su .ds-wrap): sotto 1600 px ordine «A»; da 1600 px Programmazione e Ciclo affiancati;
@@ -4378,7 +4412,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.98.1',
+const SW_VER = '0.99',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -12888,6 +12922,7 @@ function infoSorteggio() {
     'Casualità',
     'Più opzioni sono attive, meno il risultato è casuale. Il pulsante «Casualità» misura quanto, con una simulazione sui parametri correnti.'
   ]);
+  L.push(['Spostare i nomi', NOTA_LAV]);
   L.push([
     'Controlli',
     'Dopo ogni sorteggio e dopo ogni modifica manuale si verifica che ogni fratello compaia una sola volta, in un gruppo o fra gli esclusi. Se il controllo fallisce, compare un avviso nella barra in basso.'
