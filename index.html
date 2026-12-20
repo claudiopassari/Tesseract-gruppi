@@ -4466,7 +4466,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.99.3',
+const SW_VER = '0.99.4',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -20924,15 +20924,11 @@ function tbTip(k) {
       b +
       '. Sola lettura: per cambiare i dati passa a «Modifica»; la scheda si apre con il clic (Invio)'
     );
-  if (t === 'testo') return b + '. Modifica: doppio clic, oppure scrivi direttamente (Invio, F2)';
+  if (t === 'testo') return b + '. Modifica: clic, oppure scrivi direttamente (Invio, F2)';
   if (t === 'si')
-    return (
-      b + ': sì o no. S imposta sì, N imposta no; anche un clic sulla cella attiva (Spazio, Invio)'
-    );
-  if (t === 'lista')
-    return b + ". Apre l'elenco dei valori; anche un clic sulla cella attiva (Invio, Spazio)";
-  if (t === 'ruoli')
-    return b + '. Apre la scelta dei ruoli; anche un clic sulla cella attiva (Invio)';
+    return b + ': sì o no. Il clic inverte il valore; S imposta sì, N imposta no (Spazio, Invio)';
+  if (t === 'lista') return b + ". Il clic apre l'elenco dei valori (Invio, Spazio)";
+  if (t === 'ruoli') return b + '. Il clic apre la scelta dei ruoli (Invio)';
   return b + '. Valore calcolato: non si modifica';
 }
 /* ---- Righe, celle e posizioni ---- */
@@ -22228,8 +22224,8 @@ async function tbCreaNuova(modo, noF) {
 /* ---- Eventi ---- */
 (() => {
   const box = $('#f-tab');
-  /* Clic: alla pressione la cella diventa attiva; un secondo clic sulla cella già attiva (anche il doppio clic) apre la modifica,
-     al rilascio come in VALICO, così l'evento click raggiunge gli altri gestori. Un click senza pressione (lettori di schermo,
+  /* Clic: alla pressione la cella diventa attiva; v0.99.4: al rilascio si apre subito la modifica di una cella modificabile
+     (campo di testo, elenco, ruoli; Sì/No si inverte). Il secondo clic di un doppio clic non fa nulla. Modifica al rilascio, così l'evento click raggiunge gli altri gestori. Un click senza pressione (lettori di schermo,
      codice) rende attiva la cella o la riga. */
   const cellaDi = e => {
     const t = tbTab();
@@ -22248,7 +22244,7 @@ async function tbCreaNuova(modo, noF) {
     const x0 = tbTrova(TB.cur),
       gia = !!x0 && TB.cur.r === c.r && TB.cur.k === c.k && x0.s === c.s && !TB.ed;
     if (TB.ed) tbChiudiEd('resta', true, true);
-    if (tbMouseSel(e, c)) return false;
+    if (tbMouseSel(e, c)) return null;
     tbAttiva(c, { apri: vistaEl === 'fig' || !modTab, clic: true });
     /* v0.96: nella «Base» la scheda resta chiusa al clic (si apre col pulsante o con Invio) */
     if (!modTab && innerWidth > 1000 && !modoBase() && $('#split-fr').classList.contains('coll'))
@@ -22258,11 +22254,29 @@ async function tbCreaNuova(modo, noF) {
   box.addEventListener('mousedown', e => {
     TB.lento = null;
     if (e.button !== 0) return;
+    /* v0.99.4: «Aggiungi» con una cella in modifica: niente blur, che ridisegnerebbe la tabella e perderebbe il click. */
+    if (e.target.closest('.tbadd-b')) {
+      e.preventDefault();
+      return;
+    }
     const c = cellaDi(e);
     if (!c || (TB.ed && TB.ed.el.contains(e.target))) return;
     e.preventDefault();
     TB.md = Date.now();
-    if (premi(e, c) && tbModCella(c)) TB.lento = c;
+    TB.mdT = e.target;
+    /* v0.99.4: modifica al primo clic, se non è una selezione (Ctrl, Maiusc, Alt, numero di riga) */
+    if (e.detail < 2 && premi(e, c) !== null && modTab && tbModCella(c)) TB.lento = c;
+    else if (e.detail >= 2) TB.md = 0;
+  });
+  /* v0.99.4: se la conferma della modifica precedente ha ridisegnato la tabella dopo la pressione, il browser non manda
+     il click: la modifica si apre al rilascio, sulla stessa cella. */
+  box.addEventListener('mouseup', e => {
+    const l = TB.lento;
+    if (!l || e.button !== 0 || !TB.mdT || TB.mdT.isConnected) return;
+    const c = cellaDi(e);
+    if (!c || c.r !== l.r || c.k !== l.k || c.s !== l.s) return;
+    TB.lento = null;
+    tbApriEd();
   });
   box.addEventListener('click', e => {
     if (e.target.closest('.tbadd-b')) {
@@ -22281,6 +22295,7 @@ async function tbCreaNuova(modo, noF) {
       l = TB.lento;
     TB.lento = null;
     if (!c || (TB.ed && TB.ed.el.contains(e.target))) return;
+    if (e.detail >= 2) return;
     if (Date.now() - (TB.md || 0) > 800) {
       premi(e, c);
       return;
@@ -22380,7 +22395,10 @@ const TB_TASTI = [
   [
     'Spostarsi',
     [
-      ['Clic', 'rende attiva la cella e seleziona la riga; la scheda segue la riga'],
+      [
+        'Clic',
+        'rende attiva la cella e seleziona la riga; la scheda segue la riga. In «Modifica» apre subito la modifica della cella'
+      ],
       ['Frecce', 'spostano la cella attiva; ← e → non cambiano la scheda'],
       ['Home, Fine', 'prima e ultima cella della riga'],
       ['Ctrl+Home, Ctrl+Fine', 'prima e ultima riga'],
@@ -22394,7 +22412,7 @@ const TB_TASTI = [
   [
     'Modificare (modalità «Modifica», viste «Famiglie» e «Fratelli»)',
     [
-      ['Invio, F2, doppio clic', 'aprono la modifica della cella attiva'],
+      ['Clic, Invio, F2', 'aprono la modifica della cella (Sì/No: il clic inverte il valore)'],
       ['Un carattere', 'apre la modifica e sostituisce il contenuto'],
       ['Invio', 'conferma e passa alla riga sotto'],
       ['Maiusc+Invio', 'conferma e resta sulla cella'],

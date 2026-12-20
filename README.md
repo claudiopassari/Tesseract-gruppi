@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.99.3** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.99.4** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,11 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.99.4
+
+- **Elenco, modifica al primo clic**: in modalità «Modifica» il primo clic su una cella apre subito la modifica. Nei campi di testo il cursore va alla fine del testo; le colonne a elenco (sesso, frequenza) e i ruoli aprono la scelta; le colonne Sì/No cambiano valore al clic (Ctrl+Z lo annulla). Il doppio clic su una cella Sì/No la cambia una volta sola. Esc chiude il campo e lascia la cella attiva, per Canc, copia e incolla delle celle. Ctrl+clic, Maiusc+clic, Alt+trascina e il clic sul numero di riga selezionano senza modificare.
+- Corretti due clic persi: su un'altra cella e su «Aggiungi» mentre una cella era in modifica (la conferma ridisegnava la tabella prima del rilascio).
 
 ## Novità della v0.99.3
 

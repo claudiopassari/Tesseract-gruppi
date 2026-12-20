@@ -26,16 +26,20 @@ esegui(c, async browser => {
 
   // Una coppia e un singolo.
   const ids = await ev(() => { const t = window.__tesseract, fs = t.famiglie(); const cp = fs.find(f => f.ps.length === 2 && f.ps.every(p => p.nome && p.tel)), sg = fs.find(f => f.ps.length === 1 && f.ps[0].livello >= 1); return { cp: cp.key, cpIds: cp.ps.map(p => p.id), sg: sg.key, sgId: sg.ps[0].id }; });
+  // v0.99.4: il clic apre subito la modifica; attiva() rende attiva una cella di testo senza modificarla (clic ed Esc).
+  const attiva = async q => { await page.click(q); await tasto('Escape'); };
   const cella = (r, k, s) => `#f-tab tr[data-r="${r}"] td[data-c="${k}"]` + (s != null ? ` .sc[data-s="${s}"]` : '');
 
-  // Clic: cella attiva, riga selezionata, nessuna modifica.
+  // Clic: cella attiva, riga selezionata e modifica aperta (v0.99.4); Esc la chiude senza cambiare i dati.
   const d0 = await ev(() => JSON.stringify(window.__tesseract.S.persone));
   await page.click(cella(ids.cp, 'cognome'));
   let x = await cur();
   ok(x && x.r === ids.cp && x.k === 'cognome', 'clic: cella attiva ' + JSON.stringify(x));
   ok(await ev(([r]) => { const tr = document.querySelector(`#f-tab tr[data-r="${r}"]`); return tr.classList.contains('sel') && tr.getAttribute('aria-selected') === 'true' && document.querySelector('#f-tab td.ca') === tr.querySelector('td[data-c="cognome"]'); }, [ids.cp]), 'clic: riga selezionata e cella evidenziata');
   ok(await ev(ids => ids.includes(window.__tesseract.S.selId), ids.cpIds), 'la scheda segue la riga attiva');
-  ok(!(await inModifica()), 'il clic non apre la modifica');
+  ok(await inModifica(), 'v0.99.4: il primo clic apre subito la modifica');
+  await tasto('Escape');
+  ok(!(await inModifica()) && await ev(d0 => JSON.stringify(window.__tesseract.S.persone) === d0, d0), 'Esc chiude la modifica senza cambiare i dati');
   ok(await ev(() => { const t = document.querySelector('#f-tab table'); const a = t.getAttribute('aria-activedescendant'); return document.activeElement === t && a && document.getElementById(a).classList.contains('ca') && /^Cognome: /.test(document.getElementById(a).getAttribute('aria-label')); }), 'aria-activedescendant sulla cella attiva, con etichetta');
 
   // Frecce: le sottocelle della coppia sono celle distinte; ← e → non cambiano la scheda.
@@ -91,18 +95,25 @@ esegui(c, async browser => {
   await tasto('Shift+Enter');
   x = await cur();
   ok(await ev(id => window.__tesseract.S.byId.get(id).tel, ids.cpIds[1]) === '333 1234567' && x.r === ids.cp && x.k === 'tel' && x.s === 1, 'Maiusc+Invio conferma il telefono del secondo coniuge e resta');
-  // Secondo clic sulla cella attiva: apre la modifica; il clic su un'altra cella conferma la modifica in corso.
-  await page.click(cella(ids.sg, 'tel')); ok(!(await inModifica()), 'primo clic: solo cella attiva');
-  await page.waitForTimeout(500); await page.click(cella(ids.sg, 'tel'));
-  ok(await inModifica(), 'secondo clic sulla cella attiva: modifica');
+  // v0.99.4: primo clic su una cella: modifica; il clic su un'altra cella conferma la modifica in corso e apre quella.
+  await page.click(cella(ids.sg, 'tel'));
+  ok(await inModifica() && (await cur()).k === 'tel', 'primo clic: modifica della cella');
   await ev(() => { window.__tesseract.TB.ed.el.value = '347 0000000'; });
   await page.click(cella(ids.sg, 'cognome'));
-  ok(await ev(id => window.__tesseract.S.byId.get(id).tel, ids.sgId) === '347 0000000' && !(await inModifica()) && (await cur()).k === 'cognome', 'clic su un\'altra cella: conferma e la rende attiva');
-  await page.click(cella(ids.sg, 'casa')); const cs0 = await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId);
-  ok(await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId) === cs0, 'clic su una cella sì/no non attiva: nessun cambio');
-  await page.waitForTimeout(500); await page.click(cella(ids.sg, 'casa'));
-  ok(await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId) === !cs0, 'clic sulla cella sì/no attiva: cambia');
+  ok(await ev(id => window.__tesseract.S.byId.get(id).tel, ids.sgId) === '347 0000000' && (await cur()).k === 'cognome' && await ev(() => window.__tesseract.TB.ed.k === 'cognome'), 'clic su un\'altra cella: conferma e apre la modifica di quella');
+  ok(await ev(() => { const e = window.__tesseract.TB.ed.el; return e.selectionStart === e.value.length && e.selectionEnd === e.value.length; }), 'cursore alla fine del testo');
+  await tasto('Escape');
+  const cs0 = await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId);
+  await page.click(cella(ids.sg, 'casa'));
+  ok(await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId) === !cs0, 'primo clic su una cella sì/no: cambia');
   await tasto('Control+z');
+  ok(await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId) === cs0, 'Annulla ripristina il sì/no');
+  await page.dblclick(cella(ids.sg, 'casa'));
+  ok(await ev(id => window.__tesseract.S.byId.get(id).casa, ids.sgId) === !cs0, 'doppio clic su una cella sì/no: cambia una volta sola');
+  await tasto('Control+z');
+  await page.click(cella(ids.sg, 'sesso'));
+  ok(await ev(() => !!document.querySelector('.tbpop, [role="listbox"]')), 'primo clic su una cella a elenco: si apre l\'elenco dei valori');
+  await tasto('Escape');
   // Doppio clic apre la modifica.
   await page.dblclick(cella(ids.sg, 'cognome'));
   ok(await inModifica() && (await cur()).r === ids.sg, 'doppio clic apre la modifica');
@@ -214,7 +225,7 @@ esegui(c, async browser => {
   await ev(() => document.querySelector('#f-vis [data-v="per"]').click());
   const rp = `p${ids.cpIds[1]}`;
   await page.click(cella(rp, 'nome'));
-  await tasto('Enter'); await ev(() => { window.__tesseract.TB.ed.el.value = 'Lucia'; }); await tasto('Enter');
+  await ev(() => { window.__tesseract.TB.ed.el.value = 'Lucia'; }); await tasto('Enter');
   ok(await ev(id => window.__tesseract.S.byId.get(id).nome, ids.cpIds[1]) === 'Lucia', 'vista Fratelli: modifica del nome della persona');
   await ev(() => document.querySelector('#f-vis [data-v="fam"]').click());
 
@@ -299,11 +310,11 @@ esegui(c, async browser => {
   // Canc su una cella: la svuota, non nome e cognome.
   const sgId = await ev(k => window.__tesseract.famiglie().find(f => f.key === k).ps[0].id, fam.sg);
   const tel0 = await ev(id => window.__tesseract.S.byId.get(id).tel, sgId);
-  await page.click(cella(fam.sg, 'tel')); await tasto('Delete');
+  await attiva(cella(fam.sg, 'tel')); await tasto('Delete');
   ok(await ev(id => window.__tesseract.S.byId.get(id).tel, sgId) === '' && tel0 !== '', 'Canc su una cella la svuota');
   await tasto('Control+z');
   ok(await ev(id => window.__tesseract.S.byId.get(id).tel, sgId) === tel0, 'Annulla ripristina la cella svuotata');
-  await page.click(cella(fam.sg, 'nome')); await tasto('Delete');
+  await attiva(cella(fam.sg, 'nome')); await tasto('Delete');
   ok(await ev(id => window.__tesseract.S.byId.get(id).nome, sgId) !== '' && await ev(() => { const a = window.__tesseract.AVV.get('tabella'); return !!a && /Nome e cognome/.test(a.t); }), 'Canc sul nome: nessun cambio, avviso');
   await tasto('ArrowRight');
   ok(await ev(() => !window.__tesseract.AVV.has('tabella')), 'l\'avviso della tabella si toglie alla prossima azione');
@@ -323,7 +334,7 @@ esegui(c, async browser => {
   const sgl = await ev(() => window.__tesseract.famiglie().filter(f => f.ps.length === 1).slice(0, 3).map(f => f.key));
   R = await righe();
   const ord3 = R.filter(r => sgl.includes(r));
-  await page.click(cella(ord3[0], 'casa')); await page.click(cella(ord3[1], 'casa'), { modifiers: ['Control'] }); await page.click(cella(ord3[2], 'casa'), { modifiers: ['Control'] });
+  await attiva(cella(ord3[0], 'nasc')); await tasto('ArrowRight', 'ArrowRight'); await page.click(cella(ord3[1], 'casa'), { modifiers: ['Control'] }); await page.click(cella(ord3[2], 'casa'), { modifiers: ['Control'] });
   const nU0 = await ev(() => document.getElementById('f-undo').getAttribute('data-tip') || '');
   await incolla('no');
   const casaNo = await ev(rr => rr.map(r => window.__tesseract.famiglie().find(f => f.key === r).ps[0].casa), ord3);
@@ -331,7 +342,7 @@ esegui(c, async browser => {
   await tasto('Control+z');
   ok((await ev(rr => rr.map(r => window.__tesseract.famiglie().find(f => f.key === r).ps[0].casa), ord3)).some(v => v === true), 'un\'unica voce di Annulla per tutto l\'incolla');
   // Incolla di una colonna dalla cella attiva in giù, con normalizzazione e scarti.
-  await page.click(cella(ord3[0], 'nasc'));
+  await attiva(cella(ord3[0], 'nasc'));
   const sotto = (await righe()).slice((await righe()).indexOf(ord3[0]), (await righe()).indexOf(ord3[0]) + 3);
   const ids3 = await Promise.all(sotto.map(pid));
   await incolla('5 marzo 1975\r\n31/02/1980\r\n12-6-1990\r\n');
@@ -345,7 +356,7 @@ esegui(c, async browser => {
   await incolla('1\n2\n3');
   ok(await ev(() => JSON.stringify(window.__tesseract.S.persone)) === d5 && await ev(() => /non corrispondono/.test((window.__tesseract.AVV.get('tabella') || {}).t || '')), 'righe copiate diverse dalle selezionate: nessun cambio, avviso');
   // Incolla da Excel su più colonne: Cognome e Nome.
-  await page.click(cella(ord3[0], 'cognome'));
+  await attiva(cella(ord3[0], 'cognome'));
   const idX = (await pid(ord3[0]))[0];
   await incolla('Rossini\tGioacchino\r\n');
   ok(await ev(id => { const p = window.__tesseract.S.byId.get(id); return p.cognome + ' ' + p.nome; }, idX) === 'Rossini Gioacchino', 'incolla di più colonne (da Excel)');
