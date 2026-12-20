@@ -153,10 +153,25 @@ function portaleDati(oggi) {
   return r;
 }
 /* v0.83.1: n nome completo (ricerca ed «Elenco» del portale), s solo il nome con il cognome puntato se serve (gruppi). */
+/* v0.93: nelle coppie attive k è la parte del nome di coppia («Massimo T.»), K il nome di coppia scritto a mano (intero);
+   con l'opzione «Nome breve e nome di coppia» spenta: nome e cognome («Massimo e Francesca Rossi»), niente s. */
 function portPersona(p, i) {
   const o = { i: i + 1, n: nomeC(p) },
-    s = sigla(p);
+    br = S.impost.nomiBrevi !== false,
+    s = br ? sigla(p) : '';
   if (s && s !== o.n) o.s = s;
+  const c = partner(p);
+  if (c && attiva(p) && attiva(c)) {
+    const ps = upers([p.id, c.id]),
+      j = ps.indexOf(p);
+    if (br) {
+      const m = ncMano(ps),
+        pa = m ? null : partiCoppia(ps);
+      if (m) o.K = m;
+      else if (pa && pa[j] && pa[j] !== (o.s || o.n)) o.k = pa[j];
+      else if (!pa) o.K = nomeCoppia(ps);
+    } else if (j === 0 && ps[0].cognome === ps[1].cognome && p.nome && p.nome !== o.n) o.k = p.nome;
+  }
   return o;
 }
 /* v0.83: giorni d'incontro senza alcun evento dell'incontro e senza programmazione (serie, bozza); m = motivo se segnati

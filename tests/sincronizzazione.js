@@ -44,7 +44,7 @@ esegui(c, async browser => {
   // Stato comune di partenza: il file su Drive e i dati locali coincidono.
   const file = () => page.evaluate(() => { const { S } = window.__tesseract;
     return JSON.parse(JSON.stringify({ versione: 4, comunita: S.impost.comunita, persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp), dash: window.__tesseract.normDash(S.impost.dash) }, registro: S.registro, serie: window.__tesseract.serieFile(), bozze: window.__tesseract.bozzeFile(), pause: window.__tesseract.pauseFile(), modelli: window.__tesseract.modelliFile() })); });
+      impost: { orari: S.impost.orari, mesi: S.impost.mesi, regCiclo: S.impost.regCiclo, inc: S.impost.inc, descFmt: S.impost.descFmt, nomiBrevi: S.impost.nomiBrevi !== false, calStile: S.impost.calStile || {}, comp: window.__tesseract.normComp(S.impost.comp), dash: window.__tesseract.normDash(S.impost.dash) }, registro: S.registro, serie: window.__tesseract.serieFile(), bozze: window.__tesseract.bozzeFile(), pause: window.__tesseract.pauseFile(), modelli: window.__tesseract.modelliFile() })); });
   remoto = await file();
   await page.evaluate(() => { const { G } = window.__tesseract; Object.assign(G, { tok: 't', exp: Date.now() + 3600e3, fileId: 'FILE' }); G.base = null; });
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m0')) === false, 'prima integrazione: nessun cambiamento');
@@ -58,6 +58,8 @@ esegui(c, async browser => {
   const rp = id => remoto.persone.find(p => p.id === id);
   rp(a).tel = '3330000001';
   rp(a).nome2 = 'Secondo';
+  rp(a).nb = 'Breve remoto'; // v0.93
+  remoto.impost.nomiBrevi = false;
   rp(b).nome = 'NomeRemoto';
   remoto.persone = remoto.persone.filter(p => p.id !== x);
   remoto.persone.push(Object.assign(JSON.parse(JSON.stringify(rp(a))), { id: maxId + 1, nome: 'Remota', cognome: 'Nuova', tel: '', coppiaId: null }));
@@ -67,14 +69,17 @@ esegui(c, async browser => {
     const lp = id => S.persone.find(p => p.id === id);
     lp(b).nome = 'NomeLocale';
     lp(y).indirizzo = 'Via di prova 1';
+    lp(y).nb = 'Breve locale';
     S.persone.push(normP({ id: n, nome: 'Locale', cognome: 'Nuova', sesso: 'F' }));
     riindicizza(); }, { b, y, n: maxId + 1 });
 
   ok(await page.evaluate(() => window.__tesseract.integraRemoto('m1')) === true, 'seconda integrazione: dati cambiati');
-  const r = await page.evaluate(() => window.__tesseract.S.persone.map(p => ({ id: p.id, nome: p.nome, nome2: p.nome2, cognome: p.cognome, tel: p.tel, indirizzo: p.indirizzo })));
+  const r = await page.evaluate(() => window.__tesseract.S.persone.map(p => ({ id: p.id, nome: p.nome, nome2: p.nome2, nb: p.nb, cognome: p.cognome, tel: p.tel, indirizzo: p.indirizzo })));
   const per = id => r.find(p => p.id === id) || {};
   ok(per(a).tel === '3330000001', 'modifica remota accolta (telefono)');
   ok(per(a).nome2 === 'Secondo', 'modifica remota accolta (altri nomi, v0.72.2)');
+  ok(per(a).nb === 'Breve remoto' && per(y).nb === 'Breve locale', 'v0.93: nome breve scritto a mano fuso (remoto e locale)');
+  ok(await page.evaluate(() => window.__tesseract.S.impost.nomiBrevi === false), 'v0.93: opzione «Nome breve e nome di coppia» remota accolta');
   ok(per(b).nome === 'NomeLocale', 'conflitto sullo stesso campo: prevale la modifica locale');
   ok(per(y).indirizzo === 'Via di prova 1', 'modifica locale conservata (indirizzo)');
   ok(!r.some(p => p.id === x), 'eliminazione remota applicata');

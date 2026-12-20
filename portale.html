@@ -234,7 +234,11 @@ function tipoNome(t){var inc=D.inc||{};return t==='sab'?(inc.sab||'Eucaristia'):
 function dataLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
 function meseLettere(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}
 function colEv(e){return e.c||COL0[e.t]||COL0.altro}
-function unita(u,io){return u.map(function(i){var n=esc(nomeDi(i));return i===io?'<span class="io">'+n+'</span>':n}).join(' e ')}
+/* v0.93: coppie con il nome di coppia (k: parte di ciascun coniuge; K: nome scritto a mano, intero) */
+function pers(i){return D.persone.find(function(x){return x.i===i})||null}
+function unita(u,io){var ps=u.map(pers);
+  if(u.length===2&&ps[0]&&ps[1]&&ps[0].K&&ps[0].K===ps[1].K){var t=esc(ps[0].K);return u.indexOf(io)>=0?'<span class="io">'+t+'</span>':t}
+  return u.map(function(i,x){var p=ps[x],n=esc(p?(u.length===2&&p.k)||p.s||p.n:'');return i===io?'<span class="io">'+n+'</span>':n}).join(' e ')}
 function mioGruppo(e,io){if(!e.g||io==null)return -1;for(var j=0;j<e.g.length;j++){if(e.g[j].u.some(function(u){return u.indexOf(io)>=0}))return j}return -1}
 function gruppoHtml(e,g,j,io,mio){var lab=e.g.length>1?'Gruppo '+(j+1):'Gruppo';
   return '<div class="gr'+(mio?' mio':'')+'"><p class="gt">'+lab+(mio?' · il tuo':'')+'</p><ul>'+g.u.map(function(u,x){return '<li>'+unita(u,io)+(g.r===x?' <span class="ref">(referente)</span>':'')+'</li>'}).join('')+'</ul></div>'}

@@ -31,6 +31,9 @@ const COLS = [
   ['cognome', 'Cognome', '8.6rem', 'txt'],
   ['nome', 'Nome', '10.5rem', 'nm'],
   ['nome2', 'Altri nomi', '8.5rem', 'pp'],
+  /* v0.93: nascoste per impostazione; vuote = valore automatico, mostrato in grigio */
+  ['nb', 'Nome breve', '8.5rem', 'pp'],
+  ['nc', 'Nome di coppia', '12rem', 'txt'],
   ['sesso', 'Sesso', '5.8rem', 'ses'],
   ['tel', 'Telefono', '9rem', 'tel'],
   ['email', 'Email', '11.5rem', 'pp'],
@@ -79,6 +82,8 @@ const COLD = {
   nome2:
     'Altri nomi di battesimo: si vedono solo qui, mai nei bigliettini, nel calendario o nel portale',
   email: 'Indirizzo email',
+  nb: 'Nome breve nei testi del calendario, nel portale e nei bigliettini: automatico (in grigio) oppure scritto a mano; svuotato torna automatico',
+  nc: 'Nome di coppia nei testi del calendario, nel portale e nei bigliettini: automatico (in grigio) oppure scritto a mano; svuotato torna automatico',
   sesso: 'Sesso: nella coppia è automatico, per i singoli va indicato',
   tel: 'Numero di telefono',
   nasc: 'Data di nascita',
@@ -257,6 +262,12 @@ function valCol(f, k) {
       return ps.map(p => p.sesso).join('');
     case 'tel':
       return ps.map(p => p.tel).join(' ');
+    case 'nb':
+      return ps.map(sigla).join(' ');
+    case 'nc': {
+      const fp = upers((f.fam || f).ps.map(p => p.id));
+      return coppiaDi(fp) ? nomeCoppia(fp) : '';
+    }
     case 'nome2':
     case 'email':
       return ps
@@ -427,7 +438,7 @@ const TB = {
 };
 /* v0.61: larghezza della colonna «#» (rem) */
 const RNW = 2.6;
-const SUBK = ['nome', 'sesso', 'tel', 'nasc', 'nome2', 'email'],
+const SUBK = ['nome', 'sesso', 'tel', 'nasc', 'nome2', 'email', 'nb'],
   TB_TIPO = {
     pp: 'testo',
     txt: 'testo',
@@ -470,6 +481,7 @@ function celleSola(f, k) {
     a = ps[0],
     t = COLM[k][3],
     v = valCol(f, k);
+  if (k === 'nb' || k === 'nc') return cellaNomeBreve(f, k, false);
   switch (t) {
     case 'txt':
       return `<span class="rd">${esc(a[k])}</span>`;
@@ -504,8 +516,26 @@ function celleSola(f, k) {
       return `<span class="${k === 'tipo' || k === 'carismaNota' ? 'mut' : ''}" data-v="${k}">${esc(v)}</span>`;
   }
 }
+/* v0.93: «Nome breve» (uno per coniuge) e «Nome di coppia» (uno per famiglia): il valore scritto a mano, altrimenti quello
+   automatico in grigio; per i singoli il nome di coppia non c'è. */
+function cellaNomeBreve(f, k, ed) {
+  const ps = f.ps;
+  if (k === 'nb') {
+    const v = p => (p.nb ? esc(p.nb) : `<span class="mut nbau">${esc(sigla(p))}</span>`);
+    if (ed)
+      return `<div class="mm col">${ps.map(p => `<input type="text" data-k="nb" data-pid="${p.id}" value="${esc(p.nb || '')}" placeholder="${esc(sigleMappa().get(p.id) || nomeC(p))}">`).join('')}</div>`;
+    return `<span class="rd">${ps.length > 1 ? ps.map((p, i) => scH(i, v(p), 1)).join('') : v(ps[0])}</span>`;
+  }
+  const fp = upers((f.fam || f).ps.map(p => p.id));
+  if (!coppiaDi(fp)) return '<span class="rd"><span class="mut">—</span></span>';
+  const m = ncMano(fp),
+    au = (coppieMappa().get(fp[0].coppiaId) || {}).l || fp.map(sigla).join(' e ');
+  if (ed) return `<input type="text" data-k="nc" value="${esc(m)}" placeholder="${esc(au)}">`;
+  return `<span class="rd">${m ? esc(m) : `<span class="mut nbau">${esc(au)}</span>`}</span>`;
+}
 function cella(f, k) {
   if (!modTab) return celleSola(f, k);
+  if (k === 'nb' || k === 'nc') return cellaNomeBreve(f, k, true);
   const ps = f.ps,
     a = ps[0],
     t = COLM[k][3],

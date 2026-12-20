@@ -288,6 +288,8 @@ function tbNorm(k, v, incolla) {
 function tbScrivi(f, k, s, v) {
   const fam = f.fam || f,
     p = f.ps[s] || f.ps[0];
+  if (k === 'nc' && fam.ps.length < 2) return;
+  if ((k === 'nb' || k === 'nc') && v) setTimeout(() => nomiAvvisaDoppi(v), 0);
   switch (k) {
     case 'cognome':
       if (vistaEl === 'per' || fam.ps.length < 2) p.cognome = v;
@@ -298,6 +300,7 @@ function tbScrivi(f, k, s, v) {
     case 'nasc':
     case 'nome2':
     case 'email':
+    case 'nb':
       p[k] = v;
       break;
     case 'indirizzo':
@@ -340,6 +343,10 @@ function tbApriEd(o) {
     tbRuoli(x, f);
     return;
   }
+  if (k === 'nc' && !nv && (f.fam || f).ps.length < 2) {
+    toast('Il nome di coppia vale solo per le coppie: per un singolo si usa il nome breve.');
+    return;
+  }
   if (TB.ed) tbChiudiEd('resta', true, true);
   const p = nv ? null : f.ps[x.s] || f.ps[0],
     orig = nv ? TB.nuova[k] : tbValore(f, k, x.s),
@@ -357,6 +364,11 @@ function tbApriEd(o) {
   );
   if (k === 'indirizzo') el.placeholder = 'Via, numero, CAP Milano';
   else if (k === 'nasc') el.placeholder = 'GG/MM/AAAA';
+  else if (k === 'nb' && p) el.placeholder = sigleMappa().get(p.id) || nomeC(p);
+  else if (k === 'nc' && f) {
+    const fp = upers((f.fam || f).ps.map(q => q.id));
+    el.placeholder = (coppieMappa().get(fp[0].coppiaId) || {}).l || fp.map(sigla).join(' e ');
+  }
   const host = x.sub || x.td;
   host.textContent = '';
   host.appendChild(el);

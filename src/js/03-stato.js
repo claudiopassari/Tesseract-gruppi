@@ -54,7 +54,8 @@ const IMP0 = {
   tema: 'scuro',
   font: 'sistema',
   regCiclo: 'chiedi',
-  descFmt: 'esteso'
+  descFmt: 'esteso',
+  nomiBrevi: true /* v0.93: nome breve e nome di coppia nei testi pubblicati */
 };
 const clampMesi = n => {
   n = +n || 12;
@@ -313,12 +314,12 @@ function info(u) {
     coppia: u.length > 1
   };
 }
-/* v0.83.1: nei testi del calendario solo i nomi, con le lettere del cognome puntate quando servono a distinguere (`sigla`);
+/* v0.93: nome breve o di coppia (`nomeUnita`), oppure nome e cognome se l'opzione è spenta. v0.83.1: nei testi del calendario solo i nomi, con le lettere del cognome puntate quando servono a distinguere (`sigla`);
    il terzo argomento (sigle, v0.67.1) resta per compatibilità ma non cambia più il risultato. */
 function testoStruttura(e, fmt) {
   fmt = fmt || (S.impost && S.impost.descFmt) || 'esteso';
   const cmp = fmt === 'compatto',
-    unitLabel = siglaU;
+    unitLabel = nomeUnita;
   /* v0.90: il testo segue la forma (un gruppo o più gruppi), non il tipo dell'evento */
   if (e.unita)
     return cmp
@@ -376,6 +377,13 @@ function separaNome(s) {
 function normP(p) {
   p.nome = String(p.nome || '');
   p.nome2 = String(p.nome2 || '').trim();
+  /* v0.93: nome breve e nome di coppia scritti a mano (vuoti = automatici) */
+  p.nb = String(p.nb || '')
+    .trim()
+    .slice(0, 60);
+  p.nc = String(p.nc || '')
+    .trim()
+    .slice(0, 80);
   p.cognome = String(p.cognome || '');
   p.sesso = p.sesso === 'F' ? 'F' : p.sesso === 'M' ? 'M' : '';
   p.tel = String(p.tel || '');
@@ -417,7 +425,7 @@ function normP(p) {
   return p;
 }
 /* I dati comuni a una coppia (casa, auto, indirizzo, figli, frequenza, flag) sono resi uguali per i due coniugi; il cognome è quello del marito. */
-const COMUNI = ['indirizzo', 'lat', 'lng', 'figli'];
+const COMUNI = ['indirizzo', 'lat', 'lng', 'figli', 'nc'];
 const sessoOk = (p, v) => !famDi(p).ps.some(q => q !== p && q.sesso === v);
 /* Sesso (v0.52): nella coppia è sempre indicato e opposto a quello del coniuge (cambiandone uno si adegua l'altro);
    per il singolo va dichiarato e può restare «non indicato» (''). Restituisce false se il valore non è ammesso. */
@@ -465,6 +473,8 @@ function sincronizzaCoppie() {
     }
     const sf = f.ps.find(p => p.figli);
     if (sf && !a.figli) a.figli = sf.figli;
+    const sn = f.ps.find(p => p.nc);
+    if (sn && !a.nc) a.nc = sn.nc;
     const c = { casa: f.ps.some(p => p.casa), auto: f.ps.some(p => p.auto) };
     f.ps.forEach(p => {
       if (p !== a) {
@@ -515,6 +525,7 @@ const contenuto = () =>
     c: S.impost.comunita,
     n: S.impost.inc,
     f: S.impost.descFmt,
+    nb: S.impost.nomiBrevi !== false,
     k: S.impost.calStile || {},
     b: normComp(S.impost.comp),
     d: normDash(S.impost.dash),
@@ -524,7 +535,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.92.2',
+const SW_VER = '0.93',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -544,6 +555,7 @@ const datiFile = () => (
       regCiclo: S.impost.regCiclo,
       inc: S.impost.inc,
       descFmt: S.impost.descFmt,
+      nomiBrevi: S.impost.nomiBrevi !== false,
       calStile: S.impost.calStile || {},
       comp: normComp(S.impost.comp),
       dash: normDash(S.impost.dash)
@@ -607,6 +619,7 @@ function caricaDati(j) {
   if (im.regCiclo) S.impost.regCiclo = im.regCiclo;
   if (im.inc) S.impost.inc = normInc(im.inc);
   if (im.descFmt) S.impost.descFmt = im.descFmt === 'compatto' ? 'compatto' : 'esteso';
+  S.impost.nomiBrevi = im.nomiBrevi !== false; /* v0.93: i file precedenti: accesa */
   S.impost.dash = normDash(
     im.dash
   ); /* v0.69: impostazioni della Dashboard; i file precedenti: valori predefiniti */

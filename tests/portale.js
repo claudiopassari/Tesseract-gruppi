@@ -184,6 +184,11 @@ esegui(c, async browser => {
   const K = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';
   const dp = await T(() => { const t = window.__tesseract, x = t.portaleDati(), d = new Date(); d.setDate(d.getDate() + 100);
     x.eventi.push({ d: t.ymd(d), h: '18:00', t: 'altro', ti: 'Lontano', c: '#8e24aa' }); return x; });
+  { // v0.93: nomi di coppia nel file (k per coniuge, K scritto a mano) su due coppie che non contengono il nome scelto più avanti
+    const g0 = dp.eventi.find(e => e.t === 'mar'), io0 = g0.g[0].u[0][0], cps = [];
+    dp.eventi.forEach(e => (e.g || []).forEach(g => g.u.forEach(u => { if (u.length === 2 && !u.includes(io0) && !cps.some(x => x[0] === u[0])) cps.push(u); })));
+    const P = i => dp.persone.find(p => p.i === i);
+    P(cps[0][0]).k = 'Zk1'; P(cps[0][1]).k = 'Zk2'; P(cps[1][0]).K = P(cps[1][1]).K = 'Casa Zeta'; }
   const d1 = JSON.parse(JSON.stringify(dp)); d1.formato = 1; delete d1.vuoti; d1.eventi.forEach(e => { delete e.c; delete e.s; });
   const envs = await T(async ([dd, k, v1]) => ({ a: await window.__tesseract.portCifra(Object.assign({ agg: new Date().toISOString() }, dd), k, ''), b: await window.__tesseract.portCifra(dd, k, '2468'), c: await window.__tesseract.portCifra(v1, k, '') }), [dp, K, d1]);
   const g0p = dp.eventi.find(e => e.t === 'mar'), io = dp.persone.find(p => p.i === g0p.g[0].u[0][0]).n;
@@ -215,8 +220,9 @@ esegui(c, async browser => {
   ok(await pg.$$eval('.ev', l => l.length) === attesi, 'pagina, «Personali»: tutti gli incontri dei prossimi 2 mesi restano visibili (' + attesi + ')');
   ok(await pg.$$eval('.ev.mio', l => l.length) === nMiei && nMiei > 0 && await pg.$$eval('.ev:not(.mio)', l => l.every(c => !c.querySelector('.gr'))), 'pagina, «Personali»: si nascondono i gruppi senza il proprio nome, non gli eventi (' + nMiei + ' propri)');
   ok(await pg.$$eval('.ev.mio', l => l.every(c => { const g = c.querySelector('.gr.mio'), bc = getComputedStyle(c).borderLeftColor; return getComputedStyle(g).borderTopColor === bc && getComputedStyle(c).boxShadow.includes(bc); })), 'pagina: evidenziazione del proprio gruppo nel colore dell\'evento');
-  ok(await pg.$eval('.ev.mio .gr.mio .io', x => x.textContent) === (dp.persone.find(p => p.n === io).s || io) && await pg.$$eval('.ev.mio', l => l.every(c => c.querySelectorAll('.gr').length === 1)), 'pagina: solo il proprio gruppo, con il proprio nome evidenziato');
+  ok(await pg.$eval('.ev.mio .gr.mio .io', x => x.textContent).then(t => { const p = dp.persone.find(q => q.n === io); return [p.K, p.k, p.s || io].includes(t); }) && await pg.$$eval('.ev.mio', l => l.every(c => c.querySelectorAll('.gr').length === 1)), 'pagina: solo il proprio gruppo, con il proprio nome evidenziato');
   ok(await pg.$$eval('.ev .ti', l => l.map(x => x.textContent).join('|')).then(t => t.includes('Convivenza') && !t.includes('Lontano')), 'pagina: evento senza gruppo visibile, oltre i 2 mesi nascosto');
+  ok(await pg.$$eval('.ev .gr li', l => l.map(x => x.textContent)).then(t => t.some(x => x.startsWith('Zk1 e Zk2')) && t.some(x => x.startsWith('Casa Zeta'))), 'v0.93: coppie con il nome di coppia (parti di ciascun coniuge o nome scritto a mano)');
   const lu = await pg.$$eval('.ev .lu', l => l.map(p => [...p.querySelectorAll('a')].map(a => a.getAttribute('href') + '|' + a.target + '|' + a.rel)));
   ok(lu.length > 0 && lu.every(x => x.length === 2 && x[0].startsWith('https://www.google.com/maps/search/?api=1&query=') && x[1].startsWith('https://www.google.com/maps/dir/?api=1&destination=') && x.every(h => h.endsWith('|_blank|noopener'))), 'v0.92: luogo con link a Google Maps e «Indicazioni» ' + JSON.stringify(lu.slice(0, 2)));
   await pg.click('#oltre');

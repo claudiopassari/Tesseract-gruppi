@@ -88,7 +88,7 @@ esegui(c, async browser => {
   const v3 = await page.evaluate(f => { const { S, caricaDati, datiFile, contenuto } = window.__tesseract;
     caricaDati(JSON.parse(JSON.stringify(f)));
     const letto = JSON.parse(JSON.stringify({ persone: S.persone, luoghi: S.luoghi, unite: S.unite, respinti: S.respinti, storico: S.storico,
-      orari: S.impost.orari, mesi: S.impost.mesi, inc: S.impost.inc, descFmt: S.impost.descFmt, registro: S.registro }));
+      orari: S.impost.orari, mesi: S.impost.mesi, inc: S.impost.inc, descFmt: S.impost.descFmt, nomiBrevi: S.impost.nomiBrevi, registro: S.registro }));
     const w = JSON.parse(JSON.stringify(datiFile()));
     const prima = contenuto(); caricaDati(JSON.parse(JSON.stringify(w)));
     return { letto, w, idem: prima === contenuto() }; }, FILE_V3);
@@ -96,6 +96,8 @@ esegui(c, async browser => {
   ok(v3.letto.persone.length === 4 && v3.letto.persone.find(x => x.id === 1).ciclo === 1 && v3.letto.persone.find(x => x.id === 2).ciclo === 0, 'storico: fratelli e marcature del ciclo del file versione 3 conservati');
   ok(JSON.stringify(v3.letto.unite) === JSON.stringify([{ da: 9, a: 2 }]) && JSON.stringify(v3.letto.respinti) === JSON.stringify(['1-2']) && v3.letto.luoghi.length === 2, 'storico: unite, respinti e luoghi conservati');
   ok(v3.letto.orari.sab === '20:30' && v3.letto.mesi === 36 && v3.letto.inc.sab.nome === 'Incontro A' && v3.letto.descFmt === 'compatto', 'storico: impostazioni del file versione 3 conservate');
+  ok(v3.letto.nomiBrevi === true && v3.letto.persone.every(p => p.nb === '' && p.nc === ''), 'v0.93: file precedente: nome breve e di coppia automatici, opzione accesa');
+  ok(v3.w.impost.nomiBrevi === true && v3.w.persone.every(p => 'nb' in p && 'nc' in p), 'v0.93: il file riscritto ha l\'opzione e i campi nb e nc');
   ok(v3.letto.registro.some(x => x.m === 'voce del file versione 3'), 'storico: registro del file versione 3 conservato');
   ok(v3.w.versione === 4 && Array.isArray(v3.w.storico) && v3.w.storico.length === 0, 'storico: il file riscritto è in versione 4 con lo storico');
   ok(v3.idem, 'storico: riapertura del file versione 4 senza cambiamenti');

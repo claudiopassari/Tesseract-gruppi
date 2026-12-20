@@ -75,13 +75,158 @@ function sigleMappa() {
   SIGC.m = m;
   return m;
 }
+/* v0.93: nome breve scritto a mano nell'Elenco (colonna «Nome breve», `p.nb`): sostituisce quello automatico. */
 function sigla(p) {
   if (!p) return '';
+  const m = String(p.nb || '').trim();
+  if (m) return m;
   const s = sigleMappa().get(p.id);
   return s || nomeC(p);
 }
+/* ---- v0.93: nome di coppia: «Massimo e Francesca» (marito poi moglie), senza cognome se nessun'altra coppia attiva ha gli stessi
+   due nomi; altrimenti, sul nome omonimo (su uno o su entrambi), le lettere del cognome che servono a distinguerlo («Massimo T. e
+   Francesca T.»); omonimi completi: numero. Calcolato sulle coppie attive e ricalcolato quando cambiano nomi o elenco; un nome di coppia
+   scritto a mano (colonna «Nome di coppia», `nc`, uguale sui due coniugi) sostituisce quello automatico. ---- */
+var SIGCP = { k: null, m: null };
+function coppieMappa() {
+  const att = S.persone.filter(p => attiva(p) && p.coppiaId != null),
+    k = att
+      .map(
+        p =>
+          p.id +
+          '\u0001' +
+          p.nome +
+          '\u0001' +
+          p.cognome +
+          '\u0001' +
+          p.sesso +
+          '\u0001' +
+          p.coppiaId
+      )
+      .join('\u0002');
+  if (!SIGCP) SIGCP = { k: null, m: null };
+  if (SIGCP.k === k && SIGCP.m) return SIGCP.m;
+  const per = new Map();
+  att.forEach(p => {
+    if (!per.has(p.coppiaId)) per.set(p.coppiaId, []);
+    per.get(p.coppiaId).push(p.id);
+  });
+  const cp = [...per.entries()]
+      .filter(([, ids]) => ids.length === 2)
+      .map(([c, ids]) => ({ c, ps: upers(ids.sort((x, y) => x - y)) })),
+    gr = new Map(),
+    m = new Map();
+  cp.forEach(x => {
+    const n = x.ps
+      .map(p => sgLow(p.nome))
+      .sort()
+      .join('\u0001');
+    if (!gr.has(n)) gr.set(n, []);
+    gr.get(n).push(x);
+  });
+  gr.forEach(xs => {
+    xs.forEach(x => {
+      const parti = x.ps.map(p => {
+        const n = sgNorm(p.nome) || sgNorm(p.cognome) || 'Senza nome';
+        if (xs.length === 1) return n;
+        const c = sgNorm(p.cognome),
+          cl = sgLow(c),
+          altri = xs
+            .filter(y => y !== x)
+            .flatMap(y => y.ps)
+            .filter(q => sgLow(q.nome) === sgLow(p.nome))
+            .map(q => sgLow(q.cognome));
+        if (!altri.length || !c) return n;
+        for (let i = 1; i <= c.length; i++) {
+          const pre = cl.slice(0, i);
+          if (/[\s'’-]$/.test(pre)) continue;
+          if (!altri.some(a => a.startsWith(pre)))
+            return i < c.length ? n + ' ' + c.slice(0, i) + '.' : n + ' ' + c;
+        }
+        return n + ' ' + c;
+      });
+      m.set(x.c, { parti, l: parti.join(' e ') });
+    });
+    /* stessi nomi e stessi cognomi: numero, nell'ordine degli identificativi */
+    const vis = new Map();
+    xs.forEach(x => {
+      const l = m.get(x.c).l;
+      if (!vis.has(l)) vis.set(l, []);
+      vis.get(l).push(x);
+    });
+    vis.forEach(ys => {
+      if (ys.length < 2) return;
+      ys.sort(
+        (a, b) => Math.min(...a.ps.map(p => p.id)) - Math.min(...b.ps.map(p => p.id))
+      ).forEach((y, i) => {
+        const o = m.get(y.c);
+        o.l += ' (' + (i + 1) + ')';
+        o.parti = null;
+      });
+    });
+  });
+  SIGCP.k = k;
+  SIGCP.m = m;
+  return m;
+}
+function coppiaDi(ps) {
+  return ps.length === 2 && ps[0].coppiaId != null && ps[0].coppiaId === ps[1].coppiaId;
+}
+function ncMano(ps) {
+  return ps.map(p => String(p.nc || '').trim()).find(Boolean) || '';
+}
+/* ps: i due coniugi (marito poi moglie, `upers`) */
+function nomeCoppia(ps) {
+  const m = ncMano(ps);
+  if (m) return m;
+  const x = coppieMappa().get(ps[0].coppiaId);
+  return x ? x.l : ps.map(sigla).join(' e ');
+}
+/* Parti del nome di coppia automatico (una per coniuge), per evidenziare il proprio nome nel portale; null se scritto a mano. */
+function partiCoppia(ps) {
+  if (ncMano(ps)) return null;
+  const x = coppieMappa().get(ps[0].coppiaId);
+  return x ? x.parti : ps.map(sigla);
+}
 function siglaU(u) {
-  return upers(u).map(sigla).join(' e ');
+  const ps = upers(u);
+  return coppiaDi(ps) ? nomeCoppia(ps) : ps.map(sigla).join(' e ');
+}
+/* v0.93: nome dell'unità nei testi pubblicati (calendario, bigliettini): breve o di coppia con l'opzione delle Impostazioni
+   (accesa per impostazione), altrimenti nome e cognome. */
+function nomeUnita(u) {
+  return S.impost && S.impost.nomiBrevi === false ? unitLabel(u) : siglaU(u);
+}
+/* v0.93: avviso dopo un nome scritto a mano uguale a quello di un altro fratello o di un'altra coppia. */
+function nomiAvvisaDoppi(v) {
+  const d = nomiDoppi().find(x => sgLow(x.t) === sgLow(v));
+  if (d)
+    toast(
+      `«${d.t}» è il nome di più fratelli o coppie (${d.chi.join(', ')}): nei testi pubblicati non si distinguono.`
+    );
+}
+/* v0.93: nomi brevi e di coppia uguali tra fratelli o coppie attive diversi (scritti a mano o, per caso, coincidenti). */
+function nomiDoppi() {
+  const v = new Map(),
+    add = (t, chi) => {
+      const k = sgLow(t);
+      if (!k) return;
+      if (!v.has(k)) v.set(k, { t, chi: [] });
+      v.get(k).chi.push(chi);
+    };
+  S.persone.filter(attiva).forEach(p => add(sigla(p), nomeC(p)));
+  const vis = new Set();
+  S.persone
+    .filter(p => attiva(p) && p.coppiaId != null)
+    .forEach(p => {
+      if (vis.has(p.coppiaId)) return;
+      vis.add(p.coppiaId);
+      const c = partner(p);
+      if (!c || !attiva(c)) return;
+      const ps = upers([p.id, c.id]);
+      add(nomeCoppia(ps), unitLabel([p.id, c.id]));
+    });
+  return [...v.values()].filter(x => x.chi.length > 1);
 }
 /* ---- Targhetta: una riga per fratello (sesso, sigla, ruoli propri, stanghette del livello) ---- */
 function livN(p) {
@@ -216,3 +361,16 @@ function genFascia(m, o, opz, gen) {
   );
   return vic;
 }
+if (window.__tesseract)
+  Object.assign(window.__tesseract, {
+    sigla,
+    siglaU,
+    nomeCoppia,
+    coppieMappa,
+    partiCoppia,
+    nomeUnita,
+    nomiDoppi,
+    mancanti,
+    upers,
+    nomeC
+  });

@@ -49,7 +49,7 @@ function mancanti() {
             .map(id => prev.get(id))
             .filter(Boolean)
             .sort((a, b) => a.j - b.j)[0] || null;
-      return { u, ult: d, prev: pv, lab: unitLabel(u) };
+      return { u, ult: d, prev: pv, lab: nomeUnita(u) };
     })
     .sort((a, b) => a.ult.localeCompare(b.ult) || a.lab.localeCompare(b.lab, 'it'));
   return {
@@ -64,7 +64,7 @@ function mancanti() {
     nPrev: voci.filter(v => v.prev).length,
     serie: prev.size > 0 || serAttiva(),
     non: no
-      .map(u => ({ u, lab: unitLabel(u), mot: motivoNo(u, o, 'sab') }))
+      .map(u => ({ u, lab: nomeUnita(u), mot: motivoNo(u, o, 'sab') }))
       .sort((a, b) => a.lab.localeCompare(b.lab, 'it')),
     disc: discCiclo().length
   };

@@ -285,21 +285,37 @@ function riconosciRiga(riga, IX) {
   }
   const r = [...m.values()].map(a => a.id);
   if (r.length) return r;
-  /* v0.83.1: testi con i soli nomi e il cognome puntato quando serve («Paola C.»): sigle dei fratelli attivi. */
-  const s = new Set();
-  sigleMappa().forEach((sg, id) => {
-    const w = nrm(sg).split(' ').filter(Boolean);
-    if (w.length && w.every(x => t.has(x))) s.add(id);
-  });
-  /* una sigla contenuta in un'altra («Paola» e «Paola C.») non conta due volte: vince la più lunga */
-  const l = [...s],
-    tok = id => nrm(sigleMappa().get(id)).split(' ');
-  return l.filter(
-    id =>
-      !l.some(
-        o => o !== id && tok(o).length > tok(id).length && tok(id).every(x => tok(o).includes(x))
-      )
+  /* v0.83.1: testi con i soli nomi e il cognome puntato quando serve («Paola C.»): sigle dei fratelli attivi.
+     v0.93: anche i nomi brevi scritti a mano e i nomi di coppia («Massimo e Francesca», «Massimo T. e Francesca T.»). */
+  const voci = [];
+  S.persone
+    .filter(attiva)
+    .forEach(p => voci.push({ ids: [p.id], w: nrm(sigla(p)).split(' ').filter(Boolean) }));
+  const vc = new Set();
+  S.persone
+    .filter(p => attiva(p) && p.coppiaId != null)
+    .forEach(p => {
+      if (vc.has(p.coppiaId)) return;
+      vc.add(p.coppiaId);
+      const c = partner(p);
+      if (!c || !attiva(c)) return;
+      const ps = upers([p.id, c.id]);
+      voci.push({
+        ids: ps.map(q => q.id),
+        w: nrm(nomeCoppia(ps)).split(' ').filter(Boolean),
+        c: 1
+      });
+    });
+  /* la coppia si riconosce solo come frase intera («Massimo e Francesca»), non con parole sparse nella riga */
+  const fr = ' ' + nrm(riga) + ' ',
+    tr = voci.filter(
+      v => v.w.length && (v.c ? fr.includes(' ' + v.w.join(' ') + ' ') : v.w.every(x => t.has(x)))
+    );
+  /* una voce contenuta in un'altra («Paola» in «Paola C.», «Massimo» in «Massimo e Francesca») non conta: vince la più lunga */
+  const ok = tr.filter(
+    v => !tr.some(o => o !== v && o.w.length > v.w.length && v.w.every(x => o.w.includes(x)))
   );
+  return [...new Set(ok.flatMap(v => v.ids))];
 }
 function unitaDa(ids) {
   const s = new Set(ids),

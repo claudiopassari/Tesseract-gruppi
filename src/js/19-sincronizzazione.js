@@ -29,6 +29,7 @@ function datiBase() {
       regCiclo: S.impost.regCiclo,
       inc: S.impost.inc,
       descFmt: S.impost.descFmt,
+      nomiBrevi: S.impost.nomiBrevi !== false,
       calStile: S.impost.calStile || {},
       comp: normComp(S.impost.comp),
       dash: normDash(S.impost.dash)
@@ -67,6 +68,7 @@ function daFile(j) {
       regCiclo: im.regCiclo,
       inc: im.inc,
       descFmt: im.descFmt,
+      nomiBrevi: im.nomiBrevi !== false,
       calStile: normCalStile(im.calStile),
       comp: normComp(im.comp),
       dash: normDash(im.dash)
@@ -250,6 +252,7 @@ function applicaUnione(u) {
   if (im.regCiclo) S.impost.regCiclo = im.regCiclo;
   if (im.inc) S.impost.inc = normInc(im.inc);
   if (im.descFmt) S.impost.descFmt = im.descFmt === 'compatto' ? 'compatto' : 'esteso';
+  S.impost.nomiBrevi = im.nomiBrevi !== false;
   if (im.mesi) S.impost.mesi = clampMesi(im.mesi);
   S.impost.calStile = normCalStile(im.calStile);
   try {

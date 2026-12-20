@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.92.2** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.93** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.93
+
+- **Nome breve e nome di coppia**, senza omonimi e ricalcolati da soli a ogni inserimento, modifica o cancellazione:
+  - nome breve: solo il nome, con le lettere del cognome se un altro fratello attivo si chiama uguale («Paola C.»);
+  - nome di coppia: marito e moglie («Massimo e Francesca»), con le lettere del cognome sui nomi omonimi solo se un'altra coppia ha gli stessi due nomi («Massimo T. e Francesca T.»).
+- Si usano nei testi del calendario, nel portale e nei bigliettini («Chi manca alla chiusura del ciclo»). Impostazioni, «Calendario della comunità»: interruttore «Nome breve e nome di coppia» (acceso); spento si usano nome e cognome.
+- Elenco: colonne «Nome breve» e «Nome di coppia», nascoste per impostazione (si aggiungono dalle colonne). Il valore automatico è in grigio; se ne scrive uno a mano lo si conserva nel file, svuotando la cella torna automatico. Un nome uguale a quello di un altro fratello o di un'altra coppia è segnalato.
+- La rilettura dei testi dal calendario riconosce anche i nomi di coppia e quelli scritti a mano.
+- I testi già pubblicati non cambiano da soli: per aggiornarli si ripubblica l'evento.
 
 ## Novità della v0.92.2
 

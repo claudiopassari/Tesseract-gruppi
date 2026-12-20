@@ -655,12 +655,12 @@ Segnalazione dell'utente (19/12/2026): con gli incontri pubblicati nel futuro la
 - Il sorteggio conta sempre gli incontri programmati, indipendentemente dall'interruttore (proposta accettata dall'utente, 19/12/2026).
 - Test: `peso.js`, `dashboard.js`, abbinamenti; evento programmato spostato o eliminato.
 
-## Specifica: nome breve e nome di coppia (in attesa, v0.93)
+## Specifica: nome breve e nome di coppia (v0.93, fatta)
 
 Richiesta dell'utente (20/12/2026): nomi abbreviati senza omonimi, ricalcolati a ogni inserimento, modifica o cancellazione, usati nei testi del calendario; per le coppie il nome di coppia («Massimo e Francesca») senza lettere del cognome se nessun'altra coppia ha gli stessi due nomi.
 - Oggi: `sigleMappa` (`38-frequenza.js`) già ricalcolata sui fratelli attivi; `siglaU` unisce le sigle singole («Massimo e Francesca T.»).
 - Risposte (20/12/2026): marito poi moglie (come oggi); coppia omonima: lettere del cognome sul nome omonimo, su uno o su entrambi; colonne «Nome breve» e «Nome di coppia» nascoste per impostazione e **modificabili** (valore scritto a mano conservato nel file, vuoto = automatico); solo fratelli attivi; nome di coppia anche nel portale.
-- Opzione nelle Impostazioni (aggiunta dell'utente): nome breve e nome di coppia in calendario, portale e bigliettini; spenta = nomi estesi. Predefinito da confermare (il messaggio dice sia «attivata di default» sia «non l'attiviamo per default»).
+- Opzione nelle Impostazioni (aggiunta dell'utente): nome breve e nome di coppia in calendario, portale e bigliettini; spenta = nomi estesi. Predefinito: **accesa** (risposta dell'utente, 20/12/2026, «Accesa, procedi»).
 - Da fare insieme: riconoscimento dei nomi di coppia e dei nomi scritti a mano nella rilettura dal calendario (`analizzaTesto`); avviso se un nome scritto a mano coincide con un altro.
 
 ## Specifica: prima il nome, poi il cognome (v0.92.1, fatta)
@@ -1005,6 +1005,8 @@ Nota della simulazione: zero esatto non è raggiungibile in 3 anni con i vincoli
 **v0.79.1** (ex v0.76.1, lotto 23): luogo «Case dei fratelli» (`casa: true`, senza indirizzo, niente geocodifica né pin; nell'evento e nella serie campo facoltativo della casa, luogo scritto «Case dei fratelli: <casa>»; portale con la casa; funzioni in `src/js/48-luoghi-case.js`); colori e simboli predefiniti: Eucaristia Basilico con chiesa, Parola Salvia con casa, compleanni Pomodoro con torta, figli Mandarino con palloncino; simbolo legato al tipo di incontro (proposta della specifica). Test: `tests/case.js`; predefiniti aggiornati in `colori.js`, `compleanni.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.80** (ex v0.79, lotto 23): jsPDF 4.2.1 e jspdf-autotable 5.0.9 incorporati (`vendor/`, copie npm con lo stesso SRI del CDN, eseguite al primo PDF; tolte da `RIS`); `tools/zip.js` (zip «store» senza dipendenze, `dist/` escluso da git) con `LEGGIMI.txt` (apertura dal disco, cosa funziona senza rete, «Se Google o GitHub non funzionano più»); Informazioni: licenza allineata a `LICENSE` e «Componenti di terzi». Test: `tests/autonomia.js`. Restano manuali: apertura dello zip su un PC senza rete; MapLibre e Leaflet restano da rete (la mappa non è parte del motore).
+
+**v0.93**: nome breve e nome di coppia: `sigla` con `p.nb`, `coppieMappa`/`nomeCoppia`/`partiCoppia`/`siglaU`/`nomeUnita`/`nomiDoppi` (`38-frequenza.js`); campi `nb`, `nc` (`normP`, `COMUNI`, `sincronizzaCoppie`); opzione `S.impost.nomiBrevi` (file dati, fusione, `#i-nbr`); colonne `nb`, `nc` (`cellaNomeBreve`, `tbScrivi`, segnaposto dell'editor, nome di coppia non modificabile per i singoli); `testoStruttura` e bigliettini con `nomeUnita`; `riconosciRiga` con nomi di coppia come frase intera; portale `k`/`K` (`portPersona`, `unita` in `portale.html`). Test: `nomibrevi.js`, `portale.js`, `compatibilita.js`, `sincronizzazione.js`.
 
 **v0.92.2**: geocodifica: ricerca strutturata di Nominatim (`geoCitta`, `street`/`city`/`postalcode`) quando il testo libero non trova il civico, `accept-language=it`, `geoStima` senza confronto della città. Esempio dell'utente: «Via Tagliamento 12, 20139 Milano» (non verificabile da qui: rete). Il fornitore è sempre Nominatim (`28-avvio.js` lo imposta all'avvio; nessuna scelta nell'interfaccia). Test: `geocodifica.js`.
 

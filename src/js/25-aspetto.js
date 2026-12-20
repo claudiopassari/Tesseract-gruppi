@@ -200,6 +200,11 @@ function aggFmt() {
   $$('#i-fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('#i-fmt-d').textContent = FMTD[v];
 }
+/* v0.93: nome breve e nome di coppia nei testi pubblicati */
+$('#i-nbr').addEventListener('change', e => {
+  S.impost.nomiBrevi = e.target.checked;
+  salvaImp();
+});
 $('#i-fmt').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -209,6 +214,7 @@ $('#i-fmt').addEventListener('click', e => {
 });
 function rendiImp() {
   aggFmt();
+  $('#i-nbr').checked = S.impost.nomiBrevi !== false;
   impColl();
   $('#i-ns').value = incNome('sab');
   $('#i-nmar').value = incNome('mar');
