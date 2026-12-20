@@ -123,12 +123,27 @@ function aggInfo() {
   });
 }
 /* ---- v0.16: ciclo, registrazione, riepilogo ---- */
+/* v0.98: turni dell'Eucaristia (Automatico, Ciclo, Libero), preferenza del dispositivo. */
+const TURNO_D = {
+  auto: 'Automatico: entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo. Vantaggi: turni equi senza marcare nessuno. Limiti: il sorteggio è prevedibile, perché segue i turni. Le marcature del ciclo restano aggiornate in silenzio, per poter tornare al ciclo.',
+  ciclo:
+    'Ciclo: si estrae solo fra chi non ha ancora preparato nel ciclo; quando tutti hanno preparato, il ciclo ricomincia. Vantaggi: nessuno è dimenticato e il ciclo si vede nell’Elenco. Limiti: chi è idoneo o ospita prepara più spesso degli altri.',
+  libero:
+    'Libero: estrazione casuale fra tutti, senza turni. Vantaggi: il sorteggio più casuale. Limiti: qualcuno può aspettare molto a lungo e qualcun altro tornare spesso.'
+};
+function aggTurno() {
+  const t = turnoEu();
+  $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x.dataset.v === t));
+  $('#s-ciclo-d').textContent = TURNO_D[t];
+}
 $('#s-ciclo').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x === b));
+  LS.s('turnoEu', b.dataset.v);
+  aggTurno();
   aggIxD();
 });
+aggTurno();
 $('#par-mar').addEventListener('input', aggIxD);
 $('#par-mar').addEventListener('change', aggIxD);
 $('#b-info').addEventListener('click', infoSorteggio);

@@ -45,4 +45,9 @@ async function versoElenco(page) {
     T.mostra('fratelli'); });
 }
 
-module.exports = { root, contatore, apri, apriApp, esegui, versoElenco };
+// v0.98: i test scritti per il ciclo di preparazione scelgono la modalità «Ciclo» (la predefinita è «Automatico»).
+async function modoCiclo(page) {
+  await page.evaluate(() => document.querySelector('#s-ciclo [data-v="ciclo"]').click());
+}
+
+module.exports = { root, contatore, apri, apriApp, esegui, versoElenco, modoCiclo };

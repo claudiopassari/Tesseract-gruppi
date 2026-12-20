@@ -302,6 +302,13 @@ function dsChiSiamo() {
   };
 }
 /* ---------- disegno ---------- */
+/* v0.98: tempo di riferimento (il tempo perché ognuno possa preparare con tutti) e copertura raggiunta in quel tempo. */
+function dsTempoRif() {
+  const t = tempoRif(),
+    c = copertura(),
+    mesi = Math.max(1, Math.round(t.giorni / 30.4));
+  return `<div class="ds-nota ds-tr" data-tip="Le Parole che servono perché ognuno possa preparare con tutti: (fratelli − 1) ÷ (fratelli per gruppo − 1), con un margine di una volta e mezza. Cambia con il numero dei fratelli. Gli abbinamenti e i turni automatici contano solo questo periodo.">Tempo di riferimento: <b>${t.K} Parole</b>, circa ${mesi} ${mesi === 1 ? 'mese' : 'mesi'} <span class="ds-mut">(${t.N} fratelli, gruppi da ${String(Math.round(t.g * 10) / 10).replace('.', ',')})</span>${c.F > 1 ? `<br>In questo tempo ogni famiglia ha preparato con il <b>${c.med}%</b> delle altre in media, <b>${c.min}%</b> la meno abbinata` : ''}</div>`;
+}
 function dsTesta(t, i, go) {
   return `<h2 class="ds-h">${i ? ic(i, 's') : ''}<span>${t}</span>${go ? `<span class="ds-go">${esc(go)} ${ic('cr', 's')}</span>` : ''}</h2>`;
 }
@@ -450,7 +457,7 @@ var DS_RIQ = [
         `${a.n ? '' : '<div class="ds-mut ds-as0">Ancora nessun incontro con i gruppi: per ora tutti a 0. Contano anche gli incontri programmati.</div>'}<div class="ds-as2"><div><h3 class="ds-sh">${a.tot} coppie di famiglie</h3>${dsBarre(
           a.fasce.map(f => [f.t, f.n, f.c ? 'var(--acc)' : 'var(--oro)']),
           mx
-        )}${a.rel ? `<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.', ',')} volte per coppia</div>` : ''}</div>
+        )}${a.rel ? `<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.', ',')} volte per coppia</div>` : ''}${dsTempoRif()}</div>
       <div><h3 class="ds-sh">Da abbinare per primi</h3>${a.grad
         .slice(0, 4)
         .map(

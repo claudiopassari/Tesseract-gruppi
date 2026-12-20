@@ -7,8 +7,8 @@ const c = contatore(), ok = c.ok;
 // v0.88.2: prima il nome, poi il cognome; il sesso prima di nascita ed età.
 // «Altri nomi» nascosta per impostazione (v0.88.2), al suo posto dopo il cognome se la si mostra.
 // v0.96: ordine definitivo: nome, preparazione (con «Ultima prep.»), dati della persona; incluso/escluso nascoste.
-const ORD = ['tipo', 'nome', 'cognome', 'ruoli', 'livello', 'idoneo', 'casa', 'auto', 'ciclo', 'dispS', 'dispM', 'ultima', 'sesso', 'nasc', 'eta', 'indirizzo', 'tel', 'email', 'nfigli', 'figli', 'carismaNota'];
-const BASE = ['tipo', 'nome', 'cognome', 'ruoli', 'livello', 'idoneo', 'casa', 'auto', 'ciclo', 'dispS', 'dispM', 'ultima', 'eta', 'indirizzo', 'tel', 'carismaNota', 'nfigli'];
+const ORD = ['tipo', 'nome', 'cognome', 'ruoli', 'livello', 'idoneo', 'casa', 'auto', 'ciclo', 'dispS', 'dispM', 'ultima', 'prossima', 'sesso', 'nasc', 'eta', 'indirizzo', 'tel', 'email', 'nfigli', 'figli', 'carismaNota'];
+const BASE = ['tipo', 'nome', 'cognome', 'ruoli', 'livello', 'idoneo', 'casa', 'auto', 'ciclo', 'dispS', 'dispM', 'ultima', 'prossima', 'eta', 'indirizzo', 'tel', 'carismaNota', 'nfigli'];
 
 esegui(c, async browser => {
   const { page, errori } = await apriApp(browser);
@@ -63,7 +63,22 @@ esegui(c, async browser => {
   await T(v => { localStorage.removeItem('tesseract.colonne096'); localStorage.setItem('tesseract.colonne5', JSON.stringify({ ord: v, vis: v, sort: { k: 'nome', d: -1 }, w: { email: 13 } })); }, VE);
   await page.reload(); await page.waitForFunction(() => window.__tesseract);
   const ve = await T(() => { const s = JSON.parse(localStorage.getItem('tesseract.colonne5')); return { ord: s.ord.join(), vis: s.vis.length, w: s.w.email, so: s.sort.k, f: localStorage.getItem('tesseract.colonne096') }; });
-  ok(ve.ord.startsWith('tipo,nome,cognome,nome2,nb,nc,ruoli,livello,idoneo,casa,auto,ciclo,dispS,dispM,ultima,forza,escludi,sesso') && ve.vis === ORD.length && ve.w === 13 && ve.so === 'nome' && ve.f === 'true', 'v0.96: Estesa salvata riordinata una volta ' + JSON.stringify(ve));
+  ok(ve.ord.startsWith('tipo,nome,cognome,nome2,nb,nc,ruoli,livello,idoneo,casa,auto,ciclo,dispS,dispM,ultima,prossima,forza,escludi,sesso') && ve.vis === ORD.length && ve.w === 13 && ve.so === 'nome' && ve.f === 'true', 'v0.96: Estesa salvata riordinata una volta ' + JSON.stringify(ve));
+  // v0.98: la «Base» salvata con la v0.96 prende una volta «Prossima prep.» dopo «Ultima prep.».
+  const B96 = BASE.filter(k => k !== 'prossima');
+  await T(v => { localStorage.removeItem('tesseract.colonne098'); localStorage.setItem('tesseract.colonne5', JSON.stringify({ ord: v.concat(['sesso', 'nasc', 'email', 'figli', 'nome2', 'nb', 'nc', 'forza', 'escludi', 'prec', 'cont']), vis: v, sort: { k: 'cognome', d: 1 }, w: {} })); }, B96);
+  await page.reload(); await page.waitForFunction(() => window.__tesseract);
+  const v98 = await T(() => { const s = JSON.parse(localStorage.getItem('tesseract.colonne5')); return { i: s.ord.indexOf('prossima') - s.ord.indexOf('ultima'), vis: s.vis.includes('prossima') }; });
+  ok(v98.i === 1 && v98.vis, 'v0.98: Base salvata con «Prossima prep.» dopo «Ultima prep.» ' + JSON.stringify(v98));
+  // v0.98: «Prossima prep.» mostra la prossima Eucaristia già pubblicata.
+  const px = await T(() => { const t = window.__tesseract, S = t.S; t.caricaDemo(true);
+    const p = S.persone.find(q => q.coppiaId == null && q.stato !== 'uscito'), d = new Date(); d.setDate(d.getDate() + 20);
+    const k = d.toISOString().slice(0, 10);
+    S.eventi.push({ id: 'test-pross', tipo: 'sabato', titolo: 'Prova', inizio: k + 'T21:00:00', fine: k + 'T22:00:00', membri: [p.id], unita: [[p.id]] });
+    t.ultimePrep(); t.mostra('fratelli'); t.applicaPreset('base');
+    const tr = document.querySelector(`#f-tab tr[data-id="${p.id}"]`), td = tr && tr.querySelector('td[data-c="prossima"]');
+    return { t: td ? td.textContent : null, k: k.slice(8, 10) + '/' + k.slice(5, 7) }; });
+  ok(px.t && px.t.includes(px.k), 'v0.98: «Prossima prep.» con la data della prossima Eucaristia ' + JSON.stringify(px));
   await T(() => { localStorage.removeItem('tesseract.colonne096'); localStorage.setItem('tesseract.colonne5', JSON.stringify({ ord: ['nome', 'tel'], vis: ['nome', 'tel'], sort: { k: 'cognome', d: 1 }, w: {} })); });
   await page.reload(); await page.waitForFunction(() => window.__tesseract);
   ok(await T(() => JSON.parse(localStorage.getItem('tesseract.colonne5')).vis.join() === 'nome,tel'), 'v0.96: vista personalizzata non toccata');

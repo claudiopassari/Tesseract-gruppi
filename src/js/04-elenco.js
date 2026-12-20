@@ -29,7 +29,7 @@ const COLT = {
 const AVANZ = false;
 const COLS = [
   ['cognome', 'Cognome', '8.6rem', 'txt'],
-  ['nome', 'Nome', '10.5rem', 'nm'],
+  ['nome', 'Nome', '10rem', 'nm'],
   ['nome2', 'Altri nomi', '8.5rem', 'pp'],
   /* v0.93: nascoste per impostazione; vuote = valore automatico, mostrato in grigio */
   ['nb', 'Nome breve', '8.5rem', 'pp'],
@@ -38,12 +38,12 @@ const COLS = [
   ['tel', 'Telefono', '9rem', 'tel'],
   ['email', 'Email', '11.5rem', 'pp'],
   ['nasc', 'Nascita', '8.6rem', 'nasc'],
-  ['eta', 'Età', '5.2rem', 'eta'],
+  ['eta', 'Età', '4.4rem', 'eta'],
   ['indirizzo', 'Indirizzo', '14.5rem', 'txt'],
   ['tipo', 'Tipo', '5.5rem', 'ro'],
   ['ruoli', 'Ruoli', '10rem', 'ruoli'],
   ['carismaNota', 'Nota carisma', '8.5rem', 'ro'],
-  ['livello', 'Frequenza', '9.4rem', 'freq'],
+  ['livello', 'Frequenza', '8.8rem', 'freq'],
   ['casa', 'Casa', '3.5rem', 'bool'],
   ['auto', 'Auto', '3.5rem', 'bool'],
   ['escludi', 'Sempre escluso', '5rem', 'bool'],
@@ -52,10 +52,12 @@ const COLS = [
   ['dispS', 'Euca.', '3.4rem', 'bool'],
   ['dispM', 'Paro.', '3.4rem', 'bool'],
   /* v0.96: data dell'ultima Eucaristia e dell'ultima Parola preparate (dagli eventi pubblicati) */
-  ['ultima', 'Ultima prep.', '5.8rem', 'ro'],
+  ['ultima', 'Ultima prep.', '5.4rem', 'ro'],
+  /* v0.98: prossima Eucaristia e prossima Parola già programmate (eventi pubblicati futuri) */
+  ['prossima', 'Prossima prep.', '4.6rem', 'ro'],
   ['ciclo', 'Ciclo', '3.4rem', 'bool'],
   ['figli', 'Figli', '11.5rem', 'txt'],
-  ['nfigli', 'N. figli', '4.4rem', 'ro'],
+  ['nfigli', 'N. figli', '3.8rem', 'ro'],
   ['prec', 'Prec.', '4.6rem', 'num'],
   ['cont', 'Cont.', '4.2rem', 'ro']
 ];
@@ -69,7 +71,13 @@ const colStretta = k =>
   k === 'cont' ||
   (COLB[k] && modoBase());
 /* v0.69.3: intestazioni brevi dove il nome intero non sta nella colonna (il significato resta nella descrizione). */
-const COLH = { escludi: 'Escluso', forza: 'Incluso', idoneo: 'Idoneo' };
+const COLH = {
+  escludi: 'Escluso',
+  forza: 'Incluso',
+  idoneo: 'Idoneo',
+  ultima: 'Ultima',
+  prossima: 'Prossima'
+};
 /* v0.69.3: ruoli nella cella: un gruppo indivisibile per persona (simbolo e targhette); nella coppia con tre o più ruoli
    un coniuge per riga, così le targhette non si spezzano a metà. */
 function ruoliCella(ps) {
@@ -108,6 +116,8 @@ const COLD = {
   idoneo: 'Idoneo a fare da referente di un gruppo',
   ultima:
     "Ultima preparazione: data dell'ultima Eucaristia (E) e dell'ultima Parola (P) negli eventi pubblicati",
+  prossima:
+    'Prossima preparazione: data della prossima Eucaristia (E) e della prossima Parola (P) già pubblicate nel calendario',
   ciclo: 'Ha già preparato nel ciclo corrente',
   figli: 'Figli con la data di nascita',
   nfigli: 'Numero dei figli',
@@ -136,6 +146,7 @@ const ORD_EST = [
     'dispS',
     'dispM',
     'ultima',
+    'prossima',
     'forza',
     'escludi',
     'sesso',
@@ -167,6 +178,7 @@ const ORD_EST = [
     'dispS',
     'dispM',
     'ultima',
+    'prossima',
     'eta',
     'indirizzo',
     'tel',
@@ -314,6 +326,18 @@ if (LS.g('colonne5', null) !== null && !LS.g('colonne096', false)) {
   }
 }
 LS.s('colonne096', true);
+/* v0.98: una volta sola, «Estesa» e «Base» salvate prendono la colonna «Prossima prep.» dopo «Ultima prep.». */
+if (LS.g('colonne5', null) !== null && !LS.g('colonne098', false)) {
+  const senza = l => l.filter(k => k !== 'prossima');
+  if (_eqS(vista.vis, senza(PR_EST)) || _eqS(vista.vis, senza(PR_BASE))) {
+    vista.vis.push('prossima');
+    const i = vista.ord.indexOf('ultima');
+    vista.ord = vista.ord.filter(k => k !== 'prossima');
+    vista.ord.splice(i < 0 ? vista.ord.length : i + 1, 0, 'prossima');
+    salvaVista();
+  }
+}
+LS.s('colonne098', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -413,6 +437,14 @@ function valCol(f, k) {
       const u = ultimePrep(),
         d = ps.flatMap(p => [(u.get(p.id) || {}).s || '', (u.get(p.id) || {}).m || '']).sort();
       return d[d.length - 1] || '';
+    }
+    case 'prossima': {
+      const u = ultimePrep(),
+        d = ps
+          .flatMap(p => [(u.get(p.id) || {}).S || '', (u.get(p.id) || {}).M || ''])
+          .filter(Boolean)
+          .sort();
+      return d[0] || '';
     }
     case 'prec':
       return Math.max(...ps.map(p => p.prec));
@@ -584,6 +616,7 @@ function celleSola(f, k) {
     v = valCol(f, k);
   if (k === 'nb' || k === 'nc') return cellaNomeBreve(f, k, false);
   if (k === 'ultima') return cellaUltima(f);
+  if (k === 'prossima') return cellaUltima(f, true);
   if (COLB[k] && modoBase()) return cellaIcona(f, k);
   switch (t) {
     case 'txt':
@@ -633,7 +666,8 @@ function segnoIE(f) {
       : '')
   );
 }
-/* v0.96: ultima Eucaristia (sabato) e ultima Parola (martedì) già avvenute, dagli eventi pubblicati; per fratello. */
+/* v0.96: ultima Eucaristia (sabato) e ultima Parola (martedì) già avvenute, dagli eventi pubblicati; per fratello.
+   v0.98: anche la prossima già programmata (S, M: la più vicina da oggi in poi). */
 var ULTC = null;
 function ultimePrep() {
   const l = pubblicazioni(),
@@ -643,10 +677,13 @@ function ultimePrep() {
   l.forEach(e => {
     const d = String(e.inizio || '').slice(0, 10),
       c = e.tipo === 'sabato' ? 's' : e.tipo === 'martedi' ? 'm' : '';
-    if (!c || !d || d > g) return;
+    if (!c || !d) return;
     (e.membri || []).forEach(id => {
       const o = m.get(id) || {};
-      if (!o[c] || o[c] < d) o[c] = d;
+      if (d > g) {
+        const C = c.toUpperCase();
+        if (!o[C] || o[C] > d) o[C] = d;
+      } else if (!o[c] || o[c] < d) o[c] = d;
       m.set(id, o);
     });
   });
@@ -657,18 +694,21 @@ const dataUlt = d => {
   const [y, mm, dd] = d.split('-');
   return d < ymd(new Date(Date.now() - 365 * 864e5)) ? `${dd}/${mm}/${y.slice(2)}` : `${dd}/${mm}`;
 };
-function cellaUltima(f) {
+function cellaUltima(f, pross) {
   const u = ultimePrep(),
-    rec = c =>
-      f.ps
+    rec = c => {
+      const d = f.ps
         .map(p => (u.get(p.id) || {})[c] || '')
-        .sort()
-        .pop() || '',
-    s = rec('s'),
-    m = rec('m');
+        .filter(Boolean)
+        .sort();
+      return (pross ? d[0] : d.pop()) || '';
+    },
+    s = rec(pross ? 'S' : 's'),
+    m = rec(pross ? 'M' : 'm');
   if (!s && !m) return '<span class="rd"><span class="mut">—</span></span>';
   const it = d => d.split('-').reverse().join('/'),
-    tip = `Ultima Eucaristia: ${s ? it(s) : 'nessuna'} · ultima Parola: ${m ? it(m) : 'nessuna'}`;
+    pa = pross ? 'Prossima' : 'Ultima',
+    tip = `${pa} Eucaristia: ${s ? it(s) : 'nessuna'} · ${pa.toLowerCase()} Parola: ${m ? it(m) : 'nessuna'}`;
   return `<span class="rd ult" data-tip="${tip}"><span><i>E</i> ${s ? dataUlt(s) : '—'}</span> <span><i>P</i> ${m ? dataUlt(m) : '—'}</span></span>`;
 }
 /* v0.96: celle a icona della «Base»: il testo compare al passaggio; l'indirizzo apre Google Maps, il telefono chiama. */

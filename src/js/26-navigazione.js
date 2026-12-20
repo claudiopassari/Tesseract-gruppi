@@ -35,7 +35,7 @@ function aggCas() {
   if (!b || S.tab !== 'sorteggio') return;
   let r;
   try {
-    r = simula(m, 400);
+    r = simula(m, 400, 250);
   } catch (e) {
     return;
   }

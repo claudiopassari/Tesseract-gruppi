@@ -903,7 +903,7 @@ li.bz-rx,.bz-leg.bz-rx{font-weight:700}
 .sxvuota{font-size:.84rem;line-height:1.5;padding:var(--sp2) 0}
 /* v0.85: frequenza media dei gruppi nei parametri */
 .par .fmb{margin-bottom:.4rem}
-.par .fmb-d{display:block;font-size:.76rem;line-height:1.45;margin-bottom:.4rem}
+.par .fmb-d,.par .opz-d{display:block;font-size:.76rem;line-height:1.45;margin-bottom:.4rem}
 .sxr .sxl{grid-column:2;min-width:0;max-width:100%}
 .sxpl > div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;justify-content:space-between}
 .sxpl > div select,.sxpl > div input{max-width:16rem;min-width:0;font-size:.8rem;padding:.25rem .4rem}
@@ -2315,14 +2315,15 @@ button.ds-li{cursor:pointer}
       <label class="tg"><input type="checkbox" id="s-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="s-idon"><span>Referente scelto fra gli idonei<small id="s-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
-      <label class="tg"><input type="checkbox" id="s-abb"><span>Favorisci chi ha preparato meno insieme<small>Riduce la probabilità di accostare fratelli che hanno già preparato spesso insieme (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
-      <div id="s-abb-opz" hidden><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select><small class="mut" style="font-size:.76rem">Ogni volta insieme pesa meno quanto più è lontana, misurata in giri (emivita e peso delle volte precedenti nelle Impostazioni, sezione Dashboard).</small></div></div>
-      <h3>Frequenza media dei gruppi</h3>
-      <div class="seg sm fmb" id="s-fmb" role="group" aria-label="Avvicina la frequenza media dei gruppi"><button data-v="0" class="on" type="button">Spenta</button><button data-v="20" type="button">Lieve</button><button data-v="15" type="button">Media</button><button data-v="10" type="button">Forte</button></div>
-      <small class="mut fmb-d">Scarta i gruppi la cui frequenza media si allontana da quella della comunità oltre il 20% (Lieve), il 15% (Media) o il 10% (Forte). <b>Vantaggi</b>: gruppi più equilibrati, che reggono meglio le assenze con meno interventi del responsabile. <b>Rischi</b>: sorteggio meno casuale; i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo. Più è forte, più l'effetto cresce.</small>
-      <h3>Ciclo di preparazione</h3>
-      <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="ciclo" class="on" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
-      <small class="mut" style="font-size:.76rem;display:block;margin-bottom:.4rem">Ciclo: estrae solo fra chi non ha ancora preparato. Libero: nessun controllo sulla storia.</small>
+      <div class="seg sm" id="s-abb" role="group" aria-label="Favorisci chi ha preparato meno insieme"><button data-v="0" type="button" class="on">Spento</button><button data-v="1" type="button">Normale</button><button data-v="2" type="button">Forte</button></div>
+      <small class="mut opz-d">Favorisce chi ha preparato meno insieme nel tempo di riferimento (il tempo perché ognuno possa preparare con tutti, calcolato dal numero dei fratelli). Dopo il sorteggio scambia i fratelli solo se lo scambio fa incontrare famiglie nuove; vincoli e lucchetti restano rispettati. Nell&#39;Eucaristia l&#39;effetto è piccolo: gli incontri avvengono soprattutto nella Parola.</small>
+      <small class="mut opz-d" id="s-abb-d"></small>
+      <div id="s-abb-opz" hidden><div class="fld"><label for="s-fonte">Eventi considerati</label><select id="s-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select></div></div>
+      <h3>Presenti attesi</h3>
+      <label class="tg"><input type="checkbox" id="s-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio scambia i fratelli finché nessun gruppo è rosso: sotto il 50% o sotto 3 presenti attesi. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></span></label>
+      <h3>Turni di preparazione</h3>
+      <div class="seg" id="s-ciclo" style="margin-bottom:.4rem"><button data-v="auto" class="on" type="button">Automatico</button><button data-v="ciclo" type="button">Ciclo</button><button data-v="libero" type="button">Libero</button></div>
+      <small class="mut opz-d" id="s-ciclo-d"></small>
       <button class="btn sm mnc-b" id="s-manca" type="button" title="Bigliettini e fratelli che mancano alla chiusura del ciclo, con la data dell'ultima preparazione">Chi manca alla chiusura del ciclo…</button>
       <h3>Gruppo unico</h3>
       <div class="fld"><label for="s-dim">Fratelli nel gruppo</label><input type="number" id="s-dim" min="1" max="40" value="7"><small class="mut" style="font-size:.76rem">Una coppia può superare di un fratello il numero indicato.</small></div>
@@ -2347,11 +2348,12 @@ button.ds-li{cursor:pointer}
       <label class="tg"><input type="checkbox" id="m-rc"><span>Referente del gruppo: una coppia</span></label>
       <label class="tg"><input type="checkbox" id="m-idon"><span>Referente scelto fra gli idonei<small id="m-idon-n"></small></span></label>
       <h3>Abbinamenti</h3>
-      <label class="tg"><input type="checkbox" id="m-abb"><span>Favorisci chi ha preparato meno insieme<small>I fratelli sono assegnate ai gruppi in modo da evitare gli abbinamenti già fatti spesso (dati della scheda Abbinamenti). Riduce anche la casualità.</small></span></label>
-      <div id="m-abb-opz" hidden><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select><small class="mut" style="font-size:.76rem">Ogni volta insieme pesa meno quanto più è lontana, misurata in giri (emivita e peso delle volte precedenti nelle Impostazioni, sezione Dashboard).</small></div></div>
-      <h3>Frequenza media dei gruppi</h3>
-      <div class="seg sm fmb" id="m-fmb" role="group" aria-label="Avvicina la frequenza media dei gruppi"><button data-v="0" class="on" type="button">Spenta</button><button data-v="20" type="button">Lieve</button><button data-v="15" type="button">Media</button><button data-v="10" type="button">Forte</button></div>
-      <small class="mut fmb-d">Scarta i gruppi la cui frequenza media si allontana da quella della comunità oltre il 20% (Lieve), il 15% (Media) o il 10% (Forte). <b>Vantaggi</b>: gruppi più equilibrati, che reggono meglio le assenze con meno interventi del responsabile. <b>Rischi</b>: sorteggio meno casuale; i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo. Più è forte, più l'effetto cresce.</small>
+      <div class="seg sm" id="m-abb" role="group" aria-label="Favorisci chi ha preparato meno insieme"><button data-v="0" type="button">Spento</button><button data-v="1" type="button" class="on">Normale</button><button data-v="2" type="button">Forte</button></div>
+      <small class="mut opz-d">Favorisce chi ha preparato meno insieme nel tempo di riferimento (il tempo perché ognuno possa preparare con tutti, calcolato dal numero dei fratelli). Dopo il sorteggio scambia i fratelli solo se lo scambio fa incontrare famiglie nuove; vincoli e lucchetti restano rispettati.</small>
+      <small class="mut opz-d" id="m-abb-d"></small>
+      <div id="m-abb-opz"><div class="fld"><label for="m-fonte">Eventi considerati</label><select id="m-fonte"><option value="tutti" selected data-inc="fonte-tutti">Eucaristia e Parola</option><option value="sabato" data-inc="fonte-sab">Solo Eucaristia</option><option value="martedi" data-inc="fonte-mar">Solo Parola</option></select></div></div>
+      <h3>Presenti attesi</h3>
+      <label class="tg"><input type="checkbox" id="m-fr" checked><span>Evita i gruppi che non riescono a preparare<small>Dalla frequenza di ciascuno si calcolano i presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%). Dopo il sorteggio scambia i fratelli finché nessun gruppo è rosso: sotto il 50% o sotto 3 presenti attesi. <b>Vantaggi</b>: meno gruppi che saltano e meno interventi del responsabile. <b>Limiti</b>: non crea presenze che non ci sono (in una comunità con pochi assidui molti gruppi restano gialli); il sorteggio è un po' meno casuale.</small></span></label>
       <h3>Distribuzione</h3>
       <div class="seg" id="m-modo" style="margin-bottom:.6rem"><button data-v="n" class="on" type="button">Numero di gruppi</button><button data-v="dim" type="button">Fratelli per gruppo</button></div>
       <div class="fld"><label for="m-n" id="m-nl">Numero di gruppi</label><input type="number" id="m-n" min="1" max="30" value="6"></div>
@@ -4371,7 +4373,7 @@ const contenuto = () =>
     q: pauseFile(),
     j: modelliFile()
   });
-const SW_VER = '0.97',
+const SW_VER = '0.98',
   SW_DATA = '20/12/2026';
 const datiFile = () => (
   (G.migraPend = false),
@@ -4722,7 +4724,7 @@ const COLT = {
 const AVANZ = false;
 const COLS = [
   ['cognome', 'Cognome', '8.6rem', 'txt'],
-  ['nome', 'Nome', '10.5rem', 'nm'],
+  ['nome', 'Nome', '10rem', 'nm'],
   ['nome2', 'Altri nomi', '8.5rem', 'pp'],
   /* v0.93: nascoste per impostazione; vuote = valore automatico, mostrato in grigio */
   ['nb', 'Nome breve', '8.5rem', 'pp'],
@@ -4731,12 +4733,12 @@ const COLS = [
   ['tel', 'Telefono', '9rem', 'tel'],
   ['email', 'Email', '11.5rem', 'pp'],
   ['nasc', 'Nascita', '8.6rem', 'nasc'],
-  ['eta', 'Età', '5.2rem', 'eta'],
+  ['eta', 'Età', '4.4rem', 'eta'],
   ['indirizzo', 'Indirizzo', '14.5rem', 'txt'],
   ['tipo', 'Tipo', '5.5rem', 'ro'],
   ['ruoli', 'Ruoli', '10rem', 'ruoli'],
   ['carismaNota', 'Nota carisma', '8.5rem', 'ro'],
-  ['livello', 'Frequenza', '9.4rem', 'freq'],
+  ['livello', 'Frequenza', '8.8rem', 'freq'],
   ['casa', 'Casa', '3.5rem', 'bool'],
   ['auto', 'Auto', '3.5rem', 'bool'],
   ['escludi', 'Sempre escluso', '5rem', 'bool'],
@@ -4745,10 +4747,12 @@ const COLS = [
   ['dispS', 'Euca.', '3.4rem', 'bool'],
   ['dispM', 'Paro.', '3.4rem', 'bool'],
   /* v0.96: data dell'ultima Eucaristia e dell'ultima Parola preparate (dagli eventi pubblicati) */
-  ['ultima', 'Ultima prep.', '5.8rem', 'ro'],
+  ['ultima', 'Ultima prep.', '5.4rem', 'ro'],
+  /* v0.98: prossima Eucaristia e prossima Parola già programmate (eventi pubblicati futuri) */
+  ['prossima', 'Prossima prep.', '4.6rem', 'ro'],
   ['ciclo', 'Ciclo', '3.4rem', 'bool'],
   ['figli', 'Figli', '11.5rem', 'txt'],
-  ['nfigli', 'N. figli', '4.4rem', 'ro'],
+  ['nfigli', 'N. figli', '3.8rem', 'ro'],
   ['prec', 'Prec.', '4.6rem', 'num'],
   ['cont', 'Cont.', '4.2rem', 'ro']
 ];
@@ -4762,7 +4766,13 @@ const colStretta = k =>
   k === 'cont' ||
   (COLB[k] && modoBase());
 /* v0.69.3: intestazioni brevi dove il nome intero non sta nella colonna (il significato resta nella descrizione). */
-const COLH = { escludi: 'Escluso', forza: 'Incluso', idoneo: 'Idoneo' };
+const COLH = {
+  escludi: 'Escluso',
+  forza: 'Incluso',
+  idoneo: 'Idoneo',
+  ultima: 'Ultima',
+  prossima: 'Prossima'
+};
 /* v0.69.3: ruoli nella cella: un gruppo indivisibile per persona (simbolo e targhette); nella coppia con tre o più ruoli
    un coniuge per riga, così le targhette non si spezzano a metà. */
 function ruoliCella(ps) {
@@ -4801,6 +4811,8 @@ const COLD = {
   idoneo: 'Idoneo a fare da referente di un gruppo',
   ultima:
     "Ultima preparazione: data dell'ultima Eucaristia (E) e dell'ultima Parola (P) negli eventi pubblicati",
+  prossima:
+    'Prossima preparazione: data della prossima Eucaristia (E) e della prossima Parola (P) già pubblicate nel calendario',
   ciclo: 'Ha già preparato nel ciclo corrente',
   figli: 'Figli con la data di nascita',
   nfigli: 'Numero dei figli',
@@ -4829,6 +4841,7 @@ const ORD_EST = [
     'dispS',
     'dispM',
     'ultima',
+    'prossima',
     'forza',
     'escludi',
     'sesso',
@@ -4860,6 +4873,7 @@ const ORD_EST = [
     'dispS',
     'dispM',
     'ultima',
+    'prossima',
     'eta',
     'indirizzo',
     'tel',
@@ -5007,6 +5021,18 @@ if (LS.g('colonne5', null) !== null && !LS.g('colonne096', false)) {
   }
 }
 LS.s('colonne096', true);
+/* v0.98: una volta sola, «Estesa» e «Base» salvate prendono la colonna «Prossima prep.» dopo «Ultima prep.». */
+if (LS.g('colonne5', null) !== null && !LS.g('colonne098', false)) {
+  const senza = l => l.filter(k => k !== 'prossima');
+  if (_eqS(vista.vis, senza(PR_EST)) || _eqS(vista.vis, senza(PR_BASE))) {
+    vista.vis.push('prossima');
+    const i = vista.ord.indexOf('ultima');
+    vista.ord = vista.ord.filter(k => k !== 'prossima');
+    vista.ord.splice(i < 0 ? vista.ord.length : i + 1, 0, 'prossima');
+    salvaVista();
+  }
+}
+LS.s('colonne098', true);
 const modoCard = () => innerWidth <= 760 && presetCorr() === 'base';
 const modoComp = () => presetCorr() === 'comp';
 if (LS.g('colonne5', null) === null && innerWidth <= 760) {
@@ -5106,6 +5132,14 @@ function valCol(f, k) {
       const u = ultimePrep(),
         d = ps.flatMap(p => [(u.get(p.id) || {}).s || '', (u.get(p.id) || {}).m || '']).sort();
       return d[d.length - 1] || '';
+    }
+    case 'prossima': {
+      const u = ultimePrep(),
+        d = ps
+          .flatMap(p => [(u.get(p.id) || {}).S || '', (u.get(p.id) || {}).M || ''])
+          .filter(Boolean)
+          .sort();
+      return d[0] || '';
     }
     case 'prec':
       return Math.max(...ps.map(p => p.prec));
@@ -5277,6 +5311,7 @@ function celleSola(f, k) {
     v = valCol(f, k);
   if (k === 'nb' || k === 'nc') return cellaNomeBreve(f, k, false);
   if (k === 'ultima') return cellaUltima(f);
+  if (k === 'prossima') return cellaUltima(f, true);
   if (COLB[k] && modoBase()) return cellaIcona(f, k);
   switch (t) {
     case 'txt':
@@ -5326,7 +5361,8 @@ function segnoIE(f) {
       : '')
   );
 }
-/* v0.96: ultima Eucaristia (sabato) e ultima Parola (martedì) già avvenute, dagli eventi pubblicati; per fratello. */
+/* v0.96: ultima Eucaristia (sabato) e ultima Parola (martedì) già avvenute, dagli eventi pubblicati; per fratello.
+   v0.98: anche la prossima già programmata (S, M: la più vicina da oggi in poi). */
 var ULTC = null;
 function ultimePrep() {
   const l = pubblicazioni(),
@@ -5336,10 +5372,13 @@ function ultimePrep() {
   l.forEach(e => {
     const d = String(e.inizio || '').slice(0, 10),
       c = e.tipo === 'sabato' ? 's' : e.tipo === 'martedi' ? 'm' : '';
-    if (!c || !d || d > g) return;
+    if (!c || !d) return;
     (e.membri || []).forEach(id => {
       const o = m.get(id) || {};
-      if (!o[c] || o[c] < d) o[c] = d;
+      if (d > g) {
+        const C = c.toUpperCase();
+        if (!o[C] || o[C] > d) o[C] = d;
+      } else if (!o[c] || o[c] < d) o[c] = d;
       m.set(id, o);
     });
   });
@@ -5350,18 +5389,21 @@ const dataUlt = d => {
   const [y, mm, dd] = d.split('-');
   return d < ymd(new Date(Date.now() - 365 * 864e5)) ? `${dd}/${mm}/${y.slice(2)}` : `${dd}/${mm}`;
 };
-function cellaUltima(f) {
+function cellaUltima(f, pross) {
   const u = ultimePrep(),
-    rec = c =>
-      f.ps
+    rec = c => {
+      const d = f.ps
         .map(p => (u.get(p.id) || {})[c] || '')
-        .sort()
-        .pop() || '',
-    s = rec('s'),
-    m = rec('m');
+        .filter(Boolean)
+        .sort();
+      return (pross ? d[0] : d.pop()) || '';
+    },
+    s = rec(pross ? 'S' : 's'),
+    m = rec(pross ? 'M' : 'm');
   if (!s && !m) return '<span class="rd"><span class="mut">—</span></span>';
   const it = d => d.split('-').reverse().join('/'),
-    tip = `Ultima Eucaristia: ${s ? it(s) : 'nessuna'} · ultima Parola: ${m ? it(m) : 'nessuna'}`;
+    pa = pross ? 'Prossima' : 'Ultima',
+    tip = `${pa} Eucaristia: ${s ? it(s) : 'nessuna'} · ${pa.toLowerCase()} Parola: ${m ? it(m) : 'nessuna'}`;
   return `<span class="rd ult" data-tip="${tip}"><span><i>E</i> ${s ? dataUlt(s) : '—'}</span> <span><i>P</i> ${m ? dataUlt(m) : '—'}</span></span>`;
 }
 /* v0.96: celle a icona della «Base»: il testo compare al passaggio; l'indirizzo apre Google Maps, il telefono chiama. */
@@ -11777,13 +11819,23 @@ const parSab = () => ({
   flag: $('#s-flag').checked,
   rc: $('#s-rc').checked,
   idon: $('#s-idon').checked,
-  ciclo: $('#s-ciclo .on').dataset.v === 'ciclo',
-  abb: !!($('#s-abb') && $('#s-abb').checked),
-  fonte: ($('#s-fonte') || {}).value || 'tutti',
-  fmb:
-    +(($('#s-fmb .on') || {}).dataset || {}).v ||
-    0 /* v0.85: fascia della frequenza media in %, 0 = spenta */
+  /* v0.98: turni (auto, ciclo, libero; preferenza del dispositivo), abbinamenti a livelli, presenti attesi */
+  turno: turnoEu(),
+  ciclo: turnoEu() === 'ciclo',
+  abbL: segLiv('#s-abb'),
+  abb: segLiv('#s-abb') > 0,
+  fr: !!($('#s-fr') && $('#s-fr').checked),
+  fonte: ($('#s-fonte') || {}).value || 'tutti'
 });
+/* Livello di un selettore a pulsanti (0 se manca). */
+function segLiv(sel) {
+  return +((($(sel + ' .on') || {}).dataset || {}).v || 0);
+}
+/* v0.98: turni dell'Eucaristia, preferenza del dispositivo: automatico (predefinito), ciclo, libero. */
+function turnoEu() {
+  const t = LS.g('turnoEu', 'auto');
+  return t === 'ciclo' || t === 'libero' ? t : 'auto';
+}
 const parMar = () => ({
   modo: $('#m-modo .on').dataset.v,
   n: +$('#m-n').value || 1,
@@ -11796,9 +11848,10 @@ const parMar = () => ({
   rari: false,
   car: !$('#m-car').checked,
   flag: $('#m-flag').checked,
-  abb: !!($('#m-abb') && $('#m-abb').checked),
-  fonte: ($('#m-fonte') || {}).value || 'tutti',
-  fmb: +(($('#m-fmb .on') || {}).dataset || {}).v || 0
+  abbL: segLiv('#m-abb'),
+  abb: segLiv('#m-abb') > 0,
+  fr: !!($('#m-fr') && $('#m-fr').checked),
+  fonte: ($('#m-fonte') || {}).value || 'tutti'
 });
 const sincResp = b => {
   b.cont.slice(0, -1).forEach(c => {
@@ -12019,24 +12072,7 @@ function coprepPesi(fonte) {
   _cpMap = pesoGiri(ev).w;
   return _cpMap;
 }
-/* Estrazione pesata (v0.69.4): probabilità proporzionale a e^(−β·(peso medio − peso medio minimo)). β = 40. Simulazione di 3 anni
-   (tests/peso.js, 120 Eucaristie, dati dimostrativi da 60): con il peso e il «migliore tra K» i fratelli «mai insieme» a uno dato
-   scendono da circa 16 a circa 3 su 51 (−80% circa). */
-const PESO_BETA = 40;
-function rouletteE(c, m) {
-  const mn = Math.min(...m),
-    w = m.map(x => Math.exp(-PESO_BETA * (x - mn)));
-  let r = Math.random() * w.reduce((x, y) => x + y, 0);
-  for (let i = 0; i < c.length; i++) {
-    r -= w[i];
-    if (r <= 0) return c[i];
-  }
-  return c[c.length - 1];
-}
-/* Sabato: un solo gruppo, estrazione costruttiva a quote. */
-/* v0.69.4: con «Favorisci chi ha preparato meno insieme» si costruiscono PESO_K gruppi e si tiene quello con il peso medio
-   per coppia più basso (la media, non la somma: la somma premierebbe i gruppi con più coppie di sposi) (a parità, il primo): l'estrazione pesata da sola lascia molte coppie mai abbinate. */
-const PESO_K = 24;
+/* Peso medio per coppia di famiglie di un gruppo (usato da Ribilancia). */
 function pesoGruppo(us, AFF) {
   const ks = [...new Set(us.flat().map(hkId).filter(Boolean))];
   let t = 0,
@@ -12050,24 +12086,6 @@ function pesoGruppo(us, AFF) {
 }
 function genSab(o, st, opz) {
   opz = opz || {};
-  if (o.fmb && !opz._uno) return genFascia('sab', o, opz, q => genSab(o, st, q));
-  if (o.abb && !opz._uno) {
-    const AFF = opz.abb || coprepPesi(o.fonte || 'tutti'),
-      q = Object.assign({}, opz, { abb: AFF, _uno: true });
-    let best = null,
-      bs = Infinity;
-    for (let i = 0; i < PESO_K; i++) {
-      const b = genSab(o, st, q);
-      if (b.chiedi) return b;
-      const v = pesoGruppo(b.cont[0].unita, AFF);
-      if (v < bs) {
-        bs = v;
-        best = b;
-      }
-      if (!bs) break;
-    }
-    return best;
-  }
   const tutte = costruisciUnita(o.unite, o.flag),
     I = new Map(tutte.map(u => [uk(u), info(u)])),
     ii = u => I.get(uk(u));
@@ -12080,7 +12098,6 @@ function genSab(o, st, opz) {
   const lib = ok.filter(u => !fissi.has(uk(u))),
     msg = [],
     dim = o.dim;
-  const AFF = o.abb ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
   const gr = [...bloc, ...forz];
   let tot = gr.reduce((s, u) => s + u.length, 0),
     pool = lib,
@@ -12111,26 +12128,7 @@ function genSab(o, st, opz) {
   }
   const dentro = u => gr.includes(u),
     lim = u => tot + u.length <= dim + o.tol;
-  /* Estrazione pesata: la probabilità cala con la media delle volte in cui il candidato ha già preparato con chi è nel gruppo. */
-  const pk = c => {
-    if (!AFF || !gr.length || c.length < 2) return rnd(c);
-    const fg = [...new Set(gr.flatMap(u => u.map(hkId)).filter(Boolean))];
-    const m = c.map(u => {
-      const fu = [...new Set(u.map(hkId).filter(Boolean))];
-      let t = 0,
-        n = 0;
-      fu.forEach(a =>
-        fg.forEach(b => {
-          if (a !== b) {
-            t += AFF.get(a < b ? a + '|' + b : b + '|' + a) || 0;
-            n++;
-          }
-        })
-      );
-      return n ? t / n : 0;
-    });
-    return rouletteE(c, m);
-  };
+  const pk = rnd;
   for (const c of criteri(o)) {
     let fatto = false,
       uso = -1;
@@ -12163,20 +12161,28 @@ function genSab(o, st, opz) {
     else if (uso > 0 && c.n === 'referente')
       msg.push("Nessuna coppia idonea disponibile: la precedenza va all'idoneità.");
   }
-  if (AFF) {
-    while (tot < dim) {
-      const r = pool.filter(u => !dentro(u));
-      if (!r.length) break;
-      const u = pk(r);
-      gr.push(u);
-      tot += u.length;
-    }
-  } else
-    for (const u of shuffle(pool.filter(u => !dentro(u)))) {
-      if (tot >= dim) break;
-      gr.push(u);
-      tot += u.length;
-    }
+  for (const u of shuffle(pool.filter(u => !dentro(u)))) {
+    if (tot >= dim) break;
+    gr.push(u);
+    tot += u.length;
+  }
+  /* v0.98: scambi di miglioramento (turni, presenti attesi, attesa, abbinamenti) con chi può ancora entrare. */
+  const ctx = scContesto('sab', o, opz);
+  if (ctx) {
+    const fx = new Set([...fissi, ...rem.map(uk)]),
+      ng = scambiSab(
+        gr,
+        pool.filter(u => !dentro(u)),
+        o,
+        ctx,
+        fx
+      );
+    gr.splice(0, gr.length, ...ng);
+  }
+  if (o.fr) {
+    const av = scAvviso([gr], true);
+    if (av) msg.push(av);
+  }
   if (tot < dim)
     msg.push(`Gruppo di ${tot} fratelli: candidati insufficienti per arrivare a ${dim}.`);
   const cgc = criteri(o).find(c => c.n === 'referente');
@@ -12214,7 +12220,6 @@ function genSab(o, st, opz) {
 /* Martedì: i vincoli sono assegnati a tutti i gruppi per primi, poi si riempie sempre il gruppo più piccolo. */
 function genMar(o, opz) {
   opz = opz || {};
-  if (o.fmb && !opz._uno) return genFascia('mar', o, opz, q => genMar(o, q));
   const tutte = costruisciUnita(o.unite, o.flag),
     prev = opz.prev;
   const ok = tutte.filter(u => !motivoNo(u, o, 'mar')),
@@ -12227,6 +12232,7 @@ function genMar(o, opz) {
   const U = ok.map(u => ({ u, i: info(u), g: -1 })),
     M = Array.from({ length: G }, () => []),
     msg = [];
+  const lk = new Set();
   if (prev && opz.locks)
     prev.cont.slice(0, -1).forEach((c, gi) => {
       if (gi >= G) return;
@@ -12235,6 +12241,7 @@ function genMar(o, opz) {
         const x = U.find(z => z.i.key === uk(pu) && z.i.n === pu.length);
         if (x && x.g < 0) {
           x.g = gi;
+          lk.add(x.i.key);
           M[gi].push(x);
         }
       });
@@ -12242,32 +12249,6 @@ function genMar(o, opz) {
   const libere = () => U.filter(x => x.g < 0),
     size = g => M[g].reduce((s, x) => s + x.i.n, 0),
     ordine = shuffle([...Array(G).keys()]);
-  const AFF = o.abb || opz.serie ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
-  const aff = (x, g) => {
-    if (!AFF || !M[g].length) return 0;
-    const fg = [...new Set(M[g].flatMap(z => z.u.map(hkId)).filter(Boolean))],
-      fx = [...new Set(x.u.map(hkId).filter(Boolean))];
-    let t = 0,
-      n = 0;
-    fx.forEach(a =>
-      fg.forEach(b => {
-        if (a !== b) {
-          t += AFF.get(a < b ? a + '|' + b : b + '|' + a) || 0;
-          n++;
-        }
-      })
-    );
-    return n ? t / n : 0;
-  };
-  const roul = (c, wf) => {
-    const w = c.map(wf);
-    let r = Math.random() * w.reduce((p, q) => p + q, 0);
-    for (let i = 0; i < c.length; i++) {
-      r -= w[i];
-      if (r <= 0) return c[i];
-    }
-    return c[c.length - 1];
-  };
   for (const c of criteri(o)) {
     let manca = 0,
       fb = 0;
@@ -12286,13 +12267,7 @@ function genMar(o, opz) {
           if (cn.length) cand = cn;
         }
         if (cand.length) {
-          const x =
-            AFF && cand.length > 1 && M[g].length
-              ? rouletteE(
-                  cand,
-                  cand.map(y => aff(y, g))
-                )
-              : rnd(cand);
+          const x = rnd(cand);
           x.g = g;
           M[g].push(x);
           fatto = true;
@@ -12310,16 +12285,25 @@ function genMar(o, opz) {
     const sz = M.map((_, g) => size(g)),
       mn = Math.min(...sz),
       cg = sz.map((s, i) => (s === mn ? i : -1)).filter(i => i >= 0),
-      g =
-        AFF && cg.length > 1
-          ? rouletteE(
-              cg,
-              cg.map(h => aff(x, h))
-            )
-          : rnd(cg);
+      g = rnd(cg);
     x.g = g;
     M[g].push(x);
   });
+  /* v0.98: scambi di miglioramento fra i gruppi (presenti attesi, abbinamenti); i lucchetti restano fermi. */
+  const ctx = scContesto('mar', o, opz);
+  if (ctx) {
+    const X = new Map(U.map(x => [x.u, x])),
+      GG = M.map(m => m.map(x => x.u));
+    scambiMar(GG, o, ctx, lk);
+    GG.forEach((us, g) => {
+      M[g] = us.map(u => X.get(u));
+      M[g].forEach(x => (x.g = g));
+    });
+  }
+  if (o.fr) {
+    const av = scAvviso(M.map(m => m.map(x => x.u)));
+    if (av) msg.push(av);
+  }
   const cgc = criteri(o).find(c => c.n === 'referente');
   const cont_ = M.map((m, gi) => {
     let pick = null;
@@ -12634,8 +12618,10 @@ function riepCompatto(m) {
     .join(' · ');
 }
 /* Simulazione della casualità e verifica */
-function simula(m, N) {
-  const o = m === 'sab' ? parSab() : parMar(),
+/* v0.98: ms = tempo massimo (facoltativo, per l'indicatore della lavagna): ci si ferma dopo almeno 100 sorteggi. */
+function simula(m, N, ms) {
+  const t0 = performance.now(),
+    o = m === 'sab' ? parSab() : parMar(),
     st0 = statoCiclo(),
     tutte = costruisciUnita(o.unite, o.flag),
     okU = tutte.filter(u => !motivoNo(u, o, m)),
@@ -12644,6 +12630,10 @@ function simula(m, N) {
     pair = new Map();
   let somma = 0;
   for (let i = 0; i < N; i++) {
+    if (ms && i >= 100 && performance.now() - t0 > ms) {
+      N = i;
+      break;
+    }
     const b = m === 'sab' ? genSab(o, new Map(st0), { wrap: 'si' }) : genMar(o, {});
     if (m === 'sab') {
       b.cont[0].unita.forEach(u => {
@@ -12833,27 +12823,18 @@ function infoSorteggio() {
         : 'Nessun vincolo attivo: il gruppo è estratto a caso fra le fratelli candidati.'
     ]);
     L.push([
-      'Ciclo di preparazione',
-      o.ciclo
-        ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati.`
-        : 'Modalità «Libero»: nessun controllo sulla storia del ciclo, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti.'
-    ]);
-    L.push([
-      'Abbinamenti',
-      o.abb
-        ? `Opzione attiva: la probabilità di estrarre un fratello cala se ha già preparato spesso con i fratelli del gruppo. Eventi considerati: ${{ tutti: incNome('sab') + ' e ' + incNome('mar'), sabato: 'solo ' + incNome('sab'), martedi: 'solo ' + incNome('mar') }[o.fonte] || incNome('sab') + ' e ' + incNome('mar')}. Peso nel tempo: ogni volta insieme vale r^k · 2^(−età/T½), con l'età in giri (incontri della Parola preparati, cicli dell'Eucaristia) e k = 0 per la più recente; ora T½ = ${(() => {
-            try {
-              const P = pesoGiri(pubblicazioni());
-              return pesoParam().th || 'automatica, ' + P.Tauto.toFixed(1).replace('.', ',');
-            } catch (e) {
-              return '—';
-            }
-          })()} giri, r = ${Math.round(pesoParam().r * 100)}%. La probabilità di estrazione è proporzionale a e^(−${PESO_BETA} · (peso medio − peso medio minimo tra i candidati)). ${m === 'sab' ? 'Dopo il primo fratello la scelta è pesata; nelle serie i gruppi già estratti contano come preparazioni.' : 'Ogni fratello è assegnata fra i gruppi più piccoli in base agli abbinamenti già fatti con i suoi componenti.'} I vincoli e il ciclo hanno la precedenza; la casualità è ridotta.`
-        : 'Opzione disattiva: le coppie di fratelli sono indipendenti dalla storia delle preparazioni.'
+      'Turni di preparazione',
+      o.turno === 'auto'
+        ? "Modalità «Automatico»: dopo l'estrazione il gruppo è corretto con scambi, così entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo (conta anche la prossima preparazione già programmata). I turni sono equi senza marcare nessuno; il sorteggio però è prevedibile. Alla pubblicazione le marcature del ciclo sono aggiornate in silenzio, per poter tornare in ogni momento alla modalità «Ciclo»."
+        : o.ciclo
+          ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati. Chi è idoneo o ospita prepara più spesso degli altri, perché serve ai vincoli.`
+          : 'Modalità «Libero»: nessun turno, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti. Qualcuno può aspettare a lungo.'
     ]);
     L.push([
       'Quando si marcano i fratelli',
-      "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
+      o.turno === 'auto'
+        ? 'Il sorteggio non marca nessuno. Alla pubblicazione nel calendario le marcature del ciclo sono aggiornate da sole, senza domande: in modalità «Automatico» non contano per il sorteggio, ma restano pronte se si torna al «Ciclo».'
+        : "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
     ]);
   } else {
     L.push([
@@ -12873,11 +12854,18 @@ function infoSorteggio() {
         : 'Il primo nome del gruppo (in grassetto) è un fratello scelto a caso.'
     ]);
   }
+  const tr = tempoRif();
   L.push([
-    'Frequenza media dei gruppi',
-    o.fmb
-      ? `Opzione attiva: sono scartati i ${m === 'sab' ? 'gruppi' : 'sorteggi'} con un gruppo la cui frequenza media si allontana da quella della comunità oltre il ${o.fmb}%; se nessuno rientra, si tiene il più vicino. I gruppi sono più equilibrati e reggono meglio le assenze, con meno interventi del responsabile; il sorteggio però è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo.`
-      : 'Opzione spenta: la frequenza media dei gruppi è solo indicata accanto a ciascun gruppo.'
+    'Abbinamenti',
+    o.abbL
+      ? `Livello «${o.abbL > 1 ? 'Forte' : 'Normale'}»: dopo l'estrazione si provano scambi di fratelli ${m === 'sab' ? 'fra il gruppo e chi può entrare' : 'fra i gruppi'}, e uno scambio si tiene se mette insieme famiglie che hanno preparato meno insieme nel tempo di riferimento (ora le ultime ${tr.K} Parole, circa ${Math.max(1, Math.round(tr.giorni / 30))} mesi: il tempo perché ognuno possa preparare con tutti, con ${tr.N} fratelli e gruppi da ${String(Math.round(tr.g * 10) / 10).replace('.', ',')}). Eventi considerati: ${{ tutti: incNome('sab') + ' e ' + incNome('mar'), sabato: 'solo ' + incNome('sab'), martedi: 'solo ' + incNome('mar') }[o.fonte] || incNome('sab') + ' e ' + incNome('mar')}. ${o.abbL > 1 ? 'Gli scambi sono molti: la copertura è la più ampia, ma i gruppi diventano prevedibili.' : 'Gli scambi sono pochi: la copertura migliora e il sorteggio resta in buona parte casuale.'} Vincoli, lucchetti${m === 'sab' ? ', turni' : ''} e presenti attesi hanno la precedenza.`
+      : 'Livello «Spento»: chi ha già preparato insieme non conta.'
+  ]);
+  L.push([
+    'Presenti attesi',
+    o.fr
+      ? `Opzione attiva: dalla frequenza di ciascuno (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza frequenza vale Regolare) si calcolano i presenti attesi di ogni gruppo. Dopo l'estrazione si scambiano i fratelli finché nessun gruppo è rosso (sotto il 50% o sotto 3 presenti attesi), se possibile. I gruppi reggono meglio le assenze e il responsabile interviene meno; non si creano però presenze che non ci sono, e se restano gruppi rossi compare un avviso.`
+      : 'Opzione spenta: i presenti attesi sono solo indicati accanto a ciascun gruppo.'
   ]);
   L.push([
     'Chi non partecipa',
@@ -16280,8 +16268,9 @@ function apriEvento(id, def, agg) {
         ? (() => {
             const v = e ? stTrova(e.id) : null,
               gia = !!(v && v.marc === 'si'),
-              on = nuovo || gia;
-            return `<label class="tg ev-marca" style="margin-top:.8rem"><input type="checkbox" id="ev-marca"${on ? ' checked' : ''}${gia ? ' disabled' : ''}><span>Marca i fratelli alla pubblicazione<small>${gia ? "I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l'evento si può togliere." : 'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`;
+              auto = turnoEu() === 'auto',
+              on = nuovo || gia || auto;
+            return `<label class="tg ev-marca" style="margin-top:.8rem"${auto ? ' hidden' : ''}><input type="checkbox" id="ev-marca"${on ? ' checked' : ''}${gia ? ' disabled' : ''}><span>Marca i fratelli alla pubblicazione<small>${gia ? "I fratelli di questo evento sono già marcati. Se il gruppo cambia, la marcatura si aggiorna; eliminando l'evento si può togliere." : 'I fratelli del gruppo saranno marcati come «Preparato nel ciclo» e non rientreranno nei prossimi sorteggi unici finché il ciclo non sarà concluso. Prima di pubblicare è chiesta conferma.'}</small></span></label>`;
           })()
         : ''
     }
@@ -18210,7 +18199,7 @@ function aggCas() {
   if (!b || S.tab !== 'sorteggio') return;
   let r;
   try {
-    r = simula(m, 400);
+    r = simula(m, 400, 250);
   } catch (e) {
     return;
   }
@@ -18771,12 +18760,27 @@ function aggInfo() {
   });
 }
 /* ---- v0.16: ciclo, registrazione, riepilogo ---- */
+/* v0.98: turni dell'Eucaristia (Automatico, Ciclo, Libero), preferenza del dispositivo. */
+const TURNO_D = {
+  auto: 'Automatico: entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo. Vantaggi: turni equi senza marcare nessuno. Limiti: il sorteggio è prevedibile, perché segue i turni. Le marcature del ciclo restano aggiornate in silenzio, per poter tornare al ciclo.',
+  ciclo:
+    'Ciclo: si estrae solo fra chi non ha ancora preparato nel ciclo; quando tutti hanno preparato, il ciclo ricomincia. Vantaggi: nessuno è dimenticato e il ciclo si vede nell’Elenco. Limiti: chi è idoneo o ospita prepara più spesso degli altri.',
+  libero:
+    'Libero: estrazione casuale fra tutti, senza turni. Vantaggi: il sorteggio più casuale. Limiti: qualcuno può aspettare molto a lungo e qualcun altro tornare spesso.'
+};
+function aggTurno() {
+  const t = turnoEu();
+  $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x.dataset.v === t));
+  $('#s-ciclo-d').textContent = TURNO_D[t];
+}
 $('#s-ciclo').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  $$('#s-ciclo button').forEach(x => x.classList.toggle('on', x === b));
+  LS.s('turnoEu', b.dataset.v);
+  aggTurno();
   aggIxD();
 });
+aggTurno();
 $('#par-mar').addEventListener('input', aggIxD);
 $('#par-mar').addEventListener('change', aggIxD);
 $('#b-info').addEventListener('click', infoSorteggio);
@@ -19723,22 +19727,37 @@ const AVVIO_DEMO = (() => {
     abBars
   };
 })();
-/* ---- v0.24: opzioni di abbinamento condivise fra sabato e martedì ---- */
+/* ---- v0.98: abbinamenti a livelli, indipendenti fra Eucaristia e Parola ---- */
 (function () {
-  const el = (p, k) => $('#' + p + '-' + k);
-  const sync = da => {
-    const b = da === 's' ? 'm' : 's';
-    el(b, 'abb').checked = el(da, 'abb').checked;
-    el(b, 'fonte').value = el(da, 'fonte').value;
-    ['s', 'm'].forEach(p => {
-      $('#' + p + '-abb-opz').hidden = !el(p, 'abb').checked;
+  const ABB_D = [
+    'Spento: i gruppi non tengono conto di chi ha già preparato insieme. Il sorteggio resta del tutto casuale.',
+    'Normale: dopo il sorteggio scambia qualche fratello per mettere insieme chi ha preparato meno insieme nel tempo di riferimento. Vantaggi: in un tempo ragionevole ognuno prepara con quasi tutti. Limiti: il sorteggio è un po’ meno casuale.',
+    'Forte: fa molti più scambi e copre quasi tutte le coppie di famiglie. Vantaggi: la copertura più ampia. Limiti: i gruppi diventano prevedibili, perché chi ha già preparato insieme quasi non si ritrova.'
+  ];
+  ['s', 'm'].forEach(p => {
+    const seg = $('#' + p + '-abb'),
+      agg = () => {
+        const v = segLiv('#' + p + '-abb'),
+          d = $('#' + p + '-abb-d');
+        $('#' + p + '-abb-opz').hidden = !v;
+        if (d) d.textContent = ABB_D[v];
+      };
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      $$('#' + p + '-abb button').forEach(x => x.classList.toggle('on', x === b));
+      agg();
+      aggIxD();
+      aggMar();
     });
-    aggIxD();
-    aggMar();
-  };
-  ['s', 'm'].forEach(p =>
-    ['abb', 'fonte'].forEach(k => el(p, k).addEventListener('change', () => sync(p)))
-  );
+    ['fonte', 'fr'].forEach(k =>
+      $('#' + p + '-' + k).addEventListener('change', () => {
+        aggIxD();
+        aggMar();
+      })
+    );
+    agg();
+  });
 })();
 /* ---- v0.68.1: «Almeno un ruolo per gruppo», ruoli condivisi fra Gruppo unico e Distribuzione (come le altre opzioni dei vincoli) ---- */
 (function () {
@@ -19825,7 +19844,6 @@ window.__tesseract = {
   pesoParam,
   coprepPesi,
   stCambiato,
-  PESO_BETA,
   criteri,
   ruoliFam,
   ruoliSel,
@@ -20089,11 +20107,21 @@ const TIP_MAPPA = [
   ['[data-mnone]', "Toglie dalla mappa tutte le famiglie dell'elenco"],
   ['#srt-mode [data-m="sab"]', "Sorteggio di un solo gruppo per l'incontro singolo"],
   ['#srt-mode [data-m="mar"]', 'Distribuzione di tutti in più gruppi, uno per casa'],
+  ['#s-ciclo [data-v="auto"]', 'Entra prima chi ha preparato meno e chi aspetta da più tempo'],
   [
     '#s-ciclo [data-v="ciclo"]',
     'Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'
   ],
-  ['#s-ciclo [data-v="libero"]', 'Sorteggio senza tenere conto del ciclo di preparazione'],
+  ['#s-ciclo [data-v="libero"]', 'Sorteggio casuale fra tutti, senza turni'],
+  ['#s-abb [data-v="0"], #m-abb [data-v="0"]', 'Chi ha già preparato insieme non conta'],
+  [
+    '#s-abb [data-v="1"], #m-abb [data-v="1"]',
+    'Pochi scambi: più famiglie nuove insieme, sorteggio ancora casuale'
+  ],
+  [
+    '#s-abb [data-v="2"], #m-abb [data-v="2"]',
+    'Molti scambi: copertura più ampia, gruppi prevedibili'
+  ],
   ['#s-dim', 'Numero di fratelli per gruppo'],
   ['#sx-avvia', "Passa al sorteggio: uno alla volta, nell'ordine delle date"],
   ['#sx-reset', 'Torna a 2 sorteggi con le date stimate'],
@@ -23853,7 +23881,8 @@ function testoMarcatura(g) {
 /* Sequenza di conferma: (1) marcatura, se attiva; (2) pubblicazione. Restituisce true solo se entrambe sono confermate. */
 async function confermePubblicazione(o) {
   /* o: {marca, gruppi:[{ids,data,n}], n:eventi, agg:aggiorna, titolo, data} */
-  if (o.marca && o.gruppi.length) {
+  /* v0.98: con i turni automatici le marcature si aggiornano in silenzio, senza conferma. */
+  if (o.marca && o.gruppi.length && turnoEu() !== 'auto') {
     const r = await confermaSopra('Marcatura dei fratelli', testoMarcatura(o.gruppi), [
       ['no', 'Annulla'],
       ['si', 'Procedi', 'pri']
@@ -23870,7 +23899,7 @@ async function confermePubblicazione(o) {
   const nota =
     o.sab && !o.marca
       ? '<p class="cnf-w">I fratelli non verranno marcati.</p>'
-      : o.sab && o.marca && !o.gruppi.length
+      : o.sab && o.marca && !o.gruppi.length && turnoEu() !== 'auto'
         ? '<p class="mut">I fratelli risultano già marcati per questo evento.</p>'
         : '';
   const r = await confermaSopra(
@@ -24479,7 +24508,7 @@ async function serieSorteggia() {
   try {
     if (p.tipo === 'sab') {
       const o = parSab(),
-        abb = o.abb ? serAbb(i, coprepPesi(o.fonte || 'tutti')) : null;
+        abb = o.abb ? serAbb(i, abbConteggi(o.fonte || 'tutti')) : null;
       const gen = w =>
         conIntegrita(() =>
           genSab(o, serStatoPrima(i, o.ciclo), {
@@ -24499,7 +24528,7 @@ async function serieSorteggia() {
       p.board = bd;
     } else {
       const o = parMar(),
-        abb = serAbb(i, o.abb ? coprepPesi(o.fonte || 'tutti') : null),
+        abb = serAbb(i, o.abb ? abbConteggi(o.fonte || 'tutti') : null),
         serS = serAbb(i, null),
         usati = new Set();
       se.b.slice(0, i).forEach(q => {
@@ -25384,7 +25413,7 @@ function pubblicaSerieX() {
       })
       .join('')}</div>
     <div class="mut sp-mem" id="sp-mem"${se.b.some(p => !p.luogo) ? '' : ' hidden'}>Promemoria: inserisci i luoghi che già conosci. Si può pubblicare anche senza luogo e aggiungerlo dopo.</div>
-    ${ha.sab ? '<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
+    ${ha.sab ? '<label class="tg" style="margin-top:.8rem"' + (turnoEu() === 'auto' ? ' hidden' : '') + '><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,
     h => {
       h.querySelector('.modal').classList.add('sxm');
@@ -25867,11 +25896,9 @@ Object.assign(window.__tesseract, {
    Sigle: solo il nome se nessun altro fratello attivo ha lo stesso nome; altrimenti nome e lettere del cognome che servono, puntate
    («Paola C.», «Paola Co.»); cognome intero se è l'inizio di un altro cognome; omonimi completi: anno di nascita, altrimenti numero.
    Calcolate sui fratelli attivi e ricalcolate quando cambiano nomi o elenco (chiave della cache): non entrano nel file dati.
-   Frequenza: livelli Assiduo 4 … Occasionale 1, media per fratello. Il colore confronta il gruppo con i fratelli sorteggiabili della
-   lavagna, rapportando lo scarto alla dimensione del gruppo (errore standard della media, con correzione per popolazione finita).
+   v0.98: al posto della frequenza media, i presenti attesi nel gruppo (vedi sotto).
    Solo dichiarazioni di funzione e var: le funzioni servono anche a moduli caricati prima. */
-var SIGC = { k: null, m: null },
-  FM_Z = 1.04;
+var SIGC = { k: null, m: null };
 function sgNorm(x) {
   return String(x || '')
     .trim()
@@ -26110,7 +26137,23 @@ function chipPers(u, isR, n) {
     )
     .join('');
 }
-/* ---- Frequenza media del gruppo rispetto alla comunità ---- */
+/* ---- v0.98: presenti attesi nel gruppo (sostituisce la frequenza media) ----
+   Ogni livello vale una probabilità di presenza (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza livello
+   come Regolare). Presenti attesi = somma delle probabilità. Colore, uguale per ogni dimensione del gruppo: rosso sotto il 50%
+   o sotto 3 presenti attesi (un gruppo così non riesce a preparare), giallo sotto il 65%, verde dal 65%. */
+var PRES = { 4: 0.95, 3: 0.75, 2: 0.45, 1: 0.15 },
+  PRES_R = 0.5,
+  PRES_V = 0.65,
+  PRES_MIN = 3;
+function presP(p) {
+  return p ? PRES[livN(p)] : PRES[3];
+}
+function presSoglia(n) {
+  return Math.max(PRES_MIN, n * PRES_R);
+}
+function presCls(e, n) {
+  return e < presSoglia(n) ? 'r' : e < n * PRES_V ? 'g' : 'v';
+}
 function fmCom(m, b) {
   const o = m === 'sab' ? parSab() : parMar(),
     ids = new Set(),
@@ -26120,42 +26163,42 @@ function fmCom(m, b) {
       if (ci < last || !motivoNo(u, o, m)) u.forEach(id => ids.add(id));
     })
   );
-  const v = [...ids].map(P).filter(Boolean).map(livN),
-    N = v.length,
-    mu = N ? v.reduce((a, x) => a + x, 0) / N : 0,
-    va = N ? v.reduce((a, x) => a + (x - mu) * (x - mu), 0) / N : 0;
-  return { N, mu, sd: Math.sqrt(va) };
+  const v = [...ids].map(P).filter(Boolean).map(presP),
+    N = v.length;
+  return { N, mu: N ? v.reduce((a, x) => a + x, 0) / N : 0 };
 }
+/* {e: presenti attesi, n, g: quota (e/n), mu: quota della comunità, def: presenti che mancano alla soglia del rosso, cls} */
 function fmGruppo(m, b, ci, com) {
   const c = b.cont[ci],
-    v = c.unita.flat().map(P).filter(Boolean).map(livN),
-    n = v.length;
+    ps = c.unita.flat().map(P).filter(Boolean),
+    n = ps.length;
   if (!n) return null;
   com = com || fmCom(m, b);
-  const g = v.reduce((a, x) => a + x, 0) / n;
-  let z = 0;
-  if (com.N > 1 && n < com.N && com.sd > 0) {
-    const se = (com.sd / Math.sqrt(n)) * Math.sqrt((com.N - n) / (com.N - 1));
-    if (se > 0) z = (g - com.mu) / se;
-  }
-  return { g, n, mu: com.mu, z, cls: z < -FM_Z ? 'r' : z > FM_Z ? 'v' : 'g' };
+  const e = ps.reduce((a, p) => a + presP(p), 0);
+  return {
+    e,
+    n,
+    g: e / n,
+    mu: com.mu,
+    def: Math.max(0, presSoglia(n) - e),
+    cls: presCls(e, n)
+  };
 }
 function fmNum(x) {
   return x.toFixed(1).replace('.', ',');
 }
 function fmHtml(f) {
   if (!f) return '';
-  const seg = f.cls === 'r' ? '▼' : f.cls === 'v' ? '▲' : '≈',
-    giud =
-      f.cls === 'r'
-        ? 'sotto la media della comunità: un gruppo estratto a caso è così debole meno di una volta su sei'
-        : f.cls === 'v'
-          ? 'sopra la media della comunità: un gruppo estratto a caso è così forte meno di una volta su sei'
-          : 'in linea con la media della comunità';
-  const t = `Frequenza media del gruppo ${fmNum(f.g)} (${f.n} fratelli), media della comunità ${fmNum(f.mu)}: ${giud}. Livelli: Assiduo 4, Regolare 3, Saltuario 2, Occasionale 1; chi è inserito senza livello conta come Regolare.`;
-  return `<span class="mt fmg fmg-${f.cls}" title="${esc(t)}" aria-label="${esc(t)}">${seg} ${fmNum(f.g)}<small> · su ${fmNum(f.mu)}</small></span>`;
+  const giud =
+    f.cls === 'r'
+      ? 'rischia di non riuscire a preparare'
+      : f.cls === 'g'
+        ? "da tenere d'occhio"
+        : 'dovrebbe reggere le assenze';
+  const t = `Presenti attesi: circa ${fmNum(f.e)} su ${f.n} (${Math.round(f.g * 100)}%), ${giud}. Verde dal 65%, giallo dal 50%, rosso sotto il 50% o sotto 3 presenti. Si calcolano dalla frequenza: Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza frequenza come Regolare.`;
+  return `<span class="mt fmg fmg-${f.cls}" title="${esc(t)}" aria-label="${esc(t)}">≈ ${Math.round(f.e)} su ${f.n}</span>`;
 }
-/* Riepilogo della distribuzione: intervallo delle medie dei gruppi. */
+/* Riepilogo della distribuzione: gruppi per colore. */
 function fmRiep(b) {
   const com = fmCom('mar', b),
     fs = b.cont
@@ -26163,9 +26206,11 @@ function fmRiep(b) {
       .map((_, i) => fmGruppo('mar', b, i, com))
       .filter(Boolean);
   if (!fs.length) return '';
-  const lo = Math.min(...fs.map(f => f.g)),
-    hi = Math.max(...fs.map(f => f.g));
-  return ` · Frequenza media: <b style="color:var(--ink)">${lo === hi ? fmNum(lo) : 'da ' + fmNum(lo) + ' a ' + fmNum(hi)}</b> (comunità ${fmNum(com.mu)})`;
+  const n = c => fs.filter(f => f.cls === c).length,
+    r = n('r'),
+    g = n('g'),
+    v = n('v');
+  return ` · Presenti attesi: <b style="color:var(--ink)">${v} ${v === 1 ? 'gruppo verde' : 'gruppi verdi'}, ${g} ${g === 1 ? 'giallo' : 'gialli'}, ${r} ${r === 1 ? 'rosso' : 'rossi'}</b>`;
 }
 Object.assign(window.__tesseract, {
   sigla,
@@ -26174,58 +26219,14 @@ Object.assign(window.__tesseract, {
   fmCom,
   fmGruppo,
   fmHtml,
+  presP,
+  presCls,
+  presSoglia,
   livN,
   rendiBoard,
   testoStruttura,
   strutturaDaBoard
 });
-/* ---- v0.85: frequenza media nella costruzione dei gruppi ----
-   Scarto relativo massimo tra la media dei gruppi e quella della comunità (0,1 = 10%). */
-function fmScarto(m, b) {
-  const com = fmCom(m, b);
-  let x = 0;
-  b.cont.slice(0, -1).forEach((c, ci) => {
-    const f = fmGruppo(m, b, ci, com);
-    if (f && f.mu > 0) x = Math.max(x, Math.abs(f.g - f.mu) / f.mu);
-  });
-  return x;
-}
-/* Si costruiscono più sorteggi e si tiene il primo con tutti i gruppi nella fascia; con «Favorisci chi ha preparato meno
-   insieme», nel gruppo unico, il migliore per peso fra quelli nella fascia (`PESO_K` tentativi). Se nessuno è nella fascia,
-   il più vicino, con un messaggio. */
-var FM_TENT = 60;
-function genFascia(m, o, opz, gen) {
-  const q = Object.assign({}, opz, { _uno: true }),
-    lim = o.fmb / 100,
-    AFF = m === 'sab' && o.abb ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
-  if (AFF) q.abb = AFF;
-  let best = null,
-    bs = Infinity,
-    vic = null,
-    vs = Infinity;
-  for (let i = 0; i < FM_TENT; i++) {
-    const b = gen(q);
-    if (b.chiedi) return b;
-    const x = fmScarto(m, b);
-    if (x <= lim) {
-      if (!AFF) return b;
-      const v = pesoGruppo(b.cont[0].unita, AFF);
-      if (v < bs) {
-        bs = v;
-        best = b;
-      }
-      if (i >= PESO_K - 1) break;
-    } else if (x < vs) {
-      vs = x;
-      vic = b;
-    }
-  }
-  if (best) return best;
-  vic.msg = (vic.msg || []).concat(
-    `Frequenza media: nessun ${m === 'sab' ? 'gruppo' : 'sorteggio'} entro il ${o.fmb}% dalla media della comunità; scelto il più vicino (${Math.round(vs * 100)}%).`
-  );
-  return vic;
-}
 if (window.__tesseract)
   Object.assign(window.__tesseract, {
     sigla,
@@ -28206,6 +28207,13 @@ function dsChiSiamo() {
   };
 }
 /* ---------- disegno ---------- */
+/* v0.98: tempo di riferimento (il tempo perché ognuno possa preparare con tutti) e copertura raggiunta in quel tempo. */
+function dsTempoRif() {
+  const t = tempoRif(),
+    c = copertura(),
+    mesi = Math.max(1, Math.round(t.giorni / 30.4));
+  return `<div class="ds-nota ds-tr" data-tip="Le Parole che servono perché ognuno possa preparare con tutti: (fratelli − 1) ÷ (fratelli per gruppo − 1), con un margine di una volta e mezza. Cambia con il numero dei fratelli. Gli abbinamenti e i turni automatici contano solo questo periodo.">Tempo di riferimento: <b>${t.K} Parole</b>, circa ${mesi} ${mesi === 1 ? 'mese' : 'mesi'} <span class="ds-mut">(${t.N} fratelli, gruppi da ${String(Math.round(t.g * 10) / 10).replace('.', ',')})</span>${c.F > 1 ? `<br>In questo tempo ogni famiglia ha preparato con il <b>${c.med}%</b> delle altre in media, <b>${c.min}%</b> la meno abbinata` : ''}</div>`;
+}
 function dsTesta(t, i, go) {
   return `<h2 class="ds-h">${i ? ic(i, 's') : ''}<span>${t}</span>${go ? `<span class="ds-go">${esc(go)} ${ic('cr', 's')}</span>` : ''}</h2>`;
 }
@@ -28354,7 +28362,7 @@ var DS_RIQ = [
         `${a.n ? '' : '<div class="ds-mut ds-as0">Ancora nessun incontro con i gruppi: per ora tutti a 0. Contano anche gli incontri programmati.</div>'}<div class="ds-as2"><div><h3 class="ds-sh">${a.tot} coppie di famiglie</h3>${dsBarre(
           a.fasce.map(f => [f.t, f.n, f.c ? 'var(--acc)' : 'var(--oro)']),
           mx
-        )}${a.rel ? `<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.', ',')} volte per coppia</div>` : ''}</div>
+        )}${a.rel ? `<div class="ds-mut ds-pie">In media ${a.med.toFixed(1).replace('.', ',')} volte per coppia</div>` : ''}${dsTempoRif()}</div>
       <div><h3 class="ds-sh">Da abbinare per primi</h3>${a.grad
         .slice(0, 4)
         .map(
@@ -31953,12 +31961,12 @@ function psApplica(motivo) {
 }
 if (window.__tesseract)
   Object.assign(window.__tesseract, { psTipi, psDaPause, psAvvia, psChiudi, psApplica, psClick });
-/* ---- v0.84.8: ribilanciamento della frequenza media dei gruppi (comando «Ribilancia» della lavagna) ----
+/* ---- v0.84.8: ribilanciamento dei gruppi (v0.98: presenti attesi al posto della frequenza media) (comando «Ribilancia» della lavagna) ----
    Solo a richiesta dell'utente. Scambi di unità della stessa dimensione (fratello con fratello, coppia con coppia):
    distribuzione tra i gruppi della sera; gruppo unico, solo se rosso, con chi è ancora da preparare e non estratto.
    v0.84.9: nella serie, su tutti i sorteggi estratti e non bloccati: ogni distribuzione tra i suoi gruppi; i gruppi unici
    tra di loro (stesso ciclo, unità presenti in un solo gruppo unico della serie) e, se rossi, con chi è ancora da preparare.
-   Obiettivo: prima togliere i gruppi rossi (`fmGruppo`, z < −FM_Z), poi ridurre lo scarto tra la media più bassa e la più alta
+   Obiettivo: prima togliere i gruppi rossi (`fmGruppo`; v0.98: presenti attesi sotto la soglia), poi ridurre lo scarto tra la quota di presenti attesi più bassa e la più alta
    (per ogni distribuzione e tra i gruppi unici). Uno scambio si accetta solo se: non tocca unità col lucchetto, referenti e
    inseriti d'ufficio; non aumenta gli avvisi dei gruppi (`avvisi`/`avvisiSab`); non peggiora il peso degli abbinamenti oltre
    `RB_PESO`. Anteprima con i bigliettini dei gruppi cambiati e gli spostamenti evidenziati: Applica, Riprova, Annulla.
@@ -32019,23 +32027,16 @@ function rbFm(x, ci) {
   return fmGruppo(x.m, x.b, ci, x.com);
 }
 /* Punteggio: deficit dei rossi R; scarto D (somma per ogni distribuzione e per l'insieme dei gruppi unici). */
-/* v0.85: con la fascia della frequenza media attiva (`fmb`), lo scarto D è solo quanto si esce dalla fascia: ci si ferma
-   quando tutti i gruppi sono nella fascia (meno scambi, meno effetto sui fratelli più assidui). */
 function rbPunti(B, F) {
   let R = 0,
     rossi = 0,
     D = 0;
-  const fam = {},
-    fasc = { sab: parSab().fmb / 100, mar: parMar().fmb / 100 };
+  const fam = {};
   B.forEach((x, bi) =>
     F[bi].forEach(f => {
       if (!f) return;
-      R += Math.max(0, -FM_Z - f.z);
+      R += f.def;
       if (f.cls === 'r') rossi++;
-      if (fasc[x.m] && f.mu > 0) {
-        D += Math.max(0, Math.abs(f.g - f.mu) / f.mu - fasc[x.m]);
-        return;
-      }
       const k = x.m === 'mar' ? 'm' + bi : 's';
       (fam[k] = fam[k] || []).push(f.g);
     })
@@ -32054,8 +32055,8 @@ function rbMeglio(a, b) {
 }
 function rbMotore(B) {
   const AFF = {
-      sab: parSab().abb ? coprepPesi(parSab().fonte || 'tutti') : null,
-      mar: parMar().abb ? coprepPesi(parMar().fonte || 'tutti') : null
+      sab: parSab().abb ? abbConteggi(parSab().fonte || 'tutti') : null,
+      mar: parMar().abb ? abbConteggi(parMar().fonte || 'tutti') : null
     },
     F = B.map((x, bi) => x.b.cont.slice(0, -1).map((_, ci) => rbFm(x, ci))),
     peso = (x, c) => (AFF[x.m] ? pesoGruppo(c.unita, AFF[x.m]) : 0);
@@ -32228,7 +32229,8 @@ function rbPianoSerie() {
   return voci;
 }
 function rbNumeri(g) {
-  return g ? `${fmNum(g.min)}${g.max !== g.min ? '–' + fmNum(g.max) : ''}` : '';
+  const q = x => Math.round(x * 100);
+  return g ? `${q(g.min)}${g.max !== g.min ? '–' + q(g.max) : ''}%` : '';
 }
 /* Comando della lavagna: sorteggio aperto, oppure tutti i sorteggi della serie. */
 function ribilancia() {
@@ -32257,7 +32259,7 @@ function ribilancia() {
     return;
   }
   if (m === 'sab' && (fmGruppo('sab', b0, 0) || {}).cls !== 'r') {
-    toast('Il gruppo non è sotto la media della comunità: niente da ribilanciare.');
+    toast('Il gruppo non è rosso (presenti attesi sufficienti): niente da ribilanciare.');
     return;
   }
   rbProponi([{ b: b0, m, k: -1 }], false);
@@ -32278,13 +32280,13 @@ function rbTesto(B, r, ser) {
     parti = [];
   if (p.sab && (ser || B[0].m === 'sab'))
     parti.push(
-      `${ser ? 'medie dei gruppi unici' : 'media del gruppo'}: da ${rbNumeri(p.sab)} a ${rbNumeri(d.sab)}`
+      `presenti attesi ${ser ? 'nei gruppi unici' : 'nel gruppo'}: da ${rbNumeri(p.sab)} a ${rbNumeri(d.sab)}`
     );
   if (p.mar)
     parti.push(
-      `medie dei gruppi${ser ? ' delle distribuzioni' : ''}: da ${rbNumeri(p.mar)} a ${rbNumeri(d.mar)}`
+      `presenti attesi nei gruppi${ser ? ' delle distribuzioni' : ''}: da ${rbNumeri(p.mar)} a ${rbNumeri(d.mar)}`
     );
-  return `${sc}${ser ? ' nei sorteggi della serie' : ''}. ${parti.join('; ')} (media della comunità ${fmNum(p.mu)}); gruppi sotto la media: da ${p.rossi} a ${d.rossi}.`;
+  return `${sc}${ser ? ' nei sorteggi della serie' : ''}. ${parti.join('; ')} (comunità ${Math.round(p.mu * 100)}%); gruppi rossi: da ${p.rossi} a ${d.rossi}.`;
 }
 function rbAnteprima(voci, ser, B, r) {
   const T = SER_TIPI(),
@@ -32386,25 +32388,8 @@ function rbApplica(ser, B, r) {
     `Gruppi ribilanciati con ${r.scambi === 1 ? 'uno scambio' : r.scambi + ' scambi'}: «Annulla» li riporta com'erano${ser ? ', un sorteggio alla volta' : ''}.`
   );
 }
-/* v0.85: comando «Frequenza media dei gruppi» nei parametri (Spenta, Lieve, Media, Forte) */
-['s', 'm'].forEach(p => {
-  const g = $('#' + p + '-fmb');
-  if (!g) return;
-  g.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    $$('button', g).forEach(x => {
-      x.classList.toggle('on', x === b);
-      x.setAttribute('aria-pressed', String(x === b));
-    });
-    if (p === 'm') aggMar();
-    aggIxD();
-  });
-});
 if (window.__tesseract)
   Object.assign(window.__tesseract, {
-    fmScarto,
-    genFascia,
     rbCalcola,
     ribilancia,
     rbAvvisi,
@@ -32887,6 +32872,353 @@ function rendiUsoImp() {
 usoAvvio();
 if (window.__tesseract)
   Object.assign(window.__tesseract, { usoConta, usoSomma, usoLeggi, usoMinuto, rendiUsoImp });
+/* ---- v0.98: tempo di riferimento, turni automatici e scambi di miglioramento del sorteggio ----
+   Tempo di riferimento: le preparazioni che servono perché ognuno possa preparare con tutti, (N − 1) ÷ (g − 1) con N fratelli
+   attivi e g fratelli per gruppo (media degli ultimi 30 gruppi pubblicati, altrimenti 7), con un margine di una volta e mezza;
+   in giorni è il tempo coperto dalle ultime K Parole pubblicate (una a settimana se lo storico è più corto). Cambia da solo
+   quando cambia il numero dei fratelli.
+   Scambi: dopo l'estrazione (che rispetta lucchetti, ciclo, disponibilità e vincoli) si provano scambi in ordine casuale, fra
+   gruppi (Parola) o fra il gruppo e chi può entrare (Eucaristia), di unità della stessa dimensione: le dimensioni restano
+   identiche e uno scambio si tiene solo se nessun vincolo resta scoperto e se il costo scende (a parità, a caso). Costo in
+   quest'ordine di importanza: turni (chi ha preparato meno nel tempo di riferimento), presenti attesi (nessun gruppo rosso),
+   attesa (prima chi aspetta da più tempo), abbinamenti (coppie di famiglie già insieme nel tempo di riferimento). Prima i primi
+   tre, poi gli abbinamenti con un numero di scambi che dipende dal livello (Normale, Forte).
+   Simulazione di due anni su dati dimostrativi (58 fratelli, gruppi da 7, comunità con molti fratelli poco presenti): nella
+   Parola i gruppi rossi scendono da circa 1 su 3 a quasi nessuno; nell'Eucaristia «Automatico» dà da 5 a 10 preparazioni a
+   testa invece che da 6 a 13 del ciclo, con la stessa attesa massima. Solo function e var. */
+var SC_ABB_MAR = [0, 300, 1500],
+  SC_ABB_SAB = [0, 800, 3000],
+  SC_BASE = 1500,
+  SC_STALLO = 300,
+  TRC = null;
+function tempoRif() {
+  const l = pubblicazioni(),
+    chiave = l.length + '|' + S.persone.length + '|' + ymd(new Date());
+  if (TRC && TRC.l === l && TRC.k === chiave) return TRC.v;
+  const gs = [];
+  l.filter(e => e.tipo === 'sabato' || e.tipo === 'martedi')
+    .slice()
+    .sort((a, b) => (a.inizio < b.inizio ? 1 : -1))
+    .some(e => {
+      gruppiEvento(e).forEach(g => {
+        if (g.length) gs.push(g.length);
+      });
+      return gs.length >= 30;
+    });
+  const g = Math.max(2, gs.length >= 3 ? gs.reduce((a, b) => a + b, 0) / gs.length : 7),
+    N = Math.max(2, S.persone.filter(attiva).length),
+    K = Math.max(2, Math.ceil(((N - 1) / (g - 1)) * 1.5)),
+    oggi = ymd(new Date()),
+    mar = l
+      .filter(e => e.tipo === 'martedi' && String(e.inizio).slice(0, 10) <= oggi)
+      .map(e => String(e.inizio).slice(0, 10))
+      .sort()
+      .reverse();
+  let dal;
+  if (mar.length >= K) dal = mar[K - 1];
+  else {
+    const d = new Date();
+    d.setDate(d.getDate() - 7 * K);
+    dal = ymd(d);
+  }
+  const giorni = Math.max(7, Math.round((new Date(oggi) - new Date(dal)) / 864e5));
+  TRC = { l, k: chiave, v: { K, N, g, dal, giorni } };
+  return TRC.v;
+}
+/* Coppie di famiglie già insieme dal `dal` del tempo di riferimento (anche gli eventi già programmati). */
+function abbConteggi(fonte) {
+  const dal = tempoRif().dal,
+    m = new Map();
+  pubblicazioni()
+    .filter(
+      e =>
+        (fonte === 'tutti' ? e.tipo === 'sabato' || e.tipo === 'martedi' : e.tipo === fonte) &&
+        String(e.inizio).slice(0, 10) >= dal
+    )
+    .forEach(e => gruppiEvento(e).forEach(g => cpAggiungi(m, g)));
+  return m;
+}
+/* Eucaristie per fratello nel tempo di riferimento e data dell'ultima (o della prossima già programmata). */
+function turniEu() {
+  const dal = tempoRif().dal,
+    n = new Map(),
+    ult = new Map();
+  pubblicazioni()
+    .filter(e => e.tipo === 'sabato')
+    .forEach(e => {
+      const d = String(e.inizio).slice(0, 10);
+      (e.membri || []).forEach(id => {
+        if (d >= dal) n.set(id, (n.get(id) || 0) + 1);
+        if (!ult.has(id) || ult.get(id) < d) ult.set(id, d);
+      });
+    });
+  return { n, ult };
+}
+/* Dati per unità, calcolati una volta per sorteggio: presenti attesi, fratelli, vincoli soddisfatti. */
+function scDati(crit) {
+  const C = new Map();
+  return u => {
+    const k = uk(u);
+    let d = C.get(k);
+    if (!d) {
+      const inf = info(u);
+      let e = 0;
+      u.forEach(id => {
+        e += presP(P(id));
+      });
+      d = {
+        e,
+        n: u.length,
+        c: crit.map(c => (c.fs.some(f => f(inf)) ? 1 : 0)),
+        f: [...new Set(u.map(hkId).filter(Boolean))]
+      };
+      C.set(k, d);
+    }
+    return d;
+  };
+}
+function scSoddisfa(us, crit, ud) {
+  const r = crit.map(() => 0);
+  us.forEach(u =>
+    ud(u).c.forEach((x, k) => {
+      if (x) r[k] = 1;
+    })
+  );
+  return r;
+}
+function scPres(us) {
+  let e = 0,
+    n = 0;
+  us.forEach(u =>
+    u.forEach(id => {
+      e += presP(P(id));
+      n++;
+    })
+  );
+  return { e, n };
+}
+function scCostoFr(us, ud) {
+  let e = 0,
+    n = 0;
+  us.forEach(u => {
+    const d = ud(u);
+    e += d.e;
+    n += d.n;
+  });
+  const x = Math.max(0, presSoglia(n) - e);
+  return x * x * 100;
+}
+/* Coppie di famiglie in una tabella annidata (famiglia → famiglia → volte), per i conteggi rapidi degli scambi. */
+function scTab(AFF) {
+  const W = new Map(),
+    put = (a, b, v) => {
+      let m = W.get(a);
+      if (!m) W.set(a, (m = new Map()));
+      m.set(b, v);
+    };
+  AFF.forEach((v, k) => {
+    const i = k.indexOf('|'),
+      a = k.slice(0, i),
+      b = k.slice(i + 1);
+    put(a, b, v);
+    put(b, a, v);
+  });
+  return W;
+}
+function scCostoAbb(us, W, ud) {
+  if (!W) return 0;
+  const ks = [];
+  us.forEach(u =>
+    ud(u).f.forEach(f => {
+      if (!ks.includes(f)) ks.push(f);
+    })
+  );
+  let c = 0;
+  for (let i = 0; i < ks.length; i++) {
+    const m = W.get(ks[i]);
+    if (m) for (let j = i + 1; j < ks.length; j++) c += m.get(ks[j]) || 0;
+  }
+  return c;
+}
+/* Contesto degli scambi per il tipo m: {fr, AFF, liv, eq} (null se non c'è nulla da migliorare). */
+function scContesto(m, o, opz) {
+  const liv = o.abbL || (m === 'mar' && opz && opz.serie && opz.abb ? 1 : 0),
+    fr = !!o.fr,
+    eq = m === 'sab' && o.turno === 'auto';
+  if (!liv && !fr && !eq) return null;
+  const AFF = liv ? (opz && opz.abb) || abbConteggi(o.fonte || 'tutti') : null;
+  return {
+    fr,
+    liv,
+    AFF,
+    W: AFF ? scTab(AFF) : null,
+    eq: eq ? turniEu() : null,
+    oggi: ymd(new Date())
+  };
+}
+/* Parola: G = gruppi (liste di unità), fissi = chiavi che non si spostano. Modifica G sul posto.
+   Fase di base (presenti attesi): si ferma quando nessun gruppo è rosso o dopo SC_STALLO tentativi senza miglioramenti;
+   fase degli abbinamenti: numero fisso di tentativi secondo il livello. */
+function scambiMar(G, o, ctx, fissi) {
+  if (!ctx || G.length < 2) return;
+  const crit = criteri(o),
+    ud = scDati(crit);
+  const giro = (N, costo, stallo) => {
+    const cg = G.map(us => costo(us)),
+      sd = G.map(us => scSoddisfa(us, crit, ud));
+    let tot = cg.reduce((a, b) => a + b, 0),
+      fermo = 0;
+    for (let it = 0; it < N; it++) {
+      if (stallo && (tot <= 0 || fermo > stallo)) break;
+      fermo++;
+      const g = Math.floor(Math.random() * G.length),
+        h = Math.floor(Math.random() * G.length);
+      if (g === h || !G[g].length || !G[h].length) continue;
+      const i = Math.floor(Math.random() * G[g].length),
+        a = G[g][i];
+      if (fissi.has(uk(a))) continue;
+      const cj = [];
+      G[h].forEach((u, j) => {
+        if (u.length === a.length && !fissi.has(uk(u))) cj.push(j);
+      });
+      if (!cj.length) continue;
+      const j = cj[Math.floor(Math.random() * cj.length)],
+        ng = G[g].slice(),
+        nh = G[h].slice();
+      ng[i] = G[h][j];
+      nh[j] = a;
+      const sg = scSoddisfa(ng, crit, ud),
+        sh = scSoddisfa(nh, crit, ud);
+      if (sg.some((x, k) => x + sh[k] < sd[g][k] + sd[h][k])) continue;
+      const c1 = costo(ng),
+        c2 = costo(nh),
+        d = c1 + c2 - cg[g] - cg[h];
+      if (d < 0 || (d === 0 && Math.random() < 0.5)) {
+        if (d < 0) fermo = 0;
+        tot += d;
+        G[g] = ng;
+        G[h] = nh;
+        cg[g] = c1;
+        cg[h] = c2;
+        sd[g] = sg;
+        sd[h] = sh;
+      }
+    }
+  };
+  if (ctx.fr) giro(SC_BASE, us => scCostoFr(us, ud), SC_STALLO);
+  if (ctx.liv)
+    giro(
+      SC_ABB_MAR[ctx.liv],
+      us => (ctx.fr ? scCostoFr(us, ud) * 1e4 : 0) + scCostoAbb(us, ctx.W, ud),
+      0
+    );
+}
+/* Eucaristia: gr = gruppo (lista di unità), pool = chi può entrare, fissi = chiavi che restano nel gruppo. Restituisce il gruppo. */
+function scambiSab(gr, pool, o, ctx, fissi) {
+  if (!ctx || !pool.length) return gr;
+  const crit = criteri(o),
+    ud = scDati(crit),
+    P2 = pool.slice();
+  let G = gr.slice();
+  const attesa = id => {
+    const d = ctx.eq.ult.get(id);
+    return d ? Math.max(0, Math.min(60, (new Date(ctx.oggi) - new Date(d)) / 6048e5)) : 60;
+  };
+  const UB = new Map(),
+    ub = u => {
+      const k = uk(u);
+      if (!UB.has(k))
+        UB.set(
+          k,
+          ctx.eq
+            ? u.reduce((s, id) => {
+                const n = ctx.eq.n.get(id) || 0;
+                return s + n * n * 1e7 - attesa(id) * 100;
+              }, 0)
+            : 0
+        );
+      return UB.get(k);
+    };
+  const base = us => us.reduce((s, u) => s + ub(u), 0) + (ctx.fr ? scCostoFr(us, ud) * 1e4 : 0);
+  const giro = (N, costo, stallo) => {
+    let cc = costo(G),
+      sd = scSoddisfa(G, crit, ud),
+      fermo = 0;
+    for (let it = 0; it < N; it++) {
+      if (stallo && fermo > stallo) break;
+      fermo++;
+      const i = Math.floor(Math.random() * G.length),
+        a = G[i];
+      if (fissi.has(uk(a))) continue;
+      const cj = [];
+      P2.forEach((u, j) => {
+        if (u.length === a.length) cj.push(j);
+      });
+      if (!cj.length) continue;
+      const j = cj[Math.floor(Math.random() * cj.length)],
+        ng = G.slice();
+      ng[i] = P2[j];
+      const s2 = scSoddisfa(ng, crit, ud);
+      if (s2.some((x, k) => x < sd[k])) continue;
+      const c2 = costo(ng),
+        d = c2 - cc;
+      if (d < 0 || (d === 0 && Math.random() < 0.5)) {
+        if (d < 0) fermo = 0;
+        P2[j] = a;
+        G = ng;
+        cc = c2;
+        sd = s2;
+      }
+    }
+  };
+  if (ctx.fr || ctx.eq) giro(SC_BASE, base, SC_STALLO);
+  if (ctx.liv) giro(SC_ABB_SAB[ctx.liv], us => base(us) + scCostoAbb(us, ctx.W, ud), 0);
+  return G;
+}
+/* Copertura nel tempo di riferimento: per ogni famiglia attiva, la quota delle altre famiglie attive con cui ha
+   preparato (Eucaristia e Parola, anche gli eventi programmati). {F: famiglie, med, min} in percentuale. */
+function copertura() {
+  const ks = [...new Set(S.persone.filter(attiva).map(hk))],
+    F = ks.length;
+  if (F < 2) return { F, med: 0, min: 0 };
+  const m = abbConteggi('tutti'),
+    n = new Map(ks.map(k => [k, 0])),
+    set = new Set(ks);
+  m.forEach((v, k) => {
+    const [a, b] = k.split('|');
+    if (v > 0 && set.has(a) && set.has(b)) {
+      n.set(a, n.get(a) + 1);
+      n.set(b, n.get(b) + 1);
+    }
+  });
+  const q = [...n.values()].map(x => (100 * x) / (F - 1));
+  return {
+    F,
+    med: Math.round(q.reduce((x, y) => x + y, 0) / F),
+    min: Math.round(Math.min(...q))
+  };
+}
+/* Avviso per i gruppi rimasti rossi con l'opzione dei presenti attesi accesa. */
+function scAvviso(gruppi, uno) {
+  const r = gruppi.filter(us => {
+    const { e, n } = scPres(us);
+    return n && presCls(e, n) === 'r';
+  }).length;
+  if (!r) return null;
+  return uno
+    ? 'Presenti attesi: il gruppo resta rosso, non ci sono abbastanza fratelli assidui o regolari disponibili.'
+    : `Presenti attesi: ${r === 1 ? 'un gruppo resta rosso' : r + ' gruppi restano rossi'}, non ci sono abbastanza fratelli assidui o regolari per tutti.`;
+}
+if (window.__tesseract)
+  Object.assign(window.__tesseract, {
+    tempoRif,
+    copertura,
+    abbConteggi,
+    turniEu,
+    scambiMar,
+    scambiSab,
+    scContesto
+  });
 })();
 </script>
 </body>

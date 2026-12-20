@@ -318,7 +318,7 @@ async function serieSorteggia() {
   try {
     if (p.tipo === 'sab') {
       const o = parSab(),
-        abb = o.abb ? serAbb(i, coprepPesi(o.fonte || 'tutti')) : null;
+        abb = o.abb ? serAbb(i, abbConteggi(o.fonte || 'tutti')) : null;
       const gen = w =>
         conIntegrita(() =>
           genSab(o, serStatoPrima(i, o.ciclo), {
@@ -338,7 +338,7 @@ async function serieSorteggia() {
       p.board = bd;
     } else {
       const o = parMar(),
-        abb = serAbb(i, o.abb ? coprepPesi(o.fonte || 'tutti') : null),
+        abb = serAbb(i, o.abb ? abbConteggi(o.fonte || 'tutti') : null),
         serS = serAbb(i, null),
         usati = new Set();
       se.b.slice(0, i).forEach(q => {
@@ -1223,7 +1223,7 @@ function pubblicaSerieX() {
       })
       .join('')}</div>
     <div class="mut sp-mem" id="sp-mem"${se.b.some(p => !p.luogo) ? '' : ' hidden'}>Promemoria: inserisci i luoghi che già conosci. Si può pubblicare anche senza luogo e aggiungerlo dopo.</div>
-    ${ha.sab ? '<label class="tg" style="margin-top:.8rem"><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
+    ${ha.sab ? '<label class="tg" style="margin-top:.8rem"' + (turnoEu() === 'auto' ? ' hidden' : '') + '><input type="checkbox" id="sp-marca" checked><span>Marca i fratelli alla pubblicazione<small>I fratelli dei gruppi unici saranno marcati come «Preparato nel ciclo», in ordine di data. Prima di pubblicare è chiesta conferma.</small></span></label>' : ''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-x="1" type="button">Annulla</button><button class="btn pri" id="sp-ok" type="button">Pubblica ${se.b.length} eventi</button></div>`,
     h => {
       h.querySelector('.modal').classList.add('sxm');

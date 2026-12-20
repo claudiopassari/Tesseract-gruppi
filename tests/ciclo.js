@@ -2,7 +2,7 @@
 // elenco ordinato dall'ultima preparazione più lontana, «Non sorteggiabili» con il motivo, segno «previsto» nella serie,
 // accessi dai Parametri, dalla barra di stato e dal menu «Altro», copia dell'elenco. Solo dati dimostrativi. Uso: node tests/ciclo.js
 'use strict';
-const { contatore, apriApp, esegui } = require('./lib');
+const { contatore, apriApp, esegui, modoCiclo } = require('./lib');
 const c = contatore(), ok = c.ok;
 
 esegui(c, async browser => {
@@ -10,6 +10,7 @@ esegui(c, async browser => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const T = (fn, arg) => page.evaluate(fn, arg);
   await T(() => { const t = window.__tesseract; t.caricaDemo(true); t.mostra('sorteggio'); });
+  await modoCiclo(page);
 
   // 1. Numeri: stessa base di «Ancora da preparare» del riepilogo.
   let r = await T(() => { const t = window.__tesseract, m = t.mancanti(), rp = t.riepilogo('sab').rows, g = k => (rp.find(x => x[0] === k) || [])[1];

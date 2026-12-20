@@ -3,13 +3,16 @@
 // anteprima con i bigliettini spostati evidenziati, Riprova, Annulla, Applica e «Annulla» della lavagna.
 // Solo dati dimostrativi. Uso: node tests/ribilancia.js
 'use strict';
-const { contatore, apriApp, esegui } = require('./lib');
+const { contatore, apriApp, esegui, modoCiclo } = require('./lib');
 const c = contatore(), ok = c.ok;
 
 esegui(c, async browser => {
   const { page, errori } = await apriApp(browser);
   const T = (fn, arg) => page.evaluate(fn, arg);
   await T(() => { window.__tesseract.caricaDemo(true); window.__tesseract.mostra('sorteggio'); });
+  await modoCiclo(page);
+  // v0.98: il sorteggio evita già i gruppi rossi; qui si spegne l'opzione perché Ribilancia abbia gruppi da correggere.
+  await T(() => ['#s-fr', '#m-fr'].forEach(s => { const c = document.querySelector(s); if (c.checked) c.click(); }));
   const toastHa = re => T(r => [...document.querySelectorAll('#toasts > *')].some(e => new RegExp(r).test(e.textContent)), re);
 
   // ---- Distribuzione: molte estrazioni, controlli sul calcolo ----
@@ -66,7 +69,7 @@ esegui(c, async browser => {
   await page.click('#b-bil');
   await page.waitForSelector('.modal.rb-m');
   ok(await T(() => { const h = document.querySelector('.modal.rb-m'); return /Ribilanciamento proposto/.test(h.textContent) && h.querySelectorAll('.rb-g .col').length >= 2 && h.querySelectorAll('.uchip.rbmv').length >= 2 && [...h.querySelectorAll('.uchip.rbmv .rbda')].every(x => /^da Gruppo \d/.test(x.textContent)); }), 'anteprima: gruppi cambiati con i bigliettini, spostati evidenziati con il gruppo di provenienza');
-  ok(await T(() => /gruppi sotto la media: da [1-9]\d* a 0/.test(document.querySelector('.modal.rb-m .rb-t').textContent)), 'anteprima: medie e gruppi sotto la media prima e dopo');
+  ok(await T(() => /gruppi rossi: da [1-9]\d* a 0/.test(document.querySelector('.modal.rb-m .rb-t').textContent)), 'anteprima: presenti attesi e gruppi rossi prima e dopo');
   ok(await T(() => { const b = [...document.querySelectorAll('.rb-b [data-rb]')].map(x => x.dataset.rb); return b.join() === 'no,ri,si'; }), 'comandi: Annulla, Riprova, Applica');
   await page.click('.rb-b [data-rb="ri"]');
   ok(await T(() => !!document.querySelector('.modal.rb-m .uchip.rbmv')), '«Riprova»: nuova proposta');
@@ -85,7 +88,7 @@ esegui(c, async browser => {
   await page.click('#srt-mode [data-m="sab"]');
   const s = await T(() => {
     const t = window.__tesseract, S = t.S, out = { verde: false, rosso: false, ok: true };
-    for (let k = 0; k < 60 && !(out.verde && out.rosso); k++) {
+    for (let k = 0; k < 200 && !(out.verde && out.rosso); k++) {
       document.querySelector('#b-go').click();
       const b = S.board.sab, x = t.rbCalcola('sab', b);
       if (!x.prima.rossi) { out.verde = true; if (x.scambi) out.ok = false; continue; }
@@ -102,7 +105,7 @@ esegui(c, async browser => {
   ok(s.verde && s.rosso && s.ok, 'gruppo unico: nessuno scambio se non è rosso; se rosso, entrano solo fratelli da preparare, vincoli e dimensione rispettati ' + JSON.stringify(s));
   await T(() => { const t = window.__tesseract, S = t.S; for (let k = 0; k < 60; k++) { document.querySelector('#b-go').click(); if (!t.rbCalcola('sab', S.board.sab).prima.rossi) return; } });
   await page.click('#b-bil');
-  ok(await toastHa('non è sotto la media'), 'gruppo unico non rosso: messaggio, nessuna finestra');
+  ok(await toastHa('non è rosso'), 'gruppo unico non rosso: messaggio, nessuna finestra');
 
   // ---- Serie: tutti i sorteggi estratti, gruppi unici tra loro e distribuzioni ----
   await page.click('#srt-mode [data-m="ser"]');

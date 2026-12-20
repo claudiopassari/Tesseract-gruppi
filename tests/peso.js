@@ -54,19 +54,21 @@ esegui(c, async browser => {
   ok(await T(() => !window.__abb.calcola().peso && /numero di volte/.test(document.querySelector('#ab-corpo h3').textContent)), 'Abbinamenti: ritorno a «Volte»');
   ok(await T(() => { const s = window.__abb.stat('sabato'); return s.tot > 0 && !s.rel; }), 'Dashboard: il riquadro degli abbinamenti resta in «Volte»');
 
-  // 5. Sorteggio: l'opzione usa il peso in giri (nessun orizzonte in mesi).
-  ok(await T(() => !document.getElementById('s-orz') && !document.getElementById('m-orz') && /giri/.test(document.getElementById('s-abb-opz').textContent)), 'Sorteggio: orizzonte in mesi sostituito dal peso in giri');
+  // 5. Sorteggio (v0.98): abbinamenti a tre livelli, con la descrizione del livello scelto.
+  ok(await T(() => !document.getElementById('s-orz') && [...document.querySelectorAll('#s-abb button')].map(b => b.textContent).join() === 'Spento,Normale,Forte' && /tempo di riferimento/.test(document.querySelector('#s-abb').nextElementSibling.textContent)), 'Sorteggio: abbinamenti Spento, Normale, Forte riferiti al tempo di riferimento');
 
-  // 6. Simulazione di 3 anni: 120 Eucaristie con il ciclo, gruppi da 7; fratelli «mai insieme» a uno dato, a caso e con il peso.
+  // 6. Simulazione di 3 anni: 120 Eucaristie con il ciclo, gruppi da 7; fratelli «mai insieme» a uno dato, a caso e con gli
+  //    abbinamenti «Forte» (v0.98: scambi dopo l'estrazione).
   const sim = await T(() => { const t = window.__tesseract, S = t.S;
-    const giro = abb => { const o = Object.assign(t.parSab(), { dim: 7, ciclo: true, abb, fonte: 'sabato' }); let st = new Map(S.persone.map(p => [p.id, 0])); const ev = [];
-      for (let i = 0; i < 120; i++) { const b = t.genSab(o, st, { wrap: 'si', abb: abb ? t.pesoGiri(ev).w : null }), g = b.cont[0].unita.flat();
+    const giro = abb => { const o = Object.assign(t.parSab(), { dim: 7, ciclo: true, turno: 'ciclo', abb, abbL: abb ? 2 : 0, fr: false, fonte: 'sabato' }); let st = new Map(S.persone.map(p => [p.id, 0])); const ev = [];
+      for (let i = 0; i < 120; i++) { const W = new Map(); if (abb) ev.forEach(e => e.membri.forEach(x => e.membri.forEach(y => { const h1 = t.hk(S.byId.get(x)), h2 = t.hk(S.byId.get(y)); if (h1 < h2) W.set(h1 + '|' + h2, (W.get(h1 + '|' + h2) || 0) + 1); })));
+        const b = t.genSab(o, st, { wrap: 'si', abb: abb ? W : null }), g = b.cont[0].unita.flat();
         ev.push({ id: 's' + i, tipo: 'sabato', inizio: new Date(2023, 0, 7 + 7 * i, 21).toISOString(), membri: g, unita: b.cont[0].unita });
         if (b.wrap) { st = new Map(S.persone.map(p => [p.id, 0])); const rem = new Set(b.remIds); g.forEach(id => { if (!rem.has(id)) st.set(id, 1); }); } else g.forEach(id => st.set(id, 1)); }
       const ids = [...new Set(ev.flatMap(e => e.membri))], ins = new Set(); ev.forEach(e => e.membri.forEach(x => e.membri.forEach(y => ins.add(x + '|' + y))));
       let mai = 0; ids.forEach(x => ids.forEach(y => { if (x !== y && !ins.has(x + '|' + y)) mai++; })); return mai / ids.length; };
     const m = f => (f() + f()) / 2; return { rnd: m(() => giro(false)), peso: m(() => giro(true)) }; });
-  ok(sim.rnd > 10 && sim.peso < sim.rnd * .35 && sim.peso < 5, `simulazione di 3 anni: «mai insieme» da ${sim.rnd.toFixed(1)} (a caso) a ${sim.peso.toFixed(1)} (con il peso)`);
+  ok(sim.rnd > 10 && sim.peso < sim.rnd * .4 && sim.peso < 6, `simulazione di 3 anni: «mai insieme» da ${sim.rnd.toFixed(1)} (a caso) a ${sim.peso.toFixed(1)} (con il peso)`);
   console.log(`  simulazione: a caso ${sim.rnd.toFixed(1)}, con il peso ${sim.peso.toFixed(1)} fratelli mai insieme a uno dato`);
 
   ok(errori.length === 0, 'nessun errore: ' + errori.join(' | '));

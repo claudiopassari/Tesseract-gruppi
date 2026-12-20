@@ -90,11 +90,21 @@ const TIP_MAPPA = [
   ['[data-mnone]', "Toglie dalla mappa tutte le famiglie dell'elenco"],
   ['#srt-mode [data-m="sab"]', "Sorteggio di un solo gruppo per l'incontro singolo"],
   ['#srt-mode [data-m="mar"]', 'Distribuzione di tutti in più gruppi, uno per casa'],
+  ['#s-ciclo [data-v="auto"]', 'Entra prima chi ha preparato meno e chi aspetta da più tempo'],
   [
     '#s-ciclo [data-v="ciclo"]',
     'Chi ha già preparato nel ciclo è escluso finché il ciclo non è completo'
   ],
-  ['#s-ciclo [data-v="libero"]', 'Sorteggio senza tenere conto del ciclo di preparazione'],
+  ['#s-ciclo [data-v="libero"]', 'Sorteggio casuale fra tutti, senza turni'],
+  ['#s-abb [data-v="0"], #m-abb [data-v="0"]', 'Chi ha già preparato insieme non conta'],
+  [
+    '#s-abb [data-v="1"], #m-abb [data-v="1"]',
+    'Pochi scambi: più famiglie nuove insieme, sorteggio ancora casuale'
+  ],
+  [
+    '#s-abb [data-v="2"], #m-abb [data-v="2"]',
+    'Molti scambi: copertura più ampia, gruppi prevedibili'
+  ],
   ['#s-dim', 'Numero di fratelli per gruppo'],
   ['#sx-avvia', "Passa al sorteggio: uno alla volta, nell'ordine delle date"],
   ['#sx-reset', 'Torna a 2 sorteggi con le date stimate'],

@@ -190,8 +190,10 @@ function riepCompatto(m) {
     .join(' · ');
 }
 /* Simulazione della casualità e verifica */
-function simula(m, N) {
-  const o = m === 'sab' ? parSab() : parMar(),
+/* v0.98: ms = tempo massimo (facoltativo, per l'indicatore della lavagna): ci si ferma dopo almeno 100 sorteggi. */
+function simula(m, N, ms) {
+  const t0 = performance.now(),
+    o = m === 'sab' ? parSab() : parMar(),
     st0 = statoCiclo(),
     tutte = costruisciUnita(o.unite, o.flag),
     okU = tutte.filter(u => !motivoNo(u, o, m)),
@@ -200,6 +202,10 @@ function simula(m, N) {
     pair = new Map();
   let somma = 0;
   for (let i = 0; i < N; i++) {
+    if (ms && i >= 100 && performance.now() - t0 > ms) {
+      N = i;
+      break;
+    }
     const b = m === 'sab' ? genSab(o, new Map(st0), { wrap: 'si' }) : genMar(o, {});
     if (m === 'sab') {
       b.cont[0].unita.forEach(u => {
@@ -389,27 +395,18 @@ function infoSorteggio() {
         : 'Nessun vincolo attivo: il gruppo è estratto a caso fra le fratelli candidati.'
     ]);
     L.push([
-      'Ciclo di preparazione',
-      o.ciclo
-        ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati.`
-        : 'Modalità «Libero»: nessun controllo sulla storia del ciclo, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti.'
-    ]);
-    L.push([
-      'Abbinamenti',
-      o.abb
-        ? `Opzione attiva: la probabilità di estrarre un fratello cala se ha già preparato spesso con i fratelli del gruppo. Eventi considerati: ${{ tutti: incNome('sab') + ' e ' + incNome('mar'), sabato: 'solo ' + incNome('sab'), martedi: 'solo ' + incNome('mar') }[o.fonte] || incNome('sab') + ' e ' + incNome('mar')}. Peso nel tempo: ogni volta insieme vale r^k · 2^(−età/T½), con l'età in giri (incontri della Parola preparati, cicli dell'Eucaristia) e k = 0 per la più recente; ora T½ = ${(() => {
-            try {
-              const P = pesoGiri(pubblicazioni());
-              return pesoParam().th || 'automatica, ' + P.Tauto.toFixed(1).replace('.', ',');
-            } catch (e) {
-              return '—';
-            }
-          })()} giri, r = ${Math.round(pesoParam().r * 100)}%. La probabilità di estrazione è proporzionale a e^(−${PESO_BETA} · (peso medio − peso medio minimo tra i candidati)). ${m === 'sab' ? 'Dopo il primo fratello la scelta è pesata; nelle serie i gruppi già estratti contano come preparazioni.' : 'Ogni fratello è assegnata fra i gruppi più piccoli in base agli abbinamenti già fatti con i suoi componenti.'} I vincoli e il ciclo hanno la precedenza; la casualità è ridotta.`
-        : 'Opzione disattiva: le coppie di fratelli sono indipendenti dalla storia delle preparazioni.'
+      'Turni di preparazione',
+      o.turno === 'auto'
+        ? "Modalità «Automatico»: dopo l'estrazione il gruppo è corretto con scambi, così entra prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo (conta anche la prossima preparazione già programmata). I turni sono equi senza marcare nessuno; il sorteggio però è prevedibile. Alla pubblicazione le marcature del ciclo sono aggiornate in silenzio, per poter tornare in ogni momento alla modalità «Ciclo»."
+        : o.ciclo
+          ? `Modalità «Ciclo»: sono estratti solo i fratelli che non hanno ancora preparato nel ciclo. Quando ne restano meno di quanti ne servono, ti viene chiesto se includere i rimanenti, concludere il ciclo e iniziarne uno nuovo; sulla lavagna è indicato chi chiude e chi apre il ciclo. Nella serie i fratelli già estratti nei gruppi unici precedenti contano come già preparati. Chi è idoneo o ospita prepara più spesso degli altri, perché serve ai vincoli.`
+          : 'Modalità «Libero»: nessun turno, tutti i fratelli disponibili hanno la stessa probabilità. Nella serie sono comunque evitati, finché possibile, i fratelli già estratti nei gruppi unici precedenti. Qualcuno può aspettare a lungo.'
     ]);
     L.push([
       'Quando si marcano i fratelli',
-      "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
+      o.turno === 'auto'
+        ? 'Il sorteggio non marca nessuno. Alla pubblicazione nel calendario le marcature del ciclo sono aggiornate da sole, senza domande: in modalità «Automatico» non contano per il sorteggio, ma restano pronte se si torna al «Ciclo».'
+        : "Il sorteggio non marca nessuno: legge soltanto chi è già «Preparato nel ciclo». I fratelli sono marcati solo quando il gruppo è pubblicato nel calendario, con l'interruttore «Marca i fratelli alla pubblicazione» (attivo di default) e dopo la conferma della marcatura e della pubblicazione, che avvengono sempre insieme. Eliminando un evento marcato si può togliere anche la marcatura, se è l'ultima registrata."
     ]);
   } else {
     L.push([
@@ -429,11 +426,18 @@ function infoSorteggio() {
         : 'Il primo nome del gruppo (in grassetto) è un fratello scelto a caso.'
     ]);
   }
+  const tr = tempoRif();
   L.push([
-    'Frequenza media dei gruppi',
-    o.fmb
-      ? `Opzione attiva: sono scartati i ${m === 'sab' ? 'gruppi' : 'sorteggi'} con un gruppo la cui frequenza media si allontana da quella della comunità oltre il ${o.fmb}%; se nessuno rientra, si tiene il più vicino. I gruppi sono più equilibrati e reggono meglio le assenze, con meno interventi del responsabile; il sorteggio però è meno casuale e i fratelli che partecipano più assiduamente finiscono più di rado nello stesso gruppo.`
-      : 'Opzione spenta: la frequenza media dei gruppi è solo indicata accanto a ciascun gruppo.'
+    'Abbinamenti',
+    o.abbL
+      ? `Livello «${o.abbL > 1 ? 'Forte' : 'Normale'}»: dopo l'estrazione si provano scambi di fratelli ${m === 'sab' ? 'fra il gruppo e chi può entrare' : 'fra i gruppi'}, e uno scambio si tiene se mette insieme famiglie che hanno preparato meno insieme nel tempo di riferimento (ora le ultime ${tr.K} Parole, circa ${Math.max(1, Math.round(tr.giorni / 30))} mesi: il tempo perché ognuno possa preparare con tutti, con ${tr.N} fratelli e gruppi da ${String(Math.round(tr.g * 10) / 10).replace('.', ',')}). Eventi considerati: ${{ tutti: incNome('sab') + ' e ' + incNome('mar'), sabato: 'solo ' + incNome('sab'), martedi: 'solo ' + incNome('mar') }[o.fonte] || incNome('sab') + ' e ' + incNome('mar')}. ${o.abbL > 1 ? 'Gli scambi sono molti: la copertura è la più ampia, ma i gruppi diventano prevedibili.' : 'Gli scambi sono pochi: la copertura migliora e il sorteggio resta in buona parte casuale.'} Vincoli, lucchetti${m === 'sab' ? ', turni' : ''} e presenti attesi hanno la precedenza.`
+      : 'Livello «Spento»: chi ha già preparato insieme non conta.'
+  ]);
+  L.push([
+    'Presenti attesi',
+    o.fr
+      ? `Opzione attiva: dalla frequenza di ciascuno (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza frequenza vale Regolare) si calcolano i presenti attesi di ogni gruppo. Dopo l'estrazione si scambiano i fratelli finché nessun gruppo è rosso (sotto il 50% o sotto 3 presenti attesi), se possibile. I gruppi reggono meglio le assenze e il responsabile interviene meno; non si creano però presenze che non ci sono, e se restano gruppi rossi compare un avviso.`
+      : 'Opzione spenta: i presenti attesi sono solo indicati accanto a ciascun gruppo.'
   ]);
   L.push([
     'Chi non partecipa',

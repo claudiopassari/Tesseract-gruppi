@@ -1,4 +1,4 @@
-// Frequenza media del gruppo, targhette per persona e sigle dei nomi (v0.67.1). Solo dati dimostrativi; i nomi usati qui sono
+// Presenti attesi del gruppo (v0.98, prima frequenza media), targhette per persona e sigle dei nomi (v0.67.1). Solo dati dimostrativi; i nomi usati qui sono
 // di fantasia e sostituiscono quelli dimostrativi solo in memoria. Uso: node tests/frequenza.js
 'use strict';
 const { contatore, apriApp, esegui } = require('./lib');
@@ -58,17 +58,20 @@ esegui(c, async browser => {
   ok(tg.sin && tg.sin.righe === 1 && tg.sin.barre === 1, 'singolo: una riga');
   ok(await T(() => !document.querySelector('#b-sab .uchip .un > small .bd')), 'ruoli non più uniti per famiglia: stanno nella riga di ciascuno');
 
-  // ---- Frequenza media del gruppo ----
+  // ---- Presenti attesi del gruppo ----
   const imposta = async (lg, lc) => T(([g, cm]) => { const { S, rendiBoard } = window.__tesseract, ids = new Set(S.board.sab.cont[0].unita.flat());
     S.persone.forEach(p => { if (p.livello >= 1) p.livello = ids.has(p.id) ? g : cm; }); rendiBoard('sab');
     const b = document.querySelector('#b-sab .col.c0 .fmg'); return b ? { cls: b.className, t: b.textContent, tip: b.getAttribute('data-tip') || b.title } : null; }, [lg, lc]);
+  // v0.98: presenti attesi (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%): verde dal 65%, giallo dal 50%, rosso sotto o sotto 3.
   let f = await imposta(1, 3);
-  ok(f && /fmg-r/.test(f.cls) && /▼ 1,0/.test(f.t) && /su \d,\d/.test(f.t), 'gruppo debole: rosso, triangolo verso il basso ' + JSON.stringify(f));
-  ok(f && /media della comunità/.test(f.tip) && /sotto la media/.test(f.tip), 'descrizione: confronto con la comunità');
+  ok(f && /fmg-r/.test(f.cls) && /≈ 1 su \d/.test(f.t), 'gruppo di occasionali: rosso ' + JSON.stringify(f));
+  ok(f && /Presenti attesi/.test(f.tip) && /Verde dal 65%/.test(f.tip), 'descrizione: presenti attesi e soglie');
   f = await imposta(4, 2);
-  ok(f && /fmg-v/.test(f.cls) && /▲ 4,0/.test(f.t), 'gruppo forte: verde, triangolo verso l\'alto ' + JSON.stringify(f));
+  ok(f && /fmg-v/.test(f.cls) && /≈ \d su \d/.test(f.t), 'gruppo di assidui: verde ' + JSON.stringify(f));
   f = await imposta(3, 3);
-  ok(f && /fmg-g/.test(f.cls) && /≈ 3,0/.test(f.t), 'gruppo in linea: giallo ' + JSON.stringify(f));
+  ok(f && /fmg-v/.test(f.cls), 'gruppo di regolari (75%): verde ' + JSON.stringify(f));
+  const cl = await T(() => { const { presCls, presP } = window.__tesseract; return [presCls(3.9, 7), presCls(3.4, 7), presCls(2.8, 4), presCls(4.6, 7), presP({ livello: 0 }), presP({ livello: 4 })]; });
+  ok(cl.join() === 'g,r,r,v,0.75,0.95', 'soglie: giallo dal 50%, rosso sotto il 50% o sotto 3 presenti, verde dal 65%; senza frequenza vale Regolare ' + cl.join());
   ok(await T(() => !document.querySelector('#b-sab .col.p .fmg')), 'nessun riquadro sui disponibili');
   // Lo scarto si rapporta alla dimensione: stessa media, gruppo piccolo in linea, gruppo grande anomalo.
   const dim = await T(() => { const { fmGruppo } = window.__tesseract, P = (l, n) => Array.from({ length: n }, (_, i) => ({ l }));
@@ -84,7 +87,7 @@ esegui(c, async browser => {
   await page.waitForFunction(() => window.__tesseract.S.board.mar);
   const mr = await T(() => { const b = window.__tesseract.S.board.mar; return { gruppi: b.cont.length - 1, box: document.querySelectorAll('#b-mar .margrid .col .fmg').length, esc: document.querySelectorAll('#b-mar .col.p .fmg').length, riep: document.querySelector('#b-mar .bsum').textContent }; });
   ok(mr.box === mr.gruppi && mr.esc === 0, 'distribuzione: un riquadro per gruppo, nessuno sugli esclusi ' + JSON.stringify(mr));
-  ok(/Frequenza media: (da \d,\d a \d,\d|\d,\d) \(comunità \d,\d\)/.test(mr.riep), 'riepilogo: intervallo delle medie dei gruppi');
+  ok(/Presenti attesi: \d+ grupp[oi] verd[ie], \d+ giall[oi], \d+ ross[oi]/.test(mr.riep), 'riepilogo: gruppi verdi, gialli e rossi ' + mr.riep);
 
   // ---- «Copia testo» e testo pubblicato con le sigle (v0.83.1) ----
   await page.evaluate(() => { window.__copiato = null; navigator.clipboard.writeText = t => { window.__copiato = t; return Promise.resolve(); }; });

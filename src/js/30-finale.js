@@ -1,19 +1,34 @@
-/* ---- v0.24: opzioni di abbinamento condivise fra sabato e martedì ---- */
+/* ---- v0.98: abbinamenti a livelli, indipendenti fra Eucaristia e Parola ---- */
 (function () {
-  const el = (p, k) => $('#' + p + '-' + k);
-  const sync = da => {
-    const b = da === 's' ? 'm' : 's';
-    el(b, 'abb').checked = el(da, 'abb').checked;
-    el(b, 'fonte').value = el(da, 'fonte').value;
-    ['s', 'm'].forEach(p => {
-      $('#' + p + '-abb-opz').hidden = !el(p, 'abb').checked;
+  const ABB_D = [
+    'Spento: i gruppi non tengono conto di chi ha già preparato insieme. Il sorteggio resta del tutto casuale.',
+    'Normale: dopo il sorteggio scambia qualche fratello per mettere insieme chi ha preparato meno insieme nel tempo di riferimento. Vantaggi: in un tempo ragionevole ognuno prepara con quasi tutti. Limiti: il sorteggio è un po’ meno casuale.',
+    'Forte: fa molti più scambi e copre quasi tutte le coppie di famiglie. Vantaggi: la copertura più ampia. Limiti: i gruppi diventano prevedibili, perché chi ha già preparato insieme quasi non si ritrova.'
+  ];
+  ['s', 'm'].forEach(p => {
+    const seg = $('#' + p + '-abb'),
+      agg = () => {
+        const v = segLiv('#' + p + '-abb'),
+          d = $('#' + p + '-abb-d');
+        $('#' + p + '-abb-opz').hidden = !v;
+        if (d) d.textContent = ABB_D[v];
+      };
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      $$('#' + p + '-abb button').forEach(x => x.classList.toggle('on', x === b));
+      agg();
+      aggIxD();
+      aggMar();
     });
-    aggIxD();
-    aggMar();
-  };
-  ['s', 'm'].forEach(p =>
-    ['abb', 'fonte'].forEach(k => el(p, k).addEventListener('change', () => sync(p)))
-  );
+    ['fonte', 'fr'].forEach(k =>
+      $('#' + p + '-' + k).addEventListener('change', () => {
+        aggIxD();
+        aggMar();
+      })
+    );
+    agg();
+  });
 })();
 /* ---- v0.68.1: «Almeno un ruolo per gruppo», ruoli condivisi fra Gruppo unico e Distribuzione (come le altre opzioni dei vincoli) ---- */
 (function () {
@@ -100,7 +115,6 @@ window.__tesseract = {
   pesoParam,
   coprepPesi,
   stCambiato,
-  PESO_BETA,
   criteri,
   ruoliFam,
   ruoliSel,

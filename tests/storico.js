@@ -2,13 +2,14 @@
 // interruttore spento, fine del ciclo, eliminazione con o senza marcatura, recupero dal calendario, alias dei fratelli uniti, finestre.
 // Solo dati dimostrativi. Uso: node tests/storico.js
 'use strict';
-const { contatore, apriApp, esegui } = require('./lib');
+const { contatore, apriApp, esegui, modoCiclo } = require('./lib');
 const c = contatore(), ok = c.ok;
 
 esegui(c, async browser => {
   const { page, errori } = await apriApp(browser);
   const T = (fn, arg) => page.evaluate(fn, arg);
   await T(() => window.__tesseract.caricaDemo(true));
+  await modoCiclo(page);
   await T(() => window.__tesseract.mostra('sorteggio'));
 
   // Dati dimostrativi: gli eventi entrano nello storico come recuperati, con marcatura non nota; i contatori non cambiano.

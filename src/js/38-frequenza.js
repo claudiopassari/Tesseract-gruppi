@@ -2,11 +2,9 @@
    Sigle: solo il nome se nessun altro fratello attivo ha lo stesso nome; altrimenti nome e lettere del cognome che servono, puntate
    («Paola C.», «Paola Co.»); cognome intero se è l'inizio di un altro cognome; omonimi completi: anno di nascita, altrimenti numero.
    Calcolate sui fratelli attivi e ricalcolate quando cambiano nomi o elenco (chiave della cache): non entrano nel file dati.
-   Frequenza: livelli Assiduo 4 … Occasionale 1, media per fratello. Il colore confronta il gruppo con i fratelli sorteggiabili della
-   lavagna, rapportando lo scarto alla dimensione del gruppo (errore standard della media, con correzione per popolazione finita).
+   v0.98: al posto della frequenza media, i presenti attesi nel gruppo (vedi sotto).
    Solo dichiarazioni di funzione e var: le funzioni servono anche a moduli caricati prima. */
-var SIGC = { k: null, m: null },
-  FM_Z = 1.04;
+var SIGC = { k: null, m: null };
 function sgNorm(x) {
   return String(x || '')
     .trim()
@@ -245,7 +243,23 @@ function chipPers(u, isR, n) {
     )
     .join('');
 }
-/* ---- Frequenza media del gruppo rispetto alla comunità ---- */
+/* ---- v0.98: presenti attesi nel gruppo (sostituisce la frequenza media) ----
+   Ogni livello vale una probabilità di presenza (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza livello
+   come Regolare). Presenti attesi = somma delle probabilità. Colore, uguale per ogni dimensione del gruppo: rosso sotto il 50%
+   o sotto 3 presenti attesi (un gruppo così non riesce a preparare), giallo sotto il 65%, verde dal 65%. */
+var PRES = { 4: 0.95, 3: 0.75, 2: 0.45, 1: 0.15 },
+  PRES_R = 0.5,
+  PRES_V = 0.65,
+  PRES_MIN = 3;
+function presP(p) {
+  return p ? PRES[livN(p)] : PRES[3];
+}
+function presSoglia(n) {
+  return Math.max(PRES_MIN, n * PRES_R);
+}
+function presCls(e, n) {
+  return e < presSoglia(n) ? 'r' : e < n * PRES_V ? 'g' : 'v';
+}
 function fmCom(m, b) {
   const o = m === 'sab' ? parSab() : parMar(),
     ids = new Set(),
@@ -255,42 +269,42 @@ function fmCom(m, b) {
       if (ci < last || !motivoNo(u, o, m)) u.forEach(id => ids.add(id));
     })
   );
-  const v = [...ids].map(P).filter(Boolean).map(livN),
-    N = v.length,
-    mu = N ? v.reduce((a, x) => a + x, 0) / N : 0,
-    va = N ? v.reduce((a, x) => a + (x - mu) * (x - mu), 0) / N : 0;
-  return { N, mu, sd: Math.sqrt(va) };
+  const v = [...ids].map(P).filter(Boolean).map(presP),
+    N = v.length;
+  return { N, mu: N ? v.reduce((a, x) => a + x, 0) / N : 0 };
 }
+/* {e: presenti attesi, n, g: quota (e/n), mu: quota della comunità, def: presenti che mancano alla soglia del rosso, cls} */
 function fmGruppo(m, b, ci, com) {
   const c = b.cont[ci],
-    v = c.unita.flat().map(P).filter(Boolean).map(livN),
-    n = v.length;
+    ps = c.unita.flat().map(P).filter(Boolean),
+    n = ps.length;
   if (!n) return null;
   com = com || fmCom(m, b);
-  const g = v.reduce((a, x) => a + x, 0) / n;
-  let z = 0;
-  if (com.N > 1 && n < com.N && com.sd > 0) {
-    const se = (com.sd / Math.sqrt(n)) * Math.sqrt((com.N - n) / (com.N - 1));
-    if (se > 0) z = (g - com.mu) / se;
-  }
-  return { g, n, mu: com.mu, z, cls: z < -FM_Z ? 'r' : z > FM_Z ? 'v' : 'g' };
+  const e = ps.reduce((a, p) => a + presP(p), 0);
+  return {
+    e,
+    n,
+    g: e / n,
+    mu: com.mu,
+    def: Math.max(0, presSoglia(n) - e),
+    cls: presCls(e, n)
+  };
 }
 function fmNum(x) {
   return x.toFixed(1).replace('.', ',');
 }
 function fmHtml(f) {
   if (!f) return '';
-  const seg = f.cls === 'r' ? '▼' : f.cls === 'v' ? '▲' : '≈',
-    giud =
-      f.cls === 'r'
-        ? 'sotto la media della comunità: un gruppo estratto a caso è così debole meno di una volta su sei'
-        : f.cls === 'v'
-          ? 'sopra la media della comunità: un gruppo estratto a caso è così forte meno di una volta su sei'
-          : 'in linea con la media della comunità';
-  const t = `Frequenza media del gruppo ${fmNum(f.g)} (${f.n} fratelli), media della comunità ${fmNum(f.mu)}: ${giud}. Livelli: Assiduo 4, Regolare 3, Saltuario 2, Occasionale 1; chi è inserito senza livello conta come Regolare.`;
-  return `<span class="mt fmg fmg-${f.cls}" title="${esc(t)}" aria-label="${esc(t)}">${seg} ${fmNum(f.g)}<small> · su ${fmNum(f.mu)}</small></span>`;
+  const giud =
+    f.cls === 'r'
+      ? 'rischia di non riuscire a preparare'
+      : f.cls === 'g'
+        ? "da tenere d'occhio"
+        : 'dovrebbe reggere le assenze';
+  const t = `Presenti attesi: circa ${fmNum(f.e)} su ${f.n} (${Math.round(f.g * 100)}%), ${giud}. Verde dal 65%, giallo dal 50%, rosso sotto il 50% o sotto 3 presenti. Si calcolano dalla frequenza: Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza frequenza come Regolare.`;
+  return `<span class="mt fmg fmg-${f.cls}" title="${esc(t)}" aria-label="${esc(t)}">≈ ${Math.round(f.e)} su ${f.n}</span>`;
 }
-/* Riepilogo della distribuzione: intervallo delle medie dei gruppi. */
+/* Riepilogo della distribuzione: gruppi per colore. */
 function fmRiep(b) {
   const com = fmCom('mar', b),
     fs = b.cont
@@ -298,9 +312,11 @@ function fmRiep(b) {
       .map((_, i) => fmGruppo('mar', b, i, com))
       .filter(Boolean);
   if (!fs.length) return '';
-  const lo = Math.min(...fs.map(f => f.g)),
-    hi = Math.max(...fs.map(f => f.g));
-  return ` · Frequenza media: <b style="color:var(--ink)">${lo === hi ? fmNum(lo) : 'da ' + fmNum(lo) + ' a ' + fmNum(hi)}</b> (comunità ${fmNum(com.mu)})`;
+  const n = c => fs.filter(f => f.cls === c).length,
+    r = n('r'),
+    g = n('g'),
+    v = n('v');
+  return ` · Presenti attesi: <b style="color:var(--ink)">${v} ${v === 1 ? 'gruppo verde' : 'gruppi verdi'}, ${g} ${g === 1 ? 'giallo' : 'gialli'}, ${r} ${r === 1 ? 'rosso' : 'rossi'}</b>`;
 }
 Object.assign(window.__tesseract, {
   sigla,
@@ -309,58 +325,14 @@ Object.assign(window.__tesseract, {
   fmCom,
   fmGruppo,
   fmHtml,
+  presP,
+  presCls,
+  presSoglia,
   livN,
   rendiBoard,
   testoStruttura,
   strutturaDaBoard
 });
-/* ---- v0.85: frequenza media nella costruzione dei gruppi ----
-   Scarto relativo massimo tra la media dei gruppi e quella della comunità (0,1 = 10%). */
-function fmScarto(m, b) {
-  const com = fmCom(m, b);
-  let x = 0;
-  b.cont.slice(0, -1).forEach((c, ci) => {
-    const f = fmGruppo(m, b, ci, com);
-    if (f && f.mu > 0) x = Math.max(x, Math.abs(f.g - f.mu) / f.mu);
-  });
-  return x;
-}
-/* Si costruiscono più sorteggi e si tiene il primo con tutti i gruppi nella fascia; con «Favorisci chi ha preparato meno
-   insieme», nel gruppo unico, il migliore per peso fra quelli nella fascia (`PESO_K` tentativi). Se nessuno è nella fascia,
-   il più vicino, con un messaggio. */
-var FM_TENT = 60;
-function genFascia(m, o, opz, gen) {
-  const q = Object.assign({}, opz, { _uno: true }),
-    lim = o.fmb / 100,
-    AFF = m === 'sab' && o.abb ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
-  if (AFF) q.abb = AFF;
-  let best = null,
-    bs = Infinity,
-    vic = null,
-    vs = Infinity;
-  for (let i = 0; i < FM_TENT; i++) {
-    const b = gen(q);
-    if (b.chiedi) return b;
-    const x = fmScarto(m, b);
-    if (x <= lim) {
-      if (!AFF) return b;
-      const v = pesoGruppo(b.cont[0].unita, AFF);
-      if (v < bs) {
-        bs = v;
-        best = b;
-      }
-      if (i >= PESO_K - 1) break;
-    } else if (x < vs) {
-      vs = x;
-      vic = b;
-    }
-  }
-  if (best) return best;
-  vic.msg = (vic.msg || []).concat(
-    `Frequenza media: nessun ${m === 'sab' ? 'gruppo' : 'sorteggio'} entro il ${o.fmb}% dalla media della comunità; scelto il più vicino (${Math.round(vs * 100)}%).`
-  );
-  return vic;
-}
 if (window.__tesseract)
   Object.assign(window.__tesseract, {
     sigla,

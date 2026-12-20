@@ -1,9 +1,9 @@
-/* ---- v0.84.8: ribilanciamento della frequenza media dei gruppi (comando «Ribilancia» della lavagna) ----
+/* ---- v0.84.8: ribilanciamento dei gruppi (v0.98: presenti attesi al posto della frequenza media) (comando «Ribilancia» della lavagna) ----
    Solo a richiesta dell'utente. Scambi di unità della stessa dimensione (fratello con fratello, coppia con coppia):
    distribuzione tra i gruppi della sera; gruppo unico, solo se rosso, con chi è ancora da preparare e non estratto.
    v0.84.9: nella serie, su tutti i sorteggi estratti e non bloccati: ogni distribuzione tra i suoi gruppi; i gruppi unici
    tra di loro (stesso ciclo, unità presenti in un solo gruppo unico della serie) e, se rossi, con chi è ancora da preparare.
-   Obiettivo: prima togliere i gruppi rossi (`fmGruppo`, z < −FM_Z), poi ridurre lo scarto tra la media più bassa e la più alta
+   Obiettivo: prima togliere i gruppi rossi (`fmGruppo`; v0.98: presenti attesi sotto la soglia), poi ridurre lo scarto tra la quota di presenti attesi più bassa e la più alta
    (per ogni distribuzione e tra i gruppi unici). Uno scambio si accetta solo se: non tocca unità col lucchetto, referenti e
    inseriti d'ufficio; non aumenta gli avvisi dei gruppi (`avvisi`/`avvisiSab`); non peggiora il peso degli abbinamenti oltre
    `RB_PESO`. Anteprima con i bigliettini dei gruppi cambiati e gli spostamenti evidenziati: Applica, Riprova, Annulla.
@@ -64,23 +64,16 @@ function rbFm(x, ci) {
   return fmGruppo(x.m, x.b, ci, x.com);
 }
 /* Punteggio: deficit dei rossi R; scarto D (somma per ogni distribuzione e per l'insieme dei gruppi unici). */
-/* v0.85: con la fascia della frequenza media attiva (`fmb`), lo scarto D è solo quanto si esce dalla fascia: ci si ferma
-   quando tutti i gruppi sono nella fascia (meno scambi, meno effetto sui fratelli più assidui). */
 function rbPunti(B, F) {
   let R = 0,
     rossi = 0,
     D = 0;
-  const fam = {},
-    fasc = { sab: parSab().fmb / 100, mar: parMar().fmb / 100 };
+  const fam = {};
   B.forEach((x, bi) =>
     F[bi].forEach(f => {
       if (!f) return;
-      R += Math.max(0, -FM_Z - f.z);
+      R += f.def;
       if (f.cls === 'r') rossi++;
-      if (fasc[x.m] && f.mu > 0) {
-        D += Math.max(0, Math.abs(f.g - f.mu) / f.mu - fasc[x.m]);
-        return;
-      }
       const k = x.m === 'mar' ? 'm' + bi : 's';
       (fam[k] = fam[k] || []).push(f.g);
     })
@@ -99,8 +92,8 @@ function rbMeglio(a, b) {
 }
 function rbMotore(B) {
   const AFF = {
-      sab: parSab().abb ? coprepPesi(parSab().fonte || 'tutti') : null,
-      mar: parMar().abb ? coprepPesi(parMar().fonte || 'tutti') : null
+      sab: parSab().abb ? abbConteggi(parSab().fonte || 'tutti') : null,
+      mar: parMar().abb ? abbConteggi(parMar().fonte || 'tutti') : null
     },
     F = B.map((x, bi) => x.b.cont.slice(0, -1).map((_, ci) => rbFm(x, ci))),
     peso = (x, c) => (AFF[x.m] ? pesoGruppo(c.unita, AFF[x.m]) : 0);
@@ -273,7 +266,8 @@ function rbPianoSerie() {
   return voci;
 }
 function rbNumeri(g) {
-  return g ? `${fmNum(g.min)}${g.max !== g.min ? '–' + fmNum(g.max) : ''}` : '';
+  const q = x => Math.round(x * 100);
+  return g ? `${q(g.min)}${g.max !== g.min ? '–' + q(g.max) : ''}%` : '';
 }
 /* Comando della lavagna: sorteggio aperto, oppure tutti i sorteggi della serie. */
 function ribilancia() {
@@ -302,7 +296,7 @@ function ribilancia() {
     return;
   }
   if (m === 'sab' && (fmGruppo('sab', b0, 0) || {}).cls !== 'r') {
-    toast('Il gruppo non è sotto la media della comunità: niente da ribilanciare.');
+    toast('Il gruppo non è rosso (presenti attesi sufficienti): niente da ribilanciare.');
     return;
   }
   rbProponi([{ b: b0, m, k: -1 }], false);
@@ -323,13 +317,13 @@ function rbTesto(B, r, ser) {
     parti = [];
   if (p.sab && (ser || B[0].m === 'sab'))
     parti.push(
-      `${ser ? 'medie dei gruppi unici' : 'media del gruppo'}: da ${rbNumeri(p.sab)} a ${rbNumeri(d.sab)}`
+      `presenti attesi ${ser ? 'nei gruppi unici' : 'nel gruppo'}: da ${rbNumeri(p.sab)} a ${rbNumeri(d.sab)}`
     );
   if (p.mar)
     parti.push(
-      `medie dei gruppi${ser ? ' delle distribuzioni' : ''}: da ${rbNumeri(p.mar)} a ${rbNumeri(d.mar)}`
+      `presenti attesi nei gruppi${ser ? ' delle distribuzioni' : ''}: da ${rbNumeri(p.mar)} a ${rbNumeri(d.mar)}`
     );
-  return `${sc}${ser ? ' nei sorteggi della serie' : ''}. ${parti.join('; ')} (media della comunità ${fmNum(p.mu)}); gruppi sotto la media: da ${p.rossi} a ${d.rossi}.`;
+  return `${sc}${ser ? ' nei sorteggi della serie' : ''}. ${parti.join('; ')} (comunità ${Math.round(p.mu * 100)}%); gruppi rossi: da ${p.rossi} a ${d.rossi}.`;
 }
 function rbAnteprima(voci, ser, B, r) {
   const T = SER_TIPI(),
@@ -431,25 +425,8 @@ function rbApplica(ser, B, r) {
     `Gruppi ribilanciati con ${r.scambi === 1 ? 'uno scambio' : r.scambi + ' scambi'}: «Annulla» li riporta com'erano${ser ? ', un sorteggio alla volta' : ''}.`
   );
 }
-/* v0.85: comando «Frequenza media dei gruppi» nei parametri (Spenta, Lieve, Media, Forte) */
-['s', 'm'].forEach(p => {
-  const g = $('#' + p + '-fmb');
-  if (!g) return;
-  g.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    $$('button', g).forEach(x => {
-      x.classList.toggle('on', x === b);
-      x.setAttribute('aria-pressed', String(x === b));
-    });
-    if (p === 'm') aggMar();
-    aggIxD();
-  });
-});
 if (window.__tesseract)
   Object.assign(window.__tesseract, {
-    fmScarto,
-    genFascia,
     rbCalcola,
     ribilancia,
     rbAvvisi,

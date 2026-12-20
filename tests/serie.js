@@ -5,7 +5,7 @@
 // Solo dati dimostrativi. Uso: node tests/serie.js
 'use strict';
 const { devices } = require('playwright');
-const { contatore, apriApp, esegui } = require('./lib');
+const { contatore, apriApp, esegui, modoCiclo } = require('./lib');
 const c = contatore(), ok = c.ok;
 
 // Lascia «da preparare» solo unità intere di fratelli idonei al ciclo, per circa `n` fratelli; tutti gli altri risultano marcati.
@@ -20,6 +20,7 @@ esegui(c, async browser => {
   const { page, errori } = await apriApp(browser);
   const T = (fn, arg) => page.evaluate(fn, arg);
   await T(() => window.__tesseract.caricaDemo(true));
+  await modoCiclo(page);
   await T(() => window.__tesseract.mostra('sorteggio'));
   await T(() => { document.querySelector('#s-dim').value = 4; document.querySelector('#s-flag').checked = false; });
   const ciclo = () => T(() => window.__tesseract.S.persone.filter(p => p.ciclo).map(p => p.id).sort((a, b) => a - b));
@@ -398,6 +399,7 @@ esegui(c, async browser => {
   await tp.goto('file://' + require('path').join(require('./lib').root, 'index.html'));
   await tp.waitForFunction(() => window.__tesseract && document.querySelector('#ma-n')); await tp.tap('#ma-n');
   await tp.evaluate(() => { window.__tesseract.caricaDemo(true); window.__tesseract.mostra('sorteggio'); });
+  await modoCiclo(tp);
   await tp.tap('#b-go');
   const q = await tp.waitForSelector('#host [data-r="si"]', { timeout: 400 }).catch(() => null); if (q) await q.tap();
   await tp.waitForFunction(() => window.__tesseract.S.board.sab);

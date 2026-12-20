@@ -4,7 +4,7 @@ Applicazione web per la gestione dei gruppi e del calendario di una comunità. S
 
 **Questo repository contiene soltanto il codice.** I dati delle persone (nomi, telefoni, indirizzi) non vanno mai inseriti qui: stanno in un file privato sul Drive dell'account Google che accede all'applicazione. All'apertura l'app mostra una schermata iniziale: accesso Google (apre l'ultima revisione del file su Drive), apertura di un file dal dispositivo, importazione di un CSV, oppure prosecuzione senza file. I dati dimostrativi, interamente fittizi, si caricano solo da Impostazioni e solo senza collegamento Google; non vengono mai salvati.
 
-Versione del software: **v0.97** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
+Versione del software: **v0.98** (visibile nella finestra Informazioni, icona «i» in alto). La sigla «v» indica il software, «Rev.» indicava la numerazione dei file dati, abolita dalla v0.34.
 
 ## Funzioni
 
@@ -51,6 +51,16 @@ Note:
 - In stato «Test» il consenso scade dopo 7 giorni.
 - Il file dati è creato dall'app (ambito `drive.file`) e ogni modifica è salvata subito, con controllo dei conflitti: se il file su Drive è stato modificato altrove, il salvataggio si ferma e l'app chiede quale versione conservare. Un vecchio `tesseract-dati.json` viene riconosciuto e convertito alla prima apertura.
 - Gli eventi creati dall'app portano nascosti i gruppi (solo identificativi numerici); i contatori derivano da questi eventi. Gli eventi creati altrove sono mostrati ma non contati.
+
+## Novità della v0.98
+
+- **Sorteggio con gli scambi**: il sorteggio estrae a caso rispettando lucchetti, disponibilità, ciclo e vincoli; poi prova a scambiare fratelli (o coppie con coppie) per migliorare i gruppi, senza mai scoprire un vincolo. Ordine di importanza: vincoli, turni, presenti attesi, attesa, abbinamenti.
+- **Presenti attesi al posto della frequenza media**: ogni gruppo mostra «≈ X su N», calcolato dalla frequenza (Assiduo 95%, Regolare 75%, Saltuario 45%, Occasionale 15%; senza frequenza vale Regolare). Verde dal 65%, giallo dal 50%, rosso sotto il 50% o sotto 3 presenti attesi. L'opzione «Evita i gruppi che non riescono a preparare» (accesa) scambia i fratelli finché nessun gruppo è rosso; se non si riesce compare un avviso. Tolti i livelli Lieve, Media e Forte. «Ribilancia» usa gli stessi numeri.
+- **Abbinamenti Spento, Normale, Forte**: contano le volte in cui due famiglie hanno preparato insieme nel **tempo di riferimento**, il tempo perché ognuno possa preparare con tutti ((fratelli − 1) ÷ (fratelli per gruppo − 1) Parole, con un margine di una volta e mezza). Cambia da solo con il numero dei fratelli ed è indicato nella Dashboard, con la quota di famiglie incontrate.
+- **Turni dell'Eucaristia: Automatico, Ciclo, Libero**: «Automatico» (predefinito) fa entrare prima chi ha preparato meno volte nel tempo di riferimento e, a parità, chi aspetta da più tempo. Le marcature del ciclo restano aggiornate in silenzio alla pubblicazione, senza domande, per poter tornare al ciclo. La scelta è una preferenza del dispositivo.
+- **Valori predefiniti per tipo, non più legati**: Parola con presenti attesi e abbinamenti Normale; Eucaristia con turni automatici e presenti attesi, abbinamenti spenti. Descrizioni delle opzioni riscritte con vantaggi e limiti, anche nella finestra delle informazioni sul sorteggio.
+- **Elenco**: nuova colonna «Prossima prep.» (prossima Eucaristia e prossima Parola già pubblicate) accanto a «Ultima prep.»; la «Base» sta ancora in una schermata.
+- Simulazione su dati dimostrativi (test `scambi.js`): con molti fratelli poco presenti i gruppi rossi della Parola scendono da circa il 30% all'1%; le coppie di famiglie incontrate in 14 settimane passano dal 58% (Spento) al 75% (Normale) e al 77% (Forte); in 30 Eucaristie ognuno prepara da 2 a 5 volte in automatico, da 0 a 6 in libero.
 
 ## Novità della v0.97
 

@@ -42,13 +42,23 @@ const parSab = () => ({
   flag: $('#s-flag').checked,
   rc: $('#s-rc').checked,
   idon: $('#s-idon').checked,
-  ciclo: $('#s-ciclo .on').dataset.v === 'ciclo',
-  abb: !!($('#s-abb') && $('#s-abb').checked),
-  fonte: ($('#s-fonte') || {}).value || 'tutti',
-  fmb:
-    +(($('#s-fmb .on') || {}).dataset || {}).v ||
-    0 /* v0.85: fascia della frequenza media in %, 0 = spenta */
+  /* v0.98: turni (auto, ciclo, libero; preferenza del dispositivo), abbinamenti a livelli, presenti attesi */
+  turno: turnoEu(),
+  ciclo: turnoEu() === 'ciclo',
+  abbL: segLiv('#s-abb'),
+  abb: segLiv('#s-abb') > 0,
+  fr: !!($('#s-fr') && $('#s-fr').checked),
+  fonte: ($('#s-fonte') || {}).value || 'tutti'
 });
+/* Livello di un selettore a pulsanti (0 se manca). */
+function segLiv(sel) {
+  return +((($(sel + ' .on') || {}).dataset || {}).v || 0);
+}
+/* v0.98: turni dell'Eucaristia, preferenza del dispositivo: automatico (predefinito), ciclo, libero. */
+function turnoEu() {
+  const t = LS.g('turnoEu', 'auto');
+  return t === 'ciclo' || t === 'libero' ? t : 'auto';
+}
 const parMar = () => ({
   modo: $('#m-modo .on').dataset.v,
   n: +$('#m-n').value || 1,
@@ -61,9 +71,10 @@ const parMar = () => ({
   rari: false,
   car: !$('#m-car').checked,
   flag: $('#m-flag').checked,
-  abb: !!($('#m-abb') && $('#m-abb').checked),
-  fonte: ($('#m-fonte') || {}).value || 'tutti',
-  fmb: +(($('#m-fmb .on') || {}).dataset || {}).v || 0
+  abbL: segLiv('#m-abb'),
+  abb: segLiv('#m-abb') > 0,
+  fr: !!($('#m-fr') && $('#m-fr').checked),
+  fonte: ($('#m-fonte') || {}).value || 'tutti'
 });
 const sincResp = b => {
   b.cont.slice(0, -1).forEach(c => {
@@ -284,24 +295,7 @@ function coprepPesi(fonte) {
   _cpMap = pesoGiri(ev).w;
   return _cpMap;
 }
-/* Estrazione pesata (v0.69.4): probabilità proporzionale a e^(−β·(peso medio − peso medio minimo)). β = 40. Simulazione di 3 anni
-   (tests/peso.js, 120 Eucaristie, dati dimostrativi da 60): con il peso e il «migliore tra K» i fratelli «mai insieme» a uno dato
-   scendono da circa 16 a circa 3 su 51 (−80% circa). */
-const PESO_BETA = 40;
-function rouletteE(c, m) {
-  const mn = Math.min(...m),
-    w = m.map(x => Math.exp(-PESO_BETA * (x - mn)));
-  let r = Math.random() * w.reduce((x, y) => x + y, 0);
-  for (let i = 0; i < c.length; i++) {
-    r -= w[i];
-    if (r <= 0) return c[i];
-  }
-  return c[c.length - 1];
-}
-/* Sabato: un solo gruppo, estrazione costruttiva a quote. */
-/* v0.69.4: con «Favorisci chi ha preparato meno insieme» si costruiscono PESO_K gruppi e si tiene quello con il peso medio
-   per coppia più basso (la media, non la somma: la somma premierebbe i gruppi con più coppie di sposi) (a parità, il primo): l'estrazione pesata da sola lascia molte coppie mai abbinate. */
-const PESO_K = 24;
+/* Peso medio per coppia di famiglie di un gruppo (usato da Ribilancia). */
 function pesoGruppo(us, AFF) {
   const ks = [...new Set(us.flat().map(hkId).filter(Boolean))];
   let t = 0,
@@ -315,24 +309,6 @@ function pesoGruppo(us, AFF) {
 }
 function genSab(o, st, opz) {
   opz = opz || {};
-  if (o.fmb && !opz._uno) return genFascia('sab', o, opz, q => genSab(o, st, q));
-  if (o.abb && !opz._uno) {
-    const AFF = opz.abb || coprepPesi(o.fonte || 'tutti'),
-      q = Object.assign({}, opz, { abb: AFF, _uno: true });
-    let best = null,
-      bs = Infinity;
-    for (let i = 0; i < PESO_K; i++) {
-      const b = genSab(o, st, q);
-      if (b.chiedi) return b;
-      const v = pesoGruppo(b.cont[0].unita, AFF);
-      if (v < bs) {
-        bs = v;
-        best = b;
-      }
-      if (!bs) break;
-    }
-    return best;
-  }
   const tutte = costruisciUnita(o.unite, o.flag),
     I = new Map(tutte.map(u => [uk(u), info(u)])),
     ii = u => I.get(uk(u));
@@ -345,7 +321,6 @@ function genSab(o, st, opz) {
   const lib = ok.filter(u => !fissi.has(uk(u))),
     msg = [],
     dim = o.dim;
-  const AFF = o.abb ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
   const gr = [...bloc, ...forz];
   let tot = gr.reduce((s, u) => s + u.length, 0),
     pool = lib,
@@ -376,26 +351,7 @@ function genSab(o, st, opz) {
   }
   const dentro = u => gr.includes(u),
     lim = u => tot + u.length <= dim + o.tol;
-  /* Estrazione pesata: la probabilità cala con la media delle volte in cui il candidato ha già preparato con chi è nel gruppo. */
-  const pk = c => {
-    if (!AFF || !gr.length || c.length < 2) return rnd(c);
-    const fg = [...new Set(gr.flatMap(u => u.map(hkId)).filter(Boolean))];
-    const m = c.map(u => {
-      const fu = [...new Set(u.map(hkId).filter(Boolean))];
-      let t = 0,
-        n = 0;
-      fu.forEach(a =>
-        fg.forEach(b => {
-          if (a !== b) {
-            t += AFF.get(a < b ? a + '|' + b : b + '|' + a) || 0;
-            n++;
-          }
-        })
-      );
-      return n ? t / n : 0;
-    });
-    return rouletteE(c, m);
-  };
+  const pk = rnd;
   for (const c of criteri(o)) {
     let fatto = false,
       uso = -1;
@@ -428,20 +384,28 @@ function genSab(o, st, opz) {
     else if (uso > 0 && c.n === 'referente')
       msg.push("Nessuna coppia idonea disponibile: la precedenza va all'idoneità.");
   }
-  if (AFF) {
-    while (tot < dim) {
-      const r = pool.filter(u => !dentro(u));
-      if (!r.length) break;
-      const u = pk(r);
-      gr.push(u);
-      tot += u.length;
-    }
-  } else
-    for (const u of shuffle(pool.filter(u => !dentro(u)))) {
-      if (tot >= dim) break;
-      gr.push(u);
-      tot += u.length;
-    }
+  for (const u of shuffle(pool.filter(u => !dentro(u)))) {
+    if (tot >= dim) break;
+    gr.push(u);
+    tot += u.length;
+  }
+  /* v0.98: scambi di miglioramento (turni, presenti attesi, attesa, abbinamenti) con chi può ancora entrare. */
+  const ctx = scContesto('sab', o, opz);
+  if (ctx) {
+    const fx = new Set([...fissi, ...rem.map(uk)]),
+      ng = scambiSab(
+        gr,
+        pool.filter(u => !dentro(u)),
+        o,
+        ctx,
+        fx
+      );
+    gr.splice(0, gr.length, ...ng);
+  }
+  if (o.fr) {
+    const av = scAvviso([gr], true);
+    if (av) msg.push(av);
+  }
   if (tot < dim)
     msg.push(`Gruppo di ${tot} fratelli: candidati insufficienti per arrivare a ${dim}.`);
   const cgc = criteri(o).find(c => c.n === 'referente');
@@ -479,7 +443,6 @@ function genSab(o, st, opz) {
 /* Martedì: i vincoli sono assegnati a tutti i gruppi per primi, poi si riempie sempre il gruppo più piccolo. */
 function genMar(o, opz) {
   opz = opz || {};
-  if (o.fmb && !opz._uno) return genFascia('mar', o, opz, q => genMar(o, q));
   const tutte = costruisciUnita(o.unite, o.flag),
     prev = opz.prev;
   const ok = tutte.filter(u => !motivoNo(u, o, 'mar')),
@@ -492,6 +455,7 @@ function genMar(o, opz) {
   const U = ok.map(u => ({ u, i: info(u), g: -1 })),
     M = Array.from({ length: G }, () => []),
     msg = [];
+  const lk = new Set();
   if (prev && opz.locks)
     prev.cont.slice(0, -1).forEach((c, gi) => {
       if (gi >= G) return;
@@ -500,6 +464,7 @@ function genMar(o, opz) {
         const x = U.find(z => z.i.key === uk(pu) && z.i.n === pu.length);
         if (x && x.g < 0) {
           x.g = gi;
+          lk.add(x.i.key);
           M[gi].push(x);
         }
       });
@@ -507,32 +472,6 @@ function genMar(o, opz) {
   const libere = () => U.filter(x => x.g < 0),
     size = g => M[g].reduce((s, x) => s + x.i.n, 0),
     ordine = shuffle([...Array(G).keys()]);
-  const AFF = o.abb || opz.serie ? opz.abb || coprepPesi(o.fonte || 'tutti') : null;
-  const aff = (x, g) => {
-    if (!AFF || !M[g].length) return 0;
-    const fg = [...new Set(M[g].flatMap(z => z.u.map(hkId)).filter(Boolean))],
-      fx = [...new Set(x.u.map(hkId).filter(Boolean))];
-    let t = 0,
-      n = 0;
-    fx.forEach(a =>
-      fg.forEach(b => {
-        if (a !== b) {
-          t += AFF.get(a < b ? a + '|' + b : b + '|' + a) || 0;
-          n++;
-        }
-      })
-    );
-    return n ? t / n : 0;
-  };
-  const roul = (c, wf) => {
-    const w = c.map(wf);
-    let r = Math.random() * w.reduce((p, q) => p + q, 0);
-    for (let i = 0; i < c.length; i++) {
-      r -= w[i];
-      if (r <= 0) return c[i];
-    }
-    return c[c.length - 1];
-  };
   for (const c of criteri(o)) {
     let manca = 0,
       fb = 0;
@@ -551,13 +490,7 @@ function genMar(o, opz) {
           if (cn.length) cand = cn;
         }
         if (cand.length) {
-          const x =
-            AFF && cand.length > 1 && M[g].length
-              ? rouletteE(
-                  cand,
-                  cand.map(y => aff(y, g))
-                )
-              : rnd(cand);
+          const x = rnd(cand);
           x.g = g;
           M[g].push(x);
           fatto = true;
@@ -575,16 +508,25 @@ function genMar(o, opz) {
     const sz = M.map((_, g) => size(g)),
       mn = Math.min(...sz),
       cg = sz.map((s, i) => (s === mn ? i : -1)).filter(i => i >= 0),
-      g =
-        AFF && cg.length > 1
-          ? rouletteE(
-              cg,
-              cg.map(h => aff(x, h))
-            )
-          : rnd(cg);
+      g = rnd(cg);
     x.g = g;
     M[g].push(x);
   });
+  /* v0.98: scambi di miglioramento fra i gruppi (presenti attesi, abbinamenti); i lucchetti restano fermi. */
+  const ctx = scContesto('mar', o, opz);
+  if (ctx) {
+    const X = new Map(U.map(x => [x.u, x])),
+      GG = M.map(m => m.map(x => x.u));
+    scambiMar(GG, o, ctx, lk);
+    GG.forEach((us, g) => {
+      M[g] = us.map(u => X.get(u));
+      M[g].forEach(x => (x.g = g));
+    });
+  }
+  if (o.fr) {
+    const av = scAvviso(M.map(m => m.map(x => x.u)));
+    if (av) msg.push(av);
+  }
   const cgc = criteri(o).find(c => c.n === 'referente');
   const cont_ = M.map((m, gi) => {
     let pick = null;
